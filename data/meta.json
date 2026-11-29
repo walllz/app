@@ -1,0 +1,222 @@
+{
+ "categories": [
+  {
+   "slug": "nature",
+   "name": "طبیعت",
+   "h1": 130,
+   "h2": 170
+  },
+  {
+   "slug": "girls",
+   "name": "دخترانه",
+   "h1": 320,
+   "h2": 350
+  },
+  {
+   "slug": "boys",
+   "name": "پسرانه",
+   "h1": 200,
+   "h2": 230
+  },
+  {
+   "slug": "3d",
+   "name": "سه‌بعدی",
+   "h1": 260,
+   "h2": 190
+  },
+  {
+   "slug": "live",
+   "name": "زنده",
+   "h1": 150,
+   "h2": 60
+  },
+  {
+   "slug": "couple",
+   "name": "دوتایی",
+   "h1": 340,
+   "h2": 10
+  },
+  {
+   "slug": "car",
+   "name": "ماشین",
+   "h1": 0,
+   "h2": 220
+  },
+  {
+   "slug": "football",
+   "name": "فوتبال",
+   "h1": 130,
+   "h2": 100
+  },
+  {
+   "slug": "messi",
+   "name": "مسی",
+   "h1": 195,
+   "h2": 215
+  },
+  {
+   "slug": "ronaldo",
+   "name": "رونالدو",
+   "h1": 0,
+   "h2": 350
+  },
+  {
+   "slug": "game",
+   "name": "بازی",
+   "h1": 270,
+   "h2": 300
+  },
+  {
+   "slug": "gta",
+   "name": "جی‌تی‌ای",
+   "h1": 30,
+   "h2": 150
+  },
+  {
+   "slug": "abstract",
+   "name": "انتزاعی",
+   "h1": 280,
+   "h2": 320
+  },
+  {
+   "slug": "space",
+   "name": "فضا",
+   "h1": 230,
+   "h2": 270
+  },
+  {
+   "slug": "minimal",
+   "name": "مینیمال",
+   "h1": 200,
+   "h2": 30
+  },
+  {
+   "slug": "neon",
+   "name": "نئون",
+   "h1": 300,
+   "h2": 180
+  },
+  {
+   "slug": "sunset",
+   "name": "غروب",
+   "h1": 20,
+   "h2": 340
+  }
+ ],
+ "authors": [
+  {
+   "slug": "author-1",
+   "name": "آتلیه نیلوفر",
+   "verified": true
+  },
+  {
+   "slug": "author-2",
+   "name": "هنرکده مهر",
+   "verified": false
+  },
+  {
+   "slug": "author-3",
+   "name": "استودیو آرتا",
+   "verified": true
+  },
+  {
+   "slug": "author-4",
+   "name": "ماهان‌طرح",
+   "verified": false
+  },
+  {
+   "slug": "author-5",
+   "name": "کیمیا آرت",
+   "verified": true
+  },
+  {
+   "slug": "author-6",
+   "name": "سیاوش",
+   "verified": false
+  }
+ ],
+ "default_author": "author-1",
+ "collections": [
+  {
+   "title": "پاییز طلایی",
+   "emoji": "🍁🐿️",
+   "color": "#e8893a",
+   "author": "author-1",
+   "categories": [
+    "nature",
+    "sunset"
+   ]
+  },
+  {
+   "title": "ترکیب آبی‌ها",
+   "emoji": "💙🌊",
+   "color": "#4f7cff",
+   "author": "author-2",
+   "categories": [
+    "space",
+    "3d"
+   ]
+  },
+  {
+   "title": "مشکی و نئون",
+   "emoji": "🖤⚡",
+   "color": "#b44cff",
+   "author": "author-3",
+   "categories": [
+    "neon",
+    "minimal"
+   ]
+  },
+  {
+   "title": "ماشین‌های اسپرت",
+   "emoji": "🏎️🔥",
+   "color": "#ff4c5c",
+   "author": "author-4",
+   "categories": [
+    "car",
+    "gta"
+   ]
+  },
+  {
+   "title": "ستاره‌های فوتبال",
+   "emoji": "⚽🏆",
+   "color": "#2ecc71",
+   "author": "author-5",
+   "categories": [
+    "messi",
+    "ronaldo",
+    "football"
+   ]
+  },
+  {
+   "title": "مینیمال آرام",
+   "emoji": "🤍☁️",
+   "color": "#8aa0b8",
+   "author": "author-6",
+   "categories": [
+    "minimal",
+    "abstract"
+   ]
+  },
+  {
+   "title": "شب‌های عاشقانه",
+   "emoji": "💕🌙",
+   "color": "#ff6fa5",
+   "author": "author-1",
+   "categories": [
+    "couple",
+    "girls"
+   ]
+  },
+  {
+   "title": "دنیای بازی",
+   "emoji": "🎮👾",
+   "color": "#f5b800",
+   "author": "author-3",
+   "categories": [
+    "game",
+    "gta"
+   ]
+  }
+ ]
+}
