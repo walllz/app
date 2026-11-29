@@ -48,3 +48,11 @@ Walls PWA v1.4.0 - deploy
 20) v1.4.6: wallpaper viewer header shows the wallpaper title (tap the round thumbnail to open the publisher; collections still show the publisher). Splash: flat black, no glow/shimmer, text appears sooner, shown ~0.7s longer.
 
 21) v1.4.7: update + notification check run during the splash. A newer version (new sw.js) is downloaded, activated and applied (one automatic reload, guarded against loops) while the splash shows 'Updating...'; the content.js notification list is fetched in the same window and the new-notification toast appears right after the splash. Splash waits at most 4 s for these checks. Resume splash (installed app, away >10 min) does the same.
+
+22) v1.4.8: Back button - the history guard entry is now pushed after the first real touch/click (Chrome skips history entries created without user interaction, which made Back leave the app at once). First Back on home shows "press back again to exit", a second Back within ~2.7 s leaves.
+    Me page - "Replay the tour" now sits above "FAQ". Account sheet - "Restore purchase" sits right under "See Walls+ offer"; the "Account & purchases" label, the "Demo" section and the "Walls demo version..." note were removed.
+    Demo: a refresh button next to the gear on the Walls+ / subscription card cycles the four scenarios (no subscription -> active -> ending soon -> expired).
+
+23) v1.4.9: toast "Added to favorites" uses a filled heart and action toasts stay on one line; pull-down-to-refresh (custom, native browser refresh disabled) re-fetches the content and re-renders only the current page; Edit profile - green badge on the photo removed, the pick-photo button icon is green; device info under the app version is smaller (11px).
+
+24) v1.5.0: wallpaper viewer - wider gap between the main wallpaper and its neighbours (26px), banner ad under the control buttons (hidden for Walls+). "More" sheet - order is now preview buttons, Add to collection, description, then tags (smaller) next to Report; the wallpaper ID moved to the end of the report sheet. Fixed taps on "New collection" being swallowed by a toast that sat on top of the sheet (toasts ignore touches while a sheet is open).
