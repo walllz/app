@@ -92,3 +92,5 @@ Version numbering was reset from 1.5.13 to 1.6.4 (APP_VER in index.html and VER 
 39) v1.6.6: Navigation - the frame under the selected tab is now one persistent element (.npill, black at 15% opacity in every theme) that slides smoothly from tab to tab (and re-fits without animation on resize / rotation / language change). The old per-button background of the selected tab was removed. Logic: navPill() in index.html; honours prefers-reduced-motion.
 
 40) v1.6.7: Navigation - the selected-tab frame opacity raised from 15% to 35% (black, .npill in the CSS block).
+
+41) v1.6.8: Navigation (phones) - the floating bar's ends are stretched sideways (elliptical corners 60px/33px) and it has 14px side padding, so the selected-tab frame of the first/last tab stays inside the curve.
