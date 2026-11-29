@@ -62,3 +62,7 @@ Walls PWA v1.4.0 - deploy
 26) v1.5.2: Edit profile - the email field is empty and optional unless the user signed in with Google; for Google accounts it shows the account email read-only. Non-Google logins no longer get a placeholder email.
 
 27) v1.5.3: wallpaper viewer - a 'Preview' button now sits beside 'Set wallpaper' in the floating buttons (shown on a single tap on the image). Tapping it opens a small sheet to choose lock-screen or home-screen preview. The two preview buttons were removed from the 3-dot (More) sheet, and 'Add to collection' moved to the bottom of that sheet so the content (title, description, tags, report) sits higher.
+
+28) v1.5.4: Content preferences now really change what is shown. Wallpapers in the chosen categories (or matching the user's own typed categories by title/tag/author) come first in the Home feed (every type tab) and in search results; one non-preferred item is mixed in after every 4 preferred ones so discovery continues. The Home 'Popular' heading becomes 'For you' when preferences exist; the collections row and category lists put matching ones first; the automatic wallpaper picks 80% of the time from preferred ones when its source is 'All wallpapers'. The Popular tab stays a pure likes ranking.
+
+29) v1.5.5: Set-wallpaper sheet - closing note removed. Preview sheet - home first, then lock. The floating buttons over the wallpaper (Set wallpaper / Preview) and the navigation bar now use a frosted-glass (translucent + backdrop blur) look.
