@@ -162,10 +162,12 @@ nav button.on .i{animation:bnc .45s}
 .fab .fbp{background:var(--ac);color:var(--on)}
 .fab .fbs{background:var(--sf);color:var(--tx);border:1px solid var(--ln);padding:0 16px}
 .fab .i{color:inherit}
+.bell .bd.dot{top:9px;inset-inline-end:10px;min-width:0;width:11px;height:11px;padding:0;border-radius:50%;font-size:0;background:#ff4d5e;box-shadow:0 0 0 2px var(--sf)}
+.pk{top:16px;height:calc(100% - 32px)}.fab{bottom:30px}
 /* v1.5.5: frosted-glass buttons over the wallpaper + glass navigation */
 .fab button{backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 6px 20px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.3)}
 .fab .fbp{background:rgba(120,120,130,.45);background:color-mix(in srgb,var(--ac) 72%,transparent);color:var(--on);border:0}
-.fab .fbs{background:rgba(20,20,26,.32);color:#fff;border:0}
+.fab .fbs{background:rgba(20,20,26,.32);color:#fff;border:0;padding:0;width:50px;flex:none}
 nav{background:rgba(30,30,36,.6);background:color-mix(in srgb,var(--sf) 66%,transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-top-color:rgba(255,255,255,.14)}
 @media(min-width:860px){nav{border-left-color:rgba(255,255,255,.14)}}
 /* bottom sheets: brighter icons, softer gray text */
@@ -640,7 +642,7 @@ body.shopen #toast,body.shopen #toast.on{pointer-events:none}
 .inp[readonly]{opacity:.65;cursor:default;background:var(--ph)}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.5.5";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.5.6";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -846,14 +848,14 @@ if(l.k==='cat'&&CATS.some(c=>c[0]===l.v)){ui.d=null;ui.sh=null;ui.pv='';detail()
 if(l.k==='premium'){ui.d=null;ui.sh=null;detail();go('premium');render(1);return}
 if(l.k==='url'&&/^https?:\/\//i.test(l.v||'')){window.open(l.v,'_blank','noopener')}
 render()},
-meBell(){const u=this.unread();return `<button class="bell" data-go="notifs" aria-label="اعلان‌ها">${ic('bell')}${u?`<span class="bd">${fa(u>99?99:u)}</span>`:''}</button>`},
-bell(){if(!this.show())return'';const u=this.unread(),r=this.ring;this.ring=0;return `<button class="bell ${r?'rg':''}" data-go="notifs" aria-label="اعلان‌ها">${ic('bell')}${u?`<span class="bd">${fa(u>99?99:u)}</span>`:''}</button>`},
+meBell(){const u=this.unread();return `<button class="bell" data-go="notifs" aria-label="اعلان‌ها">${ic('bell')}${u?`<span class="bd dot"></span>`:''}</button>`},
+bell(){if(!this.show())return'';const u=this.unread(),r=this.ring;this.ring=0;return `<button class="bell ${r?'rg':''}" data-go="notifs" aria-label="اعلان‌ها">${ic('bell')}${u?`<span class="bd dot"></span>`:''}</button>`},
 ago(d){const t=Date.parse(d);if(!t)return'';const m=Math.floor((Date.now()-t)/6e4),en=LANG==='en';if(m<1)return en?'Just now':'همین الان';if(m<60)return en?m+'m ago':fa(m)+' دقیقه پیش';const h=Math.floor(m/60);if(h<24)return en?h+'h ago':fa(h)+' ساعت پیش';const dd=Math.floor(h/24);if(dd<7)return en?dd+'d ago':fa(dd)+' روز پیش';try{return new Date(t).toLocaleDateString(en?'en-US':'fa-IR',{year:'numeric',month:'long',day:'numeric'})}catch(e){return''}},
 card(n){const un=!S.nr.read.includes(n.id),i0={update:'refresh',promo:'gift',wallpaper:'image',premium:'crown'}[n.type]||'bell';return `<div class="nc ${un?'un':''}" data-nopen="${esc(n.id)}" role="button" tabindex="0"><span class="ni">${ic(i0)}</span><div class="nb2"><b>${esc(n.title||'')}</b>${n.body?`<p>${esc(n.body)}</p>`:''}<time>${this.ago(n.date)}</time></div>${un?'<i class="nu"></i>':`<button class="nx" data-ndel="${esc(n.id)}" aria-label="حذف">${ic('x')}</button>`}</div>`},
 canSys(){return 'Notification'in window&&'serviceWorker'in navigator},
 sysRow(){if(!this.canSys())return'';const on=Notification.permission==='granted'&&S.nr.sys!==false;return `<button class="li lm" data-act="nsys">${ic('bell')}<b>اعلان‌های سیستم</b><span class="sw ${on?'on':''}" style="margin-inline-start:auto"><i></i></span></button>`},
 async toggleSys(){if(!this.canSys())return;const on=Notification.permission==='granted'&&S.nr.sys!==false;if(on){S.nr.sys=false;save();toast('اعلان‌های سیستم خاموش شد');render();return}let p=Notification.permission;if(p==='default'){try{p=await Notification.requestPermission()}catch(e){}}if(p==='granted'){S.nr.sys=true;save();this.periodic();toast('اعلان‌های سیستم روشن شد')}else toast('مرورگر اعلان‌ها را مسدود کرده؛ در تنظیمات سایت اجازه بدهید.',null,null,true);render()},
-page(){const L=this.vis(),un=L.some(n=>!S.nr.read.includes(n.id));return hdr('اعلان‌ها',un?`<button class="btn o sm" data-act="nreadall">همه خوانده شد</button>`:'')+this.sysRow()+(L.length?`<div class="nl">${L.map(n=>this.card(n)).join('')}</div>`:emp('bell','اعلانی ندارید','وقتی خبر یا پیام تازه‌ای باشد اینجا نمایش داده می‌شود.'))},
+page(){const L=this.vis(),un=L.some(n=>!S.nr.read.includes(n.id));return hdr('اعلان‌ها',un?`<button class="btn o sm" data-act="nreadall">همه خوانده شد</button>`:'')+(L.length?`<div class="nl">${L.map(n=>this.card(n)).join('')}</div>`:emp('bell','اعلانی ندارید','وقتی خبر یا پیام تازه‌ای باشد اینجا نمایش داده می‌شود.'))},
 async poll(){if(PREVIEW)return;try{const c=await DB.fromContent();if(this.set(c.notifications)&&ui.d==null&&(ui.sub==='notifs'||(!ui.sub&&ui.tab==='home')))render()}catch(e){}}};
 const left=u=>Math.max(0,Math.ceil((u.end-Date.now())/DAY));
 const active=()=>prem()&&!(S.sub&&S.sub.end&&left(S.sub)<=7);
@@ -1071,7 +1073,7 @@ function detail(){document.body.classList.toggle('dtopen',ui.d!=null);detail0();
 function detail0(){const o=$('#dt');if(ui.d==null){o.hidden=true;o.innerHTML='';return}
 const L=cur.length,w=cur[ui.d],f=isFav(w),at=i=>cur[(ui.d+i+L)%L],fc=x=>`<div class="fc t-${x.type}" data-wid="${x.id}">${face(x).split('loading="lazy"').join('loading="eager"')}</div>`;const wasOpen=!o.hidden&&!!o.querySelector('.car');o.hidden=false;
 const html=`<div class="dh"><button class="ib2" data-act="close" aria-label="بازگشت">${ic('back')}</button><button class="au" data-act="author" aria-label="${esc(w.author)}"><i class="av2" style="background:url(${U(art(w))}) center/cover"></i></button><b class="wt">${esc(w.title)}</b><span class="sp"></span><span class="tp">${TL[w.type]}<i class="tc"> · ${cname(w.cat)}</i></span></div>
-<div class="car">${L>1?`<div class="pk" style="--o:${RTL?-1:1}" data-act="next">${fc(at(1))}</div><div class="pk" style="--o:${RTL?1:-1}" data-act="prev">${fc(at(-1))}</div>`:''}<div class="pk" style="--o:0" data-main>${fc(w)}</div><div class="fab"><button class="fbp" data-act="setwp">${ic('phone')}تنظیم والپیپر</button><button class="fbs" data-act="pvsel" aria-label="پیش‌نمایش">${ic('eye')}پیش‌نمایش</button></div></div>
+<div class="car">${L>1?`<div class="pk" style="--o:${RTL?-1:1}" data-act="next">${fc(at(1))}</div><div class="pk" style="--o:${RTL?1:-1}" data-act="prev">${fc(at(-1))}</div>`:''}<div class="pk" style="--o:0" data-main>${fc(w)}</div><div class="fab"><button class="fbp" data-act="setwp">${ic('phone')}تنظیم والپیپر</button><button class="fbs" data-act="pvsel" aria-label="پیش‌نمایش">${ic('eye')}</button></div></div>
 <div class="ctl"><button class="ib2" data-act="share" aria-label="اشتراک‌گذاری">${ic('share')}</button><button class="dlb" data-act="download" aria-label="دانلود">${ic('download')}</button><button class="ib2 ${f?'on':''}" data-act="like" aria-label="پسندیدن">${ic('favorites')}</button><button class="ib2" data-act="more" aria-label="بیشتر">${ic('more')}</button></div><div class="dad">${AD()}</div>`
 +(ui.pv?`<div class="pvw ${ui.pv}" data-act="unpv"><img src="${art(w)}" alt=""><div class="fake"><div class="clk">۹:۴۱</div><div class="dt">شنبه ۷ آذر</div><div class="dock"></div></div></div>`:'');
 if(wasOpen&&patchDetail(o,html,w,at,L,fc))return;o.innerHTML=html}
