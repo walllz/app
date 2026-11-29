@@ -207,3 +207,20 @@ create policy own_reports_w     on reports           for insert with check (user
 -- Storage: create a PUBLIC bucket named "wallpapers" in the dashboard and keep the same folder layout:
 --   wallpapers/<category>/<type>/<file>   and   thumbs/<category>/<type>/<file>.jpg
 -- then run:  python3 tools/build-catalog.py --base https://<project>.supabase.co/storage/v1/object/public/wallpapers/
+
+-- ---------- notifications (v1.4.0) ----------
+-- Today the app reads notifications from content.js (written by admin.html). This table is the same shape for the online step.
+create table if not exists notifications (
+  id         text primary key,
+  title      text not null default '',
+  body       text not null default '',
+  type       text not null default 'info' check (type in ('info','update','promo','wallpaper','premium')),
+  link_kind  text not null default 'none' check (link_kind in ('none','wall','cat','premium','url')),
+  link_value text not null default '',
+  audience   text not null default 'all'  check (audience in ('all','free','premium')),
+  show_from  timestamptz not null default now(),
+  hide_after timestamptz,
+  system     boolean not null default true
+);
+alter table notifications enable row level security;
+create policy notifications_read on notifications for select using (show_from <= now() and (hide_after is null or hide_after > now()));

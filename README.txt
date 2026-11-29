@@ -1,4 +1,4 @@
-Walls PWA - deploy
+Walls PWA v1.4.0 - deploy
 1) Upload ALL files (index.html, manifest.webmanifest, sw.js, icons/, screenshots/) to the same folder on an HTTPS host.
 2) Open index.html once online; the install button / browser install prompt then appears.
 3) Set APP_URL (search "APP_URL" in index.html) to your real address so shared links are correct.
@@ -24,3 +24,15 @@ Walls PWA - deploy
 13) v1.3.3: Me page sections reordered (Wallpaper, App, Help); logout moved into App.
 14) v1.3.4: profile photo upload (Me > Edit profile; shown in the Me tab of the nav bar when logged in), auto-change labels follow theme colors, and the auto-change sheet reopens after "preview next wallpaper".
 15) v1.3.5: English language added (Me > App > Language). Persian stays the default. English strings live in the I18N block of index.html (dictionary + rules); the UI flips to LTR automatically.
+
+16) v1.4.0: Walls Admin is part of the package and the app reads what it publishes.
+    - admin.html sits next to index.html (open  https://your-site/admin.html , or index.html#admin once to get an "Admin panel" row in Me > App on that device).
+    - Workflow: edit in the admin -> "Preview in app" (index.html?preview=1, shows your unpublished changes, saves nothing) -> "Export for the app (.zip)" -> unzip next to index.html, replacing content.js and media/.
+    - The app loads content.js first (wallpapers, categories, authors, collections, Walls+ plan texts, ad snippets, app URL, notifications). If content.js has no complete wallpapers it falls back to data/catalog.json, then to the built-in demo.
+    - admin-backup.json next to admin.html is loaded the first time the admin opens in a browser (metadata only - the backup has no images, so re-add the images; those wallpapers show a red "!" until then).
+    - The admin keeps its data in the browser it runs in (IndexedDB). Use Publish & backup > Export regularly; the zip is also the backup.
+17) Notifications (new): admin > Notifications. Each item: title, message, style, what it opens (wallpaper / category / Walls+ / web address), audience (everyone / free / Walls+), show-from (future = scheduled) and hide-after times, optional system notification.
+    - In the app: bell on the home page (badge = unread), list at Me > App > Notifications, toast for new items while the app is open, checked on open, on return to the app and every 10 minutes.
+    - System notifications: the user turns them on in the Notifications page. They appear when the app/service worker notices a new item (app in background, or Periodic Background Sync on installed Chromium apps).
+      Delivery while the app is fully closed on every device needs a Web Push server; sw.js already has a 'push' handler (payload {title,body,id}) for that step.
+    - Read/dismissed state is per device (S.nr in localStorage).

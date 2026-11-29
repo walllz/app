@@ -68,6 +68,18 @@
      "type": "image/png"
     }
    ]
+  },
+  {
+   "name": "اعلان‌ها",
+   "short_name": "اعلان‌ها",
+   "url": "./index.html#notifs",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
   }
  ],
  "launch_handler": {

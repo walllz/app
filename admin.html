@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walls Admin</title>
+<link rel="icon" href="icons/favicon-32.png">
+<style>
+:root{--bg:#f4f5f8;--sf:#fff;--tx:#16171c;--mu:#6b6f7b;--ln:#e3e5ec;--ac:#22b365;--on:#fff;--dg:#e5384f}
+@media(prefers-color-scheme:dark){:root{--bg:#0e0f13;--sf:#17181d;--tx:#eceef3;--mu:#9296a3;--ln:#2a2c34;--ac:#2ecc71;--on:#07130c}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Vazirmatn,sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+aside{width:210px;flex:none;background:var(--sf);border-inline-end:1px solid var(--ln);padding:16px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px}
+aside h1{font-size:17px;margin:0 8px 14px}aside h1 b{color:var(--ac)}
+.nv{display:flex;justify-content:space-between;align-items:center;text-align:start;border:0;background:none;padding:9px 10px;border-radius:9px;cursor:pointer}
+.nv:hover{background:var(--bg)}.nv.on{background:var(--ac);color:var(--on);font-weight:600}.nv small{opacity:.7}
+main{flex:1;min-width:0;padding:22px 26px 60px;max-width:1200px}
+h2{margin:0 0 4px;font-size:21px}.sub{color:var(--mu);margin:0 0 16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.btn{border:1px solid var(--ln);background:var(--sf);padding:7px 13px;border-radius:9px;cursor:pointer}.btn:hover{border-color:var(--ac)}
+.btn.p{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}.btn.d{color:var(--dg)}
+input,select,textarea{background:var(--sf);border:1px solid var(--ln);border-radius:9px;padding:7px 10px;max-width:100%}
+textarea{width:100%;min-height:110px;font:12px/1.5 ui-monospace,Menlo,monospace}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}.stats .card{margin:0}.stats b{display:block;font-size:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px}
+.w{position:relative;background:var(--sf);border:1px solid var(--ln);border-radius:12px;overflow:hidden;cursor:pointer}
+.w .im{aspect-ratio:9/16;background:var(--bg) center/cover;display:grid;place-items:center;color:var(--mu);font-size:12px}
+.w .t{padding:6px 8px;font-size:12px}.w .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.w .t span{color:var(--mu)}
+.tag{position:absolute;top:6px;inset-inline-start:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:7px;padding:0 7px;font-size:11px}
+.warn{position:absolute;top:6px;inset-inline-end:6px;background:var(--dg);color:#fff;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:12px;font-weight:700}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.row>label{width:120px;color:var(--mu)}.row>input,.row>select{flex:1;min-width:140px}
+.dz{border:2px dashed var(--ln);border-radius:12px;padding:8px;text-align:center;cursor:pointer;color:var(--mu);font-size:12px;position:relative;min-height:150px;display:grid;place-items:center;background:var(--bg) center/cover no-repeat}
+.dz.has{border-style:solid;color:#fff;text-shadow:0 1px 4px #000}.dz.hov{border-color:var(--ac)}.dz b{display:block;color:var(--tx);text-shadow:none}.dz.has b{color:#fff}
+.dz video{max-width:100%;max-height:150px}.dz .x{position:absolute;top:4px;inset-inline-end:4px;background:rgba(0,0,0,.7);color:#fff;border:0;border-radius:50%;width:22px;height:22px;cursor:pointer}
+.dzs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:30px 12px;overflow:auto;z-index:9}.ov>.card{width:min(680px,100%);margin:0}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:start}td input{width:100%}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;max-height:260px;overflow:auto}
+.pick label{position:relative;cursor:pointer}.pick .im{aspect-ratio:9/16;background:var(--bg) center/cover;border-radius:8px;border:2px solid transparent;display:block}.pick input:checked+.im{border-color:var(--ac)}.pick input{position:absolute;opacity:0}
+#toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:10px;display:none;z-index:20}
+.ok{color:var(--ac)}.bad{color:var(--dg)}ul.iss{margin:6px 0 0;padding-inline-start:18px}
+.nrow{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;cursor:pointer}.nrow:hover{border-color:var(--ac)}.npv{display:flex;gap:10px;align-items:center;margin-top:8px}.npv .ni{width:36px;height:36px;border-radius:10px;background:var(--sf);display:grid;place-items:center;flex:none}
+.nv.lk{text-decoration:none;color:inherit;margin-top:auto}
+@media(max-width:760px){.nv.lk{margin-top:0;white-space:nowrap}body{flex-direction:column}aside{width:auto;height:auto;position:static;flex-direction:row;overflow:auto}aside h1{display:none}.nv{white-space:nowrap}}
+</style></head><body>
+<aside id="nav"></aside><main id="main"></main><div id="toast"></div>
+<script>
+/* ---------- storage (IndexedDB): content JSON + image/video blobs, all local ---------- */
+const DB={db:null,open(){return new Promise((res,rej)=>{const r=indexedDB.open('walls-admin',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('blobs')};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+ tx(st,m,f){return new Promise((res,rej)=>{const t=this.db.transaction(st,m),q=f(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})},
+ get(st,k){return this.tx(st,'readonly',s=>s.get(k))},set(st,k,v){return this.tx(st,'readwrite',s=>s.put(v,k))},del(st,k){return this.tx(st,'readwrite',s=>s.delete(k))},keys(st){return this.tx(st,'readonly',s=>s.getAllKeys())},clear(st){return this.tx(st,'readwrite',s=>s.clear())}};
+const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],['boys','پسرانه'],['3d','سه‌بعدی'],['live','زنده'],['couple','دوتایی'],['car','ماشین'],['football','فوتبال'],['messi','مسی'],['ronaldo','رونالدو'],['game','بازی'],['gta','جی‌تی‌ای'],['abstract','انتزاعی'],['space','فضا'],['minimal','مینیمال'],['neon','نئون'],['sunset','غروب']].map(([slug,name])=>({slug,name})),
+ authors:['آتلیه نیلوفر','هنرکده مهر','استودیو آرتا','ماهان‌طرح','کیمیا آرت','سیاوش'].map((name,i)=>({id:'a'+(i+1),name,verified:i%2===0})),
+ collections:[],walls:[],plans:[{name:'Monthly',note:'هر ماه تمدید می‌شود',price:'۲۹٬۰۰۰ تومان / ماه'},{name:'Yearly',note:'به‌صرفه‌ترین گزینه',price:'۱۴۹٬۰۰۰ تومان / سال'},{name:'Lifetime',note:'🔥 یک‌بار پرداخت، برای همیشه',price:'۲۴۹٬۰۰۰ تومان'}],
+ ads:{b:'',md:'',scripts:[]},appUrl:'',notifications:[]});
+const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
+const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
+let C,V='overview',Q={q:'',cat:'',type:''},ED=null;const URLS={};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const save=()=>DB.set('kv','content',C),uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
+async function url(key){if(URLS[key]!==undefined)return URLS[key];const b=await DB.get('blobs',key);return URLS[key]=b?URL.createObjectURL(b):null}
+function drop(key){if(URLS[key])URL.revokeObjectURL(URLS[key]);delete URLS[key]}
+const missing=w=>ROLES[w.type].filter(r=>!(w.files||{})[r[0]]).map(r=>r[1]);
+async function fit(file){if(!file.type.startsWith('image/'))return file;const im=await createImageBitmap(file),k=Math.min(1,1080/im.width,1920/im.height);if(k===1&&file.size<600e3&&/jpeg|webp/.test(file.type))return file;
+ const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.88))}
+const ext=(blob,name)=>blob.type==='image/jpeg'?'jpg':blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':blob.type==='video/webm'?'webm':blob.type==='video/mp4'?'mp4':(name.split('.').pop()||'bin').toLowerCase();
+async function putFile(w,role,file){const b=await fit(file);const old=(w.files||{})[role];if(old)drop(w.id+'/'+role);await DB.set('blobs',w.id+'/'+role,b);(w.files=w.files||{})[role]={ext:ext(b,file.name)};}
+async function delFile(w,role){await DB.del('blobs',w.id+'/'+role);drop(w.id+'/'+role);delete w.files[role]}
+
+/* ---------- navigation ---------- */
+const NAV=[['overview','Overview'],['walls','Wallpapers',()=>C.walls.length],['categories','Categories',()=>C.categories.length],['collections','Collections',()=>C.collections.length],['authors','Authors',()=>C.authors.length],['notifications','Notifications',()=>C.notifications.length],['plans','Walls+ plans'],['ads','Ads'],['publish','Publish & backup']];
+function nav(){$('#nav').innerHTML='<h1>Walls <b>Admin</b></h1>'+NAV.map(([k,l,n])=>`<button class="nv ${V===k?'on':''}" data-v="${k}">${l}${n?`<small>${n()}</small>`:''}</button>`).join('')+'<a class="nv lk" href="index.html?preview=1" target="_blank" rel="noopener">Preview in app ↗</a>'}
+async function draw(){nav();const m=$('#main');m.innerHTML=await VIEW[V]();after[V]&&after[V]()}
+const catName=s=>(C.categories.find(c=>c.slug===s)||{}).name||s,authName=id=>(C.authors.find(a=>a.id===id)||{}).name||'—';
+
+/* ---------- views ---------- */
+const VIEW={
+async overview(){const nbad=C.notifications.filter(n=>(n.link.k==='wall'&&!C.walls.some(w=>w.id===n.link.v))||(n.link.k==='cat'&&!C.categories.some(c=>c.slug===n.link.v))),bad=C.walls.filter(w=>missing(w).length),empty=C.categories.filter(c=>!C.walls.some(w=>w.cat===c.slug));
+ return `<h2>Overview</h2><p class="sub">Manage everything the Walls app shows. Changes are saved in this browser; use <b>Publish</b> to export the files for your app.</p>
+ <div class="stats">${[['Wallpapers',C.walls.length],['Categories',C.categories.length],['Collections',C.collections.length],['Authors',C.authors.length],['Notifications',C.notifications.length]].map(s=>`<div class="card"><b>${s[1]}</b>${s[0]}</div>`).join('')}</div>
+ <div class="card"><b>Checklist</b><ul class="iss">${C.walls.length?'':'<li class="bad">No wallpapers yet — the app shows its built-in demo data until you publish at least one.</li>'}
+ ${bad.map(w=>`<li class="bad"><a href="#" data-edit="${w.id}">${esc(w.title||w.id)}</a> is missing: ${missing(w).join(', ')}</li>`).join('')}
+ ${empty.length?`<li>Categories with no wallpapers are hidden in the app: ${empty.map(c=>esc(c.name)).join('، ')}</li>`:''}
+ ${nbad.map(n=>`<li class="bad">Notification “${esc(n.title||n.body)}” opens something that no longer exists.</li>`).join('')}
+ ${C.walls.length&&!bad.length?'<li class="ok">All wallpapers have their required files.</li>':''}</ul></div>
+ <div class="bar"><button class="btn p" data-v="walls" data-new="1">+ Add wallpapers</button><button class="btn" data-v="notifications">Notifications</button><a class="btn" href="index.html?preview=1" target="_blank" rel="noopener" style="text-decoration:none">Preview in app ↗</a><button class="btn" data-v="publish">Publish</button></div>`},
+async walls(){const L=C.walls.filter(w=>(!Q.cat||w.cat===Q.cat)&&(!Q.type||w.type===Q.type)&&(!Q.q||(w.title||'').includes(Q.q)));
+ const th=await Promise.all(L.map(w=>url(w.id+'/'+(w.type==='24h'?'day':w.type==='dual'?'lock':'cover'))));
+ return `<h2>Wallpapers</h2><p class="sub">Add images here; each wallpaper shows in the app with its own files.</p>
+ <div class="bar"><button class="btn p" data-act="new">+ New wallpaper</button><button class="btn" data-act="bulk">Bulk upload images…</button><input id="bulkf" type="file" accept="image/*" multiple hidden>
+ <input id="fq" placeholder="Search title" value="${esc(Q.q)}"><select id="fc"><option value="">All categories</option>${C.categories.map(c=>`<option value="${c.slug}" ${Q.cat===c.slug?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+ <select id="ft"><option value="">All types</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${Q.type===k?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div class="grid">${L.map((w,i)=>`<div class="w" data-edit="${w.id}"><div class="im" style="${th[i]?`background-image:url(${th[i]})`:''}">${th[i]?'':'no image'}</div><span class="tag">${TYPES[w.type].split(' ')[0]}</span>${missing(w).length?'<span class="warn" title="Missing files">!</span>':''}<div class="t"><b>${esc(w.title||w.id)}</b><span>${esc(catName(w.cat))}</span></div></div>`).join('')||'<p class="sub">Nothing here yet.</p>'}</div>`},
+async categories(){return `<h2>Categories</h2><p class="sub">The slug is the permanent ID; the name is what users see.</p><div class="card"><table><tr><th>Slug</th><th>Name</th><th>Wallpapers</th><th></th></tr>${C.categories.map((c,i)=>`<tr><td>${esc(c.slug)}</td><td><input dir="auto" data-cat="${i}" value="${esc(c.name)}"></td><td>${C.walls.filter(w=>w.cat===c.slug).length}</td><td><button class="btn d" data-delcat="${i}">Delete</button></td></tr>`).join('')}</table></div>
+ <div class="bar"><input id="ncs" placeholder="slug (latin, e.g. anime)"><input id="ncn" dir="auto" placeholder="Name"><button class="btn p" data-act="addcat">Add category</button></div>`},
+async authors(){return `<h2>Authors</h2><p class="sub">Shown on wallpapers and collections. Verified authors get the check badge.</p><div class="card"><table><tr><th>Name</th><th>Verified</th><th>Wallpapers</th><th></th></tr>${C.authors.map((a,i)=>`<tr><td><input dir="auto" data-an="${i}" value="${esc(a.name)}"></td><td><input type="checkbox" data-av="${i}" ${a.verified?'checked':''}></td><td>${C.walls.filter(w=>w.author===a.id).length}</td><td><button class="btn d" data-delauth="${i}">Delete</button></td></tr>`).join('')}</table></div><button class="btn p" data-act="addauth">+ Add author</button>`},
+async collections(){const ths={};await Promise.all(C.walls.map(async w=>ths[w.id]=await url(w.id+'/'+(w.type==='24h'?'day':w.type==='dual'?'lock':'cover'))));
+ return `<h2>Popular collections</h2><p class="sub">Curated sets shown on the home page. Pick the wallpapers each one contains.</p>${C.collections.map((c,i)=>`<div class="card"><div class="row"><input dir="auto" data-cn="${i}" value="${esc(c.name)}" placeholder="Name"><input data-ce="${i}" value="${esc(c.emoji||'')}" placeholder="Emoji" style="max-width:90px;flex:none"><select data-ca="${i}">${C.authors.map(a=>`<option value="${a.id}" ${c.author===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select><button class="btn d" data-delcol="${i}">Delete</button></div>
+ <div class="pick">${C.walls.map(w=>`<label><input type="checkbox" data-cw="${i}|${w.id}" ${(c.walls||[]).includes(w.id)?'checked':''}><span class="im" style="${ths[w.id]?`background-image:url(${ths[w.id]})`:''}"></span></label>`).join('')||'<span class="sub">Add wallpapers first.</span>'}</div></div>`).join('')}<button class="btn p" data-act="addcol">+ New collection</button>`},
+async notifications(){const now=Date.now(),st=n=>Date.parse(n.date)>now?['Scheduled','']:n.exp&&Date.parse(n.exp)<now?['Expired','bad']:['Live','ok'],L=[...C.notifications].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
+ return `<h2>Notifications</h2><p class="sub">Messages users see under the bell in the app (and as a system notification if they allowed it). They are exported with the rest in <code>content.js</code>; the app checks for new ones while it is open.</p>
+ <div class="bar"><button class="btn p" data-act="newn">+ New notification</button></div>
+ ${L.map(n=>{const k=st(n);return `<div class="card nrow" data-nedit="${n.id}"><div><b>${esc(n.title||'(no title)')}</b><div class="sub" style="margin:2px 0 0">${esc(n.body||'')}</div><small class="sub">${NTYPES[n.type]||'Info'} · ${AUD[n.aud||'all']} · ${n.date?new Date(n.date).toLocaleString():''}${n.exp?' → '+new Date(n.exp).toLocaleString():''}</small></div><span class="${k[1]}">${k[0]}</span></div>`}).join('')||'<p class="sub">No notifications yet.</p>'}`}, async plans(){return `<h2>Walls+ plans</h2><p class="sub">Text and prices shown on the subscription page (order there: Lifetime, Yearly, Monthly).</p>${C.plans.map((p,i)=>`<div class="card"><b>${p.name}</b><div class="row"><label>Description</label><input dir="auto" data-pn="${i}" value="${esc(p.note)}"></div><div class="row"><label>Price text</label><input dir="auto" data-pp="${i}" value="${esc(p.price)}"></div></div>`).join('')}`},
+async ads(){return `<h2>Ads</h2><p class="sub">Paste the snippet from your ad network. Tokens: <code>{{id}}</code> <code>{{w}}</code> <code>{{h}}</code>. Leave empty to show a placeholder. Users with Walls+ never see ads.</p>
+ <div class="card"><b>Banner slot</b><textarea data-ad="b" dir="ltr">${esc(C.ads.b)}</textarea></div><div class="card"><b>Medium rectangle (300×250)</b><textarea data-ad="md" dir="ltr">${esc(C.ads.md)}</textarea></div>
+ <div class="card"><b>Extra script URLs</b> (one per line)<textarea data-ad="scripts" dir="ltr">${esc((C.ads.scripts||[]).join('\n'))}</textarea></div>`},
+async publish(){const n=C.walls.filter(w=>missing(w).length).length;return `<h2>Publish & backup</h2><p class="sub">Export, then unzip into your app’s folder (next to <code>index.html</code>), replacing <code>content.js</code> and <code>media/</code>.</p>
+ <div class="card"><div class="row"><label>App URL</label><input dir="ltr" id="appurl" placeholder="https://walls.example.com/" value="${esc(C.appUrl)}"></div></div>
+ <div class="card">${n?`<p class="bad">${n} wallpaper(s) are missing files and will be left out of the export.</p>`:''}<div class="bar"><a class="btn" href="index.html?preview=1" target="_blank" rel="noopener" style="text-decoration:none">Preview in app ↗</a><button class="btn p" data-act="export">Export for the app (.zip)</button><button class="btn" data-act="imp">Import a previous export…</button><input id="impf" type="file" accept=".zip" hidden></div>
+ <p class="sub"><b>Preview in app</b> opens the app on this same site with your unpublished changes (nothing is saved or published). The zip contains <code>content.js</code> (wallpapers, categories, collections, authors, plans, ads and notifications) and <code>media/</code>. It also works as a backup: import it here to continue editing.</p></div>
+ <div class="card"><button class="btn d" data-act="reset">Erase everything in this dashboard</button></div>`}};
+const after={walls(){$('#fq').oninput=e=>{Q.q=e.target.value;clearTimeout(after.t);after.t=setTimeout(draw,200)};$('#fc').onchange=e=>{Q.cat=e.target.value;draw()};$('#ft').onchange=e=>{Q.type=e.target.value;draw()};
+ $('#bulkf').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const cat=Q.cat||(C.categories[0]||{}).slug;if(!cat)return toast('Create a category first');for(const f of fs){const w={id:uid('w'),type:'img',cat,author:(C.authors[0]||{}).id,title:f.name.replace(/\.[^.]+$/,''),pop:0,files:{}};await putFile(w,'cover',f);C.walls.push(w)}await save();toast(fs.length+' wallpapers added to “'+catName(cat)+'”');draw()}}};
+
+/* ---------- wallpaper editor ---------- */
+async function edit(id){ED=id?JSON.parse(JSON.stringify(C.walls.find(w=>w.id===id))):{id:uid('w'),type:'img',cat:(C.categories[0]||{}).slug,author:(C.authors[0]||{}).id,title:'',pop:0,files:{}};ED._new=!id;ED._p={};await paintEd()}
+async function paintEd(){const w=ED,o=document.getElementById('ov')||Object.assign(document.createElement('div'),{id:'ov',className:'ov'});document.body.append(o);
+ const zs=await Promise.all(ROLES[w.type].map(async([k,l,kind])=>{const f=(w.files||{})[k],u=f&&(w._p[k]?URL.createObjectURL(w._p[k]):await url(w.id+'/'+k));return `<div><div class="dz ${f?'has':''}" data-dz="${k}" style="${f&&kind==='image'?`background-image:url(${u})`:''}">${f&&kind==='video'?`<video src="${u}" muted loop autoplay playsinline></video>`:''}${f?'<button class="x" data-rm="'+k+'">×</button>':''}<span><b>${l}</b>${f?'Click or drop to replace':'Drop a file or click'}</span><input type="file" accept="${kind}/*" hidden data-fi="${k}"></div></div>`}));
+ o.innerHTML=`<div class="card"><h2>${ED._new?'New wallpaper':'Edit wallpaper'}</h2>
+ <div class="row"><label>Title</label><input dir="auto" id="e_t" value="${esc(w.title)}"></div>
+ <div class="row"><label>Type</label><select id="e_ty">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${w.type===k?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div class="row"><label>Category</label><select id="e_c">${C.categories.map(c=>`<option value="${c.slug}" ${w.cat===c.slug?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+ <div class="row"><label>Author</label><select id="e_a">${C.authors.map(a=>`<option value="${a.id}" ${w.author===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
+ <div class="row"><label>Popularity</label><input type="number" min="0" id="e_p" value="${+w.pop||0}"><small class="sub">Higher = ranked higher in “Popular”</small></div>
+ <div class="dzs">${zs.join('')}</div>
+ <div class="bar" style="justify-content:space-between"><span>${ED._new?'':'<button class="btn d" data-act="delw">Delete</button>'}</span><span><button class="btn" data-act="cancel">Cancel</button> <button class="btn p" data-act="savew">Save</button></span></div></div>`}
+function readEd(){const w=ED;w.title=$('#e_t').value.trim();w.type=$('#e_ty').value;w.cat=$('#e_c').value;w.author=$('#e_a').value;w.pop=+$('#e_p').value||0}
+async function setFile(k,f){if(!f)return;ED._p[k]=await fit(f);ED.files[k]={ext:ext(ED._p[k],f.name)};readEd();paintEd()}
+async function saveEd(){readEd();if(!ED.cat)return toast('Pick a category');const w=ED;
+ for(const[k,b]of Object.entries(w._p)){await DB.set('blobs',w.id+'/'+k,b);drop(w.id+'/'+k)}
+ for(const k of Object.keys((C.walls.find(x=>x.id===w.id)||{files:{}}).files))if(!w.files[k]){await DB.del('blobs',w.id+'/'+k);drop(w.id+'/'+k)}
+ const keep=new Set(ROLES[w.type].map(r=>r[0]));for(const k of Object.keys(w.files))if(!keep.has(k)){await DB.del('blobs',w.id+'/'+k);drop(w.id+'/'+k);delete w.files[k]}
+ const clean={id:w.id,type:w.type,cat:w.cat,author:w.author,title:w.title,pop:w.pop,files:w.files},i=C.walls.findIndex(x=>x.id===w.id);i<0?C.walls.push(clean):C.walls[i]=clean;await save();closeEd();toast('Saved');draw()}
+function closeEd(){const o=$('#ov');o&&o.remove();ED=null}
+
+/* ---------- notification editor ---------- */
+const NTYPES={info:'Info',update:'App update',promo:'Offer',wallpaper:'New wallpapers',premium:'Walls+'},AUD={all:'Everyone',free:'Free users only',premium:'Walls+ users only'},LINKS={none:'No link',wall:'Open a wallpaper',cat:'Open a category',premium:'Open the Walls+ page',url:'Open a web address'};
+let NE=null;
+const opts=(m,v)=>Object.entries(m).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
+const loc=iso=>{if(!iso)return'';const d=new Date(iso),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())},toIso=v=>v?new Date(v).toISOString():'';
+function editN(id){NE=id?JSON.parse(JSON.stringify(C.notifications.find(n=>n.id===id))):{id:uid('n'),title:'',body:'',type:'info',link:{k:'none',v:''},aud:'all',date:new Date().toISOString(),exp:'',sys:true};NE._new=!id;paintN()}
+function linkField(n){const k=n.link.k,v=n.link.v||'';
+ if(k==='wall')return `<select id="n_lv">${C.walls.map(w=>`<option value="${w.id}" ${v===w.id?'selected':''}>${esc(w.title||w.id)} — ${esc(catName(w.cat))}</option>`).join('')||'<option value="">(no wallpapers yet)</option>'}</select>`;
+ if(k==='cat')return `<select id="n_lv">${C.categories.map(c=>`<option value="${c.slug}" ${v===c.slug?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`;
+ if(k==='url')return `<input id="n_lv" dir="ltr" placeholder="https://…" value="${esc(v)}">`;return ''}
+function paintN(){const n=NE,o=document.getElementById('nov')||Object.assign(document.createElement('div'),{id:'nov',className:'ov'});document.body.append(o);
+ o.innerHTML=`<div class="card"><h2>${n._new?'New notification':'Edit notification'}</h2>
+ <div class="row"><label>Title</label><input dir="auto" id="n_t" maxlength="80" value="${esc(n.title)}"></div>
+ <div class="row"><label>Message</label><textarea dir="auto" id="n_b" maxlength="240" style="min-height:70px;font:inherit">${esc(n.body)}</textarea></div>
+ <div class="row"><label>Style</label><select id="n_ty">${opts(NTYPES,n.type)}</select></div>
+ <div class="row"><label>On tap</label><select id="n_lk">${opts(LINKS,n.link.k)}</select>${linkField(n)}</div>
+ <div class="row"><label>Audience</label><select id="n_au">${opts(AUD,n.aud||'all')}</select></div>
+ <div class="row"><label>Show from</label><input type="datetime-local" id="n_d" value="${loc(n.date)}"><small class="sub">A future time schedules it</small></div>
+ <div class="row"><label>Hide after</label><input type="datetime-local" id="n_e" value="${loc(n.exp)}"><small class="sub">Optional</small></div>
+ <div class="row"><label></label><label style="width:auto;color:var(--tx)"><input type="checkbox" id="n_s" ${n.sys!==false?'checked':''}> Also send as a system notification (to users who allowed them)</label></div>
+ <div class="card" style="background:var(--bg)"><b>Preview</b><div class="npv"><span class="ni">🔔</span><div><b>${esc(n.title||'Title')}</b><div class="sub" style="margin:0">${esc(n.body||'Message')}</div></div></div></div>
+ <div class="bar" style="justify-content:space-between"><span>${n._new?'':'<button class="btn d" data-act="deln">Delete</button> <button class="btn" data-act="dupn">Duplicate</button>'}</span><span><button class="btn" data-act="canceln">Cancel</button> <button class="btn p" data-act="savn">Save</button></span></div></div>`}
+function readN(){const n=NE;n.title=$('#n_t').value.trim();n.body=$('#n_b').value.trim();n.type=$('#n_ty').value;const lk=$('#n_lk').value;n.link={k:lk,v:lk==='none'||lk==='premium'?'':(($('#n_lv')||{}).value||'').trim()};n.aud=$('#n_au').value;n.date=toIso($('#n_d').value)||new Date().toISOString();n.exp=toIso($('#n_e').value);n.sys=$('#n_s').checked}
+async function saveN(){readN();const n=NE;if(!n.title&&!n.body)return toast('Add a title or a message');
+ if(n.link.k==='url'&&!/^https?:\/\//i.test(n.link.v))return toast('The web address must start with http:// or https://');if((n.link.k==='wall'||n.link.k==='cat')&&!n.link.v)return toast('Pick what the notification opens');
+ if(n.exp&&Date.parse(n.exp)<=Date.parse(n.date))return toast('“Hide after” must be later than “Show from”');
+ const c={id:n.id,title:n.title,body:n.body,type:n.type,link:n.link,aud:n.aud,date:n.date,exp:n.exp,sys:n.sys},i=C.notifications.findIndex(x=>x.id===n.id);i<0?C.notifications.push(c):C.notifications[i]=c;await save();closeN();toast('Saved');draw()}
+function closeN(){const o=$('#nov');o&&o.remove();NE=null}
+/* first run: start from admin-backup.json if it sits next to this page, otherwise from the defaults */
+async function seed(){try{const r=await fetch('admin-backup.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.categories)&&Array.isArray(j.walls))return j}}catch(e){}return DEF()}
+/* a wallpaper only counts a file if its image is really stored here (a metadata-only backup has no images) */
+async function heal(){let n=0;for(const w of C.walls)for(const k of Object.keys(w.files||{}))if(!(await DB.get('blobs',w.id+'/'+k))){delete w.files[k];n++}if(n)await save();return n}
+function norm(){const D=DEF();for(const k of['categories','authors','collections','walls','plans','notifications'])if(!Array.isArray(C[k]))C[k]=D[k];C.ads=Object.assign({b:'',md:'',scripts:[]},C.ads);C.appUrl=C.appUrl||'';C.notifications.forEach(n=>{n.link=n.link||{k:'none',v:''};n.aud=n.aud||'all'})}
+
+/* ---------- zip (stored) writer / reader ---------- */
+const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=u=>{let c=~0;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return ~c>>>0};
+function zip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const[name,data]of files){const nm=enc.encode(name),c=crc(data),h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nm.length,true);
+  parts.push(h.buffer,nm,data);const d=new DataView(new ArrayBuffer(46));d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x0800,true);d.setUint16(14,0x21,true);d.setUint32(16,c,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,nm.length,true);d.setUint32(42,off,true);cd.push(d.buffer,nm);off+=30+nm.length+data.length}
+ const cs=cd.reduce((a,b)=>a+(b.byteLength??b.length),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...parts,...cd,e.buffer],{type:'application/zip'})}
+function unzip(buf){const v=new DataView(buf),u=new Uint8Array(buf),dec=new TextDecoder(),out={};let p=0;while(p+30<=u.length&&v.getUint32(p,true)===0x04034b50){const m=v.getUint16(p+8,true),sz=v.getUint32(p+18,true),nl=v.getUint16(p+26,true),el=v.getUint16(p+28,true);if(m!==0)throw Error('Only zips exported by this dashboard can be imported');const n=dec.decode(u.subarray(p+30,p+30+nl));out[n]=u.slice(p+30+nl+el,p+30+nl+el+sz);p+=30+nl+el+sz}return out}
+const MIME={jpg:'image/jpeg',png:'image/png',webp:'image/webp',mp4:'video/mp4',webm:'video/webm'};
+
+async function doExport(){await heal();C.appUrl=($('#appurl')||{}).value??C.appUrl;await save();const files=[],ok=C.walls.filter(w=>!missing(w).length),enc=new TextEncoder();
+ const out={version:1,generated:new Date().toISOString(),appUrl:C.appUrl,categories:C.categories,authors:C.authors,collections:C.collections,plans:C.plans,ads:C.ads,notifications:C.notifications.filter(n=>n.title||n.body).map(n=>({id:n.id,title:n.title,body:n.body,type:n.type,link:n.link,aud:n.aud,date:n.date,exp:n.exp||'',sys:n.sys!==false})),walls:[],_admin:{all:C}};
+ for(const w of ok){const f={};for(const[k,m]of Object.entries(w.files)){const p=`media/${w.id}/${k}.${m.ext}`,b=await DB.get('blobs',w.id+'/'+k);files.push([p,new Uint8Array(await b.arrayBuffer())]);f[k]=p}out.walls.push({id:w.id,type:w.type,cat:w.cat,author:w.author,title:w.title,pop:w.pop,files:f})}
+ /* incomplete wallpapers' files are kept in the backup but not in the app list */
+ for(const w of C.walls.filter(w=>missing(w).length))for(const[k,m]of Object.entries(w.files||{})){const b=await DB.get('blobs',w.id+'/'+k);if(b)files.push([`media/${w.id}/${k}.${m.ext}`,new Uint8Array(await b.arrayBuffer())])}
+ const app={...out};app._admin=undefined;files.unshift(['content.js',enc.encode('/* generated by Walls Admin */\nwindow.WALLS_CONTENT='+JSON.stringify(app)+';\n')],['admin-backup.json',enc.encode(JSON.stringify(C))]);
+ const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download='walls-content.zip';a.click();toast('Exported '+ok.length+' wallpapers and '+C.notifications.length+' notifications')}
+async function doImport(f){try{const z=unzip(await f.arrayBuffer());if(!z['admin-backup.json'])throw Error('Not a Walls Admin export');const N=JSON.parse(new TextDecoder().decode(z['admin-backup.json']));
+ await DB.clear('blobs');Object.keys(URLS).forEach(drop);for(const w of N.walls)for(const[k,m]of Object.entries(w.files||{})){const d=z[`media/${w.id}/${k}.${m.ext}`];if(d)await DB.set('blobs',w.id+'/'+k,new Blob([d],{type:MIME[m.ext]||''}))}
+ C=N;norm();await heal();await save();toast('Imported');draw()}catch(e){toast(e.message)}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{const t=e.target,g=s=>t.closest(s);let x;
+ if(x=g('[data-v]')){V=x.dataset.v;await draw();if(x.dataset.new)edit();return}
+ if(x=g('[data-edit]')){e.preventDefault();edit(x.dataset.edit);return}
+ if(x=g('[data-nedit]')){editN(x.dataset.nedit);return}
+ if(x=g('[data-rm]')){e.stopPropagation();delete ED.files[x.dataset.rm];delete ED._p[x.dataset.rm];readEd();paintEd();return}
+ if(x=g('[data-dz]')){x.querySelector('input').click();return}
+ if(x=g('[data-delcat]')){const c=C.categories[+x.dataset.delcat];if(C.walls.some(w=>w.cat===c.slug))return toast('Move or delete its wallpapers first');C.categories.splice(+x.dataset.delcat,1);await save();draw();return}
+ if(x=g('[data-delauth]')){const a=C.authors[+x.dataset.delauth];if(C.walls.some(w=>w.author===a.id)||C.collections.some(c=>c.author===a.id))return toast('This author is still in use');C.authors.splice(+x.dataset.delauth,1);await save();draw();return}
+ if(x=g('[data-delcol]')){C.collections.splice(+x.dataset.delcol,1);await save();draw();return}
+ const ds=(g('[data-act]')||{}).dataset;if(!ds)return;const a=ds.act;
+ if(a==='new')edit();else if(a==='bulk')$('#bulkf').click();else if(a==='cancel')closeEd();else if(a==='savew')saveEd();
+ else if(a==='newn')editN();else if(a==='savn')saveN();else if(a==='canceln')closeN();
+ else if(a==='deln'){if(!confirm('Delete this notification?'))return;C.notifications=C.notifications.filter(x=>x.id!==NE.id);await save();closeN();draw()}
+ else if(a==='dupn'){readN();const c={...NE,id:uid('n'),title:NE.title+' (copy)',date:new Date().toISOString()};delete c._new;C.notifications.push(c);await save();closeN();toast('Duplicated');draw()}
+ else if(a==='delw'){if(!confirm('Delete this wallpaper and its files?'))return;const w=ED;for(const k of Object.keys(w.files||{})){await DB.del('blobs',w.id+'/'+k);drop(w.id+'/'+k)}C.walls=C.walls.filter(x=>x.id!==w.id);C.collections.forEach(c=>c.walls=(c.walls||[]).filter(i=>i!==w.id));await save();closeEd();draw()}
+ else if(a==='addcat'){const s=$('#ncs').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,''),n=$('#ncn').value.trim();if(!s||!n)return toast('Slug (a–z, 0–9) and name are required');if(C.categories.some(c=>c.slug===s))return toast('Slug already exists');C.categories.push({slug:s,name:n});await save();draw()}
+ else if(a==='addauth'){C.authors.push({id:uid('a'),name:'New author',verified:false});await save();draw()}
+ else if(a==='addcol'){C.collections.push({name:'New collection',emoji:'✨',author:(C.authors[0]||{}).id,walls:[]});await save();draw()}
+ else if(a==='export')doExport();else if(a==='imp')$('#impf').click();
+ else if(a==='reset'){if(!confirm('Erase all wallpapers, images and settings in this dashboard?'))return;await DB.clear('blobs');await DB.clear('kv');Object.keys(URLS).forEach(drop);C=DEF();await save();draw()}});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='n_lk'){readN();NE.link.v='';paintN();return}
+ if(t.closest&&t.closest('#nov'))return;
+ if(t.dataset.fi)return setFile(t.dataset.fi,t.files[0]);if(t.id==='impf')return t.files[0]&&doImport(t.files[0]);if(t.id==='ov'||t.closest('#ov')){if(['e_ty'].includes(t.id)){readEd();paintEd()}return}
+ if(t.dataset.av!==undefined){C.authors[+t.dataset.av].verified=t.checked}else if(t.dataset.cw){const[i,id]=t.dataset.cw.split('|'),c=C.collections[+i];c.walls=(c.walls||[]).filter(x=>x!==id);if(t.checked)c.walls.push(id)}else if(t.dataset.ca){C.collections[+t.dataset.ca].author=t.value}else return;await save()});
+document.addEventListener('input',async e=>{const t=e.target,d=t.dataset;let ch=1;
+ if(d.cat)C.categories[+d.cat].name=t.value;else if(d.an)C.authors[+d.an].name=t.value;else if(d.cn)C.collections[+d.cn].name=t.value;else if(d.ce)C.collections[+d.ce].emoji=t.value;else if(d.pn)C.plans[+d.pn].note=t.value;else if(d.pp)C.plans[+d.pp].price=t.value;
+ else if(d.ad){C.ads[d.ad]=d.ad==='scripts'?t.value.split('\n').map(s=>s.trim()).filter(Boolean):t.value}else if(t.id==='appurl')C.appUrl=t.value.trim();else ch=0;if(ch){clearTimeout(input.t);input.t=setTimeout(save,300)}});
+const input={};
+/* drag & drop onto zones */
+['dragover','dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('[data-dz]');if(!z)return;e.preventDefault();z.classList.toggle('hov',ev==='dragover');if(ev==='drop')setFile(z.dataset.dz,e.dataTransfer.files[0])}));
+(async()=>{await DB.open();C=await DB.get('kv','content');if(!C){C=await seed();await save()}norm();await heal();draw()})();
+</script></body></html>
