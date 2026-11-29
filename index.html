@@ -170,6 +170,12 @@ nav button.on .i{animation:bnc .45s}
 .fab .fbs{background:rgba(20,20,26,.32);color:#fff;border:0;padding:0;width:50px;flex:none}
 nav{background:rgba(30,30,36,.6);background:color-mix(in srgb,var(--sf) 66%,transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-top-color:rgba(255,255,255,.14)}
 @media(min-width:860px){nav{border-left-color:rgba(255,255,255,.14)}}
+/* v1.5.8: darker glass navigation + glass selected tab */
+nav{background:rgba(196,200,212,.62);background:color-mix(in srgb,var(--sf) 52%,#6b7080 28%);background:color-mix(in srgb,color-mix(in srgb,var(--sf) 70%,#5b6070) 78%,transparent)}
+nav button.on{background:rgba(0,0,0,.10);backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) nav{background:rgba(6,6,10,.74);border-top-color:rgba(255,255,255,.10)}:root:not([data-theme="light"]) nav button.on{background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.16)}}
+:root[data-theme="dark"] nav{background:rgba(6,6,10,.74);border-top-color:rgba(255,255,255,.10)}
+:root[data-theme="dark"] nav button.on{background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.16)}
 /* bottom sheets: brighter icons, softer gray text */
 .sheet button:not(.btn){color:var(--mu)}.sheet button>.i{color:var(--tx)}
 /* 24h wallpapers drift from day to night */
@@ -642,7 +648,7 @@ body.shopen #toast,body.shopen #toast.on{pointer-events:none}
 .inp[readonly]{opacity:.65;cursor:default;background:var(--ph)}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.5.7";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.5.8";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>

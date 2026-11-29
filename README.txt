@@ -70,3 +70,5 @@ Walls PWA v1.4.0 - deploy
 30) v1.5.6: Viewer - 16px more space above and below the big wallpaper; the Preview floating button is an eye icon only; the notification bell shows a small red bullet (instead of a number) whenever there are unread notifications (home bar and Me page); the system-notifications on/off row was removed from the notifications page.
 
 31) v1.5.7: Navigation - the profile photo in the 'Me' tab is smaller (20px) with a 2px margin on every side so it matches the other nav icons.
+
+32) v1.5.8: Navigation - darker frosted glass (dark theme: near-black translucent; light theme: a darker gray tint) and the selected tab is a darker glass pill with a soft inner highlight.
