@@ -36,3 +36,8 @@ Walls PWA v1.4.0 - deploy
     - System notifications: the user turns them on in the Notifications page. They appear when the app/service worker notices a new item (app in background, or Periodic Background Sync on installed Chromium apps).
       Delivery while the app is fully closed on every device needs a Web Push server; sw.js already has a 'push' handler (payload {title,body,id}) for that step.
     - Read/dismissed state is per device (S.nr in localStorage).
+
+18) v1.4.1: fixed flashing when sliding wallpapers in the viewer (the carousel is now updated in place instead of re-created) and the flicker of the home type tabs / green line (tab strip is kept between tab changes).
+19) v1.4.2: logout row text uses the normal text color (icon stays red); "Check for updates" keeps its label (result is a toast only); "Favorite categories" row renamed "Content preferences"; content preferences now lets users type up to 5 custom categories and sends them with the preferences (stored in S.psug; TODO(backend) POST /api/category-suggestions).
+20) v1.4.3: login page has only "Sign in with Google" (official G logo) with a Skip link under it.
+21) v1.4.4: automatic wallpaper change is announced as a system notification ("A new wallpaper is ready", tap opens the next wallpaper). The page tracks the due time (S.auto.due) and tells sw.js, which also checks on Periodic Background Sync (installed Chromium apps; the browser decides the real interval). After install (appinstalled event, or the first launch of the installed app while permission is still undecided) the app asks for notification permission; turning on auto change also asks. Same on/off switch as other system notifications (Notifications page).

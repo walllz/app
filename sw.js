@@ -1,4 +1,4 @@
-const VER='1.4.0',V='walls-'+VER,SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg'];
+const VER='1.4.4',V='walls-'+VER,SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='walls-known').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||r.headers.has('range'))return;const u=new URL(r.url);
@@ -15,17 +15,25 @@ if(u.origin===location.origin||/fonts\.(googleapis|gstatic)\.com$/.test(u.hostna
 const KNOWN='walls-known',KEY='/__known';
 async function getKnown(){try{const c=await caches.open(KNOWN),r=await c.match(KEY);return r?await r.json():[]}catch(e){return[]}}
 async function setKnown(ids){try{const c=await caches.open(KNOWN);await c.put(KEY,new Response(JSON.stringify([...new Set(ids)].slice(-300))))}catch(e){}}
-self.addEventListener('message',e=>{const d=e.data||{};if(d.t==='known'&&Array.isArray(d.ids))e.waitUntil(getKnown().then(k=>setKnown([...k,...d.ids])))});
+self.addEventListener('message',e=>{const d=e.data||{};if(d.t==='known'&&Array.isArray(d.ids))e.waitUntil(getKnown().then(k=>setKnown([...k,...d.ids])));
+  if(d.t==='auto')e.waitUntil(setAuto(d))});
+/* automatic wallpaper change: the page tells us when the next change is due; a background check announces it */
+const AKEY='/__auto';
+async function getAuto(){try{const c=await caches.open(KNOWN),r=await c.match(AKEY);return r?await r.json():null}catch(e){return null}}
+async function setAuto(a){try{const c=await caches.open(KNOWN);await c.put(AKEY,new Response(JSON.stringify(a)))}catch(e){}}
+async function checkAuto(){const a=await getAuto();if(!a||!a.on||a.sys===false||Notification.permission!=='granted'||!a.due||a.due>Date.now())return;
+  a.due=Date.now()+(a.every||864e5);await setAuto(a);
+  await self.registration.showNotification(a.title||'والپیپر جدید آماده است',{body:a.body||'برای دیدن و تنظیم والپیپر بعدی لمس کنید',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-auto',data:{go:'next'}})}
 async function checkNew(){
   let c;try{const r=await fetch('content.js',{cache:'no-cache'});if(!r.ok)return;const w={};new Function('window',await r.text())(w);c=w.WALLS_CONTENT}catch(e){return}
   if(!c||!Array.isArray(c.notifications)||Notification.permission!=='granted')return;
   const known=await getKnown(),now=Date.now(),fresh=c.notifications.filter(n=>n&&n.id&&!known.includes(String(n.id))&&n.sys!==false&&(!n.aud||n.aud==='all')&&(!n.date||Date.parse(n.date)<=now)&&(!n.exp||Date.parse(n.exp)>now));
   for(const n of fresh.slice(0,3))await self.registration.showNotification(n.title||'والز',{body:n.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-'+n.id,data:{id:String(n.id)}});
   await setKnown([...known,...c.notifications.map(n=>String(n.id))])}
-self.addEventListener('periodicsync',e=>{if(e.tag==='walls-notifs')e.waitUntil(checkNew())});
+self.addEventListener('periodicsync',e=>{if(e.tag==='walls-notifs')e.waitUntil(Promise.all([checkNew(),checkAuto()]))});
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data&&e.data.text()}}
   e.waitUntil(self.registration.showNotification(d.title||'والز',{body:d.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:d.id?'walls-'+d.id:undefined,data:{id:d.id||''}}))});
-self.addEventListener('notificationclick',e=>{e.notification.close();const id=(e.notification.data||{}).id||'';
+self.addEventListener('notificationclick',e=>{e.notification.close();const dt=e.notification.data||{},id=dt.id||'',go=dt.go||'';
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{const c=l.find(x=>x.url.startsWith(self.registration.scope));
-    if(c){c.focus();if(id)c.postMessage({t:'nopen',id});return}
-    return clients.openWindow('./index.html#'+(id?'n-'+id:'notifs'))}))});
+    if(c){c.focus();if(go)c.postMessage({t:'nopen',go});else if(id)c.postMessage({t:'nopen',id});return}
+    return clients.openWindow('./index.html#'+(go==='next'?'next':id?'n-'+id:'notifs'))}))});
