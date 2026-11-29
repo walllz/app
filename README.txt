@@ -60,3 +60,5 @@ Walls PWA v1.4.0 - deploy
 25) v1.5.1: sharing a collection now sends a deep link (#col-<index>-<title>) that opens that exact collection page (route() matches the title first, then the index).
 
 26) v1.5.2: Edit profile - the email field is empty and optional unless the user signed in with Google; for Google accounts it shows the account email read-only. Non-Google logins no longer get a placeholder email.
+
+27) v1.5.3: wallpaper viewer - a 'Preview' button now sits beside 'Set wallpaper' in the floating buttons (shown on a single tap on the image). Tapping it opens a small sheet to choose lock-screen or home-screen preview. The two preview buttons were removed from the 3-dot (More) sheet, and 'Add to collection' moved to the bottom of that sheet so the content (title, description, tags, report) sits higher.
