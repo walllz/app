@@ -84,3 +84,7 @@ Walls PWA v1.4.0 - deploy
 37) v1.6.4 (was numbered 1.5.13): Navigation on phones is now a floating Telegram-style bar: 12px away from the left, right and bottom edges, fully rounded corners with a soft shadow; page content, toasts and the install banner were lifted to clear it. The desktop side navigation is unchanged.
 
 Version numbering was reset from 1.5.13 to 1.6.4 (APP_VER in index.html and VER in sw.js must always match).
+
+38) v1.6.5: Toasts - the icon colour now follows the meaning of the message (data-tone on #toast; mapping in tTone(), colours at the end of the CSS block): green = done, red = error/delete, amber = warning (logout, report, lock, offline), blue = info (notifications, tour, update/restore), pink = added to favorites, gold = Walls+, purple = gift, grey = turned off / removed from favorites. New icons: wifion ("back online", no slash) and info; new-notification / new-wallpaper toasts use the bell; the exit hint uses info; birthday uses the gift.
+    Auto wallpaper change sheet - changes are now a draft: nothing is applied until "Save" (bottom of the form, next to "Cancel"). Cancel / closing the sheet discards the draft; "Preview next wallpaper" uses the draft and reopens the sheet with it. Save is disabled until something changed.
+    "Wi-Fi only" is OFF by default (a one-time reset for existing devices, S.auto.wv). When ON, the automatic change waits while the browser reports a cellular connection (page tick + sw.js periodic check); if the browser cannot report the connection type it is treated as allowed.

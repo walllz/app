@@ -1,4 +1,4 @@
-const VER='1.6.4',V='walls-'+VER,SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg'];
+const VER='1.6.5',V='walls-'+VER,SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='walls-known').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||r.headers.has('range'))return;const u=new URL(r.url);
@@ -22,6 +22,7 @@ const AKEY='/__auto';
 async function getAuto(){try{const c=await caches.open(KNOWN),r=await c.match(AKEY);return r?await r.json():null}catch(e){return null}}
 async function setAuto(a){try{const c=await caches.open(KNOWN);await c.put(AKEY,new Response(JSON.stringify(a)))}catch(e){}}
 async function checkAuto(){const a=await getAuto();if(!a||!a.on||a.sys===false||Notification.permission!=='granted'||!a.due||a.due>Date.now())return;
+  if(a.wifi){try{const c=self.navigator.connection;if(c&&c.type==='cellular')return}catch(e){}}
   a.due=Date.now()+(a.every||864e5);await setAuto(a);
   await self.registration.showNotification(a.title||'والپیپر جدید آماده است',{body:a.body||'برای دیدن و تنظیم والپیپر بعدی لمس کنید',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-auto',data:{go:'next'}})}
 async function checkNew(){
