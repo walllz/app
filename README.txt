@@ -44,3 +44,5 @@ Walls PWA v1.4.0 - deploy
 
 19) v1.4.5: Me page - notifications are now a bell icon (no label) at the left end of the profile header (also when logged out); "Content preferences" and "Downloads" swapped; "Help & support" now sits above "App". Auto-change sheet texts re-aligned (title, rows, section headings, segmented buttons, empty hints).
     Back button (Android/tablets/iOS swipe): Back closes the top layer first (tour > sheet > wallpaper viewer > sub-page > open category/collection > other tab -> home). On the home screen the first Back shows "press back again to exit" and a second Back right after really leaves. Logic: BK in index.html.
+
+20) v1.4.6: wallpaper viewer header shows the wallpaper title (tap the round thumbnail to open the publisher; collections still show the publisher). Splash: flat black, no glow/shimmer, text appears sooner, shown ~0.7s longer.

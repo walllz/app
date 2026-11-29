@@ -384,16 +384,15 @@ button.sh{width:100%;text-align:start;padding:6px 0}.sh .i{color:var(--mu)}
 .tall,.cli .ct,.cov{transition:border-color .6s}
 
 /* ===== v5: splash, tour, ads, share sheet, previews, shine, 24h ===== */
-#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 38%,#161616 0,#070707 58%,#000);transition:opacity .8s ease,visibility .8s,transform 1s cubic-bezier(.2,.7,.2,1)}
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#000;transition:opacity .8s ease,visibility .8s,transform 1s cubic-bezier(.2,.7,.2,1)}
 #splash.out{opacity:0;visibility:hidden;transform:scale(1.05)}
-.sp-in{display:flex;flex-direction:column;align-items:center;gap:26px;padding-bottom:4vh}
-#splash svg{width:120px;height:auto;overflow:visible;filter:drop-shadow(0 0 22px rgba(124,92,255,.28))}.sp-v{margin-top:-14px;font-size:12px;color:#8d8d93;opacity:0;animation:spw 1s ease 1.2s forwards}
-.sp-d{stroke-dasharray:1;stroke-dashoffset:1;animation:spd 1.5s cubic-bezier(.55,0,.2,1) forwards}.sp-d.s2{animation-delay:.45s}.sp-d.s3{animation-delay:.8s}.sp-d.s4{animation-delay:1s}
+.sp-in{display:flex;flex-direction:column;align-items:center;gap:14px;padding-bottom:0}
+#splash svg{width:132px;height:auto;overflow:visible;filter:none}.sp-v{margin-top:0;font-size:12px;color:#8d8d93;opacity:0;animation:spw .45s ease .35s forwards}
+.sp-d{stroke-dasharray:1;stroke-dashoffset:1;animation:spd 1.3s cubic-bezier(.55,0,.2,1) forwards}.sp-d.s2{animation-delay:.35s}.sp-d.s3{animation-delay:.65s}.sp-d.s4{animation-delay:1s}
 @keyframes spd{to{stroke-dashoffset:0}}
-.sp-w{font-size:20px;font-weight:600;letter-spacing:.5px;background:linear-gradient(100deg,#8d8d93,#fff 45%,#dcdce0 70%,#8d8d93);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:spw 1s ease .9s forwards,spsh 4s ease-in-out 1s infinite}
+.sp-w{font-size:20px;font-weight:600;letter-spacing:.5px;color:#fff;opacity:0;animation:spw .45s ease .2s forwards}
 @keyframes spw{to{opacity:1}}@keyframes spsh{to{background-position:-120% 0}}
-.sp-l{width:56px;height:1.5px;border-radius:2px;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
-.sp-l::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:spl 1.6s ease-in-out infinite}
+.sp-l{display:none}
 @keyframes spl{from{transform:translateX(-120%)}to{transform:translateX(280%)}}
 /* tour: roomier buttons */
 .ta{gap:12px;margin-top:4px}.tsk{padding:12px 20px;margin-inline-end:4px;text-decoration:none;font-weight:600;border-radius:12px;color:var(--mu)}.ta .btn{padding:11px 26px;min-height:44px}
@@ -606,9 +605,12 @@ html[dir=ltr] .sh:hover .i-arl{transform:translateX(5px) scaleX(-1)}html[dir=ltr
 .sheet .af .mini{margin-top:6px;padding:12px 14px;font-size:13px;line-height:1.8;gap:10px}
 .sheet .af .mini .i{flex:none}
 .sheet .af [data-act=autoprev]{margin-top:18px}
+
+/* v1.4.6: viewer header shows the wallpaper title; flat splash */
+.dh .wt{flex:0 1 auto;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.APP_VER="1.4.5";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.APP_VER="1.4.6";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1028,7 +1030,7 @@ const ts1=$('.tabs');if(ts1){ts1.scrollLeft=tl0;const a1=ts1.querySelector('.tab
 function detail(){document.body.classList.toggle('dtopen',ui.d!=null);detail0();const c=$('#dt .car');if(c){c.classList.add('nt');lay(0);/* v1.4.1: a recycled neighbour fades in at the edge instead of popping */const rc=[...c.querySelectorAll('[data-rc]')];rc.forEach(p=>{p.style.opacity=0;delete p.dataset.rc});requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.remove('nt');if(rc.length)lay(0)}))}}
 function detail0(){const o=$('#dt');if(ui.d==null){o.hidden=true;o.innerHTML='';return}
 const L=cur.length,w=cur[ui.d],f=isFav(w),at=i=>cur[(ui.d+i+L)%L],fc=x=>`<div class="fc t-${x.type}" data-wid="${x.id}">${face(x).split('loading="lazy"').join('loading="eager"')}</div>`;const wasOpen=!o.hidden&&!!o.querySelector('.car');o.hidden=false;
-const html=`<div class="dh"><button class="ib2" data-act="close" aria-label="بازگشت">${ic('back')}</button><button class="au" data-act="author"><i class="av2" style="background:url(${U(art(w))}) center/cover"></i><b>${w.author}</b>${w.ver?`<span class="vf">${ic('check')}</span>`:''}</button><span class="sp"></span><span class="tp">${TL[w.type]}<i class="tc"> · ${cname(w.cat)}</i></span></div>
+const html=`<div class="dh"><button class="ib2" data-act="close" aria-label="بازگشت">${ic('back')}</button><button class="au" data-act="author" aria-label="${esc(w.author)}"><i class="av2" style="background:url(${U(art(w))}) center/cover"></i></button><b class="wt">${esc(w.title)}</b><span class="sp"></span><span class="tp">${TL[w.type]}<i class="tc"> · ${cname(w.cat)}</i></span></div>
 <div class="car">${L>1?`<div class="pk" style="--o:${RTL?-1:1}" data-act="next">${fc(at(1))}</div><div class="pk" style="--o:${RTL?1:-1}" data-act="prev">${fc(at(-1))}</div>`:''}<div class="pk" style="--o:0" data-main>${fc(w)}</div><button class="fab" data-act="setwp">${ic('phone')}تنظیم والپیپر</button></div>
 <div class="ctl"><button class="ib2" data-act="share" aria-label="اشتراک‌گذاری">${ic('share')}</button><button class="dlb" data-act="download" aria-label="دانلود">${ic('download')}</button><button class="ib2 ${f?'on':''}" data-act="like" aria-label="پسندیدن">${ic('favorites')}</button><button class="ib2" data-act="more" aria-label="بیشتر">${ic('more')}</button></div>`
 +(ui.pv?`<div class="pvw ${ui.pv}" data-act="unpv"><img src="${art(w)}" alt=""><div class="fake"><div class="clk">۹:۴۱</div><div class="dt">شنبه ۷ آذر</div><div class="dock"></div></div></div>`:'');
@@ -1374,9 +1376,9 @@ setTimeout(()=>{if(!S.tourSeen&&!T&&ui.tab==='home'&&!ui.sub&&ui.d==null)startTo
 /* splash: first load + resume after a long absence (installed app) */
 (()=>{const s=document.getElementById('splash');if(!s)return;const html=s.outerHTML,t0=performance.now();let hid=0;
 const hide=(el,min)=>{const w=Math.max(0,min-(performance.now()-t0));setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),1000)},w)};
-const first=()=>{if(hid)return;hid=1;hide(s,1700)};document.readyState==='complete'?first():addEventListener('load',first);setTimeout(first,6000);
+const first=()=>{if(hid)return;hid=1;hide(s,2400)};document.readyState==='complete'?first():addEventListener('load',first);setTimeout(first,6000);
 let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}
-if(away&&Date.now()-away>10*60*1000&&matchMedia('(display-mode: standalone)').matches){document.body.insertAdjacentHTML('afterbegin',html);const e=document.getElementById('splash');hide(e,1400)}away=0})})();
+if(away&&Date.now()-away>10*60*1000&&matchMedia('(display-mode: standalone)').matches){document.body.insertAdjacentHTML('afterbegin',html);const e=document.getElementById('splash');hide(e,1900)}away=0})})();
 /* service worker (needed for real install on https) */
 let SWERR='';if('serviceWorker'in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{REG=r}).catch(e=>{SWERR=String(e&&e.message||e)});
 /* ---- ads: panel-agnostic slot standard ----
