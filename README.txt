@@ -72,3 +72,7 @@ Walls PWA v1.4.0 - deploy
 31) v1.5.7: Navigation - the profile photo in the 'Me' tab is smaller (20px) with a 2px margin on every side so it matches the other nav icons.
 
 32) v1.5.8: Navigation - darker frosted glass (dark theme: near-black translucent; light theme: a darker gray tint) and the selected tab is a darker glass pill with a soft inner highlight.
+
+33) v1.5.9: Toasts - the action button (e.g. 'Add to collection', 'View', 'Try again') now works reliably on touch screens: the swipe-to-dismiss gesture no longer captures a normal tap (higher movement threshold, bigger tap area, action toasts stay 5s). Toasts also got a very light glass look (90% opaque + soft blur).
+
+34) v1.5.10: 'Set wallpaper' floating button is now white frosted glass (dark text). The selected navigation tab is a light, more transparent glass pill with no stroke and no black fill.
