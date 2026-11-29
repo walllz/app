@@ -165,21 +165,33 @@ nav button.on .i{animation:bnc .45s}
 .bell .bd.dot{top:9px;inset-inline-end:10px;min-width:0;width:11px;height:11px;padding:0;border-radius:50%;font-size:0;background:#ff4d5e;box-shadow:0 0 0 2px var(--sf)}
 .pk{top:16px;height:calc(100% - 32px)}.fab{bottom:30px}
 /* v1.5.5: frosted-glass buttons over the wallpaper + glass navigation */
-.fab button{backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 6px 20px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.3)}
-.fab .fbp{background:rgba(255,255,255,.58);color:#14141a;border:0;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.55)}
+.fab.on button{backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5)}
+.fab button{box-shadow:0 6px 20px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.3)}
+.fab .fbp{background:rgba(255,255,255,.58);color:#14141a;border:0;box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.55)}
+.fab.on .fbp{-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
 .fab .fbs{background:rgba(20,20,26,.32);color:#fff;border:0;padding:0;width:50px;flex:none}
 nav{background:rgba(30,30,36,.6);background:color-mix(in srgb,var(--sf) 66%,transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-top-color:rgba(255,255,255,.14)}
 @media(min-width:860px){nav{border-left-color:rgba(255,255,255,.14)}}
 /* v1.5.9: toasts - a touch of glass */
-#toast{background:rgba(232,228,241,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 22px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.45)}
+#toast{background:rgba(232,228,241,.9);box-shadow:0 6px 22px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.45)}
 #toast.er{background:rgba(255,227,230,.9)}
+#toast.on{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #toast .tact{padding:8px 6px;margin-block:-8px;position:relative;z-index:1}
+body.dtopen nav,body.dtopen nav button{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* v1.5.8: darker glass navigation + glass selected tab */
 nav{background:rgba(196,200,212,.62);background:color-mix(in srgb,var(--sf) 52%,#6b7080 28%);background:color-mix(in srgb,color-mix(in srgb,var(--sf) 70%,#5b6070) 78%,transparent)}
 nav button.on{background:rgba(255,255,255,.28);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) nav{background:rgba(6,6,10,.74);border-top-color:rgba(255,255,255,.10)}:root:not([data-theme="light"]) nav button.on{background:rgba(255,255,255,.13);box-shadow:none}}
 :root[data-theme="dark"] nav{background:rgba(6,6,10,.74);border-top-color:rgba(255,255,255,.10)}
 :root[data-theme="dark"] nav button.on{background:rgba(255,255,255,.13);box-shadow:none}
+/* v1.5.13: Telegram-style floating navigation (phones): detached from the screen edges, fully rounded */
+@media(max-width:859px){
+nav{left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border-radius:30px;border:1px solid rgba(128,128,140,.22);box-shadow:0 10px 30px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.18)}
+nav button,nav button.on{border-radius:24px}
+main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+body:not(.nonav) #toast{bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+#ib{bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+}
 /* bottom sheets: brighter icons, softer gray text */
 .sheet button:not(.btn){color:var(--mu)}.sheet button>.i{color:var(--tx)}
 /* 24h wallpapers drift from day to night */
@@ -652,7 +664,7 @@ body.shopen #toast,body.shopen #toast.on{pointer-events:none}
 .inp[readonly]{opacity:.65;cursor:default;background:var(--ph)}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.5.10";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.6.4";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1321,6 +1333,10 @@ addEventListener('hashchange',route);
 /* v1.4.7: update + notification check during the splash.
    If a newer version exists it is downloaded and activated while the splash is shown, then the page reloads once (no "update" toast).
    A guard stops reload loops (only one automatic reload per 30 s). After the splash is gone updates fall back to the normal toast. */
+/* v1.5.11: a new version is applied by itself (no toast / button). The page reloads as soon as nothing is being typed, viewed or edited. */
+function autoApply(){ui.upd='new';try{render()}catch(e){}clearInterval(autoApply.t);
+ const safe=()=>document.hidden||(ui.d==null&&!ui.sh&&!/^(profile|login|premium|prefs)$/.test(ui.sub||'')&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''));
+ autoApply.t=setInterval(()=>{if(!safe())return;clearInterval(autoApply.t);let last=0;try{last=+sessionStorage.getItem('walls:ur')||0}catch(e){}if(Date.now()-last<30000)return;try{sessionStorage.setItem('walls:ur',String(Date.now()))}catch(e){}location.reload()},1500)}
 BOOT.upd=async function(){
  if(PREVIEW||!('serviceWorker'in navigator)||!window.REGP)return;
  let r;try{r=await REGP}catch(e){return}if(!r)return;
@@ -1333,7 +1349,7 @@ BOOT.upd=async function(){
  await new Promise(res=>{if(nw.state==='activated')return res();nw.addEventListener('statechange',()=>{if(nw.state==='activated'||nw.state==='redundant')res()});setTimeout(res,3500)});
  if(BOOT.done||nw.state!=='activated'){BOOT.upd1=0;return}
  let last=0;try{last=+sessionStorage.getItem('walls:ur')||0}catch(e){}
- if(Date.now()-last<30000){BOOT.upd1=0;ui.upd='new';render();toast('نسخه‌ی جدید آماده است','بروزرسانی','reload');return}
+ if(Date.now()-last<30000){BOOT.upd1=0;autoApply();return}
  try{sessionStorage.setItem('walls:ur',String(Date.now()))}catch(e){}
  location.reload();await new Promise(()=>{})};
 BOOT.run=f=>Promise.all([BOOT.upd().catch(()=>0),f?BOOT.np:NT.poll()]);
@@ -1384,7 +1400,7 @@ async function chkUpd(){if(!('serviceWorker'in navigator)||!REG){toast('بروز
 ui.upd='checking';render();
 try{await REG.update()}catch(e){ui.upd='idle';render();toast('بررسی انجام نشد؛ اتصال اینترنت را ببینید',null,null,1);return}
 await new Promise(r=>setTimeout(r,1500));if(ui.upd!=='new'){ui.upd='latest';render();toast('نسخه‌ی شما به‌روز است')}}
-if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!HAD){HAD=true;return}if(!BOOT.done&&BOOT.upd1)return;ui.upd='new';render();toast('نسخه‌ی جدید آماده است','بروزرسانی','reload')});
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!HAD){HAD=true;return}if(!BOOT.done&&BOOT.upd1)return;autoApply()});
 function ib(on){const e=$('#ib');if(!on){e.classList.remove('on');return}e.innerHTML=`<img alt="" src="${ICO}"><span><b>${isDesk()?'والز را به‌عنوان برنامه نصب کنید':'والز را نصب کنید'}</b>${isDesk()?'در پنجره‌ی جداگانه و بدون نوار مرورگر باز می‌شود، آیکون روی دسکتاپ و نوار وظیفه دارد و میان‌بر «والپیپر بعدی» هم دارد':'سریع‌تر باز می‌شود و میان‌بر «والپیپر بعدی» هم دارد'}</span><button class="btn o" data-act="ibno">الان نه</button><button class="btn" data-act="ibgo">نصب</button>`;e.classList.add('on')}
 function ibSnooze(){S.inst.n++;S.inst.snooze=Date.now()+7*DAY;if(S.inst.n>=2)S.inst.never=true;save();ib(0)}
 function maybeIb(){if(T||ui.d!=null||ui.sh||/^(premium|login)$/.test(ui.sub||'')||!canInstall()||S.inst.never||S.inst.snooze>Date.now()||!(isDesk()||S.visits>=2||S.recent.length>=3))return;ib(1)}
@@ -1457,7 +1473,8 @@ const hide=(el,min,t0)=>{const w=Math.max(0,min-(performance.now()-t0));setTimeo
 /* v1.4.7: while the splash is up the app looks for a new version and for new notifications (BOOT.run, defined further down); the splash stays until both finished (4 s at most) */
 const checks=f=>Promise.race([Promise.resolve().then(()=>BOOT.run&&BOOT.run(f)).catch(()=>0),new Promise(r=>setTimeout(r,4000))]);
 const first=()=>{if(hid)return;hid=1;checks(1).then(()=>hide(s,2400,0))};document.readyState==='complete'?first():addEventListener('load',first);setTimeout(first,6000);
-let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}
+let away=0,lastUc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}
+if(Date.now()-lastUc>3e5&&window.REGP&&!PREVIEW){lastUc=Date.now();REGP.then(r=>r&&r.update()).catch(()=>0)}
 if(away&&Date.now()-away>10*60*1000&&matchMedia('(display-mode: standalone)').matches){document.body.insertAdjacentHTML('afterbegin',html);BOOT.done=0;const e=document.getElementById('splash'),a=performance.now();checks(0).then(()=>hide(e,1900,a))}away=0})})();
 /* service worker (needed for real install on https) */
 let SWERR='';if('serviceWorker'in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)))(window.REGP=navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})).then(r=>{REG=r}).catch(e=>{SWERR=String(e&&e.message||e)});

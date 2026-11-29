@@ -76,3 +76,11 @@ Walls PWA v1.4.0 - deploy
 33) v1.5.9: Toasts - the action button (e.g. 'Add to collection', 'View', 'Try again') now works reliably on touch screens: the swipe-to-dismiss gesture no longer captures a normal tap (higher movement threshold, bigger tap area, action toasts stay 5s). Toasts also got a very light glass look (90% opaque + soft blur).
 
 34) v1.5.10: 'Set wallpaper' floating button is now white frosted glass (dark text). The selected navigation tab is a light, more transparent glass pill with no stroke and no black fill.
+
+35) v1.5.11: Updates are automatic. When a new version is found (at start, or when the app returns to the foreground - checked at most every 5 minutes) it is applied by itself and the page reloads as soon as nothing is being typed, viewed or edited. The 'new version ready - update' toast is gone; the manual 'Check for updates' row in the Me page stays. A guard prevents more than one automatic reload per 30 s.
+
+36) v1.5.12: Fix - wallpapers flickered while sliding in the viewer. The frosted-glass blur layers (toast, floating buttons, navigation) kept re-blurring the moving pictures even when invisible; the blur now exists only while the toast/buttons are actually shown, and the navigation blur is off while the viewer is open.
+
+37) v1.6.4 (was numbered 1.5.13): Navigation on phones is now a floating Telegram-style bar: 12px away from the left, right and bottom edges, fully rounded corners with a soft shadow; page content, toasts and the install banner were lifted to clear it. The desktop side navigation is unchanged.
+
+Version numbering was reset from 1.5.13 to 1.6.4 (APP_VER in index.html and VER in sw.js must always match).
