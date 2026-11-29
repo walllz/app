@@ -68,3 +68,5 @@ Walls PWA v1.4.0 - deploy
 29) v1.5.5: Set-wallpaper sheet - closing note removed. Preview sheet - home first, then lock. The floating buttons over the wallpaper (Set wallpaper / Preview) and the navigation bar now use a frosted-glass (translucent + backdrop blur) look.
 
 30) v1.5.6: Viewer - 16px more space above and below the big wallpaper; the Preview floating button is an eye icon only; the notification bell shows a small red bullet (instead of a number) whenever there are unread notifications (home bar and Me page); the system-notifications on/off row was removed from the notifications page.
+
+31) v1.5.7: Navigation - the profile photo in the 'Me' tab is smaller (20px) with a 2px margin on every side so it matches the other nav icons.
