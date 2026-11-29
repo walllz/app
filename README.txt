@@ -56,3 +56,7 @@ Walls PWA v1.4.0 - deploy
 23) v1.4.9: toast "Added to favorites" uses a filled heart and action toasts stay on one line; pull-down-to-refresh (custom, native browser refresh disabled) re-fetches the content and re-renders only the current page; Edit profile - green badge on the photo removed, the pick-photo button icon is green; device info under the app version is smaller (11px).
 
 24) v1.5.0: wallpaper viewer - wider gap between the main wallpaper and its neighbours (26px), banner ad under the control buttons (hidden for Walls+). "More" sheet - order is now preview buttons, Add to collection, description, then tags (smaller) next to Report; the wallpaper ID moved to the end of the report sheet. Fixed taps on "New collection" being swallowed by a toast that sat on top of the sheet (toasts ignore touches while a sheet is open).
+
+25) v1.5.1: sharing a collection now sends a deep link (#col-<index>-<title>) that opens that exact collection page (route() matches the title first, then the index).
+
+26) v1.5.2: Edit profile - the email field is empty and optional unless the user signed in with Google; for Google accounts it shows the account email read-only. Non-Google logins no longer get a placeholder email.
