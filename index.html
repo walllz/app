@@ -665,16 +665,16 @@ body.shopen #toast,body.shopen #toast.on{pointer-events:none}
 /* v1.6.5: toast icon colours by function */
 #toast[data-tone=ok] .i{color:#1a8f4d}#toast[data-tone=er] .i,#toast[data-tone=del] .i{color:#d4243b}#toast[data-tone=warn] .i{color:#b86e00}#toast[data-tone=info] .i{color:#1d5fd1}#toast[data-tone=fav] .i{color:#d81b60}#toast[data-tone=pro] .i{color:#b7791f}#toast[data-tone=gift] .i{color:#7c3aed}#toast[data-tone=mu] .i{color:#6b6880}
 .sheet .btn:disabled{opacity:.45;pointer-events:none}
-/* v1.6.6: sliding selection frame in the navigation (black, 15% opacity) */
+/* v1.6.6: sliding selection frame in the navigation (black, 35% opacity) */
 nav{isolation:isolate}
-nav .npill{position:absolute;left:0;top:0;z-index:0;pointer-events:none;background:rgba(0,0,0,.15);opacity:0;will-change:transform,width,height;transition:transform .45s cubic-bezier(.3,1,.35,1),width .45s cubic-bezier(.3,1,.35,1),height .45s cubic-bezier(.3,1,.35,1),opacity .2s}
+nav .npill{position:absolute;left:0;top:0;z-index:0;pointer-events:none;background:rgba(0,0,0,.35);opacity:0;will-change:transform,width,height;transition:transform .45s cubic-bezier(.3,1,.35,1),width .45s cubic-bezier(.3,1,.35,1),height .45s cubic-bezier(.3,1,.35,1),opacity .2s}
 nav .npill.nt{transition:none}
 nav button{position:relative;z-index:1;transition:color .25s,font-weight .25s}
 nav button.on,:root:not([data-theme="light"]) nav button.on,:root[data-theme="dark"] nav button.on{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 @media(prefers-reduced-motion:reduce){nav .npill{transition:opacity .2s}}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.6.6";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.6.7";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1089,7 +1089,7 @@ login:()=>`<div class="pm lg"><button class="ib2 x" data-act="back" aria-label="
 /* Walls+ backdrop: images already in the cache come first; if there are more than needed, a random subset in random order; the rest is topped up from uncached ones. Picked once per visit so re-renders (choosing a plan) don't reshuffle. */
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function mosRows(){if(!ui.mos){const PER=16,have=shuf(walls.filter(w=>cache[w.id])),rest=shuf(walls.filter(w=>!cache[w.id])),pick=shuf(have.slice(0,PER*2).concat(have.length<PER*2?rest.slice(0,PER*2-have.length):[]));ui.mos=[pick.slice(0,PER).map(w=>w.id),pick.slice(PER,PER*2).map(w=>w.id)]}return ui.mos.map(r=>r.map(byId))}
-/* v1.6.6: one persistent frame (.npill) slides under the selected nav tab (black, 15% opacity) */
+/* v1.6.6: one persistent frame (.npill) slides under the selected nav tab (black, 35% opacity) */
 function navPill(na){const N=document.getElementById('nav');if(!N||!N.querySelector('[data-tab]'))return;let P=N.querySelector('.npill');
  if(!P){P=document.createElement('i');P.className='npill nt';N.prepend(P);if(window.ResizeObserver)new ResizeObserver(()=>navPill(1)).observe(N);addEventListener('resize',()=>navPill(1));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>navPill(1))}
  const b=N.querySelector('button.on');if(!b||!b.offsetWidth){P.classList.add('nt');P.style.opacity='0';return}

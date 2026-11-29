@@ -90,3 +90,5 @@ Version numbering was reset from 1.5.13 to 1.6.4 (APP_VER in index.html and VER 
     "Wi-Fi only" is OFF by default (a one-time reset for existing devices, S.auto.wv). When ON, the automatic change waits while the browser reports a cellular connection (page tick + sw.js periodic check); if the browser cannot report the connection type it is treated as allowed.
 
 39) v1.6.6: Navigation - the frame under the selected tab is now one persistent element (.npill, black at 15% opacity in every theme) that slides smoothly from tab to tab (and re-fits without animation on resize / rotation / language change). The old per-button background of the selected tab was removed. Logic: navPill() in index.html; honours prefers-reduced-motion.
+
+40) v1.6.7: Navigation - the selected-tab frame opacity raised from 15% to 35% (black, .npill in the CSS block).
