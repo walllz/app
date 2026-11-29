@@ -672,11 +672,25 @@ nav .npill.nt{transition:none}
 nav button{position:relative;z-index:1;transition:color .25s,font-weight .25s}
 nav button.on,:root:not([data-theme="light"]) nav button.on,:root[data-theme="dark"] nav button.on{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 @media(prefers-reduced-motion:reduce){nav .npill{transition:opacity .2s}}
-/* v1.6.8: phones - stretched, elliptical ends on the floating nav; side padding keeps the first/last tab frame inside the curve */
-@media(max-width:859px){nav{border-radius:60px/33px;padding-left:14px;padding-right:14px}}
+/* v1.6.10: compact fixed header for the home page */
+#mh{position:fixed;top:0;left:0;right:0;z-index:17;padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px;background:var(--bg);border-bottom:1px solid var(--ln);transform:translateY(-105%);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .2s}
+#mh.on{transform:none;opacity:1;pointer-events:auto;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#mh:empty{display:none}
+#mh .mhi{max-width:1100px;margin:0 auto;padding:0 14px;display:flex;align-items:center;gap:6px}
+#mh .mts{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-evenly}
+#mh .mb,#mh .bell{flex:none;width:40px;height:40px;border-radius:10px;background:var(--sf);border:1px solid var(--ln);display:grid;place-items:center;color:var(--tx)}
+#mh .vp .i{color:#f5a524}
+#mh .mt{position:relative;flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+#mh .mt .ti{width:32px;height:32px;animation:none}
+#mh .mt .il{width:32px;height:32px;filter:grayscale(1) contrast(.95) brightness(1.05);opacity:.5;transform:none}
+#mh .mt.on .il{filter:none;opacity:1}
+#mh .mt::after{content:"";position:absolute;bottom:0;left:50%;width:18px;height:3px;margin-left:-9px;border-radius:3px 3px 0 0;background:var(--ac);transform:scaleX(0);transition:transform .25s}
+#mh .mt.on::after{transform:none}
+@media(min-width:860px){#mh{right:200px}#mh .mhi{max-width:none}html[dir=ltr] #mh{left:200px;right:0}}
+body.dtopen #mh{display:none}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.6.8";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.6.10";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1033,7 +1047,7 @@ return `<div class="af"><p class="sub">بازه و منبع والپیپر بع�
 const PG={
 home:()=>`<div class="bar-top"><button class="sr sfld" data-act="opensearch" aria-label="جستجو در والز">${ic('search')}<span>جستجو در والز</span></button>${NT.bell()}${prem()?'':`<button class="pill" data-go="premium">${ic('crown')}والز+</button>`}</div><div class="tabs">${HT.map(t=>`<button class="tab ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span>${t[1]}</button>`).join('')}<i class="tind"></i></div><div id="hb" class="zg">${homeBody()}</div>`,
 popular:()=>{cur=walls.slice().sort((a,b)=>likes(b,ui.range)-likes(a,ui.range)).slice(0,27);
-return `<div class="ph"><h1>محبوب‌ترین‌ها</h1></div><div class="seg">${RANGES.map(r=>`<button class="${ui.range===r[0]?'on':''}" data-range="${r[0]}">${r[1]}</button>`).join('')}</div><p class="sub">${SUB[ui.range]}</p>${cur.length?grid(cur,1):emp('popular','هنوز والپیپر محبوبی نیست','وقتی کاربران والپیپرها را بپسندند، اینجا نمایش داده می‌شوند.')}`},
+return `<div class="ph"><h1>محبوب‌ترین‌ها</h1></div><p class="sub">${SUB[ui.range]}</p><div class="seg">${RANGES.map(r=>`<button class="${ui.range===r[0]?'on':''}" data-range="${r[0]}">${r[1]}</button>`).join('')}</div>${cur.length?grid(cur,1):emp('popular','هنوز والپیپر محبوبی نیست','وقتی کاربران والپیپرها را بپسندند، اینجا نمایش داده می‌شوند.')}`},
 categories:()=>`<div class="ph"><h1>دسته‌بندی‌ها</h1></div><div class="cats">${catsOrdered().map(wide).join('')}</div>`,
 me:()=>{const u=S.user;cur=S.recent.map(byId).filter(Boolean);
 return (u?'':`<div class="ph"><h1>من</h1>${NT.meBell()}</div>`)+(u?`<div class="prof"><div class="av ${prem()?'vip':''}">${avInner(u.avatar)}</div><div class="pi"><h1>${esc(u.name)}</h1><button class="btn o sm" data-go="profile">ویرایش مشخصات</button></div><span class="mebell">${NT.meBell()}</span></div>`:`<div class="plan"><div><b>وارد شوید تا از همه‌ی امکانات استفاده کنید</b><small>علاقه‌مندی‌ها و دانلودهایتان یک‌جا می‌ماند.</small></div><button class="btn" data-go="login">ورود</button></div>`)
@@ -1099,6 +1113,12 @@ function navPill(na){const N=document.getElementById('nav');if(!N||!N.querySelec
  if(na)P.classList.add('nt');
  P.style.width=b.offsetWidth+'px';P.style.height=b.offsetHeight+'px';P.style.transform='translate('+b.offsetLeft+'px,'+b.offsetTop+'px)';P.style.borderRadius=getComputedStyle(b).borderRadius;P.style.opacity='1';
  if(na){void P.offsetWidth;requestAnimationFrame(()=>P.classList.remove('nt'))}}
+/* v1.6.10: compact header - once the real home header (search + tabs) has scrolled away, a slim fixed bar keeps its icons at the top */
+function miniHdr(){let M=document.getElementById('mh');if(!M){M=document.createElement('div');M.id='mh';M.setAttribute('role','toolbar');document.body.appendChild(M);addEventListener('scroll',miniPos,{passive:true});addEventListener('resize',miniPos)}
+ if(!($('.tabs')&&$('#hb'))){M._h='';M.innerHTML='';M.classList.remove('on');return}
+ const h=`<div class="mhi"><button class="mb" data-act="opensearch" aria-label="${tl('جستجو در والز')}">${ic('search')}</button><div class="mts">${HT.map(t=>`<button class="mt ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" aria-label="${t[1]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span></button>`).join('')}</div>${NT.bell()}${prem()?'':`<button class="mb vp" data-go="premium" aria-label="${tl('والز+')}">${ic('crown')}</button>`}</div>`;
+ if(M._h!==h){M._h=h;M.innerHTML=h}miniPos()}
+function miniPos(){if(miniPos.r)return;miniPos.r=requestAnimationFrame(()=>{miniPos.r=0;const M=document.getElementById('mh'),T=$('.tabs');if(!M)return;if(!T||!M.firstChild){M.classList.remove('on');return}M.classList.toggle('on',T.getBoundingClientRect().bottom<M.offsetHeight*.6)})}
 function render(nv){const N=$('#nav');if(!N.querySelector('button'))N.innerHTML=NAV.map(k=>`<button data-tab="${k[0]}">${ic(k[2])}${k[1]}</button>`).join('');[...N.children].forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));navMe();navPill();
 document.body.classList.toggle('nonav',/^(premium|login|search|sres|prefs)$/.test(ui.sub||''));
 const V=$('#view');clearTimeout(render.t);if(ui.sk){ui.sk=0;V.classList.remove('enter');V.innerHTML=SK();render.t=setTimeout(()=>render(1),180);return}
@@ -1109,7 +1129,7 @@ let kept=false;if(pg==='home'&&same&&ts0&&ts0.isConnected&&ts0.parentNode===V){c
 if(!kept)V.innerHTML=HTML;
 V.classList.remove('enter');if(nv){void V.offsetWidth;V.classList.add('enter')}
 keepScroll(V);watchMore();if(same&&!nv)scrollTo(0,sy);document.documentElement.classList.toggle('lock',/^(premium|login)$/.test(ui.sub||''));
-const ts1=$('.tabs');if(ts1){ts1.scrollLeft=tl0;const a1=ts1.querySelector('.tab.on');if(a1){const tr=ts1.getBoundingClientRect(),ar=a1.getBoundingClientRect();if(ar.left<tr.left)ts1.scrollBy({left:ar.left-tr.left-12,behavior:'smooth'});else if(ar.right>tr.right)ts1.scrollBy({left:ar.right-tr.right+12,behavior:'smooth'})}}tind();swapIn()}
+const ts1=$('.tabs');if(ts1){ts1.scrollLeft=tl0;const a1=ts1.querySelector('.tab.on');if(a1){const tr=ts1.getBoundingClientRect(),ar=a1.getBoundingClientRect();if(ar.left<tr.left)ts1.scrollBy({left:ar.left-tr.left-12,behavior:'smooth'});else if(ar.right>tr.right)ts1.scrollBy({left:ar.right-tr.right+12,behavior:'smooth'})}}tind();swapIn();miniHdr()}
 
 function detail(){document.body.classList.toggle('dtopen',ui.d!=null);detail0();const c=$('#dt .car');if(c){c.classList.add('nt');lay(0);/* v1.4.1: a recycled neighbour fades in at the edge instead of popping */const rc=[...c.querySelectorAll('[data-rc]')];rc.forEach(p=>{p.style.opacity=0;delete p.dataset.rc});requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.remove('nt');if(rc.length)lay(0)}))}}
 function detail0(){const o=$('#dt');if(ui.d==null){o.hidden=true;o.innerHTML='';return}

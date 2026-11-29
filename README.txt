@@ -94,3 +94,8 @@ Version numbering was reset from 1.5.13 to 1.6.4 (APP_VER in index.html and VER 
 40) v1.6.7: Navigation - the selected-tab frame opacity raised from 15% to 35% (black, .npill in the CSS block).
 
 41) v1.6.8: Navigation (phones) - the floating bar's ends are stretched sideways (elliptical corners 60px/33px) and it has 14px side padding, so the selected-tab frame of the first/last tab stays inside the curve.
+
+42) v1.6.9: Navigation (phones) - the stretched elliptical ends from 1.6.8 were reverted; the floating bar is back to its 1.6.7 shape (30px corners, 6px padding). The sliding selected-tab frame (35% black) stays.
+
+43) v1.6.10: Popular page - the sub-title ("Most popular in the last 7 days...") now sits right under the heading, above the week/month/all-time switch.
+    Home - compact header: when the real header (search bar + type tabs) scrolls out of view, a slim bar (#mh) slides in at the top and stays there with the same icons: search, the five type tabs (icons only, selected one in colour with a green underline), notification bell and Walls+. It overlays the page, so nothing jumps while scrolling. Logic: miniHdr()/miniPos() in index.html.
