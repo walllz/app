@@ -46,3 +46,5 @@ Walls PWA v1.4.0 - deploy
     Back button (Android/tablets/iOS swipe): Back closes the top layer first (tour > sheet > wallpaper viewer > sub-page > open category/collection > other tab -> home). On the home screen the first Back shows "press back again to exit" and a second Back right after really leaves. Logic: BK in index.html.
 
 20) v1.4.6: wallpaper viewer header shows the wallpaper title (tap the round thumbnail to open the publisher; collections still show the publisher). Splash: flat black, no glow/shimmer, text appears sooner, shown ~0.7s longer.
+
+21) v1.4.7: update + notification check run during the splash. A newer version (new sw.js) is downloaded, activated and applied (one automatic reload, guarded against loops) while the splash shows 'Updating...'; the content.js notification list is fetched in the same window and the new-notification toast appears right after the splash. Splash waits at most 4 s for these checks. Resume splash (installed app, away >10 min) does the same.
