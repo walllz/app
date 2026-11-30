@@ -799,9 +799,11 @@ nav button.on .nav-av{box-shadow:0 0 0 2px var(--ac)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--lic:#8f9db9}}
 :root[data-theme="dark"]{--lic:#8f9db9}
 .li.lm:not(.dg)>.i:first-child{color:var(--lic);stroke:var(--lic);opacity:.85}
+/* v1.9.7: Popular page - range tabs sit on the title row, opposite the title */
+.ph.pr{gap:10px}.ph.pr h1{min-width:0;white-space:nowrap}.ph.pr .seg{flex:none;margin:0}.ph.pr .seg button{padding:5px 12px;font-size:13px}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.6";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.7";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1164,7 +1166,7 @@ return `<div class="af"><p class="sub">بازه و منبع والپیپر بع�
 const PG={
 home:()=>`<div class="bar-top"><button class="sr sfld" data-act="opensearch" aria-label="جستجو در والز">${ic('search')}<span>جستجو در والز</span></button>${NT.bell()}${prem()?'':`<button class="pill" data-go="premium">${ic('crown')}والز+</button>`}</div><div class="tabs">${HT.map(t=>`<button class="tab ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span>${t[1]}</button>`).join('')}<i class="tind"></i></div><div id="hb" class="zg">${homeBody()}</div>`,
 popular:()=>{cur=walls.slice().sort((a,b)=>likes(b,ui.range)-likes(a,ui.range)).slice(0,27);
-return `<div class="ph"><h1>محبوب‌ترین‌ها</h1></div><p class="sub">${SUB[ui.range]}</p><div class="seg">${RANGES.map(r=>`<button class="${ui.range===r[0]?'on':''}" data-range="${r[0]}">${r[1]}</button>`).join('')}</div>${cur.length?grid(cur,1):emp('popular','هنوز والپیپر محبوبی نیست','وقتی کاربران والپیپرها را بپسندند، اینجا نمایش داده می‌شوند.')}`},
+return `<div class="ph pr"><h1>محبوب‌ترین‌ها</h1><div class="seg">${RANGES.map(r=>`<button class="${ui.range===r[0]?'on':''}" data-range="${r[0]}">${r[1]}</button>`).join('')}</div></div><p class="sub">${SUB[ui.range]}</p>${cur.length?grid(cur,1):emp('popular','هنوز والپیپر محبوبی نیست','وقتی کاربران والپیپرها را بپسندند، اینجا نمایش داده می‌شوند.')}`},
 categories:()=>`<div class="ph"><h1>دسته‌بندی‌ها</h1></div><div class="cats">${catsOrdered().map(wide).join('')}</div>`,
 me:()=>{const u=S.user;cur=S.recent.map(byId).filter(Boolean);
 return (u?'':`<div class="ph"><h1>من</h1>${NT.meBell()}</div>`)+(u?`<div class="prof"><div class="av ${prem()?'vip':''}">${avInner(u.avatar)}</div><div class="pi"><h1>${esc(u.name)}</h1><button class="btn o sm" data-go="profile">ویرایش مشخصات</button></div><span class="mebell">${NT.meBell()}</span></div>`:`<div class="plan"><div><b>وارد شوید تا از همه‌ی امکانات استفاده کنید</b><small>علاقه‌مندی‌ها و دانلودهایتان یک‌جا می‌ماند.</small></div><button class="btn" data-go="login">ورود</button></div>`)
