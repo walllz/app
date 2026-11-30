@@ -43,15 +43,23 @@ var rest={
 };
 /* ----- auth ----- */
 function googleLogin(redirect){
-  var to=redirect||(location.origin+location.pathname);
-  location.assign(base+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(to))}
+  var to=redirect||(location.origin+location.pathname),
+      url=base+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(to);
+  /* Google refuses to open inside a frame: leave the frame (top window), or a new tab when the frame is sandboxed */
+  try{if(window.top!==window.self){window.top.location.href=url;return}}catch(e){if(window.open(url,'_blank'))return}
+  location.assign(url)}
 /* call once at start: picks the tokens Supabase puts in the URL after Google sign-in, stores them and cleans the address */
 function consume(){
-  var h=location.hash||'';
-  if(!/access_token=|error_description=/.test(h))return null;
-  var p=new URLSearchParams(h.replace(/^#\/?/,''));
-  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  if(p.get('error_description'))return {error:p.get('error_description')};
+  var h=location.hash||'',q=location.search||'',ER=/(^|[#?&])error(_description|_code)?=/;
+  if(!/access_token=/.test(h)&&!ER.test(h)&&!ER.test(q))return null;
+  var p=new URLSearchParams(h.replace(/^#\/?/,'')),qp=new URLSearchParams(q);
+  /* clean the address: drop the hash and only the error parameters (keep ?preview=1, ?diag=1 ...) */
+  try{['error','error_code','error_description'].forEach(function(k){qp.delete(k)});
+    var qs=qp.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:''))}catch(e){}
+  /* Supabase reports a failed sign-in in the hash or in the query string, depending on its version */
+  var er=p.get('error_description')||qp0('error_description')||p.get('error')||qp0('error');
+  function qp0(k){return new URLSearchParams(q).get(k)}
+  if(er)return {error:er,code:p.get('error_code')||qp0('error_code')||''};
   var at=p.get('access_token');if(!at)return null;
   var s={access_token:at,refresh_token:p.get('refresh_token')||'',expires_at:+p.get('expires_at')||now()+(+p.get('expires_in')||3600),user:null};
   store(s);return s}
