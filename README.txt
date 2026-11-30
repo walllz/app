@@ -101,3 +101,6 @@ Version numbering was reset from 1.5.13 to 1.6.4 (APP_VER in index.html and VER 
     Home - compact header: when the real header (search bar + type tabs) scrolls out of view, a slim bar (#mh) slides in at the top and stays there with the same icons: search, the five type tabs (icons only, selected one in colour with a green underline), notification bell and Walls+. It overlays the page, so nothing jumps while scrolling. Logic: miniHdr()/miniPos() in index.html.
 
 44) v1.7.0: Supabase backend. See supabase/README.md. New files: cloud-config.js, supabase-lite.js, supabase/schema.sql (replaces data/schema.sql). admin.html has a "Cloud (Supabase)" page (sign in, Publish, Pull). index.html reads the catalog from Supabase when cloud-config.js is filled, with Google sign-in and synced favorites/collections/downloads.
+
+45) v1.7.7: Unassigned wallpapers (no category and/or author in the admin) are now shown in the app: no category -> category "سایر" (Other), no author -> "والز" (Walls). Only wallpapers with missing FILES stay out. Cloud users: re-run supabase/schema.sql (category_id may now be null).
+    Auto wallpaper change: "change lock screen too" is OFF by default (one-time reset on existing devices, S.auto.lv); "Preview next wallpaper" opens the next wallpaper directly in the home-screen preview (tap it to return to the normal viewer).

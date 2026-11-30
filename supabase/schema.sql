@@ -65,13 +65,14 @@ create table if not exists wallpapers (
   slug        text not null unique,
   title       text not null default '',
   type        text not null check (type in ('img','video','24h','dual','battery')),
-  category_id uuid not null references categories(id),
+  category_id uuid references categories(id),   -- null = "unassigned" (still shown in the app under "Other")
   author_id   uuid references authors(id) on delete set null,
   tags        text[] not null default '{}',
   status      text not null default 'published' check (status in ('draft','published','hidden')),
   likes_all   int  not null default 0,
   created_at  timestamptz not null default now()
 );
+alter table wallpapers alter column category_id drop not null;  -- for databases created with an older schema
 create index if not exists wallpapers_cat_idx    on wallpapers (category_id) where status = 'published';
 create index if not exists wallpapers_author_idx on wallpapers (author_id);
 
@@ -238,7 +239,7 @@ language sql stable security definer set search_path = public as $$
         'media', coalesce((select jsonb_object_agg(m.role, m.url) from wallpaper_media m where m.wallpaper_id = w.id), '{}'::jsonb)
       ) order by w.created_at desc)
       from wallpapers w
-      join categories cat on cat.id = w.category_id
+      left join categories cat on cat.id = w.category_id
       join wallpaper_likes l on l.wallpaper_id = w.id
       where w.status = 'published'), '[]'::jsonb),
     'notifications', coalesce((
