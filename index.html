@@ -251,7 +251,7 @@ body.dtopen #toast{bottom:calc(184px + env(safe-area-inset-bottom,0px))}
 .pm{position:fixed;inset:0;height:100vh;height:100dvh;min-height:0;margin:0;overflow:hidden;touch-action:none;overscroll-behavior:none}
 html.lock,html.lock body{overflow:hidden;height:100%;overscroll-behavior:none}
 .pm::after{background:linear-gradient(rgba(11,11,15,0) 14%,rgba(11,11,15,.85) 40%,#0b0b0f 56%)}
-.mos{position:absolute;top:calc(-6% - 14vw);left:-18%;right:-18%;height:calc(58% + 14vw);display:flex;flex-direction:column;gap:8px;transform:rotate(-10deg);opacity:.75}
+.mos{position:absolute;top:-6%;left:-12%;right:-12%;height:58%;display:flex;flex-direction:column;gap:8px;transform:rotate(-6deg);opacity:.75}
 .mrow{flex:1;min-height:0;overflow:hidden;direction:ltr}
 .trk{display:flex;height:100%;width:max-content;animation:mqL 42s linear infinite}
 .mrow.r .trk{animation-name:mqR}.mrow:nth-child(2) .trk{animation-duration:52s}
@@ -408,7 +408,8 @@ button.sh{width:100%;text-align:start;padding:6px 0}.sh .i{color:var(--mu)}
 .tch{display:flex;align-items:center;gap:6px}.tch .i{width:16px;height:16px}
 .nolive .ls i,.nolive .hrow img,.nolive .hrow .bd{animation:none!important}
 /* v4: premium page */
-.mos{height:calc(62% + 14vw);gap:10px}
+.mos{height:62%;gap:10px}
+.trk{animation-duration:130s!important}.mrow:nth-child(2) .trk{animation-duration:160s!important}
 .trk img{margin-right:10px;border-radius:16px}
 .logo span,.pl em{background:linear-gradient(100deg,#ffb347,#ff5fa2 28%,#b388ff 52%,#4cc9f0 76%,#7dffb2);background-size:220% 100%;animation:pgr 7s ease-in-out infinite alternate}
 .logo span{-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;display:inline-block}
@@ -442,7 +443,6 @@ button.sh{width:100%;text-align:start;padding:6px 0}.sh .i{color:var(--mu)}
 .ad .ab,.ad.md .ab{width:var(--w);height:var(--h);min-height:0;max-width:none;aspect-ratio:auto;margin:0 auto;overflow:hidden;position:relative;display:grid;place-items:center;border:1px dashed var(--ln);border-radius:12px;background:var(--sf);color:var(--mu);font-size:12px}
 .ad .ab.on{border:0;background:none;border-radius:0}.ad .ab iframe,.ad .ab img,.ad .ab ins{max-width:100%;border:0}
 @media(max-width:350px){.ad{margin-inline:-10px}}
-.ad[data-wait]{height:0;margin:0;overflow:hidden;visibility:hidden}
 /* share fallback sheet */
 .sheet a.shl{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:10px;color:var(--tx);text-decoration:none}.sheet a.shl:hover{background:var(--ph)}
 .shl .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none}.shl .dot .i{width:16px;height:16px}
@@ -573,7 +573,7 @@ img,svg,video{-webkit-user-drag:none}
 @media(prefers-reduced-motion:reduce){.wp .p3{animation:none}}
 
 /* v1.3.1 */
-.av{background:#000!important;border:1px solid rgba(255,255,255,.22)}
+.av{background:radial-gradient(120% 120% at 20% 10%,#2b2470,#12112e)!important;border:1px solid rgba(139,108,255,.35)}
 .av .avl{width:54%;height:auto}
 .prof{gap:14px}.prof .pi{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 .prof .pi h1{font-size:20px;line-height:1.4;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -590,7 +590,7 @@ img,svg,video{-webkit-user-drag:none}
 .avb .btn{cursor:pointer;display:inline-flex;align-items:center;gap:6px}.avb .btn .i{width:16px;height:16px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
 .avw:focus-within .avcam{outline:2px solid var(--tx);outline-offset:2px}
-.nav-av{width:20px;height:20px;margin:2px;border-radius:50%;display:grid;place-items:center;overflow:hidden;flex:none;background:#000;box-shadow:0 0 0 1.5px var(--ln)}
+.nav-av{width:20px;height:20px;margin:2px;border-radius:50%;display:grid;place-items:center;overflow:hidden;flex:none;background:radial-gradient(120% 120% at 20% 10%,#2b2470,#12112e);box-shadow:0 0 0 1.5px var(--ln)}
 .nav-av img{width:100%;height:100%;object-fit:cover;display:block}
 .nav-av .avl{width:62%;height:auto}
 nav button.on .nav-av{box-shadow:0 0 0 2px var(--ac);animation:bnc .45s}
@@ -680,10 +680,6 @@ nav button.on,:root:not([data-theme="light"]) nav button.on,:root[data-theme="da
 #mh .mts{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-evenly}
 #mh .mb,#mh .bell{flex:none;width:40px;height:40px;border-radius:10px;background:var(--sf);border:1px solid var(--ln);display:grid;place-items:center;color:var(--tx)}
 #mh .vp .i{color:#f5a524}
-/* v1.8.3: Walls+ header button has a visible gold stroke; the Walls+ page CTA bounces on a repeating timer */
-.pill:not(.vip),#mh .mb.vp{border:2px solid #f5a524}
-@keyframes ctaB{0%,38%,100%{transform:translateY(0) scale(1)}8%{transform:translateY(-9px) scale(1.03)}16%{transform:translateY(0) scale(.98)}24%{transform:translateY(-5px) scale(1.01)}32%{transform:translateY(0) scale(1)}}
-.pc .btn.big[data-plan]{animation:ctaB 2.6s ease-in-out 1s infinite}
 #mh .mt{position:relative;flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
 #mh .mt .ti{width:32px;height:32px;animation:none}
 #mh .mt .il{width:32px;height:32px;filter:grayscale(1) contrast(.95) brightness(1.05);opacity:.5;transform:none}
@@ -762,7 +758,7 @@ body.dtopen #mh{display:none}
 @media(prefers-reduced-motion:reduce){.ib2 .i.pop,.bh .i{animation-duration:.01ms}}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.8.5";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.8.1";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1055,8 +1051,8 @@ ${ex}<use href="#${k}p" fill="url(#${k}f)" stroke="url(#${k}f)"/>
 <path d="M16 38V45M74 38H84" stroke="#fff" stroke-opacity=".45" stroke-width="3.5" stroke-linecap="round" fill="none"/>
 <path d="M12 36 33 14" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`}
 const p3=c=>`<span class="p3 ${c}" aria-hidden="true">${plus3d()}</span>`;
-const WLOGO='<svg class="wlg" viewBox="188 276 136 104" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path stroke-width="13" d="M202 334H310"/><path stroke-width="10" d="M228 368H284"/></g></svg>';
-const AVLOGO='<svg class="avl" viewBox="188 276 136 104" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path stroke-width="13" d="M202 334H310"/><path stroke-width="10" d="M228 368H284"/></g></svg>';
+const WLOGO='<svg class="wlg" viewBox="188 276 136 104" aria-hidden="true"><defs><linearGradient id="wlg" gradientUnits="userSpaceOnUse" x1="200" y1="290" x2="312" y2="372"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><g fill="none" stroke="url(#wlg)" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path stroke-width="13" d="M202 334H310"/><path stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg>';
+const AVLOGO='<svg class="avl" viewBox="188 276 136 104" aria-hidden="true"><defs><linearGradient id="avg" gradientUnits="userSpaceOnUse" x1="200" y1="290" x2="312" y2="372"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><g fill="none" stroke="url(#avg)" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path stroke-width="13" d="M202 334H310"/><path stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg>';
 const promoBan=()=>`<div class="wp">${p3('a1')}${p3('a2')}${p3('a3')}${p3('a4')}${p3('a5')}<button class="ib2 sm" data-act="simcycle" aria-label="تغییر سناریوی نمایشی">${ic('refresh')}</button><button class="ib2" data-act="subm" aria-label="مدیریت حساب">${ic('settings')}</button><div class="wc"><div class="wm">${WLOGO}<b>والز<i>+</i></b></div><p>بدون تبلیغ، مجموعه‌ی نامحدود و دانلود با کیفیت اصلی</p><button class="wb" data-go="premium">دیدن پیشنهاد</button></div></div>`;
 
 /* search: history, suggestions, results */
@@ -1122,7 +1118,7 @@ return `<div class="af"><p class="sub">بازه و منبع والپیپر بع�
 +`<button class="btn o" data-act="autoprev" style="width:100%;margin-top:12px">${ic('eye')}پیش‌نمایش والپیپر بعدی</button>`:'')+`<div style="display:flex;gap:8px;margin-top:18px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="autosave" style="flex:1"${dirty?'':' disabled'}>ذخیره</button></div>`+'</div>'
 }
 const PG={
-home:()=>`<div class="bar-top"><button class="sr sfld" data-act="opensearch" aria-label="جستجو در والز">${ic('search')}<span>جستجو در والز</span></button>${prem()?NT.bell():`<button class="pill" data-go="premium">${ic('crown')}والز+</button>`}</div><div class="tabs">${HT.map(t=>`<button class="tab ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span>${t[1]}</button>`).join('')}<i class="tind"></i></div><div id="hb" class="zg">${homeBody()}</div>`,
+home:()=>`<div class="bar-top"><button class="sr sfld" data-act="opensearch" aria-label="جستجو در والز">${ic('search')}<span>جستجو در والز</span></button>${NT.bell()}${prem()?'':`<button class="pill" data-go="premium">${ic('crown')}والز+</button>`}</div><div class="tabs">${HT.map(t=>`<button class="tab ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span>${t[1]}</button>`).join('')}<i class="tind"></i></div><div id="hb" class="zg">${homeBody()}</div>`,
 popular:()=>{cur=walls.slice().sort((a,b)=>likes(b,ui.range)-likes(a,ui.range)).slice(0,27);
 return `<div class="ph"><h1>محبوب‌ترین‌ها</h1></div><p class="sub">${SUB[ui.range]}</p><div class="seg">${RANGES.map(r=>`<button class="${ui.range===r[0]?'on':''}" data-range="${r[0]}">${r[1]}</button>`).join('')}</div>${cur.length?grid(cur,1):emp('popular','هنوز والپیپر محبوبی نیست','وقتی کاربران والپیپرها را بپسندند، اینجا نمایش داده می‌شوند.')}`},
 categories:()=>`<div class="ph"><h1>دسته‌بندی‌ها</h1></div><div class="cats">${catsOrdered().map(wide).join('')}</div>`,
@@ -1177,18 +1173,11 @@ ${u.method==='phone'?`<label class="fl"><span>شماره‌ی همراه</span><
 ${u.method==='phone'?'':`<button class="li" data-act="pfnews"><span class="ck ${f.news?'on':''}">${f.news?ic('check'):''}</span><span style="flex:1"><b>اخبار والز را به ایمیلم بفرستید</b><small>هر وقت خواستید می‌توانید خاموشش کنید.</small></span></button>`}
 <div class="acts"><button class="btn o" data-act="pfno">انصراف</button><button class="btn" data-act="pfok">تأیید</button></div>`},
 premium:()=>{const F=[['#f5a524','بدون تبلیغات'],['#ff4fa3','مجموعه‌های نامحدود'],['#2ecc71','دانلود با کیفیت اصلی'],['#8b7bff','علاقه‌مندی‌هایتان روی همه‌ی دستگاه‌ها'],['#fff','مرور سریع‌تر']];
-return `<div class="pm"><div class="mos">${(()=>{const M=mosRows();return M.rows.map((l,r)=>{const im=l.map(w=>`<img alt="" src="${art(w)}">`).join(''),sp=r===1?25:30,du=Math.round(M.cnt*M.stride/sp);return `<div class="mrow ${r===1?'':'r'}"><div class="trk" style="animation-duration:${du}s">${im+im}</div></div>`}).join('')})()}</div><button class="ib2 x" data-act="back" aria-label="بستن">${ic('x')}</button><div class="pb"><div class="pa"><div class="logo">والز<span>+</span></div><h2>والز پلاس؛ حتی بهتر!</h2><ul>${F.map(f=>`<li><i style="color:${f[0]}">+</i>${f[1]}</li>`).join('')}</ul></div><div class="pc"><p class="sub c">یک طرح انتخاب کنید</p>${[2,1,0].map(i=>{const p=PLANS[i];return `<button class="pl ${ui.plan===i?'on':''}" data-plansel="${i}"><span class="rd"></span><span style="flex:1"><b>${p[0]}</b><small>${p[2]}</small></span>${prem()&&S.sub&&S.sub.plan===i?'<em style="background:var(--ac);color:var(--on)">طرح فعلی</em>':p[1]?`<em>${p[1]}</em>`:''}</button>`}).join('')}<button class="btn big" data-plan="1">${prem()&&S.sub&&ui.plan!==S.sub.plan?'تغییر طرح':active()?'عضو والز+ هستید':(S.sub&&ui.plan!==2?'تمدید اشتراک':'ادامه')}</button><div class="ft"><a>شرایط استفاده</a>|<a>حریم خصوصی</a></div></div></div></div>`},
+return `<div class="pm"><div class="mos">${mosRows().map((l,r)=>{const im=l.map(w=>`<img alt="" src="${art(w)}">`).join('');return `<div class="mrow ${r===1?'':'r'}"><div class="trk">${im+im}</div></div>`}).join('')}</div><button class="ib2 x" data-act="back" aria-label="بستن">${ic('x')}</button><div class="pb"><div class="pa"><div class="logo">والز<span>+</span></div><h2>والز پلاس؛ حتی بهتر!</h2><ul>${F.map(f=>`<li><i style="color:${f[0]}">+</i>${f[1]}</li>`).join('')}</ul></div><div class="pc"><p class="sub c">یک طرح انتخاب کنید</p>${[2,1,0].map(i=>{const p=PLANS[i];return `<button class="pl ${ui.plan===i?'on':''}" data-plansel="${i}"><span class="rd"></span><span style="flex:1"><b>${p[0]}</b><small>${p[2]}</small></span>${prem()&&S.sub&&S.sub.plan===i?'<em style="background:var(--ac);color:var(--on)">طرح فعلی</em>':p[1]?`<em>${p[1]}</em>`:''}</button>`}).join('')}<button class="btn big" data-plan="1">${prem()&&S.sub&&ui.plan!==S.sub.plan?'تغییر طرح':active()?'عضو والز+ هستید':(S.sub?'تمدید اشتراک':'ادامه')}</button><div class="ft"><a>شرایط استفاده</a>|<a>حریم خصوصی</a></div></div></div></div>`},
 login:()=>`<div class="pm lg"><button class="ib2 x" data-act="back" aria-label="بازگشت">${ic('back')}</button><div class="pb"><div class="logo">والز</div><h2>وارد شوید تا از همه‌ی امکانات استفاده کنید</h2><p class="sub c">امکانات تازه را زودتر ببینید. علاقه‌مندی‌ها و دانلودهایتان هم یک‌جا می‌ماند.</p><button class="lb w" data-act="login" data-m="google"><svg class="gl" viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>ورود با گوگل</button><button class="tbtn lgskip" data-act="back">رد کردن</button><p class="sub c" style="font-size:12px;margin:12px 0 0">با ورود، اخبار والز برایتان ایمیل می‌شود. هر وقت خواستید از «ویرایش مشخصات» خاموشش کنید.</p></div></div>`};
 /* Walls+ backdrop: images already in the cache come first; if there are more than needed, a random subset in random order; the rest is topped up from uncached ones. Picked once per visit so re-renders (choosing a plan) don't reshuffle. */
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function mosRows(){
- if(!ui.mos){const have=shuf(walls.filter(w=>cache[w.id])),rest=shuf(walls.filter(w=>!cache[w.id]));ui.mos=shuf(have.slice(0,32).concat(have.length<32?rest.slice(0,32-have.length):[])).map(w=>w.id)}
- const pool=ui.mos.map(byId).filter(Boolean),n=pool.length;if(!n)return {rows:[],cnt:0,stride:0};
- const W=innerWidth,H=innerHeight,m=Math.min(W,H),rowH=(.62*H+.14*W-10)/2,minRowH=(.62*m+.14*m-10)/2,
-  stride=rowH*9/16+10,worst=Math.max(60,Math.min(rowH,minRowH)*9/16+10),
-  cnt=Math.max(14,Math.min(40,Math.ceil(Math.max(W,H)*1.7/worst)));
- const take=off=>Array.from({length:cnt},(_,i)=>pool[(off+i)%n]),sh=Math.ceil(n/2)%n;
- return {rows:[take(0),take(sh)],cnt,stride}}
+function mosRows(){if(!ui.mos){const PER=16,have=shuf(walls.filter(w=>cache[w.id])),rest=shuf(walls.filter(w=>!cache[w.id])),pick=shuf(have.slice(0,PER*2).concat(have.length<PER*2?rest.slice(0,PER*2-have.length):[]));ui.mos=[pick.slice(0,PER).map(w=>w.id),pick.slice(PER,PER*2).map(w=>w.id)]}return ui.mos.map(r=>r.map(byId))}
 /* v1.6.6: one persistent frame (.npill) slides under the selected nav tab (black, 35% opacity) */
 function navPill(na){const N=document.getElementById('nav');if(!N||!N.querySelector('[data-tab]'))return;let P=N.querySelector('.npill');
  if(!P){P=document.createElement('i');P.className='npill nt';N.prepend(P);if(window.ResizeObserver)new ResizeObserver(()=>navPill(1)).observe(N);addEventListener('resize',()=>navPill(1));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>navPill(1))}
@@ -1200,7 +1189,7 @@ function navPill(na){const N=document.getElementById('nav');if(!N||!N.querySelec
 /* v1.6.10: compact header - once the real home header (search + tabs) has scrolled away, a slim fixed bar keeps its icons at the top */
 function miniHdr(){let M=document.getElementById('mh');if(!M){M=document.createElement('div');M.id='mh';M.setAttribute('role','toolbar');document.body.appendChild(M);addEventListener('scroll',miniPos,{passive:true});addEventListener('resize',miniPos)}
  if(!($('.tabs')&&$('#hb'))){M._h='';M.innerHTML='';M.classList.remove('on');return}
- const h=`<div class="mhi"><button class="mb" data-act="opensearch" aria-label="${tl('جستجو در والز')}">${ic('search')}</button><div class="mts">${HT.map(t=>`<button class="mt ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" aria-label="${t[1]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span></button>`).join('')}</div>${prem()?NT.bell():`<button class="mb vp" data-go="premium" aria-label="${tl('والز+')}">${ic('crown')}</button>`}</div>`;
+ const h=`<div class="mhi"><button class="mb" data-act="opensearch" aria-label="${tl('جستجو در والز')}">${ic('search')}</button><div class="mts">${HT.map(t=>`<button class="mt ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" aria-label="${t[1]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span></button>`).join('')}</div>${NT.bell()}${prem()?'':`<button class="mb vp" data-go="premium" aria-label="${tl('والز+')}">${ic('crown')}</button>`}</div>`;
  if(M._h!==h){M._h=h;M.innerHTML=h}miniPos()}
 function miniPos(){if(miniPos.r)return;miniPos.r=requestAnimationFrame(()=>{miniPos.r=0;const M=document.getElementById('mh'),T=$('.tabs');if(!M)return;if(!T||!M.firstChild){M.classList.remove('on');return}M.classList.toggle('on',T.getBoundingClientRect().bottom<M.offsetHeight*.6)})}
 function render(nv){const N=$('#nav');if(!N.querySelector('button'))N.innerHTML=NAV.map(k=>`<button data-tab="${k[0]}">${ic(k[2])}${k[1]}</button>`).join('');[...N.children].forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));navMe();navPill();
@@ -1288,7 +1277,7 @@ catch(e){toast('دانلود انجام نشد','تلاش دوباره','retrydl
 if(B)B.classList.remove('busy')}
 async function share(w){const url=baseUrl()+'#w-'+w.id,base={title:tl(w.title)+' · '+tl('والز'),text:tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url};if(!(PLAT.ios||PLAT.android)){shareAny(base);return}prepShare(w);let f=SHF[w.id];if(!f&&!PLAT.ios){await Promise.race([prepShare(w),new Promise(r=>setTimeout(r,900))]);f=SHF[w.id]}shareAny({title:tl(w.title)+' · '+tl('والز'),text:tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url:baseUrl()+'#w-'+w.id,file:f||undefined})}
 const push=()=>ui.hist.push(ui.sub);
-function go(g){if(g==='premium'){ui.mos=null;ui.plan=2}if(g==='prefs'){ui.pd=[...S.prefs];ui.pc=[...(S.pcustom||[])]}if(g==='profile'&&S.user)ui.pf={name:S.user.name,birth:S.user.birth||'',news:S.user.news!==false,email:S.user.email||'',phone:S.user.phone||'',av:S.user.avatar||''};if(['home','popular','categories','favs','me'].includes(g)){ui.tab=g;ui.sub=null;ui.hist=[]}else{push();ui.sub=g}}
+function go(g){if(g==='premium'){ui.mos=null;if(S.sub)ui.plan=S.sub.plan}if(g==='prefs'){ui.pd=[...S.prefs];ui.pc=[...(S.pcustom||[])]}if(g==='profile'&&S.user)ui.pf={name:S.user.name,birth:S.user.birth||'',news:S.user.news!==false,email:S.user.email||'',phone:S.user.phone||'',av:S.user.avatar||''};if(['home','popular','categories','favs','me'].includes(g)){ui.tab=g;ui.sub=null;ui.hist=[]}else{push();ui.sub=g}}
 
 const SEL='[data-tab],[data-cat],[data-pcat],[data-range],[data-open],[data-act],[data-plan],[data-plansel],[data-pick],[data-theme-set],[data-lang-set],[data-fcol],[data-fc],[data-go],[data-col],[data-htab],[data-pref],[data-tpick],[data-sq],[data-sfill],[data-rt],[data-nopen],[data-ndel]';
 document.addEventListener('click',e=>{const t=e.target.closest(SEL);if(!t)return;const D=t.dataset,w=cur[ui.d],a=D.act;let sc=0;
@@ -1316,6 +1305,7 @@ else if(a==='cshare'){const c=ui.sh&&ui.sh.c;ui.sh=null;sheet();if(c==null||!COL
 else if(a==='report'){const c=ui.sh&&ui.sh.type==='cmenu';ui.sh={type:'report',what:c?'col':'wall',ref:c?ui.sh.c:(w?w.id:null),sel:[]};sheet()}
 else if(a==='rptsel'){const k=+D.k;ui.sh.sel=(ui.sh.sel||[]).includes(k)?[]:[k];sheet()}
 else if(a==='rptok'){const r=ui.sh||{};S.reports=S.reports||[];S.reports.push({kind:r.what,ref:r.ref,reasons:(r.sel||[]).map(i=>RPT[r.what==='col'?'col':'wall'][i]),at:Date.now()});save();try{if(DB.cloudOn()&&navigator.onLine){const c=r.what==='col';SB.rest.post('reports',[{user_id:(S.user&&S.user.sbid)||null,kind:c?'collection':'wallpaper',ref:String(c?(COLX[r.ref]&&COLX[r.ref][2])||r.ref:r.ref),reason:(r.sel||[]).map(i=>RPT[c?'col':'wall'][i]).join(', ')||null}]).catch(()=>{})}}catch(e){}/* TODO(backend): POST /api/reports {kind, ref} */ui.sh=null;sheet();toast('گزارش برای بررسی ارسال شد؛ سپاس از کمکتان')}
+else if(a==='adx')toast('برای حذف تبلیغ‌ها والز+ را فعال کنید','ارتقا','goprem')
 else if(a==='addcol'){if(w){$('#toast').classList.remove('on');ui.sh={type:'pick',wid:w.id};sheet()}}
 else if(a==='newcol'){ui.sh={type:'new',wid:ui.sh?ui.sh.wid:null};sheet()}
 else if(a==='mkcol')mk();else if(a==='setname')setName();
@@ -1343,7 +1333,7 @@ else if(a==='scats'){ui.tab='categories';ui.sub=null;ui.hist=[];render(1);scroll
 else if(a==='clearq'){ui.q='';render();if(t.closest('.sr')){const i=$('#q');i&&i.focus()}}
 else if(a==='clearcat'){ui.cat=null;render()}else if(a==='clearpcat'){ui.pcat=null;render()}
 else if(a==='gohome'){ui.tab='home';ui.sub=null;ui.hist=[];render(1);scrollTo(0,0)}
-else if(a==='golog'||a==='goprem'||a==='adx'){ui.ab=0;ui.d=null;ui.pv='';detail();ui.sh=null;sheet();$('#toast').classList.remove('on');if(a==='golog'){push();ui.sub='login'}else go('premium');render(1);scrollTo(0,0)}
+else if(a==='golog'||a==='goprem'){ui.ab=0;ui.d=null;ui.pv='';detail();ui.sh=null;sheet();$('#toast').classList.remove('on');if(a==='golog'){push();ui.sub='login'}else go('premium');render(1);scrollTo(0,0)}
 else if(a==='retrybuy'){$('#toast').classList.remove('on');const b=$('[data-plan]');b&&buy(b)}
 else if(a==='retrylog'){$('#toast').classList.remove('on');const b=$('.lb');b&&b.click()}
 else if(a==='retrydl'){$('#toast').classList.remove('on');w&&dl(w)}else if(a==='retrysh'){$('#toast').classList.remove('on');w&&share(w)}
@@ -1620,34 +1610,21 @@ const runAll=()=>{document.querySelectorAll('script[data-ads]').forEach(x=>x.rem
 const load=()=>pr||(pr=runAll());
 /* a slot that appears after the network script already ran: run the script again (throttled) so the network scans the new div */
 const again=()=>{clearTimeout(rt);rt=setTimeout(()=>{pr=runAll()},700)};
-/* v1.8.2: one network id can live in only one slot at a time. A visible, filled slot is never emptied by another one any more (that was the "ad shows, then vanishes" flicker): the newcomer waits, collapsed, until the holder leaves the screen. The viewer's slot may always take over from a slot behind it. */
-const vis=s=>{const r=s.getBoundingClientRect();return s.isConnected&&r.height>0&&r.bottom>0&&r.top<innerHeight};
-/* v1.8.2: the frame follows the real size of the creative (iframe / image / sized box) instead of forcing the standard size; too wide for the screen = scaled down */
-const px=v=>{v=String(v==null?'':v);return /%|auto|vw|vh|calc/.test(v)?0:(parseFloat(v)||0)};
-function nat(b){let best=null;b.querySelectorAll('iframe,img,ins,canvas,video,embed,object,div[style*="width"],a[style*="width"]').forEach(n=>{let w=px(n.getAttribute('width'))||px(n.style.width),h=px(n.getAttribute('height'))||px(n.style.height);if(!w||!h){if(n.tagName==='IMG'&&n.complete&&n.naturalWidth&&!n.srcset){w=w||n.naturalWidth;h=h||n.naturalHeight}else{const r=n.getBoundingClientRect();w=w||Math.round(r.width);h=h||Math.round(r.height)}}if(w>20&&h>20&&(!best||w*h>best.w*best.h))best={w,h,n}});return best}
-function fit(el){const b=el.querySelector('.ab');if(!b||!b.classList.contains('on'))return;const n=nat(b);if(!n)return;const cw=el.clientWidth||innerWidth,k=n.w>cw?cw/n.w:1,w=Math.round(n.w*k),h=Math.round(n.h*k),c=b.firstElementChild;
-if(c){const tr=k<1?'scale('+k+')':'';if(c.style.transform!==tr){c.style.transform=tr;c.style.transformOrigin='center'}}
-if(Math.abs((parseInt(el.style.getPropertyValue('--w'))||0)-w)>1||Math.abs((parseInt(el.style.getPropertyValue('--h'))||0)-h)>1){el.style.setProperty('--w',w+'px');el.style.setProperty('--h',h+'px');el.dataset.size=w+'x'+h}b.dataset.nw=w;b.dataset.nh=h}
-function watch(el){const b=el.querySelector('.ab');if(!b||b._w)return;b._w=1;let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(()=>fit(el))};new MutationObserver(go).observe(b,{childList:true,subtree:true,attributes:true,attributeFilter:['width','height','style','src']});b.addEventListener('load',go,true);[300,1000,2500,5000].forEach(t=>setTimeout(go,t));go()}
-function mount(el){if(el.dataset.m)return;el.dataset.m=1;el.removeAttribute('data-wait');el.style.removeProperty('--w');el.style.removeProperty('--h');const cs=getComputedStyle(el),w=parseInt(cs.getPropertyValue('--w')),h=parseInt(cs.getPropertyValue('--h')),b=el.querySelector('.ab'),sn=((ADS.slots[el.dataset.k]||{}).html||'').trim();el.dataset.size=w+'x'+h;
+function mount(el){if(el.dataset.m)return;el.dataset.m=1;const cs=getComputedStyle(el),w=parseInt(cs.getPropertyValue('--w')),h=parseInt(cs.getPropertyValue('--h')),b=el.querySelector('.ab'),sn=((ADS.slots[el.dataset.k]||{}).html||'').trim();el.dataset.size=w+'x'+h;
 if(!sn){const p=b.querySelector('.adph');if(p)p.textContent='جای بنر '+fa(w)+'×'+fa(h);return}
 /* v1.8.1: a slot that was rebuilt (page re-rendered) gets the already filled ad content of the slot it replaces instead of starting empty */
-const sg=sn+'|'+w+'x'+h,kp=ADS.keep[el.dataset.k];if(kp&&kp!==b&&!kp.isConnected&&kp.dataset.sig===sg&&kp.firstElementChild){b.innerHTML='';b.append(...kp.childNodes);b.classList.add('on');b.dataset.sig=sg;if(kp.dataset.nw){b.dataset.nw=kp.dataset.nw;b.dataset.nh=kp.dataset.nh;el.style.setProperty('--w',kp.dataset.nw+'px');el.style.setProperty('--h',kp.dataset.nh+'px')}ADS.keep[el.dataset.k]=b;watch(el);return}
+const sg=sn+'|'+w+'x'+h,kp=ADS.keep[el.dataset.k];if(kp&&kp!==b&&!kp.isConnected&&kp.dataset.sig===sg&&kp.firstElementChild){b.innerHTML='';b.append(...kp.childNodes);b.classList.add('on');b.dataset.sig=sg;ADS.keep[el.dataset.k]=b;return}
 const html=sn.replace(/{{id}}/g,el.id).replace(/{{w}}/g,w).replace(/{{h}}/g,h),hasS=/<script/i.test(html);
-const put=()=>{const ids=[...html.matchAll(/\sid\s*=\s*["']([^"']+)["']/g)].map(m=>m[1]),inV=!!el.closest('#dt');
-for(const id of ids){const o=document.getElementById(id),s=o&&o.closest('.ad');if(s&&s!==el&&s.querySelector('.ab.on')&&vis(s)&&!(inV&&!s.closest('#dt'))){delete el.dataset.m;el.dataset.wait=1;return false}}
-ids.forEach(id=>{const o=document.getElementById(id),s=o&&o.closest('.ad');if(s&&s!==el){const bb=s.querySelector('.ab');bb.innerHTML='<span class="adph"></span>';bb.classList.remove('on');bb.dataset.stolen=1;s.style.removeProperty('--w');s.style.removeProperty('--h')}});
-const t=document.createElement('template');t.innerHTML=html;t.content.querySelectorAll('script').forEach(o=>{const n=document.createElement('script');[...o.attributes].forEach(a=>n.setAttribute(a.name,a.value));n.text=o.textContent;o.replaceWith(n)});b.innerHTML='';b.append(t.content);b.classList.add('on');delete b.dataset.stolen;b.dataset.sig=sg;ADS.keep[el.dataset.k]=b;watch(el);return true};
-if(hasS)load().then(put);else if(pr){if(put())again()}else{put();load()}}
+const put=()=>{[...html.matchAll(/\sid\s*=\s*["']([^"']+)["']/g)].forEach(m=>{const o=document.getElementById(m[1]),s=o&&o.closest('.ad');if(s&&s!==el){const bb=s.querySelector('.ab');bb.innerHTML='<span class="adph"></span>';bb.classList.remove('on')}});
+const t=document.createElement('template');t.innerHTML=html;t.content.querySelectorAll('script').forEach(o=>{const n=document.createElement('script');[...o.attributes].forEach(a=>n.setAttribute(a.name,a.value));n.text=o.textContent;o.replaceWith(n)});b.innerHTML='';b.append(t.content);b.classList.add('on');b.dataset.sig=sg;ADS.keep[el.dataset.k]=b};
+if(hasS)load().then(put);else if(pr){put();again()}else{put();load()}}
 const seen=new WeakSet();
 /* v1.8.1: slots stay observed; one that was emptied (another slot took its fixed id) is filled again when it scrolls back into view */
 const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,b=el.querySelector('.ab');if(!el.dataset.m)mount(el);else if(b&&!b.classList.contains('on')&&((ADS.slots[el.dataset.k]||{}).html||'').trim()){delete el.dataset.m;mount(el)}}),{rootMargin:'300px'}):null;
 let tm;const scan=()=>document.querySelectorAll('.ad[data-k]').forEach(el=>{if(seen.has(el))return;seen.add(el);if(io)io.observe(el);else mount(el)});
 new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,60)}).observe(document.body,{childList:true,subtree:true});scan();
-/* v1.8.2: waiting / emptied slots are retried every 1.5 s while they are near the screen (the holder left, or the viewer closed) */
-setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.ad[data-k]').forEach(el=>{const b=el.querySelector('.ab');if(!b)return;const r=el.getBoundingClientRect();if(r.bottom<-300||r.top>innerHeight+300)return;if(el.dataset.wait){delete el.dataset.wait;delete el.dataset.m;mount(el)}else if(b.dataset.stolen&&!b.classList.contains('on')&&((ADS.slots[el.dataset.k]||{}).html||'').trim()){delete b.dataset.stolen;delete el.dataset.m;mount(el)}})},1500);
 /* v1.7.10: when the ad settings change (late load, refresh, new publish) slots that were already on screen are filled again */
-ADS.refresh=()=>{const sg=JSON.stringify([ADS.slots.b.html,ADS.slots.md.html,ADS.scripts]);if(sg===ADS.sig)return;ADS.sig=sg;pr=null;clearTimeout(rt);ADS.keep={};document.querySelectorAll('.ad[data-k][data-m],.ad[data-k][data-wait]').forEach(el=>{delete el.dataset.m;el.removeAttribute('data-wait');el.style.removeProperty('--w');el.style.removeProperty('--h');if(io)io.unobserve(el);seen.delete(el);const b=el.querySelector('.ab');if(b){b.classList.remove('on');b.innerHTML='<span class="adph"></span>'}});scan()}})();
+ADS.refresh=()=>{const sg=JSON.stringify([ADS.slots.b.html,ADS.slots.md.html,ADS.scripts]);if(sg===ADS.sig)return;ADS.sig=sg;pr=null;clearTimeout(rt);ADS.keep={};document.querySelectorAll('.ad[data-k][data-m]').forEach(el=>{delete el.dataset.m;if(io)io.unobserve(el);seen.delete(el);const b=el.querySelector('.ab');if(b){b.classList.remove('on');b.innerHTML='<span class="adph"></span>'}});scan()}})();
 /* ---- sharing: native sheet where it exists (Android, iOS, Windows, macOS), otherwise our own sheet ---- */
 let APP_URL=''; /* e.g. 'https://walls.example.com/' — empty = detect automatically */
 const PLAT=(()=>{const u=navigator.userAgent,ip=/iphone|ipad|ipod/i.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);return{ios:ip,android:/android/i.test(u),win:/windows/i.test(u),mac:!ip&&/macintosh|mac os x/i.test(u),ff:/firefox|fxios/i.test(u),sam:/samsungbrowser/i.test(u),edge:/edg(e|a|ios)?\//i.test(u),safari:/safari/i.test(u)&&!/chrome|crios|chromium|android|fxios|edg/i.test(u),chrome:/chrome|crios/i.test(u)&&!/edg|opr\/|samsungbrowser/i.test(u),ioschr:ip&&/crios|fxios|edgios/i.test(u),linux:/linux/i.test(u)&&!/android/i.test(u),cros:/cros/i.test(u)}})();
