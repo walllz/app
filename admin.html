@@ -42,6 +42,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1p
 @media(max-width:760px){.nv.lk{margin-top:0;white-space:nowrap}body{flex-direction:column}aside{width:auto;height:auto;position:static;flex-direction:row;overflow:auto}aside h1{display:none}.nv{white-space:nowrap}}
 </style></head><body>
 <aside id="nav"></aside><main id="main"></main><div id="toast"></div>
+<script src="cloud-config.js"></script><script src="supabase-lite.js"></script>
 <script>
 /* ---------- storage (IndexedDB): content JSON + image/video blobs, all local ---------- */
 const DB={db:null,open(){return new Promise((res,rej)=>{const r=indexedDB.open('walls-admin',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('blobs')};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
@@ -57,7 +58,8 @@ let C,V='overview',Q={q:'',cat:'',type:''},ED=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>DB.set('kv','content',C),uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
-async function url(key){if(URLS[key]!==undefined)return URLS[key];const b=await DB.get('blobs',key);return URLS[key]=b?URL.createObjectURL(b):null}
+async function url(key){if(URLS[key]!==undefined)return URLS[key];const b=await DB.get('blobs',key);if(b)return URLS[key]=URL.createObjectURL(b);const i=key.indexOf('/'),w=C.walls.find(x=>x.id===key.slice(0,i)),f=w&&(w.files||{})[key.slice(i+1)];return URLS[key]=(f&&f.url)||null}
+async function blobOf(w,k){const b=await DB.get('blobs',w.id+'/'+k);if(b)return b;const f=(w.files||{})[k];if(f&&f.url){try{const r=await fetch(f.url);if(r.ok)return await r.blob()}catch(e){}}return null}
 function drop(key){if(URLS[key])URL.revokeObjectURL(URLS[key]);delete URLS[key]}
 const missing=w=>ROLES[w.type].filter(r=>!(w.files||{})[r[0]]).map(r=>r[1]);
 async function fit(file){if(!file.type.startsWith('image/'))return file;const im=await createImageBitmap(file),k=Math.min(1,1080/im.width,1920/im.height);if(k===1&&file.size<600e3&&/jpeg|webp/.test(file.type))return file;
@@ -67,7 +69,7 @@ async function putFile(w,role,file){const b=await fit(file);const old=(w.files||
 async function delFile(w,role){await DB.del('blobs',w.id+'/'+role);drop(w.id+'/'+role);delete w.files[role]}
 
 /* ---------- navigation ---------- */
-const NAV=[['overview','Overview'],['walls','Wallpapers',()=>C.walls.length],['categories','Categories',()=>C.categories.length],['collections','Collections',()=>C.collections.length],['authors','Authors',()=>C.authors.length],['notifications','Notifications',()=>C.notifications.length],['plans','Walls+ plans'],['ads','Ads'],['publish','Publish & backup']];
+const NAV=[['overview','Overview'],['walls','Wallpapers',()=>C.walls.length],['categories','Categories',()=>C.categories.length],['collections','Collections',()=>C.collections.length],['authors','Authors',()=>C.authors.length],['notifications','Notifications',()=>C.notifications.length],['plans','Walls+ plans'],['ads','Ads'],['cloud','Cloud (Supabase)',()=>CL.on()&&CB?(nDiff(dif(SNAP(),CB))||''):''],['publish','Publish & backup']];
 function nav(){$('#nav').innerHTML='<h1>Walls <b>Admin</b></h1>'+NAV.map(([k,l,n])=>`<button class="nv ${V===k?'on':''}" data-v="${k}">${l}${n?`<small>${n()}</small>`:''}</button>`).join('')+'<a class="nv lk" href="index.html?preview=1" target="_blank" rel="noopener">Preview in app ↗</a>'}
 async function draw(){nav();const m=$('#main');m.innerHTML=await VIEW[V]();after[V]&&after[V]()}
 const catName=s=>(C.categories.find(c=>c.slug===s)||{}).name||s,authName=id=>(C.authors.find(a=>a.id===id)||{}).name||'—';
@@ -103,6 +105,20 @@ async notifications(){const now=Date.now(),st=n=>Date.parse(n.date)>now?['Schedu
 async ads(){return `<h2>Ads</h2><p class="sub">Paste the snippet from your ad network. Tokens: <code>{{id}}</code> <code>{{w}}</code> <code>{{h}}</code>. Leave empty to show a placeholder. Users with Walls+ never see ads.</p>
  <div class="card"><b>Banner slot</b><textarea data-ad="b" dir="ltr">${esc(C.ads.b)}</textarea></div><div class="card"><b>Medium rectangle (300×250)</b><textarea data-ad="md" dir="ltr">${esc(C.ads.md)}</textarea></div>
  <div class="card"><b>Extra script URLs</b> (one per line)<textarea data-ad="scripts" dir="ltr">${esc((C.ads.scripts||[]).join('\n'))}</textarea></div>`},
+async cloud(){
+ if(!CL.on())return `<h2>Cloud (Supabase)</h2><p class="sub">Not connected. Open <code>cloud-config.js</code> (next to this page), paste your <b>Project URL</b> and <b>anon key</b>, upload it and reload this page.</p>`;
+ const s=CL.session();
+ if(!s)return `<h2>Cloud (Supabase)</h2><p class="sub">Sign in with the admin account you created in Supabase (Authentication &gt; Users) and added to the <code>admins</code> table.</p>
+  <div class="card"><div class="row"><label>E-mail</label><input id="cl_e" type="email" dir="ltr" autocomplete="username"></div><div class="row"><label>Password</label><input id="cl_p" type="password" dir="ltr" autocomplete="current-password"></div><div class="bar"><button class="btn p" data-act="cl-login">Sign in</button></div></div>`;
+ let adm=null,em='';try{adm=await CL.rest.rpc('is_admin')}catch(e){}
+ try{em=(s.user&&s.user.email)||((await CL.user()).email)||''}catch(e){}
+ const d=CB?dif(SNAP(),CB):null,n=d?nDiff(d):0,dels=d?['cats','auth','cols','walls','notifs'].reduce((a,k)=>a+d[k].del.length,0):0,inc=C.walls.filter(w=>missing(w).length).length;
+ return `<h2>Cloud (Supabase)</h2><p class="sub">Signed in as <b>${esc(em)}</b>. ${adm===true?'<span class="ok">Admin access OK.</span>':'<span class="bad">This account is not in the <code>admins</code> table: publishing will be refused.</span>'}</p>
+  <div class="card"><b>${CB?(n?n+' change(s) not published yet':'Everything is published'):'This browser has never synced with the cloud'}</b>
+  <p class="sub" style="margin:6px 0 10px">${CB?'':'<b>Publish</b> uploads everything you have here (categories, authors, collections, wallpapers, notifications, plans, ads). <b>Pull</b> replaces what is here with what is online.'}${dels?` <span class="bad">${dels} item(s) will be deleted online.</span>`:''}${inc?` <span class="bad">${inc} wallpaper(s) are missing files and are skipped.</span>`:''}</p>
+  <div class="bar"><button class="btn p" data-act="cl-publish">Publish changes${n?' ('+n+')':''}</button><button class="btn" data-act="cl-pull">Pull from cloud</button><a class="btn" href="index.html?preview=1" target="_blank" rel="noopener" style="text-decoration:none">Preview in app ↗</a><button class="btn d" data-act="cl-logout">Sign out</button></div>
+  <p class="sub" id="cl_msg" style="margin:6px 0 0"></p></div>
+  <p class="sub">The app shows published content only. Edits made here stay in this browser until you press Publish; on another device press Pull first so you start from the latest online version.</p>`},
 async publish(){const n=C.walls.filter(w=>missing(w).length).length;return `<h2>Publish & backup</h2><p class="sub">Export, then unzip into your app’s folder (next to <code>index.html</code>), replacing <code>content.js</code> and <code>media/</code>.</p>
  <div class="card"><div class="row"><label>App URL</label><input dir="ltr" id="appurl" placeholder="https://walls.example.com/" value="${esc(C.appUrl)}"></div></div>
  <div class="card">${n?`<p class="bad">${n} wallpaper(s) are missing files and will be left out of the export.</p>`:''}<div class="bar"><a class="btn" href="index.html?preview=1" target="_blank" rel="noopener" style="text-decoration:none">Preview in app ↗</a><button class="btn p" data-act="export">Export for the app (.zip)</button><button class="btn" data-act="imp">Import a previous export…</button><input id="impf" type="file" accept=".zip" hidden></div>
@@ -163,8 +179,8 @@ function closeN(){const o=$('#nov');o&&o.remove();NE=null}
 /* first run: start from admin-backup.json if it sits next to this page, otherwise from the defaults */
 async function seed(){try{const r=await fetch('admin-backup.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.categories)&&Array.isArray(j.walls))return j}}catch(e){}return DEF()}
 /* a wallpaper only counts a file if its image is really stored here (a metadata-only backup has no images) */
-async function heal(){let n=0;for(const w of C.walls)for(const k of Object.keys(w.files||{}))if(!(await DB.get('blobs',w.id+'/'+k))){delete w.files[k];n++}if(n)await save();return n}
-function norm(){const D=DEF();for(const k of['categories','authors','collections','walls','plans','notifications'])if(!Array.isArray(C[k]))C[k]=D[k];C.ads=Object.assign({b:'',md:'',scripts:[]},C.ads);C.appUrl=C.appUrl||'';C.notifications.forEach(n=>{n.link=n.link||{k:'none',v:''};n.aud=n.aud||'all'})}
+async function heal(){let n=0;for(const w of C.walls)for(const k of Object.keys(w.files||{}))if(!(await DB.get('blobs',w.id+'/'+k))&&!w.files[k].url){delete w.files[k];n++}if(n)await save();return n}
+function norm(){const D=DEF();for(const k of['categories','authors','collections','walls','plans','notifications'])if(!Array.isArray(C[k]))C[k]=D[k];C.ads=Object.assign({b:'',md:'',scripts:[]},C.ads);C.appUrl=C.appUrl||'';C.notifications.forEach(n=>{n.link=n.link||{k:'none',v:''};n.aud=n.aud||'all'});C.collections.forEach(c=>{if(!c.id)c.id=uid('c')})}
 
 /* ---------- zip (stored) writer / reader ---------- */
 const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -178,14 +194,75 @@ const MIME={jpg:'image/jpeg',png:'image/png',webp:'image/webp',mp4:'video/mp4',w
 
 async function doExport(){await heal();C.appUrl=($('#appurl')||{}).value??C.appUrl;await save();const files=[],ok=C.walls.filter(w=>!missing(w).length),enc=new TextEncoder();
  const out={version:1,generated:new Date().toISOString(),appUrl:C.appUrl,categories:C.categories,authors:C.authors,collections:C.collections,plans:C.plans,ads:C.ads,notifications:C.notifications.filter(n=>n.title||n.body).map(n=>({id:n.id,title:n.title,body:n.body,type:n.type,link:n.link,aud:n.aud,date:n.date,exp:n.exp||'',sys:n.sys!==false})),walls:[],_admin:{all:C}};
- for(const w of ok){const f={};for(const[k,m]of Object.entries(w.files)){const p=`media/${w.id}/${k}.${m.ext}`,b=await DB.get('blobs',w.id+'/'+k);files.push([p,new Uint8Array(await b.arrayBuffer())]);f[k]=p}out.walls.push({id:w.id,type:w.type,cat:w.cat,author:w.author,title:w.title,pop:w.pop,files:f})}
+ for(const w of ok){const f={};for(const[k,m]of Object.entries(w.files)){const p=`media/${w.id}/${k}.${m.ext}`,b=await blobOf(w,k);if(!b)continue;files.push([p,new Uint8Array(await b.arrayBuffer())]);f[k]=p}out.walls.push({id:w.id,type:w.type,cat:w.cat,author:w.author,title:w.title,pop:w.pop,files:f})}
  /* incomplete wallpapers' files are kept in the backup but not in the app list */
- for(const w of C.walls.filter(w=>missing(w).length))for(const[k,m]of Object.entries(w.files||{})){const b=await DB.get('blobs',w.id+'/'+k);if(b)files.push([`media/${w.id}/${k}.${m.ext}`,new Uint8Array(await b.arrayBuffer())])}
+ for(const w of C.walls.filter(w=>missing(w).length))for(const[k,m]of Object.entries(w.files||{})){const b=await blobOf(w,k);if(b)files.push([`media/${w.id}/${k}.${m.ext}`,new Uint8Array(await b.arrayBuffer())])}
  const app={...out};app._admin=undefined;files.unshift(['content.js',enc.encode('/* generated by Walls Admin */\nwindow.WALLS_CONTENT='+JSON.stringify(app)+';\n')],['admin-backup.json',enc.encode(JSON.stringify(C))]);
  const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download='walls-content.zip';a.click();toast('Exported '+ok.length+' wallpapers and '+C.notifications.length+' notifications')}
 async function doImport(f){try{const z=unzip(await f.arrayBuffer());if(!z['admin-backup.json'])throw Error('Not a Walls Admin export');const N=JSON.parse(new TextDecoder().decode(z['admin-backup.json']));
  await DB.clear('blobs');Object.keys(URLS).forEach(drop);for(const w of N.walls)for(const[k,m]of Object.entries(w.files||{})){const d=z[`media/${w.id}/${k}.${m.ext}`];if(d)await DB.set('blobs',w.id+'/'+k,new Blob([d],{type:MIME[m.ext]||''}))}
  C=N;norm();await heal();await save();toast('Imported');draw()}catch(e){toast(e.message)}}
+
+
+/* ---------- cloud (Supabase): publish / pull ---------- */
+const CL=window.SB||{on:()=>false,signedIn:()=>false};let CB=null;
+const CPAL=['#e8893a','#4f7cff','#b44cff','#ff4c5c','#2ecc71','#8aa0b8','#ff6fa5','#f5b800'];
+const hue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h%360};
+const qin=a=>'in.('+a.map(x=>'"'+String(x).replace(/"/g,'')+'"').join(',')+')';
+const cRole=(t,k)=>k==='cover'?(t==='video'?'poster':'main'):k;
+const aRole=(t,r)=>r==='thumb'?null:(r==='main'||r==='poster')?'cover':r;
+const PRIM={img:'cover',battery:'cover',video:'cover','24h':'day',dual:'lock'};
+const EMPTYB={cats:{},auth:{},cols:{},walls:{},notifs:{},set:''};
+function SNAP(){C.collections.forEach(c=>{if(!c.id)c.id=uid('c')});const o={cats:{},auth:{},cols:{},walls:{},notifs:{},set:''};
+ C.categories.forEach((c,i)=>o.cats[c.slug]=JSON.stringify({name:c.name,sort:i}));
+ C.authors.forEach(a=>o.auth[a.id]=JSON.stringify({name:a.name,verified:!!a.verified}));
+ C.collections.forEach((c,i)=>o.cols[c.id]=JSON.stringify({name:c.name,emoji:c.emoji||'',author:c.author||'',walls:c.walls||[],sort:i}));
+ C.walls.forEach(w=>o.walls[w.id]=JSON.stringify({type:w.type,cat:w.cat,author:w.author,title:w.title||'',pop:+w.pop||0,st:w.st||'published',files:Object.fromEntries(Object.entries(w.files||{}).map(([k,m])=>[k,m.url||'LOCAL:'+m.ext]))}));
+ C.notifications.filter(n=>n.title||n.body).forEach(n=>o.notifs[n.id]=JSON.stringify({title:n.title,body:n.body,type:n.type,link:n.link,aud:n.aud,date:n.date,exp:n.exp||'',sys:n.sys!==false}));
+ o.set=JSON.stringify({plans:C.plans,ads:C.ads,appUrl:C.appUrl||''});return o}
+function dif(a,b){const r={};for(const k of['cats','auth','cols','walls','notifs']){const A=a[k],B=(b&&b[k])||{};r[k]={up:Object.keys(A).filter(x=>A[x]!==B[x]),del:Object.keys(B).filter(x=>!(x in A))}}r.set=a.set!==((b&&b.set)||'');return r}
+const nDiff=d=>['cats','auth','cols','walls','notifs'].reduce((n,k)=>n+d[k].up.length+d[k].del.length,0)+(d.set?1:0);
+async function mkThumb(blob){const im=await createImageBitmap(blob),k=Math.min(1,360/im.width),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
+async function cloudPull(){const R=CL.rest,g=(t,q)=>R.get(t,q);
+ const[cat,au,co,cw,wl,md,nt,st]=await Promise.all([g('categories','select=id,slug,name,sort&order=sort.asc,name.asc'),g('authors','select=id,slug,name,verified&order=name.asc'),g('collections','select=id,slug,title,emoji,author_id&order=sort.asc,created_at.asc'),g('collection_wallpapers','select=collection_id,wallpaper_id,position&order=position.asc'),g('wallpapers','select=id,slug,title,type,category_id,author_id,likes_all,status&order=created_at.desc&limit=5000'),g('wallpaper_media','select=wallpaper_id,role,url&limit=20000'),g('notifications','select=*&order=show_from.desc'),g('app_settings','select=key,value')]);
+ const cs={},as={},ws={},mb={},set={};cat.forEach(c=>cs[c.id]=c.slug);au.forEach(a=>as[a.id]=a.slug);wl.forEach(w=>ws[w.id]=w.slug);md.forEach(m=>(mb[m.wallpaper_id]=mb[m.wallpaper_id]||[]).push(m));st.forEach(x=>set[x.key]=x.value);
+ const D=DEF();
+ const N={categories:cat.map(c=>({slug:c.slug,name:c.name})),authors:au.map(a=>({id:a.slug,name:a.name,verified:!!a.verified})),
+  collections:co.map(c=>({id:c.slug,name:c.title,emoji:c.emoji,author:as[c.author_id]||'',walls:cw.filter(x=>x.collection_id===c.id).map(x=>ws[x.wallpaper_id]).filter(Boolean)})),
+  walls:wl.map(w=>{const f={};let thumb='';(mb[w.id]||[]).forEach(m=>{if(m.role==='thumb'){thumb=m.url;return}const k=aRole(w.type,m.role);if(k)f[k]={ext:(m.url.split('?')[0].split('.').pop()||'jpg').toLowerCase(),url:m.url}});return {id:w.slug,type:w.type,cat:cs[w.category_id]||'',author:as[w.author_id]||'',title:w.title,pop:w.likes_all,st:w.status,files:f,thumb}}),
+  notifications:nt.map(n=>({id:n.id,title:n.title,body:n.body,type:n.type,link:{k:n.link_kind,v:n.link_value},aud:n.audience,date:n.show_from,exp:n.hide_after||'',sys:n.system})),
+  plans:Array.isArray(set.plans)&&set.plans.length?set.plans:D.plans,ads:Object.assign({b:'',md:'',scripts:[]},set.ads),appUrl:typeof set.app_url==='string'?set.app_url:''};
+ await DB.clear('blobs');Object.keys(URLS).forEach(drop);C=N;norm();await save();CB=SNAP();await DB.set('kv','cloudBase',CB)}
+async function cloudPublish(P){const R=CL.rest,old=CB||EMPTYB,cur=SNAP(),D=dif(cur,old),skipped=[],gone=[],stamp=Date.now().toString(36);
+ try{
+ if(D.cats.up.length){P('Categories…');await R.upsert('categories',D.cats.up.map(sl=>{const i=C.categories.findIndex(x=>x.slug===sl);return{slug:sl,name:C.categories[i].name,sort:i,h1:hue(sl),h2:(hue(sl)+45)%360}}),'slug')}
+ if(D.auth.up.length){P('Authors…');await R.upsert('authors',D.auth.up.map(id=>{const a=C.authors.find(x=>x.id===id);return{slug:id,name:a.name,verified:!!a.verified}}),'slug')}
+ const cid={},aid={};(await R.get('categories','select=id,slug')).forEach(x=>cid[x.slug]=x.id);(await R.get('authors','select=id,slug')).forEach(x=>aid[x.slug]=x.id);
+ let n=0;
+ for(const id of D.walls.up){const w=C.walls.find(x=>x.id===id);if(!w)continue;if(missing(w).length){skipped.push(id);continue}
+  if(!cid[w.cat])throw new Error('Category “'+w.cat+'” does not exist online');P('Wallpaper '+(++n)+' of '+D.walls.up.length+'…');
+  const of=old.walls[id]?JSON.parse(old.walls[id]).files:{};let prim=false;
+  for(const[k,m]of Object.entries(w.files)){if(m.url)continue;const b=await blobOf(w,k);if(!b)throw new Error('File “'+k+'” of '+id+' is missing');
+   m.url=await CL.upload('wallpapers',`${w.id}/${cRole(w.type,k)}-${stamp}.${m.ext}`,b);m.mime=b.type;const o=CL.pathOf('wallpapers',of[k]);if(o)gone.push(o);if(k===PRIM[w.type])prim=true}
+  if(prim||!w.thumb){const b=await blobOf(w,PRIM[w.type]);if(b&&/^image\//.test(b.type)){const ot=CL.pathOf('wallpapers',w.thumb);w.thumb=await CL.upload('wallpapers',`${w.id}/thumb-${stamp}.jpg`,await mkThumb(b));if(ot)gone.push(ot)}}
+  const row=(await R.upsert('wallpapers',[{slug:w.id,title:w.title||'',type:w.type,category_id:cid[w.cat],author_id:aid[w.author]||null,likes_all:+w.pop||0,status:w.st||'published'}],'slug',true))[0];
+  const media=Object.entries(w.files).map(([k,m])=>({wallpaper_id:row.id,role:cRole(w.type,k),url:m.url,mime:m.mime||null}));if(w.thumb)media.push({wallpaper_id:row.id,role:'thumb',url:w.thumb,mime:'image/jpeg'});
+  await R.upsert('wallpaper_media',media,'wallpaper_id,role');await R.del('wallpaper_media','wallpaper_id=eq.'+row.id+'&role=not.in.('+media.map(m=>m.role).join(',')+')');await save()}
+ if(D.walls.del.length){P('Removing deleted wallpapers…');for(const sl of D.walls.del){try{const l=await CL.list('wallpapers',sl+'/');(l||[]).forEach(o=>gone.push(sl+'/'+o.name))}catch(e){}}await R.del('wallpapers','slug='+qin(D.walls.del))}
+ const wid={};(await R.get('wallpapers','select=id,slug&limit=5000')).forEach(x=>wid[x.slug]=x.id);
+ for(const id of D.cols.up){P('Collections…');const c=C.collections.find(x=>x.id===id),i=C.collections.indexOf(c);
+  const row=(await R.upsert('collections',[{slug:id,title:c.name,emoji:c.emoji||'',color:CPAL[i%CPAL.length],author_id:aid[c.author]||null,sort:i}],'slug',true))[0];
+  await R.del('collection_wallpapers','collection_id=eq.'+row.id);const it=(c.walls||[]).map((sl,j)=>wid[sl]&&{collection_id:row.id,wallpaper_id:wid[sl],position:j}).filter(Boolean);if(it.length)await R.post('collection_wallpapers',it)}
+ if(D.cols.del.length)await R.del('collections','slug='+qin(D.cols.del));
+ if(D.cats.del.length)await R.del('categories','slug='+qin(D.cats.del));
+ if(D.auth.del.length)await R.del('authors','slug='+qin(D.auth.del));
+ if(D.notifs.up.length){P('Notifications…');await R.upsert('notifications',D.notifs.up.map(id=>{const x=C.notifications.find(y=>y.id===id);return{id,title:x.title||'',body:x.body||'',type:x.type||'info',link_kind:x.link.k||'none',link_value:x.link.v||'',audience:x.aud||'all',show_from:x.date||new Date().toISOString(),hide_after:x.exp||null,system:x.sys!==false}}),'id')}
+ if(D.notifs.del.length)await R.del('notifications','id='+qin(D.notifs.del));
+ if(D.set){P('Settings…');await R.upsert('app_settings',[{key:'plans',value:C.plans},{key:'ads',value:C.ads},{key:'app_url',value:C.appUrl||''}],'key')}
+ try{await CL.remove('wallpapers',[...new Set(gone)])}catch(e){}
+ const nb=SNAP();skipped.forEach(id=>{if(old.walls[id])nb.walls[id]=old.walls[id];else delete nb.walls[id]});CB=nb;await DB.set('kv','cloudBase',nb);
+ }finally{await save()}
+ return {skipped:skipped.length,changes:nDiff(D)-skipped.length}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const t=e.target,g=s=>t.closest(s);let x;
@@ -206,7 +283,14 @@ document.addEventListener('click',async e=>{const t=e.target,g=s=>t.closest(s);l
  else if(a==='addcat'){const s=$('#ncs').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,''),n=$('#ncn').value.trim();if(!s||!n)return toast('Slug (a–z, 0–9) and name are required');if(C.categories.some(c=>c.slug===s))return toast('Slug already exists');C.categories.push({slug:s,name:n});await save();draw()}
  else if(a==='addauth'){C.authors.push({id:uid('a'),name:'New author',verified:false});await save();draw()}
  else if(a==='addcol'){C.collections.push({name:'New collection',emoji:'✨',author:(C.authors[0]||{}).id,walls:[]});await save();draw()}
- else if(a==='export')doExport();else if(a==='imp')$('#impf').click();
+ else if(a==='cl-login'){try{await CL.passwordLogin($('#cl_e').value.trim(),$('#cl_p').value);try{if(CB===null&&!C.walls.length)await cloudPull()}catch(e){}toast('Signed in');draw()}catch(er){toast('Sign-in failed: '+er.message)}}
+  else if(a==='cl-logout'){await CL.signOut();draw()}
+  else if(a==='cl-pull'){const d=CB?dif(SNAP(),CB):null;if(!CB||nDiff(d)){if(!confirm('Replace everything in this browser with what is online?'+(CB?' Your '+nDiff(d)+' unpublished change(s) will be lost.':' Content that only exists here will be lost.')))return}
+   const m=$('#cl_msg');try{m&&(m.textContent='Pulling…');await cloudPull();toast('Pulled from the cloud');draw()}catch(er){m&&(m.textContent='');toast('Pull failed: '+er.message)}}
+  else if(a==='cl-publish'){const d=dif(SNAP(),CB||EMPTYB),dels=['cats','auth','cols','walls','notifs'].reduce((x,k)=>x+d[k].del.length,0);if(!nDiff(d))return toast('Nothing to publish');
+   if(dels&&!confirm('Publishing will DELETE '+dels+' item(s) from the cloud (wallpapers, categories, authors, collections or notifications that you removed here). Continue?'))return;
+   const m=$('#cl_msg'),b=t.closest('button');b&&(b.disabled=true);try{const r=await cloudPublish(x=>{m&&(m.textContent=x)});toast('Published'+(r.skipped?' ('+r.skipped+' incomplete wallpaper(s) skipped)':''))}catch(er){toast('Publish failed: '+er.message)}draw()}
+  else if(a==='export')doExport();else if(a==='imp')$('#impf').click();
  else if(a==='reset'){if(!confirm('Erase all wallpapers, images and settings in this dashboard?'))return;await DB.clear('blobs');await DB.clear('kv');Object.keys(URLS).forEach(drop);C=DEF();await save();draw()}});
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='n_lk'){readN();NE.link.v='';paintN();return}
@@ -219,5 +303,6 @@ document.addEventListener('input',async e=>{const t=e.target,d=t.dataset;let ch=
 const input={};
 /* drag & drop onto zones */
 ['dragover','dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('[data-dz]');if(!z)return;e.preventDefault();z.classList.toggle('hov',ev==='dragover');if(ev==='drop')setFile(z.dataset.dz,e.dataTransfer.files[0])}));
-(async()=>{await DB.open();C=await DB.get('kv','content');if(!C){C=await seed();await save()}norm();await heal();draw()})();
+(async()=>{await DB.open();C=await DB.get('kv','content');if(!C){C=await seed();await save()}norm();await heal();CB=await DB.get('kv','cloudBase')||null;
+try{if(CL.on()&&CL.signedIn()&&CB&&!nDiff(dif(SNAP(),CB)))await cloudPull()}catch(e){}draw()})();
 </script></body></html>

@@ -1,11 +1,12 @@
-const VER='1.6.10',V='walls-'+VER,SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg'];
+try{importScripts('cloud-config.js')}catch(e){}
+const VER='1.7.0',V='walls-'+VER,SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg','cloud-config.js','supabase-lite.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='walls-known').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||r.headers.has('range'))return;const u=new URL(r.url);
 /* the admin panel is its own page: never cache it and never let it replace the app shell */
 if(u.origin===location.origin&&/\/admin\.html$/.test(u.pathname))return;
 /* content written by the admin (content.js) and the data folder: network first, cached copy when offline */
-if(u.origin===location.origin&&/\/(data\/[^/]+\.json|content\.js)$/.test(u.pathname)){e.respondWith(fetch(r).then(x=>{if(x&&x.ok){const c=x.clone();caches.open(V).then(k=>k.put(r,c))}return x}).catch(()=>caches.match(r)));return}
+if(u.origin===location.origin&&/\/(data\/[^/]+\.json|content\.js|cloud-config\.js)$/.test(u.pathname)){e.respondWith(fetch(r).then(x=>{if(x&&x.ok){const c=x.clone();caches.open(V).then(k=>k.put(r,c))}return x}).catch(()=>caches.match(r)));return}
 if(r.mode==='navigate'){e.respondWith(fetch(r).then(x=>{const c=x.clone();caches.open(V).then(h=>h.put('index.html',c));return x}).catch(()=>caches.match('index.html')));return}
 if(u.origin===location.origin||/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(caches.match(r).then(h=>{const n=fetch(r).then(x=>{if(x&&(x.ok||x.type==='opaque')){const c=x.clone();caches.open(V).then(k=>k.put(r,c))}return x}).catch(()=>h);return h||n}))}});
 
@@ -26,7 +27,9 @@ async function checkAuto(){const a=await getAuto();if(!a||!a.on||a.sys===false||
   a.due=Date.now()+(a.every||864e5);await setAuto(a);
   await self.registration.showNotification(a.title||'والپیپر جدید آماده است',{body:a.body||'برای دیدن و تنظیم والپیپر بعدی لمس کنید',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-auto',data:{go:'next'}})}
 async function checkNew(){
-  let c;try{const r=await fetch('content.js',{cache:'no-cache'});if(!r.ok)return;const w={};new Function('window',await r.text())(w);c=w.WALLS_CONTENT}catch(e){return}
+  let c;const cl=self.WALLS_CLOUD;
+  if(cl&&cl.url&&cl.anonKey){try{const r=await fetch(cl.url.replace(/\/$/,'')+'/rest/v1/rpc/notifications_json',{method:'POST',headers:{apikey:cl.anonKey,Authorization:'Bearer '+cl.anonKey,'Content-Type':'application/json'},body:'{}'});if(!r.ok)return;c={notifications:await r.json()}}catch(e){return}}
+  else{try{const r=await fetch('content.js',{cache:'no-cache'});if(!r.ok)return;const w={};new Function('window',await r.text())(w);c=w.WALLS_CONTENT}catch(e){return}}
   if(!c||!Array.isArray(c.notifications)||Notification.permission!=='granted')return;
   const known=await getKnown(),now=Date.now(),fresh=c.notifications.filter(n=>n&&n.id&&!known.includes(String(n.id))&&n.sys!==false&&(!n.aud||n.aud==='all')&&(!n.date||Date.parse(n.date)<=now)&&(!n.exp||Date.parse(n.exp)>now));
   for(const n of fresh.slice(0,3))await self.registration.showNotification(n.title||'والز',{body:n.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-'+n.id,data:{id:String(n.id)}});

@@ -99,3 +99,5 @@ Version numbering was reset from 1.5.13 to 1.6.4 (APP_VER in index.html and VER 
 
 43) v1.6.10: Popular page - the sub-title ("Most popular in the last 7 days...") now sits right under the heading, above the week/month/all-time switch.
     Home - compact header: when the real header (search bar + type tabs) scrolls out of view, a slim bar (#mh) slides in at the top and stays there with the same icons: search, the five type tabs (icons only, selected one in colour with a green underline), notification bell and Walls+. It overlays the page, so nothing jumps while scrolling. Logic: miniHdr()/miniPos() in index.html.
+
+44) v1.7.0: Supabase backend. See supabase/README.md. New files: cloud-config.js, supabase-lite.js, supabase/schema.sql (replaces data/schema.sql). admin.html has a "Cloud (Supabase)" page (sign in, Publish, Pull). index.html reads the catalog from Supabase when cloud-config.js is filled, with Google sign-in and synced favorites/collections/downloads.

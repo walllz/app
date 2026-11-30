@@ -690,12 +690,13 @@ nav button.on,:root:not([data-theme="light"]) nav button.on,:root[data-theme="da
 body.dtopen #mh{display:none}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.6.10";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.7.0";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
 <div id="sh" hidden></div>
 <div id="toast"></div><div id="off" role="alert"></div><div id="ib"></div><div id="tour" hidden></div>
+<script src="cloud-config.js"></script><script src="supabase-lite.js"></script>
 <script>
 /*I18N-START*/
 (function(){
@@ -849,11 +850,13 @@ const PREVIEW=/[?&]preview=1(&|$)/.test(location.search);
 let S={favs:[],cols:[],dl:[],recent:[],prefs:[],user:null,premium:false,theme:'system',seen:{},dlz:{},live:true};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('walls:v1')||'{}'))}catch(e){}
 S.nr=Object.assign({init:false,known:[],read:[],del:[],sys:true},S.nr);S.adm=!!S.adm;S.auto=Object.assign({on:false,every:'day',src:'favs',col:'',wifi:false,lock:false},S.auto);if(!S.auto.wv){S.auto.wifi=false;S.auto.wv=1}S.seen=S.seen||{};S.dlz=S.dlz||{};S.cfav=S.cfav||[];S.inst=Object.assign({n:0,snooze:0,never:false},S.inst);S.visits=(S.visits||0)+1;
-const save=()=>{if(PREVIEW)return;try{localStorage.setItem('walls:v1',JSON.stringify(S))}catch(e){}};
+const save=()=>{if(PREVIEW)return;try{localStorage.setItem('walls:v1',JSON.stringify(S))}catch(e){}window.__sync&&window.__sync()};
+/* v1.7.0: back from Google sign-in -> Supabase puts the tokens in the URL hash; take them out before the router runs */
+let AUTHR=null;try{AUTHR=window.SB&&SB.on()&&!PREVIEW?SB.consume():null}catch(e){}
 function applyTheme(){const r=document.documentElement;if(S.theme==='dark'||S.theme==='light')r.dataset.theme=S.theme;else r.removeAttribute('data-theme')}applyTheme();
 const ui={cs:{},sh:null,fcol:null,tab:'home',sub:null,hist:[],htab:'all',cat:null,q:'',range:'week',pcat:null,d:null,pv:'',plan:2};
 let cur=[];
-const isFav=w=>S.favs.includes(w.id),likes=(w,r)=>w.likes[r]+(isFav(w)?1:0);
+const isFav=w=>S.favs.includes(w.id),likes=(w,r)=>w.likes[r]+(isFav(w)?1:0)-(w.own||0);
 const dls=w=>Math.round(w.likes.all*1.7+w.seed%50)+(S.dl.includes(w.id)?1:0);
 const wdate=w=>Date.now()-(w.seed%120+1)*864e5;
 const wuid=w=>{const r=rng(w.seed*7+3),h=n=>Math.floor(r()*16**n).toString(16).padStart(n,'0');return h(8)+'-'+h(4)+'-'+h(4)+'-'+h(4)};
@@ -904,7 +907,7 @@ canSys(){return 'Notification'in window&&'serviceWorker'in navigator},
 sysRow(){if(!this.canSys())return'';const on=Notification.permission==='granted'&&S.nr.sys!==false;return `<button class="li lm" data-act="nsys">${ic('bell')}<b>اعلان‌های سیستم</b><span class="sw ${on?'on':''}" style="margin-inline-start:auto"><i></i></span></button>`},
 async toggleSys(){if(!this.canSys())return;const on=Notification.permission==='granted'&&S.nr.sys!==false;if(on){S.nr.sys=false;save();toast('اعلان‌های سیستم خاموش شد');render();return}let p=Notification.permission;if(p==='default'){try{p=await Notification.requestPermission()}catch(e){}}if(p==='granted'){S.nr.sys=true;save();this.periodic();toast('اعلان‌های سیستم روشن شد')}else toast('مرورگر اعلان‌ها را مسدود کرده؛ در تنظیمات سایت اجازه بدهید.',null,null,true);render()},
 page(){const L=this.vis(),un=L.some(n=>!S.nr.read.includes(n.id));return hdr('اعلان‌ها',un?`<button class="btn o sm" data-act="nreadall">همه خوانده شد</button>`:'')+(L.length?`<div class="nl">${L.map(n=>this.card(n)).join('')}</div>`:emp('bell','اعلانی ندارید','وقتی خبر یا پیام تازه‌ای باشد اینجا نمایش داده می‌شود.'))},
-async poll(){if(PREVIEW)return;try{const c=await DB.fromContent();if(this.set(c.notifications)&&ui.d==null&&(ui.sub==='notifs'||(!ui.sub&&ui.tab==='home')))render()}catch(e){}}};
+async poll(){if(PREVIEW)return;try{const c=await DB.notifSrc();if(this.set(c.notifications)&&ui.d==null&&(ui.sub==='notifs'||(!ui.sub&&ui.tab==='home')))render()}catch(e){}}};
 const left=u=>Math.max(0,Math.ceil((u.end-Date.now())/DAY));
 const active=()=>prem()&&!(S.sub&&S.sub.end&&left(S.sub)<=7);
 const dstr=t=>new Date(t).toLocaleDateString(LANG==='en'?'en-US':'fa-IR',{year:'numeric',month:'long',day:'numeric'});
@@ -1229,7 +1232,7 @@ else if(a==='cmenu'){ui.sh={type:'cmenu',c:+D.c};sheet()}
 else if(a==='cshare'){const c=ui.sh&&ui.sh.c;ui.sh=null;sheet();if(c==null||!COL[c]){shareAny({title:tl('مجموعه')+' · '+tl('والز'),url:baseUrl()});return}const nm=COL[c][0]+(COLX[c]&&COLX[c][0]?' '+COLX[c][0]:'');shareAny({title:nm+' · '+tl('والز'),text:tl('مجموعه‌ی')+' '+nm+' '+tl('در والز:'),url:baseUrl()+'#col-'+c+'-'+encodeURIComponent(COL[c][0])})}
 else if(a==='report'){const c=ui.sh&&ui.sh.type==='cmenu';ui.sh={type:'report',what:c?'col':'wall',ref:c?ui.sh.c:(w?w.id:null),sel:[]};sheet()}
 else if(a==='rptsel'){const k=+D.k;ui.sh.sel=(ui.sh.sel||[]).includes(k)?[]:[k];sheet()}
-else if(a==='rptok'){const r=ui.sh||{};S.reports=S.reports||[];S.reports.push({kind:r.what,ref:r.ref,reasons:(r.sel||[]).map(i=>RPT[r.what==='col'?'col':'wall'][i]),at:Date.now()});save();/* TODO(backend): POST /api/reports {kind, ref} */ui.sh=null;sheet();toast('گزارش برای بررسی ارسال شد؛ سپاس از کمکتان')}
+else if(a==='rptok'){const r=ui.sh||{};S.reports=S.reports||[];S.reports.push({kind:r.what,ref:r.ref,reasons:(r.sel||[]).map(i=>RPT[r.what==='col'?'col':'wall'][i]),at:Date.now()});save();try{if(DB.cloudOn()&&navigator.onLine){const c=r.what==='col';SB.rest.post('reports',[{user_id:(S.user&&S.user.sbid)||null,kind:c?'collection':'wallpaper',ref:String(c?(COLX[r.ref]&&COLX[r.ref][2])||r.ref:r.ref),reason:(r.sel||[]).map(i=>RPT[c?'col':'wall'][i]).join(', ')||null}]).catch(()=>{})}}catch(e){}/* TODO(backend): POST /api/reports {kind, ref} */ui.sh=null;sheet();toast('گزارش برای بررسی ارسال شد؛ سپاس از کمکتان')}
 else if(a==='adx')toast('برای حذف تبلیغ‌ها والز+ را فعال کنید','ارتقا','goprem')
 else if(a==='addcol'){if(w){$('#toast').classList.remove('on');ui.sh={type:'pick',wid:w.id};sheet()}}
 else if(a==='newcol'){ui.sh={type:'new',wid:ui.sh?ui.sh.wid:null};sheet()}
@@ -1244,9 +1247,9 @@ else if(a==='delcol'){ui.sh={type:'delc'};sheet()}
 else if(a==='delcolok'){ui.sh=null;sheet();S.cols=S.cols.filter(c=>c.id!==ui.fcol);ui.fcol=null;save();render();toast('مجموعه حذف شد؛ والپیپرها در «همه» می‌مانند')}
 else if(a==='restore'){ui.sh={type:'restore'};sheet()}
 else if(a==='restok'){/* TODO(backend): POST /api/purchases/restore */ui.sh=null;sheet();toast('درخواست بازیابی ثبت شد و در حال بررسی است')}
-else if(a==='login'){const f=()=>toast('ورود انجام نشد؛ اینترنت را چک کنید','تلاش دوباره','retrylog',1);if(!navigator.onLine){f();return}t.classList.add('ld');document.querySelectorAll('.lb').forEach(x=>x.disabled=true);setTimeout(()=>{if(!navigator.onLine){f();render();return}if(!S.user){const m=t.dataset.m||'email';S.user=m==='phone'?{name:tl('کاربر والز'),phone:'09123456789',method:'phone',news:false}:{name:tl('کاربر والز'),email:m==='google'?'you@example.com':'',method:m,news:true};if(m==='google')newsSync(S.user.email,true)}save();ui.sub=null;ui.hist=[];ui.tab='me';render(1);scrollTo(0,0);toast('وارد شدید (نسخه‌ی نمایشی)')},600)}
+else if(a==='login'){if(DB.cloudOn()){if(!navigator.onLine){toast('ورود انجام نشد؛ اینترنت را چک کنید','تلاش دوباره','retrylog',1);return}t.classList.add('ld');document.querySelectorAll('.lb').forEach(x=>x.disabled=true);SB.googleLogin(baseUrl().split('?')[0]);return}const f=()=>toast('ورود انجام نشد؛ اینترنت را چک کنید','تلاش دوباره','retrylog',1);if(!navigator.onLine){f();return}t.classList.add('ld');document.querySelectorAll('.lb').forEach(x=>x.disabled=true);setTimeout(()=>{if(!navigator.onLine){f();render();return}if(!S.user){const m=t.dataset.m||'email';S.user=m==='phone'?{name:tl('کاربر والز'),phone:'09123456789',method:'phone',news:false}:{name:tl('کاربر والز'),email:m==='google'?'you@example.com':'',method:m,news:true};if(m==='google')newsSync(S.user.email,true)}save();ui.sub=null;ui.hist=[];ui.tab='me';render(1);scrollTo(0,0);toast('وارد شدید (نسخه‌ی نمایشی)')},600)}
 else if(a==='chkupd'){if(ui.upd!=='checking')chkUpd()}else if(a==='reload'){location.reload()}else if(a==='logout'){ui.sh={type:'logout'};sheet()}
-else if(a==='logoutok'){S.user=null;save();ui.sh=null;sheet();render();toast('از حساب خارج شدید')}
+else if(a==='logoutok'){if(S.user&&S.user.sbid)SYNC.logout();S.user=null;save();ui.sh=null;sheet();render();toast('از حساب خارج شدید')}
 else if(a==='retry'){if(!navigator.onLine)toast('هنوز به اینترنت وصل نیستید',null,null,1);else{ui.sk=1;render()}}
 else if(a==='opensearch'){push();ui.sv='';ui.sub='search';render(1);scrollTo(0,0);setTimeout(()=>{const i=$('#sq');i&&i.focus()},60);return}
 else if(a==='sback'){ui.sub=ui.hist.pop()||null;render(1);scrollTo(0,0);return}
@@ -1615,10 +1618,15 @@ const e2=$('#idg');if(e2)e2.innerHTML=h}
    { categories:[{slug,name,h1,h2}], authors:[{slug,name,verified}], collections:[{title,emoji,color,author,categories[]}],
      wallpapers:[{id,title,type,category,author,added,likes:{week,month,all},media:{main,thumb,video,poster,day,night,lock,home}}] }
    Step 2 (online): set DB.provider='supabase' and fill DB.cloud; data/schema.sql has the tables and the catalog_json() function. */
-const DB={provider:'static',cloud:{url:'',anonKey:''},
+const DB={provider:'static',cloud:window.WALLS_CLOUD||{url:'',anonKey:''},cloudOn(){return !!(window.SB&&SB.on())},
 async load(){return this.provider==='supabase'&&this.cloud.url?this.fromSupabase():this.fromStatic()},
 async fromStatic(){const r=await fetch('data/catalog.json',{cache:'no-cache'});if(!r.ok)throw new Error('catalog '+r.status);return r.json()},
-async fromSupabase(){const c=this.cloud,r=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/rpc/catalog_json',{method:'POST',headers:{apikey:c.anonKey,Authorization:'Bearer '+c.anonKey,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw new Error('cloud '+r.status);return r.json()},
+async rpc(fn){const c=this.cloud,r=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:c.anonKey,Authorization:'Bearer '+c.anonKey,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw new Error('cloud '+r.status);return r.json()},
+async fromSupabase(){const j=await this.rpc('catalog_json');j._cloud=1;return j},
+/* last good cloud catalog, used when the network is down */
+cache(c){try{localStorage.setItem('walls:cat',JSON.stringify(c))}catch(e){}},
+cached(){try{const c=JSON.parse(localStorage.getItem('walls:cat')||'null');if(c)c._cloud=1;return c}catch(e){return null}},
+async notifSrc(){return this.cloudOn()?{notifications:await this.rpc('notifications_json')}:this.fromContent()},
 /* Walls Admin export: content.js (window.WALLS_CONTENT = {...}) + media/ folder next to index.html */
 async fromContent(){const r=await fetch('content.js',{cache:'no-cache'});if(!r.ok)throw new Error('content '+r.status);const w={};new Function('window',await r.text())(w);if(!w.WALLS_CONTENT)throw new Error('content empty');return w.WALLS_CONTENT},
 /* Preview: when index.html?preview=1 is opened on the same site as admin.html, read the admin's local data directly (nothing is saved or published) */
@@ -1649,29 +1657,98 @@ Object.keys(MEDIA).forEach(k=>delete MEDIA[k]);Object.keys(cache).forEach(k=>del
 const W=[];c.wallpapers.forEach((x,i)=>{const ct=cm[x.category];if(!ct)return;const m=x.media||{},a=aN[x.author]||au[0],id=String(x.id||x.slug||'w'+(i+1)),ty=TYPES.includes(x.type)?x.type:'img',L=x.likes||{};
 MEDIA[id]={video:m.video||undefined,day:m.day||m.main,night:m.night||undefined,lock:m.lock||m.main,home:m.home||undefined};
 const t={id,cat:x.category,type:ty,author:a.name,ver:!!a.verified,title:x.title||ct.name+' '+fa(i+1),tags:[ct.name],seed:i+1,h:[ct.h1==null?200:ct.h1,ct.h2==null?260:ct.h2],likes:{week:+L.week||0,month:+L.month||0,all:+L.all||0}};
-const s=m.thumb||m.main||m.day||m.lock||m.poster||'',f=m.main||m.day||m.lock||m.thumb||'';if(s)t.src=s;if(f)t.full=f;if(x.added)t.date=x.added;if(x.uid)t.uid=x.uid;W.push(t)});
+const s=m.thumb||m.main||m.day||m.lock||m.poster||'',f=m.main||m.day||m.lock||m.thumb||'';if(s)t.src=s;if(f)t.full=f;if(x.added)t.date=x.added;if(x.uid)t.uid=x.uid;if(c._cloud&&window.__own&&window.__own(id))t.own=1;W.push(t)});
 if(!W.length)return false;
 walls.splice(0,walls.length,...W);
 const used=new Set(W.map(w=>w.cat));
 CATS.splice(0,CATS.length,...c.categories.filter(x=>used.has(x.slug)).map(x=>[x.slug,x.name,x.h1==null?200:x.h1,x.h2==null?260:x.h2]));
 const auUsed=au.filter(a=>W.some(w=>w.author===a.name));
 AU.splice(0,AU.length,...auUsed.map(a=>a.name));AUV.length=0;auUsed.forEach((a,i)=>AUV[i]=!!a.verified);
-const cols=(c.collections||[]).map(x=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.includes(w.cat));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm]}}).filter(Boolean);
+const cols=(c.collections||[]).map(x=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.includes(w.cat));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'']}}).filter(Boolean);
 COL.splice(0,COL.length,...cols.map(o=>o.c));COLX.splice(0,COLX.length,...cols.map(o=>o.x));
 const ok=id=>W.some(w=>w.id===id);
 S.favs=S.favs.filter(ok);S.cols.forEach(x=>x.ids=x.ids.filter(ok));S.dl=S.dl.filter(ok);S.recent=S.recent.filter(ok);S.cfav=S.cfav.filter(i=>COL[i]);S.prefs=S.prefs.filter(s=>used.has(s));if(S.auto.last&&!ok(S.auto.last))S.auto.last='';
 save();return true}
-BOOT.np=(async()=>{let ad=null;try{ad=PREVIEW?await DB.fromAdmin():await DB.fromContent()}catch(e){}
-if(ad)applySettings(ad);let c=null;
+async function loadAll(){let ad=null,c=null;
+if(!PREVIEW&&DB.cloudOn()){try{c=await DB.fromSupabase();DB.cache(c)}catch(e){c=DB.cached()}if(c&&c.wallpapers&&c.wallpapers.length){applySettings(c);return {c,ad:c}}c=null}
+try{ad=PREVIEW?await DB.fromAdmin():await DB.fromContent()}catch(e){}
+if(ad)applySettings(ad);
 if(ad&&ad.walls&&ad.walls.length)c=adminToCatalog(ad);else if(!PREVIEW){try{c=await DB.load()}catch(e){}}
+return {c,ad}}
+BOOT.np=(async()=>{const L=await loadAll(),ad=L.ad,c=L.c;
 const ok=applyCatalog(c);if(ok){ui.pk=null;ui.mos=null}
 NT.set(ad&&ad.notifications);if((ok||ad)&&ui.d==null)render();
 if(PREVIEW)document.body.insertAdjacentHTML('beforeend','<div class="prvb">پیش‌نمایش پنل مدیریت</div>');
 if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='nopen'){if(e.data.go==='next')nextWall();else NT.open(e.data.id)}});if(window.Notification&&Notification.permission==='granted'&&S.nr.sys!==false)NT.periodic()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)NT.poll()});setInterval(()=>{if(!document.hidden)NT.poll()},6e5)})();
-BOOT.np2=async()=>{let ad=null;try{ad=PREVIEW?await DB.fromAdmin():await DB.fromContent()}catch(e){}
-if(ad)applySettings(ad);let c=null;if(ad&&ad.walls&&ad.walls.length)c=adminToCatalog(ad);else if(!PREVIEW){try{c=await DB.load()}catch(e){}}
-applyCatalog(c);NT.set(ad&&ad.notifications);try{await NT.poll()}catch(e){}};
+BOOT.np2=async()=>{const L=await loadAll(),ad=L.ad,c=L.c;
+applyCatalog(c);NT.set(ad&&ad.notifications);try{await NT.poll()}catch(e){}try{SYNC.start()}catch(e){}};
+/* ===== v1.7.0 cloud account: Google sign-in (Supabase Auth) + favorites / personal collections / saved collections / downloads =====
+   Local state S stays the working copy (offline works). SYNC keeps a snapshot of what the server had ("base") and does a 3-way merge
+   (base / local / server) on start and when the app returns to the foreground; every save() schedules a push of the local changes.
+   Wallpapers are matched by w.uid (the database id the catalog sends); user collections are matched by name. */
+const CL=window.SB||{on:()=>false,signedIn:()=>false};
+const SYNC=(()=>{const K='walls:sync';let base=null,tm=0,busy=0,more=0,last=0;
+try{base=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(base))}catch(e){}};
+const me=()=>S.user&&S.user.sbid||'';
+const uidOf=id=>{const w=walls.find(x=>x.id===id);return w&&w.uid},idOf=u=>{const w=walls.find(x=>x.uid===u);return w&&w.id},known=id=>!!uidOf(id);
+const colU=i=>COLX[i]&&COLX[i][2]||'',colI=u=>COLX.findIndex(x=>x[2]===u);
+const live=()=>CL.on()&&CL.signedIn()&&!!me()&&walls.some(w=>w.uid);
+const prof=()=>({name:S.user.name||'',birth:S.user.birth||'',news:S.user.news!==false,avatar:/^data:/.test(S.user.avatar||'')?S.user.avatar:''});
+/* 3-way merge of two lists against their common base: an item survives unless one side deleted it */
+const m3=(b,l,r)=>{const B=new Set(b||[]),L=new Set(l||[]),R=new Set(r||[]),o=[];[...(l||[]),...(r||[])].forEach(x=>{if(o.includes(x))return;if(!B.has(x)||(L.has(x)&&R.has(x)))o.push(x)});return o};
+const inl=a=>'in.('+a.join(',')+')';
+async function who(){let u=CL.session().user;if(!u||!u.id){try{u=await CL.user()}catch(e){return false}}if(!u||!u.id)return false;const m=u.user_metadata||{};
+ if(S.user&&S.user.sbid&&S.user.sbid!==u.id){S.favs=[];S.cols=[];S.cfav=[];S.dl=[];base=null}
+ if(!S.user||S.user.sbid!==u.id)S.user={name:m.full_name||m.name||'کاربر والز',email:u.email||'',method:'google',news:true,sbid:u.id};
+ if(!/^data:/.test(S.user.avatar||'')){const a=m.avatar_url||m.picture;if(a)S.user.avatar=a}
+ save();return true}
+async function pull(){if(!live())return;last=Date.now();
+ const r=await CL.rest.rpc('my_sync'),u=me(),b=base&&base.u===u?base:{u,favs:[],cols:{},colIds:{},saved:[],dl:[],prof:null},p=r.profile||{};
+ const rf=(r.favorites||[]).map(idOf).filter(Boolean),rd=(r.downloads||[]).map(idOf).filter(Boolean),rs=(r.saved||[]).filter(x=>colI(x)>=0),rc={},ids={};
+ (r.collections||[]).forEach(c=>{rc[c.name]=(c.items||[]).map(idOf).filter(Boolean);ids[c.name]=c.id});
+ if(p.name&&(!b.prof||JSON.stringify(prof())===JSON.stringify(b.prof))){S.user.name=p.name;S.user.birth=p.birth||'';S.user.news=p.news!==false;if(p.avatar)S.user.avatar=p.avatar}
+ S.favs=m3(b.favs,S.favs,rf);
+ S.cols=m3(Object.keys(b.cols),S.cols.map(c=>c.name),Object.keys(rc)).map((n,i)=>{const c=S.cols.find(x=>x.name===n)||{id:'c'+Date.now()+i,name:n,ids:[]};c.ids=m3(b.cols[n],c.ids,rc[n]);return c});
+ S.favs=[...new Set([...S.favs,...S.cols.flatMap(c=>c.ids)])];
+ S.cfav=m3(b.saved,S.cfav.map(colU).filter(Boolean),rs).map(colI).filter(i=>i>=0);
+ S.dl=m3(b.dl,S.dl,rd);
+ base={u,favs:rf,cols:rc,colIds:ids,saved:rs,dl:rd,prof:p.name?{name:p.name,birth:p.birth||'',news:p.news!==false,avatar:p.avatar||''}:null};sv();
+ walls.forEach(w=>{w.own=rf.includes(w.id)?1:0});
+ save();if(ui.d==null)render();await push()}
+async function push(){if(!live()||!base||base.u!==me())return;const u=me(),R=CL.rest,b=base;
+ const pr=prof();if(JSON.stringify(pr)!==JSON.stringify(b.prof)){await R.upsert('profiles',[{id:u,name:pr.name||'کاربر والز',email:S.user.email||null,birth:pr.birth||null,news:pr.news,avatar_url:pr.avatar||null}],'id');b.prof=pr;sv()}
+ const fa=S.favs.filter(known).filter(x=>!b.favs.includes(x)),fd=b.favs.filter(x=>!S.favs.includes(x)&&known(x));
+ if(fa.length){await R.post('favorites',fa.map(x=>({user_id:u,wallpaper_id:uidOf(x)})),{qs:'on_conflict=user_id,wallpaper_id',prefer:'resolution=ignore-duplicates,return=minimal'});b.favs=[...b.favs,...fa];sv()}
+ if(fd.length){await R.del('favorites','user_id=eq.'+u+'&wallpaper_id='+inl(fd.map(uidOf)));b.favs=b.favs.filter(x=>!fd.includes(x));sv()}
+ const seen=new Set();
+ for(const c of S.cols){if(seen.has(c.name))continue;seen.add(c.name);let id=b.colIds[c.name];
+  if(!id){const o=await R.post('user_collections',[{user_id:u,name:c.name}],{prefer:'return=representation'});id=o&&o[0]&&o[0].id;if(!id)continue;b.colIds[c.name]=id;b.cols[c.name]=[];sv()}
+  const have=b.cols[c.name]||[],a=c.ids.filter(known).filter(x=>!have.includes(x)),d=have.filter(x=>!c.ids.includes(x)&&known(x));
+  if(a.length)await R.post('user_collection_items',a.map(x=>({collection_id:id,wallpaper_id:uidOf(x)})),{qs:'on_conflict=collection_id,wallpaper_id',prefer:'resolution=ignore-duplicates,return=minimal'});
+  if(d.length)await R.del('user_collection_items','collection_id=eq.'+id+'&wallpaper_id='+inl(d.map(uidOf)));
+  b.cols[c.name]=[...have.filter(x=>!d.includes(x)),...a];sv()}
+ for(const n of Object.keys(b.colIds))if(!seen.has(n)){await R.del('user_collections','id=eq.'+b.colIds[n]);delete b.colIds[n];delete b.cols[n];sv()}
+ const want=S.cfav.map(colU).filter(Boolean),sa=want.filter(x=>!b.saved.includes(x)),sd=b.saved.filter(x=>!want.includes(x)&&colI(x)>=0);
+ if(sa.length){await R.post('saved_collections',sa.map(x=>({user_id:u,collection_id:x})),{qs:'on_conflict=user_id,collection_id',prefer:'resolution=ignore-duplicates,return=minimal'});b.saved=[...b.saved,...sa];sv()}
+ if(sd.length){await R.del('saved_collections','user_id=eq.'+u+'&collection_id='+inl(sd));b.saved=b.saved.filter(x=>!sd.includes(x));sv()}
+ const da=S.dl.filter(known).filter(x=>!b.dl.includes(x));
+ if(da.length){await R.post('downloads',da.map(x=>({user_id:u,wallpaper_id:uidOf(x)})));b.dl=[...b.dl,...da];sv()}}
+function arm(ms){clearTimeout(tm);tm=setTimeout(run,ms)}
+async function run(){if(busy){more=1;return}if(!live()||!base||base.u!==me())return;busy=1;try{await push()}catch(e){console.warn('sync',e);arm(6e4)}finally{busy=0;if(more){more=0;arm(1500)}}}
+window.__sync=()=>{if(live()&&base)arm(1500)};
+window.__own=id=>!!(base&&base.favs&&base.favs.includes(id));
+async function start(){if(!CL.on()||PREVIEW)return;const ar=AUTHR;AUTHR=null;
+ if(ar&&ar.error){toast('ورود با گوگل انجام نشد','تلاش دوباره','retrylog',1)}
+ if(!CL.signedIn()){if(S.user&&(S.user.sbid||S.user.method==='google')){S.user=null;save();if(ui.d==null)render();if(!ar)toast('نشست شما تمام شده؛ دوباره وارد شوید',null,null,1)}return}
+ if(!(await who()))return;
+ if(ar&&ar.access_token){ui.sub=null;ui.hist=[];ui.tab='me';render(1);scrollTo(0,0);toast('وارد شدید')}
+ try{await pull()}catch(e){console.warn('sync pull',e)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live()&&Date.now()-last>3e5)pull().catch(()=>{})});
+addEventListener('online',()=>{if(live())run()});
+return {start,pull,run,logout(){clearTimeout(tm);S.favs=[];S.cols=[];S.cfav=[];S.dl=[];base=null;try{localStorage.removeItem(K)}catch(e){}CL.signOut()}}})();
+BOOT.np.then(()=>SYNC.start()).catch(()=>{});
 /* v1.4.8: pull down to refresh - only the current page refreshes (data re-fetched, view re-rendered in place; tab / sub-page stay). Native browser pull-to-refresh is switched off in CSS. */
 const PTR=(()=>{const el=document.createElement('div');el.id='ptr';el.innerHTML=ic('refresh');document.body.append(el);let y0=0,x0=0,on=0,d=0,busy=0,dir=0;
 const ok=t=>!(T||ui.sh||ui.d!=null||document.documentElement.classList.contains('lock')||(t.closest&&t.closest('.sheet,#dt,#tour,.pm,.car,input,textarea,select,[data-no-ptr]')));
