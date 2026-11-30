@@ -788,7 +788,7 @@ body.dtopen #mh{display:none}
 @media(max-height:500px){.lgl{display:none}}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.1";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.2";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1767,7 +1767,7 @@ const e2=$('#idg');if(e2)e2.innerHTML=h}
 const DB={provider:'static',cloud:window.WALLS_CLOUD||{url:'',anonKey:''},cloudOn(){return !!(window.SB&&SB.on())},
 async load(){return this.provider==='supabase'&&this.cloud.url?this.fromSupabase():this.fromStatic()},
 async fromStatic(){const r=await fetch('data/catalog.json',{cache:'no-cache'});if(!r.ok)throw new Error('catalog '+r.status);return r.json()},
-async rpc(fn){const c=this.cloud,r=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:c.anonKey,Authorization:'Bearer '+c.anonKey,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw new Error('cloud '+r.status);return r.json()},
+async rpc(fn){const c=this.cloud,r=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:c.anonKey,'Content-Type':'application/json'},/^eyJ/.test(c.anonKey)?{Authorization:'Bearer '+c.anonKey}:{}),body:'{}'});if(!r.ok)throw new Error('cloud '+r.status);return r.json()},
 async fromSupabase(){const j=await this.rpc('catalog_json');j._cloud=1;return j},
 /* last good cloud catalog, used when the network is down */
 cache(c){try{localStorage.setItem('walls:cat',JSON.stringify(c))}catch(e){}},

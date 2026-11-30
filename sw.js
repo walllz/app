@@ -1,5 +1,5 @@
 try{importScripts('cloud-config.js')}catch(e){}
-const VER='1.9.1',V='walls-'+VER,SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg','cloud-config.js','supabase-lite.js'];
+const VER='1.9.2',V='walls-'+VER,SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg','cloud-config.js','supabase-lite.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='walls-known').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||r.headers.has('range'))return;const u=new URL(r.url);
@@ -28,7 +28,7 @@ async function checkAuto(){const a=await getAuto();if(!a||!a.on||a.sys===false||
   await self.registration.showNotification(a.title||'والپیپر جدید آماده است',{body:a.body||'برای دیدن و تنظیم والپیپر بعدی لمس کنید',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-auto',data:{go:'next'}})}
 async function checkNew(){
   let c;const cl=self.WALLS_CLOUD;
-  if(cl&&cl.url&&cl.anonKey){try{const r=await fetch(cl.url.replace(/\/$/,'')+'/rest/v1/rpc/notifications_json',{method:'POST',headers:{apikey:cl.anonKey,Authorization:'Bearer '+cl.anonKey,'Content-Type':'application/json'},body:'{}'});if(!r.ok)return;c={notifications:await r.json()}}catch(e){return}}
+  if(cl&&cl.url&&cl.anonKey){try{const r=await fetch(cl.url.replace(/\/$/,'')+'/rest/v1/rpc/notifications_json',{method:'POST',headers:Object.assign({apikey:cl.anonKey,'Content-Type':'application/json'},/^eyJ/.test(cl.anonKey)?{Authorization:'Bearer '+cl.anonKey}:{}),body:'{}'});if(!r.ok)return;c={notifications:await r.json()}}catch(e){return}}
   else{try{const r=await fetch('content.js',{cache:'no-cache'});if(!r.ok)return;const w={};new Function('window',await r.text())(w);c=w.WALLS_CONTENT}catch(e){return}}
   if(!c||!Array.isArray(c.notifications)||Notification.permission!=='granted')return;
   const known=await getKnown(),now=Date.now(),fresh=c.notifications.filter(n=>n&&n.id&&!known.includes(String(n.id))&&n.sys!==false&&(!n.aud||n.aud==='all')&&(!n.date||Date.parse(n.date)<=now)&&(!n.exp||Date.parse(n.exp)>now));

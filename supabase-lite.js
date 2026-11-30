@@ -6,7 +6,7 @@ function on(){return !!(base&&cfg.anonKey)}
 try{ses=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 function store(s){ses=s;try{s?localStorage.setItem(KEY,JSON.stringify(s)):localStorage.removeItem(KEY)}catch(e){}}
 function now(){return Math.floor(Date.now()/1000)}
-function hdr(tok,x){var h={apikey:cfg.anonKey,Authorization:'Bearer '+(tok||cfg.anonKey)};for(var k in x)h[k]=x[k];return h}
+function hdr(tok,x){var h={apikey:cfg.anonKey};/* sb_publishable_ keys are not JWTs: send them only in apikey, never as Bearer */if(tok||/^eyJ/.test(cfg.anonKey))h.Authorization='Bearer '+(tok||cfg.anonKey);for(var k in x)h[k]=x[k];return h}
 function pack(j,old){return {access_token:j.access_token,refresh_token:j.refresh_token||(old&&old.refresh_token)||'',expires_at:j.expires_at||now()+(+j.expires_in||3600),user:j.user||(old&&old.user)||null}}
 var rp=null;
 function refresh(){
