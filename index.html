@@ -690,7 +690,7 @@ nav button.on,:root:not([data-theme="light"]) nav button.on,:root[data-theme="da
 body.dtopen #mh{display:none}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.7.0";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.7.2";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1699,6 +1699,13 @@ const prof=()=>({name:S.user.name||'',birth:S.user.birth||'',news:S.user.news!==
 /* 3-way merge of two lists against their common base: an item survives unless one side deleted it */
 const m3=(b,l,r)=>{const B=new Set(b||[]),L=new Set(l||[]),R=new Set(r||[]),o=[];[...(l||[]),...(r||[])].forEach(x=>{if(o.includes(x))return;if(!B.has(x)||(L.has(x)&&R.has(x)))o.push(x)});return o};
 const inl=a=>'in.('+a.join(',')+')';
+/* settings that follow the account (NOT synced: subscription/premium state, 'auto change on' switch, per-device notification bookkeeping) */
+const pick=d=>{d=d||{};const a=d.auto||{};return {prefs:d.prefs||[],pcustom:d.pcustom||[],auto:{every:a.every||'day',src:a.src||'favs',wifi:!!a.wifi,lock:!!a.lock},theme:d.theme||'system',lang:d.lang||'',sh:d.sh||[],nrRead:d.nrRead||[],nrDel:d.nrDel||[]}};
+const mine=()=>({prefs:S.prefs,pcustom:S.pcustom,auto:S.auto,theme:S.theme,lang:S.lang,sh:S.sh,nrRead:S.nr.read,nrDel:S.nr.del});
+const cur=()=>JSON.stringify(pick(mine()));
+const un=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
+function applySet(r){const d=pick(r);S.prefs=d.prefs;S.pcustom=d.pcustom;S.auto.every=d.auto.every;S.auto.wifi=d.auto.wifi;S.auto.lock=d.auto.lock;if(d.auto.src!=='col'&&S.auto.src!=='col')S.auto.src=d.auto.src;S.sh=d.sh;
+ if(d.theme!==S.theme){S.theme=d.theme;try{applyTheme()}catch(e){}}if(d.lang)S.lang=d.lang}
 async function who(){let u=CL.session().user;if(!u||!u.id){try{u=await CL.user()}catch(e){return false}}if(!u||!u.id)return false;const m=u.user_metadata||{};
  if(S.user&&S.user.sbid&&S.user.sbid!==u.id){S.favs=[];S.cols=[];S.cfav=[];S.dl=[];base=null}
  if(!S.user||S.user.sbid!==u.id)S.user={name:m.full_name||m.name||'کاربر والز',email:u.email||'',method:'google',news:true,sbid:u.id};
@@ -1714,11 +1721,15 @@ async function pull(){if(!live())return;last=Date.now();
  S.favs=[...new Set([...S.favs,...S.cols.flatMap(c=>c.ids)])];
  S.cfav=m3(b.saved,S.cfav.map(colU).filter(Boolean),rs).map(colI).filter(i=>i>=0);
  S.dl=m3(b.dl,S.dl,rd);
- base={u,favs:rf,cols:rc,colIds:ids,saved:rs,dl:rd,prof:p.name?{name:p.name,birth:p.birth||'',news:p.news!==false,avatar:p.avatar||''}:null};sv();
+ const rem=r.settings;if(rem&&(b.setj==null||cur()===b.setj))applySet(rem);
+ if(rem){S.nr.read=un(S.nr.read,rem.nrRead);S.nr.del=un(S.nr.del,rem.nrDel)}
+ base={u,favs:rf,cols:rc,colIds:ids,saved:rs,dl:rd,prof:p.name?{name:p.name,birth:p.birth||'',news:p.news!==false,avatar:p.avatar||''}:null,setj:rem?JSON.stringify(pick(rem)):null,psent:b.psent||[]};sv();
  walls.forEach(w=>{w.own=rf.includes(w.id)?1:0});
  save();if(ui.d==null)render();await push()}
 async function push(){if(!live()||!base||base.u!==me())return;const u=me(),R=CL.rest,b=base;
  const pr=prof();if(JSON.stringify(pr)!==JSON.stringify(b.prof)){await R.upsert('profiles',[{id:u,name:pr.name||'کاربر والز',email:S.user.email||null,birth:pr.birth||null,news:pr.news,avatar_url:pr.avatar||null}],'id');b.prof=pr;sv()}
+ const sc=cur();if(sc!==b.setj){await R.upsert('user_settings',[{user_id:u,data:pick(mine()),updated_at:new Date().toISOString()}],'user_id');b.setj=sc;sv()}
+ const ps=(S.psug||[]).map(x=>x.text).filter(t=>t&&!(b.psent||[]).includes(t));if(ps.length){await R.post('category_suggestions',ps.map(t=>({user_id:u,text:String(t).slice(0,60)})));b.psent=[...(b.psent||[]),...ps];sv()}
  const fa=S.favs.filter(known).filter(x=>!b.favs.includes(x)),fd=b.favs.filter(x=>!S.favs.includes(x)&&known(x));
  if(fa.length){await R.post('favorites',fa.map(x=>({user_id:u,wallpaper_id:uidOf(x)})),{qs:'on_conflict=user_id,wallpaper_id',prefer:'resolution=ignore-duplicates,return=minimal'});b.favs=[...b.favs,...fa];sv()}
  if(fd.length){await R.del('favorites','user_id=eq.'+u+'&wallpaper_id='+inl(fd.map(uidOf)));b.favs=b.favs.filter(x=>!fd.includes(x));sv()}
@@ -1747,7 +1758,7 @@ async function start(){if(!CL.on()||PREVIEW)return;const ar=AUTHR;AUTHR=null;
  try{await pull()}catch(e){console.warn('sync pull',e)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live()&&Date.now()-last>3e5)pull().catch(()=>{})});
 addEventListener('online',()=>{if(live())run()});
-return {start,pull,run,logout(){clearTimeout(tm);S.favs=[];S.cols=[];S.cfav=[];S.dl=[];base=null;try{localStorage.removeItem(K)}catch(e){}CL.signOut()}}})();
+return {start,pull,run,logout(){clearTimeout(tm);S.favs=[];S.cols=[];S.cfav=[];S.dl=[];S.prefs=[];S.pcustom=[];S.sh=[];base=null;try{localStorage.removeItem(K)}catch(e){}CL.signOut()}}})();
 BOOT.np.then(()=>SYNC.start()).catch(()=>{});
 /* v1.4.8: pull down to refresh - only the current page refreshes (data re-fetched, view re-rendered in place; tab / sub-page stay). Native browser pull-to-refresh is switched off in CSS. */
 const PTR=(()=>{const el=document.createElement('div');el.id='ptr';el.innerHTML=ic('refresh');document.body.append(el);let y0=0,x0=0,on=0,d=0,busy=0,dir=0;

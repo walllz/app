@@ -122,6 +122,18 @@ create table if not exists profiles (
 );
 alter table profiles add column if not exists avatar_url text;   -- for projects created with the first version
 
+create table if not exists user_settings (        -- content preferences, auto-change options, theme, language, search history, read notifications
+  user_id    uuid primary key references profiles(id) on delete cascade,
+  data       jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+create table if not exists category_suggestions (  -- categories typed by users in "Content preferences"
+  id         bigint generated always as identity primary key,
+  user_id    uuid references profiles(id) on delete set null,
+  text       text not null check (char_length(text) between 1 and 60),
+  created_at timestamptz not null default now()
+);
+
 create table if not exists subscriptions (
   user_id    uuid primary key references profiles(id) on delete cascade,
   plan       text not null check (plan in ('monthly','yearly','lifetime')),
@@ -260,6 +272,7 @@ create or replace function my_sync() returns jsonb
 language sql stable security invoker set search_path = public as $$
   select jsonb_build_object(
     'profile', (select jsonb_build_object('name',p.name,'email',p.email,'birth',p.birth,'news',p.news,'avatar',p.avatar_url) from profiles p where p.id = auth.uid()),
+    'settings', (select s.data from user_settings s where s.user_id = auth.uid()),
     'favorites', coalesce((select jsonb_agg(f.wallpaper_id order by f.created_at desc) from favorites f where f.user_id = auth.uid()), '[]'::jsonb),
     'collections', coalesce((
       select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name,
@@ -285,6 +298,8 @@ alter table app_settings          enable row level security;
 alter table notifications         enable row level security;
 alter table profiles              enable row level security;
 alter table subscriptions         enable row level security;
+alter table user_settings          enable row level security;
+alter table category_suggestions   enable row level security;
 alter table favorites             enable row level security;
 alter table user_collections      enable row level security;
 alter table user_collection_items enable row level security;
@@ -323,6 +338,12 @@ create policy admins_self on admins for select using (user_id = auth.uid());
 -- user data: each user only sees/changes their own rows
 drop policy if exists own_profile on profiles;
 create policy own_profile on profiles for all using (id = auth.uid()) with check (id = auth.uid());
+drop policy if exists own_settings on user_settings;
+create policy own_settings on user_settings for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists own_suggest_w on category_suggestions;
+create policy own_suggest_w on category_suggestions for insert with check (user_id = auth.uid());
+drop policy if exists admin_suggest_r on category_suggestions;
+create policy admin_suggest_r on category_suggestions for select using (is_admin());
 drop policy if exists own_subscription on subscriptions;
 create policy own_subscription on subscriptions for select using (user_id = auth.uid());
 drop policy if exists own_favorites_r on favorites;
