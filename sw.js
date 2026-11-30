@@ -1,5 +1,5 @@
 try{importScripts('cloud-config.js')}catch(e){}
-const VER='1.9.7',V='walls-'+VER,SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg','cloud-config.js','supabase-lite.js'];
+const VER='1.9.8',V='walls-'+VER,SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg','icons/maskable-512.png','icons/apple-touch-icon.png','cloud-config.js','supabase-lite.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='walls-known').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||r.headers.has('range'))return;const u=new URL(r.url);
@@ -32,11 +32,11 @@ async function checkNew(){
   else{try{const r=await fetch('content.js',{cache:'no-cache'});if(!r.ok)return;const w={};new Function('window',await r.text())(w);c=w.WALLS_CONTENT}catch(e){return}}
   if(!c||!Array.isArray(c.notifications)||Notification.permission!=='granted')return;
   const known=await getKnown(),now=Date.now(),fresh=c.notifications.filter(n=>n&&n.id&&!known.includes(String(n.id))&&n.sys!==false&&(!n.aud||n.aud==='all')&&(!n.date||Date.parse(n.date)<=now)&&(!n.exp||Date.parse(n.exp)>now));
-  for(const n of fresh.slice(0,3))await self.registration.showNotification(n.title||'والز',{body:n.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-'+n.id,data:{id:String(n.id)}});
+  for(const n of fresh.slice(0,3))await self.registration.showNotification(n.title||'Wallzz',{body:n.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-'+n.id,data:{id:String(n.id)}});
   await setKnown([...known,...c.notifications.map(n=>String(n.id))])}
 self.addEventListener('periodicsync',e=>{if(e.tag==='walls-notifs')e.waitUntil(Promise.all([checkNew(),checkAuto()]))});
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data&&e.data.text()}}
-  e.waitUntil(self.registration.showNotification(d.title||'والز',{body:d.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:d.id?'walls-'+d.id:undefined,data:{id:d.id||''}}))});
+  e.waitUntil(self.registration.showNotification(d.title||'Wallzz',{body:d.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:d.id?'walls-'+d.id:undefined,data:{id:d.id||''}}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const dt=e.notification.data||{},id=dt.id||'',go=dt.go||'';
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{const c=l.find(x=>x.url.startsWith(self.registration.scope));
     if(c){c.focus();if(go)c.postMessage({t:'nopen',go});else if(id)c.postMessage({t:'nopen',id});return}

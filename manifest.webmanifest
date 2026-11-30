@@ -1,108 +1,117 @@
 {
- "id": "./",
- "name": "والز — والپیپر",
- "short_name": "والز",
- "description": "والپیپر ثابت، ۲۴ ساعته، ویدیویی و دوتایی",
- "lang": "fa",
- "dir": "rtl",
- "start_url": "./index.html?source=pwa",
- "scope": "./",
- "display": "standalone",
- "display_override": [
-  "standalone",
-  "minimal-ui"
- ],
- "background_color": "#0b0b0f",
- "theme_color": "#0b0b0f",
- "categories": [
-  "personalization",
-  "lifestyle"
- ],
- "icons": [
-  {
-   "src": "icons/icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icons/icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icons/maskable-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
-  },
-  {
-   "src": "icons/icon.svg",
-   "sizes": "any",
-   "type": "image/svg+xml",
-   "purpose": "any"
-  }
- ],
- "shortcuts": [
-  {
-   "name": "والپیپر بعدی",
-   "short_name": "بعدی",
-   "url": "./index.html#next",
-   "icons": [
+  "id": "./",
+  "name": "Wallzz",
+  "short_name": "Wallzz",
+  "description": "Wallzz — والپیپر ثابت، ۲۴ ساعته، ویدیویی و دوتایی",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#0b0b0f",
+  "theme_color": "#0b0b0f",
+  "categories": [
+    "personalization",
+    "lifestyle",
+    "photo"
+  ],
+  "icons": [
     {
-     "src": "icons/icon-192.png",
-     "sizes": "192x192",
-     "type": "image/png"
-    }
-   ]
-  },
-  {
-   "name": "علاقه‌مندی‌ها",
-   "short_name": "علاقه‌مندی‌ها",
-   "url": "./index.html#favs",
-   "icons": [
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
-     "src": "icons/icon-192.png",
-     "sizes": "192x192",
-     "type": "image/png"
-    }
-   ]
-  },
-  {
-   "name": "اعلان‌ها",
-   "short_name": "اعلان‌ها",
-   "url": "./index.html#notifs",
-   "icons": [
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
-     "src": "icons/icon-192.png",
-     "sizes": "192x192",
-     "type": "image/png"
+      "src": "icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
-   ]
-  }
- ],
- "launch_handler": {
-  "client_mode": [
-   "focus-existing",
-   "auto"
-  ]
- },
- "screenshots": [
-  {
-   "src": "screenshots/desktop-wide.png",
-   "sizes": "1280x800",
-   "type": "image/png",
-   "form_factor": "wide",
-   "label": "والز روی دسکتاپ"
+  ],
+  "shortcuts": [
+    {
+      "name": "والپیپر بعدی",
+      "short_name": "بعدی",
+      "url": "./index.html#next",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "علاقه‌مندی‌ها",
+      "short_name": "علاقه‌مندی‌ها",
+      "url": "./index.html#favs",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "اعلان‌ها",
+      "short_name": "اعلان‌ها",
+      "url": "./index.html#notifs",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
   },
-  {
-   "src": "screenshots/mobile-narrow.png",
-   "sizes": "540x960",
-   "type": "image/png",
-   "form_factor": "narrow",
-   "label": "والز روی موبایل"
-  }
- ],
- "prefer_related_applications": false
+  "screenshots": [
+    {
+      "src": "screenshots/desktop-wide.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Wallzz روی دسکتاپ"
+    },
+    {
+      "src": "screenshots/mobile-narrow.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Wallzz روی موبایل"
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": []
 }
