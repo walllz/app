@@ -786,9 +786,22 @@ body.dtopen #mh{display:none}
 @keyframes lgw{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .nolive .lgbg img{animation:none}.nolive .lgbg img:first-child{opacity:.5}
 @media(max-height:500px){.lgl{display:none}}
+/* v1.9.4: navigation items (text + icons) all share the selected item's contrast: pure black (light theme) / pure white (dark theme) */
+:root{--nvc:#000}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--nvc:#fff}}
+:root[data-theme="dark"]{--nvc:#fff}
+nav button,nav button.on{color:var(--nvc)}
+nav button .i{color:var(--nvc);stroke:var(--nvc)}
+nav button .nav-av{box-shadow:0 0 0 1.5px var(--nvc)}
+nav button.on .nav-av{box-shadow:0 0 0 2px var(--ac)}
+/* v1.9.5: leading icons of the Me-page list rows: softer gray-blue (~70%) */
+:root{--lic:#7f8da9}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--lic:#8f9db9}}
+:root[data-theme="dark"]{--lic:#8f9db9}
+.li.lm:not(.dg)>.i:first-child{color:var(--lic);stroke:var(--lic);opacity:.85}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.3";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.5";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
