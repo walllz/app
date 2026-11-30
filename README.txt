@@ -122,3 +122,6 @@ Version numbering was reset from 1.5.13 to 1.6.4 (APP_VER in index.html and VER 
 54) v1.8.9: (a) Home header: the notifications bell now sits next to the search field for everyone (the Walls+ button stays for non-premium users). The floating mini header shows only one of the two: Walls+ for non-premium, the bell for premium - never both. (b) Floating mini header and bottom nav now share the same transparency (78% light / 74% dark, same blur). (c) Bottom nav selected-item background: opacity 25% -> 5% (20 points less) in both themes.
 
 55) v1.8.10: splash: the logo is exactly centred and bigger (132 -> 210 px, max 58% of the width); the name and version texts sit at the bottom edge with a gap. After the logo finishes drawing (~2 s) the splash now holds ~1.4 s before it fades (minimum splash time 2.4 s -> 3.4 s; after a long absence 1.9 s -> 2.9 s).
+
+
+v1.9.1: login page - the animated Walls logo sits centred in the free space above the content and stays; the background is four of the app's own wallpapers at 50% opacity with a very slow zoom and soft cross-fade (9 s each); the area under the texts/buttons stays dark like the Walls+ page. With 'Live preview' off the background is a still picture.
