@@ -688,9 +688,63 @@ nav button.on,:root:not([data-theme="light"]) nav button.on,:root[data-theme="da
 #mh .mt.on::after{transform:none}
 @media(min-width:860px){#mh{right:200px}#mh .mhi{max-width:none}html[dir=ltr] #mh{left:200px;right:0}}
 body.dtopen #mh{display:none}
+/* v1.7.3: floating navigation sits further from the screen sides and never stretches across wide phones/tablets */
+@media(max-width:859px){nav{left:0;right:0;margin-left:auto;margin-right:auto;width:min(calc(100% - 56px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),380px);padding:5px}nav button{padding:5px 2px}}
+/* v1.7.3: compact header icons animate like the big tab icons while selected */
+#mh .mt.on .ti{animation:pop .35s cubic-bezier(.2,.9,.3,1.4),ilfloat 3.6s ease-in-out .35s infinite}
+#mh .mt.on .il .m-bk{animation:ilsw 2.6s ease-in-out infinite}
+#mh .mt.on .il .m-fr{animation:ilfl 2.6s ease-in-out infinite}
+#mh .mt.on .il .m-sn{animation:ilpu 1.8s ease-in-out infinite}
+#mh .mt.on .il .m-rays{animation:ilspin 7s linear infinite}
+#mh .mt.on .il .m-moon{animation:ilbob 3s ease-in-out infinite}
+#mh .mt.on .il .m-sun{animation:ilbob 3s ease-in-out infinite reverse}
+#mh .mt.on .il .m-st circle{animation:iltw 1.7s ease-in-out infinite}
+#mh .mt.on .il .m-st circle:nth-child(2){animation-delay:.4s}
+#mh .mt.on .il .m-st circle:nth-child(3){animation-delay:.9s}
+#mh .mt.on .il .m-st circle:nth-child(4){animation-delay:1.3s}
+#mh .mt.on .il .m-clap{animation:ilclap 2.2s ease-in-out infinite}
+#mh .mt.on .il .m-pl{animation:ilpu 1.1s ease-in-out infinite}
+#mh .mt.on .il .m-p1{animation:ilsw 2.2s ease-in-out infinite}
+#mh .mt.on .il .m-p2{animation:ilsw2 2.2s ease-in-out infinite}
+#mh .mt.on .il .m-fill{transform-origin:left center;animation:ilchg 2.4s ease-in-out infinite}
+#mh .mt.on .il .m-bolt{animation:ilbl 1.2s ease-in-out infinite}
+#mh .mt.on .il .shn{animation:ilsh 4s ease-in-out infinite}
+#mh .mt.on .il .dg-h{animation:ildh 4.6s ease-in-out infinite}
+#mh .mt.on .il .dg-l{animation:ildl 4.6s ease-in-out infinite}
+#mh .mt.on .il .dg-bd{animation:ilhue 6s linear infinite}
+#mh .mt.on .il .m-h1{animation:ilsw 3.2s ease-in-out infinite}
+#mh .mt.on .il .m-h2{animation:ilsw2 3.2s ease-in-out infinite}
+#mh .mt.on .il .m-wd{animation:ilwb 2.4s ease-in-out infinite}
+#mh .mt.on .il .m-sp{animation:iltw 1.9s ease-in-out infinite}
+#mh .mt.on .il .m-bd{animation:ilfl 2.8s ease-in-out infinite}
+#mh .mt.on .il .m-b{animation:ilbar 2.2s ease-in-out infinite}
+#mh .mt.on .il .m-b4{animation-delay:0s}
+#mh .mt.on .il .m-b3{animation-delay:.2s}
+#mh .mt.on .il .m-b2{animation-delay:.4s}
+#mh .mt.on .il .m-b1{animation-delay:.6s}
+#mh .mt.on .il .m-cap{animation:ilbl 1.6s ease-in-out infinite}
+#mh .mt.on .il .shn{animation:ilsh 5.5s cubic-bezier(.45,.05,.25,1) infinite}
+#mh .mt.on .il .c24-sun{animation:c24s 10s ease-in-out infinite}
+#mh .mt.on .il .c24-moon{animation:c24m 10s ease-in-out infinite}
+#mh .mt.on .il .c24-n{animation:c24n 10s ease-in-out infinite}
+#mh .mt.on .il .c24-st{animation:c24t 10s ease-in-out infinite}
+#mh .mt.on .il .c24-hn{animation:c24h 10s ease-in-out infinite}
+#mh .mt.on .il .c24-gl{animation:c24g 10s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#mh .mt.on .ti,#mh .mt.on .il *{animation:none!important}}
+/* v1.7.4: favorites - tidy collection chips and action buttons (the new-collection button no longer reuses the notification-card class) */
+.fbar .chips{padding:10px 0 8px;gap:8px}
+.fbar .chip{min-height:40px;padding:6px 14px;border-radius:12px;gap:8px;font-weight:600}
+.fbar .chip .nb{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--ph);color:var(--mu);font-size:12px;font-weight:700;display:inline-grid;place-items:center;line-height:1}
+.fbar .chip.on .nb{background:rgba(255,255,255,.3);color:var(--on)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 0 14px}
+.frow .chip{min-width:0;min-height:44px;padding:8px 12px;border-radius:12px;gap:8px;font-weight:600;font-size:14px;background:var(--sf);color:var(--tx);border:1px solid var(--ln)}
+.frow .chip .i{width:18px;height:18px;color:var(--mu)}
+.frow .chip.ncb{background:color-mix(in srgb,var(--ac) 14%,transparent);border-color:color-mix(in srgb,var(--ac) 55%,transparent);font-weight:700}
+.frow .chip.ncb .i{color:var(--ac)}
+.frow .chip:disabled{opacity:.4}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.7.2";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.7.4";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1067,7 +1121,7 @@ author:a=>{const k=+a||0,nm=AU[k]||AU[0],l=walls.filter(w=>w.author===nm),cs=COL
 return `<div class="cph"><button class="ib2" data-act="back" aria-label="بازگشت">${ic('back')}</button><span class="sp"></span></div><div class="chd"><i class="av3" style="background:url(${U(art(l[0]))}) center/cover"></i><h1>${nm}${verK(k)?` <span class="vf">${ic('check')}</span>`:''}</h1><div class="cst"><span>${ic('image')}${fa(l.length)} والپیپر</span><span>${ic('download')}${fmt(td)} دانلود</span></div></div>`+(cs.length?`<div class="sh"><h3>مجموعه‌ها</h3></div><div class="hrow">${cs.map(tall).join('')}</div>`:'')+`<div class="sh"><h3>والپیپرها</h3></div>`+(l.length?grid(l):emp('image','هنوز والپیپری نیست','به‌زودی آثار تازه اضافه می‌شود.'))},
 cpop:()=>hdr('مجموعه‌های محبوب')+`<div class="cl">${COL.map((c,i)=>{const l=colWalls(i),nv=l.filter(w=>w.type==='video').length;return `<button class="cli" style="${cc(i)}" data-col="${i}"><span class="ct"><img alt="" src="${art(l[0])}"></span><span class="cm"><b>${c[0]} ${COLX[i][0]}</b><span class="cn"><span>${ic('image')}${fa(l.length-nv)}</span>${nv?`<span>${ic('video')}${fa(nv)}</span>`:''}</span><small>توسط ${COLX[i][1]}</small></span>${ic('arl')}</button>`}).join('')}</div>`,
 favs:()=>{const col=S.cols.find(c=>c.id===ui.fcol);if(!col)ui.fcol=null;cur=(col?col.ids:S.favs).slice().reverse().map(byId).filter(Boolean);
-return (ui.sub==='favs'?hdr('علاقه‌مندی‌ها'):'<div class="ph"><h1>علاقه‌مندی‌ها</h1></div>')+`<div class="fbar"><div class="chips" style="padding-top:0"><button class="chip ${col?'':'on'}" data-fcol="">همه <span class="nb">${fa(S.favs.length)}</span></button>${S.cols.map(c=>`<button class="chip ${col&&col.id===c.id?'on':''}" data-fcol="${c.id}">${esc(c.name)} <span class="nb">${fa(c.ids.length)}</span></button>`).join('')}</div></div><div class="frow"><button class="chip nc" data-act="newcol">${ic('plus')}مجموعه‌ی جدید</button><button class="chip" data-act="editcol" ${col?'':'disabled'}>${ic('edit')}ویرایش مجموعه</button></div>`
+return (ui.sub==='favs'?hdr('علاقه‌مندی‌ها'):'<div class="ph"><h1>علاقه‌مندی‌ها</h1></div>')+`<div class="fbar"><div class="chips" style="padding-top:0"><button class="chip ${col?'':'on'}" data-fcol="">همه <span class="nb">${fa(S.favs.length)}</span></button>${S.cols.map(c=>`<button class="chip ${col&&col.id===c.id?'on':''}" data-fcol="${c.id}">${esc(c.name)} <span class="nb">${fa(c.ids.length)}</span></button>`).join('')}</div></div><div class="frow"><button class="chip ncb" data-act="newcol">${ic('plus')}مجموعه‌ی جدید</button><button class="chip" data-act="editcol" ${col?'':'disabled'}>${ic('edit')}ویرایش مجموعه</button></div>`
 +(!col&&S.cfav.length?`<div class="sh"><h3>مجموعه‌های ذخیره‌شده</h3></div><div class="hrow">${S.cfav.filter(i=>COL[i]).map(i=>tall(i)).join('')}</div>`+(cur.length?'<div class="sh"><h3>والپیپرها</h3></div>':''):'')+(col?`<p class="sub">مجموعه‌ی «${esc(col.name)}»</p>`:'')
 +(cur.length?grid(cur):col?emp('folder','این مجموعه هنوز خالی است','از منوی «بیشتر» در صفحه‌ی هر والپیپر، آن را به این مجموعه اضافه کنید.',['مرور والپیپرها','gohome']):(S.cfav.length?'':emp('favorites','هنوز چیزی نپسندیده‌اید','روی قلبِ هر والپیپر بزنید تا اینجا ذخیره شود.',['مرور والپیپرها','gohome'])))},
 cols:()=>hdr('مجموعه‌ها',`<button class="ib2" data-act="newcol" aria-label="مجموعه‌ی جدید">${ic('plus')}</button>`)+`<div class="cats"><button class="wide" data-fc=""><div style="background:var(--ph);color:var(--tx);justify-content:center;align-items:center;flex-direction:column;gap:6px">${ic('favorites')}<b>همه‌ی علاقه‌مندی‌ها</b><small>${fa(S.favs.length)} مورد</small></div></button>${S.cols.map(c=>{const f=byId(c.ids[0]);return `<button class="wide" data-fc="${c.id}">${f?`<img alt="" src="${art(f)}">`:''}<div style="${f?'':'background:var(--ph);color:var(--tx)'};flex-direction:column;justify-content:flex-end;align-items:flex-start"><b>${esc(c.name)}</b><small>${fa(c.ids.length)} مورد</small></div></button>`}).join('')}</div>${S.cols.length?'':emp('layers','هنوز مجموعه‌ای نساخته‌اید','والپیپرهای موردعلاقه‌تان را در مجموعه‌های دلخواه دسته‌بندی کنید.',['ساخت مجموعه','newcol'])}`,
@@ -1510,7 +1564,8 @@ r/=w*255;g/=w*255;b/=w*255;const M=Math.max(r,g,b),m=Math.min(r,g,b),df=M-m;let 
 return 'hsl('+Math.round(h)+','+Math.round(Math.min(85,Math.max(55,(M?df/M:0)*100+15)))+'%,60%)'}catch(e){return null}}
 function tint(){document.querySelectorAll('.tall:not([data-t]),.cli:not([data-t]),.cov:not([data-t])').forEach(e=>{e.dataset.t=1;const im=e.querySelector('img');if(!im)return;const go=()=>{const c=domCol(im);if(c)e.style.setProperty('--c',c)};im.complete&&im.naturalWidth?go():im.addEventListener('load',go,{once:true})})}
 new MutationObserver(tint).observe(document.body,{childList:true,subtree:true});
-net();render(1);route();save();tint();
+try{history.scrollRestoration='manual'}catch(e){}
+net();render(1);route();save();tint();if(!location.hash)scrollTo(0,0);addEventListener('pageshow',e=>{if(!location.hash&&!ui.d&&!ui.sub&&scrollY>0)scrollTo(0,0)});
 setTimeout(()=>{if(!S.tourSeen&&!T&&ui.tab==='home'&&!ui.sub&&ui.d==null)startTour(0);else maybeIb()},1500);
 
 /* ===== v5 runtime ===== */
@@ -1688,7 +1743,7 @@ applyCatalog(c);NT.set(ad&&ad.notifications);try{await NT.poll()}catch(e){}try{S
    (base / local / server) on start and when the app returns to the foreground; every save() schedules a push of the local changes.
    Wallpapers are matched by w.uid (the database id the catalog sends); user collections are matched by name. */
 const CL=window.SB||{on:()=>false,signedIn:()=>false};
-const SYNC=(()=>{const K='walls:sync';let base=null,tm=0,busy=0,more=0,last=0;
+const SYNC=(()=>{const K='walls:sync';let base=null,tm=0,busy=0,more=0,last=0,lastSet=0,force=0;
 try{base=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
 const sv=()=>{try{localStorage.setItem(K,JSON.stringify(base))}catch(e){}};
 const me=()=>S.user&&S.user.sbid||'';
@@ -1700,11 +1755,11 @@ const prof=()=>({name:S.user.name||'',birth:S.user.birth||'',news:S.user.news!==
 const m3=(b,l,r)=>{const B=new Set(b||[]),L=new Set(l||[]),R=new Set(r||[]),o=[];[...(l||[]),...(r||[])].forEach(x=>{if(o.includes(x))return;if(!B.has(x)||(L.has(x)&&R.has(x)))o.push(x)});return o};
 const inl=a=>'in.('+a.join(',')+')';
 /* settings that follow the account (NOT synced: subscription/premium state, 'auto change on' switch, per-device notification bookkeeping) */
-const pick=d=>{d=d||{};const a=d.auto||{};return {prefs:d.prefs||[],pcustom:d.pcustom||[],auto:{every:a.every||'day',src:a.src||'favs',wifi:!!a.wifi,lock:!!a.lock},theme:d.theme||'system',lang:d.lang||'',sh:d.sh||[],nrRead:d.nrRead||[],nrDel:d.nrDel||[]}};
-const mine=()=>({prefs:S.prefs,pcustom:S.pcustom,auto:S.auto,theme:S.theme,lang:S.lang,sh:S.sh,nrRead:S.nr.read,nrDel:S.nr.del});
+const pick=d=>{d=d||{};const a=d.auto||{};return {prefs:d.prefs||[],pcustom:d.pcustom||[],auto:{every:a.every||'day',src:a.src||'favs',wifi:!!a.wifi,lock:!!a.lock},theme:d.theme||'system',lang:d.lang||'',sh:(d.sh||[]).slice(0,12),recent:(d.recent||[]).slice(0,10),nrRead:(d.nrRead||[]).slice(-200),nrDel:(d.nrDel||[]).slice(-200)}};
+const mine=()=>({prefs:S.prefs,pcustom:S.pcustom,auto:S.auto,theme:S.theme,lang:S.lang,sh:S.sh,recent:S.recent,nrRead:S.nr.read,nrDel:S.nr.del});
 const cur=()=>JSON.stringify(pick(mine()));
 const un=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
-function applySet(r){const d=pick(r);S.prefs=d.prefs;S.pcustom=d.pcustom;S.auto.every=d.auto.every;S.auto.wifi=d.auto.wifi;S.auto.lock=d.auto.lock;if(d.auto.src!=='col'&&S.auto.src!=='col')S.auto.src=d.auto.src;S.sh=d.sh;
+function applySet(r){const d=pick(r);S.prefs=d.prefs;S.pcustom=d.pcustom;S.auto.every=d.auto.every;S.auto.wifi=d.auto.wifi;S.auto.lock=d.auto.lock;if(d.auto.src!=='col'&&S.auto.src!=='col')S.auto.src=d.auto.src;S.sh=d.sh;S.recent=un(S.recent,d.recent).slice(0,10);
  if(d.theme!==S.theme){S.theme=d.theme;try{applyTheme()}catch(e){}}if(d.lang)S.lang=d.lang}
 async function who(){let u=CL.session().user;if(!u||!u.id){try{u=await CL.user()}catch(e){return false}}if(!u||!u.id)return false;const m=u.user_metadata||{};
  if(S.user&&S.user.sbid&&S.user.sbid!==u.id){S.favs=[];S.cols=[];S.cfav=[];S.dl=[];base=null}
@@ -1728,7 +1783,8 @@ async function pull(){if(!live())return;last=Date.now();
  save();if(ui.d==null)render();await push()}
 async function push(){if(!live()||!base||base.u!==me())return;const u=me(),R=CL.rest,b=base;
  const pr=prof();if(JSON.stringify(pr)!==JSON.stringify(b.prof)){await R.upsert('profiles',[{id:u,name:pr.name||'کاربر والز',email:S.user.email||null,birth:pr.birth||null,news:pr.news,avatar_url:pr.avatar||null}],'id');b.prof=pr;sv()}
- const sc=cur();if(sc!==b.setj){await R.upsert('user_settings',[{user_id:u,data:pick(mine()),updated_at:new Date().toISOString()}],'user_id');b.setj=sc;sv()}
+ if(cur()!==b.setj&&!force&&Date.now()-lastSet<=45e3)arm(46e3-(Date.now()-lastSet));
+ const sc=cur();if(sc!==b.setj&&(force||Date.now()-lastSet>45e3)){lastSet=Date.now();await R.upsert('user_settings',[{user_id:u,data:pick(mine()),updated_at:new Date().toISOString()}],'user_id');b.setj=sc;sv()}
  const ps=(S.psug||[]).map(x=>x.text).filter(t=>t&&!(b.psent||[]).includes(t));if(ps.length){await R.post('category_suggestions',ps.map(t=>({user_id:u,text:String(t).slice(0,60)})));b.psent=[...(b.psent||[]),...ps];sv()}
  const fa=S.favs.filter(known).filter(x=>!b.favs.includes(x)),fd=b.favs.filter(x=>!S.favs.includes(x)&&known(x));
  if(fa.length){await R.post('favorites',fa.map(x=>({user_id:u,wallpaper_id:uidOf(x)})),{qs:'on_conflict=user_id,wallpaper_id',prefer:'resolution=ignore-duplicates,return=minimal'});b.favs=[...b.favs,...fa];sv()}
@@ -1756,7 +1812,7 @@ async function start(){if(!CL.on()||PREVIEW)return;const ar=AUTHR;AUTHR=null;
  if(!(await who()))return;
  if(ar&&ar.access_token){ui.sub=null;ui.hist=[];ui.tab='me';render(1);scrollTo(0,0);toast('وارد شدید')}
  try{await pull()}catch(e){console.warn('sync pull',e)}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live()&&Date.now()-last>3e5)pull().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(live()&&base){force=1;run().finally(()=>{force=0})}}else if(live()&&Date.now()-last>3e5)pull().catch(()=>{})});
 addEventListener('online',()=>{if(live())run()});
 return {start,pull,run,logout(){clearTimeout(tm);S.favs=[];S.cols=[];S.cfav=[];S.dl=[];S.prefs=[];S.pcustom=[];S.sh=[];base=null;try{localStorage.removeItem(K)}catch(e){}CL.signOut()}}})();
 BOOT.np.then(()=>SYNC.start()).catch(()=>{});
