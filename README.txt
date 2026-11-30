@@ -104,3 +104,7 @@ Version numbering was reset from 1.5.13 to 1.6.4 (APP_VER in index.html and VER 
 
 45) v1.7.7: Unassigned wallpapers (no category and/or author in the admin) are now shown in the app: no category -> category "سایر" (Other), no author -> "والز" (Walls). Only wallpapers with missing FILES stay out. Cloud users: re-run supabase/schema.sql (category_id may now be null).
     Auto wallpaper change: "change lock screen too" is OFF by default (one-time reset on existing devices, S.auto.lv); "Preview next wallpaper" opens the next wallpaper directly in the home-screen preview (tap it to return to the normal viewer).
+
+46) v1.7.8 (admin 2.6.1): ads - the network's main script (Admin > Ads > Extra script URLs) no longer uses crossorigin=anonymous (it blocked scripts from servers without CORS headers, so banners stayed empty), a pasted <script src=...> tag is converted to its address, and banner snippets wait for the main script to load (max 6 s).
+
+47) v1.7.9 (admin 2.7.0): ads - 'Extra script URLs' also accepts a full script block (inline code such as Yektanet's main script) besides plain addresses. Slots that are only a div (e.g. yn-bnr / ynpos-...) are placed first and the network script is started right after; if a slot appears after the script already ran, the script is run again (throttled) so the network can fill it. A fixed id (like ynpos-21806) can exist only once on a page, so a new slot with the same id takes it over from the older one.

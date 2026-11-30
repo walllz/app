@@ -758,7 +758,7 @@ body.dtopen #mh{display:none}
 @media(prefers-reduced-motion:reduce){.ib2 .i.pop,.bh .i{animation-duration:.01ms}}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.7.7";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="202" y1="286" x2="310" y2="368"><stop offset="0" stop-color="#2ecc71"/><stop offset=".55" stop-color="#5b8def"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="url(#spg)" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284" opacity=".7"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.7.9";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1600,12 +1600,19 @@ let SWERR='';if('serviceWorker'in navigator&&(location.protocol==='https:'||/^(l
    Paste the snippet your ad panel gives you into ADS.slots.<b|md>.html.
    Tokens: {{id}} unique container id, {{w}} / {{h}} real size for this screen. <script> tags in the snippet are executed. */
 const ADS={scripts:[],slots:{b:{html:''},md:{html:''}}};
-(()=>{let boot=0;const load=()=>{if(boot)return;boot=1;ADS.scripts.forEach(u=>{const e=document.createElement('script');e.async=true;e.src=u;e.crossOrigin='anonymous';document.head.append(e)})};
+(()=>{let pr=null,rt=0;
+/* v1.7.9: ADS.scripts entries are either an address or a full script block (inline code, e.g. Yektanet). Slot HTML without a script tag (just a div) is put on the page first and the network script is started right after, so the network finds its div; slot HTML that has its own script waits for the main script (max 6 s). */
+const ld=s=>new Promise(r=>{s=String(s||'').trim();if(!s)return r();const e=document.createElement('script');e.dataset.ads=1;if(/^</.test(s)){const q=document.createElement('template');q.innerHTML=s;const o=q.content.querySelector('script');if(!o)return r();[...o.attributes].forEach(a=>e.setAttribute(a.name,a.value));e.text=o.textContent;if(!o.getAttribute('src')){document.head.append(e);return r()}}else{e.async=true;e.src=s}e.onload=e.onerror=()=>r();document.head.append(e)});
+const runAll=()=>{document.querySelectorAll('script[data-ads]').forEach(x=>x.remove());return Promise.race([Promise.all(ADS.scripts.map(ld)),new Promise(r=>setTimeout(r,6e3))])};
+const load=()=>pr||(pr=runAll());
+/* a slot that appears after the network script already ran: run the script again (throttled) so the network scans the new div */
+const again=()=>{clearTimeout(rt);rt=setTimeout(()=>{pr=runAll()},700)};
 function mount(el){if(el.dataset.m)return;el.dataset.m=1;const cs=getComputedStyle(el),w=parseInt(cs.getPropertyValue('--w')),h=parseInt(cs.getPropertyValue('--h')),b=el.querySelector('.ab'),sn=((ADS.slots[el.dataset.k]||{}).html||'').trim();el.dataset.size=w+'x'+h;
 if(!sn){const p=b.querySelector('.adph');if(p)p.textContent='جای بنر '+fa(w)+'×'+fa(h);return}
-load();const t=document.createElement('template');t.innerHTML=sn.replace(/{{id}}/g,el.id).replace(/{{w}}/g,w).replace(/{{h}}/g,h);
-t.content.querySelectorAll('script').forEach(o=>{const n=document.createElement('script');[...o.attributes].forEach(a=>n.setAttribute(a.name,a.value));n.text=o.textContent;o.replaceWith(n)});
-b.innerHTML='';b.append(t.content);b.classList.add('on')}
+const html=sn.replace(/{{id}}/g,el.id).replace(/{{w}}/g,w).replace(/{{h}}/g,h),hasS=/<script/i.test(html);
+const put=()=>{[...html.matchAll(/\sid\s*=\s*["']([^"']+)["']/g)].forEach(m=>{const o=document.getElementById(m[1]),s=o&&o.closest('.ad');if(s&&s!==el){const bb=s.querySelector('.ab');bb.innerHTML='<span class="adph"></span>';bb.classList.remove('on')}});
+const t=document.createElement('template');t.innerHTML=html;t.content.querySelectorAll('script').forEach(o=>{const n=document.createElement('script');[...o.attributes].forEach(a=>n.setAttribute(a.name,a.value));n.text=o.textContent;o.replaceWith(n)});b.innerHTML='';b.append(t.content);b.classList.add('on')};
+if(hasS)load().then(put);else if(pr){put();again()}else{put();load()}}
 const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);mount(e.target)}}),{rootMargin:'300px'}):null;
 let tm;const scan=()=>document.querySelectorAll('.ad[data-k]:not([data-m])').forEach(el=>io?io.observe(el):mount(el));
 new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,60)}).observe(document.body,{childList:true,subtree:true});scan()})();

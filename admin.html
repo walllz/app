@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Walls Admin v2.6.0</title>
+<title>Walls Admin v2.7.0</title>
 <link rel="icon" href="icons/favicon-32.png">
 <style>
 :root{--bg:#f4f5f8;--sf:#fff;--tx:#16171c;--mu:#6b6f7b;--ln:#e3e5ec;--ac:#22b365;--on:#fff;--dg:#e5384f}
@@ -80,7 +80,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{b:'',md:'',scripts:[]},appUrl:'',notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.6.0';let C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.7.0';let C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>DB.set('kv','content',C),uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -142,7 +142,7 @@ async ads(){const sc=ADEV.map(d=>`<option value="${d[0]}" ${d[0]===ADW?'selected
  return `<h2>Ads</h2><p class="sub">The app has two fixed-size ad slots, so nothing jumps while an ad loads. Paste the snippet from your ad network into each one. Walls+ users never see ads.</p>
  <div class="card"><b>All ad placements</b><table style="margin-top:6px"><tr><th>Slot</th><th>Size</th><th>Where it shows</th><th></th></tr>${rows}</table></div>
  <div class="row"><label>Preview screen width</label><select data-adw>${sc}</select></div>${slot('b')}${slot('md')}
- <div class="card"><b>Extra script URLs</b> <span class="sub">(one per line)</span><p class="sub" style="margin:4px 0">Loaded once before the first ad (for example your ad network’s main script).</p><textarea data-ad="scripts" dir="ltr">${esc((C.ads.scripts||[]).join('\n'))}</textarea></div>
+ <div class="card"><b>Extra script URLs</b> <span class="sub">(one per line)</span><p class="sub" style="margin:4px 0">Your ad network’s main script. Paste either a web address (one per line) or the full &lt;script&gt;…&lt;/script&gt; code exactly as the network gives it. It runs once, at the first ad.</p><textarea data-ad="scripts" dir="ltr" style="min-height:220px">${esc((C.ads.scripts||[]).join('\n\n'))}</textarea></div>
  <p class="sub">Preview runs your snippet in a sandbox at the exact size. Some ad networks show nothing here (different domain, no ad to fill).</p>`},
 async cloud(){
  if(!CL.on())return `<h2>Cloud (Supabase)</h2><p class="sub">Not connected. Open <code>cloud-config.js</code> (next to this page), paste your <b>Project URL</b> and <b>anon key</b>, upload it and reload this page.</p>`;
@@ -339,13 +339,14 @@ const WF=k=>{const c='stroke="var(--ln)" fill="var(--sf)"',cd=(x,y,w,h)=>`<rect 
  else if(k==='list')b=row(10,34)+row(48,34)+hl(88,12)+row(104,34);
  else b=`<rect x="14" y="8" width="52" height="86" rx="6" ${c}/><rect x="16" y="102" width="48" height="8" rx="4" ${c}/>`+hl(116,16);
  return `<svg class="wf" viewBox="0 0 80 150"><rect x="1" y="1" width="78" height="148" rx="12" fill="var(--bg)" stroke="var(--tx)" stroke-width="1.5"/>${b}</svg>`};
+function parseScripts(v){const o=[];String(v).split(/(<script[\s\S]*?<\/script>)/i).forEach((p,i)=>{if(i%2){const m=p.match(/^<script[^>]*?\bsrc\s*=\s*["']?([^"'\s>]+)/i);o.push(m?m[1]:p.trim())}else p.split('\n').forEach(l=>{l=l.trim();if(l)o.push(l)})});return o}
 after.ads=function(){['b','md'].forEach(k=>{const bx=$('#apv-'+k),sn=(C.ads[k]||'').trim();if(!bx||!AR[k]||!sn)return;const w=bx.dataset.w,h=bx.dataset.h,f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-popups');
- f.srcdoc='<!doctype html><body style="margin:0">'+(C.ads.scripts||[]).map(u=>'<script async src="'+esc(u)+'"><\/script>').join('')+'<div id="adslot1" style="width:'+w+'px;height:'+h+'px;overflow:hidden">'+sn.replace(/{{id}}/g,'adslot1').replace(/{{w}}/g,w).replace(/{{h}}/g,h)+'</div>';bx.textContent='';bx.append(f)})};
+ f.srcdoc='<!doctype html><body style="margin:0">'+(C.ads.scripts||[]).map(u=>/^</.test(String(u).trim())?u:'<script src="'+esc(u)+'"><\/script>').join('')+'<div id="adslot1" style="width:'+w+'px;height:'+h+'px;overflow:hidden">'+sn.replace(/{{id}}/g,'adslot1').replace(/{{w}}/g,w).replace(/{{h}}/g,h)+'</div>';bx.textContent='';bx.append(f)})};
 Object.assign(FA,{'The app has two fixed-size ad slots, so nothing jumps while an ad loads. Paste the snippet from your ad network into each one. Walls+ users never see ads.':'برنامه دو جایگاه تبلیغ با اندازه‌ی ثابت دارد تا هنگام بارگذاری تبلیغ چیزی جابه‌جا نشود. کد تبلیغ شبکه‌ی خود را در هر کدام بچسبانید. کاربران والز+ هرگز تبلیغ نمی‌بینند.','All ad placements':'همه‌ی جایگاه‌های تبلیغ','Slot':'جایگاه','Size':'اندازه','Where it shows':'کجا نمایش داده می‌شود','Sizes':'اندازه‌ها','Snippet':'کد تبلیغ','Insert token:':'درج توکن:','Live preview':'پیش‌نمایش زنده','▶ Run preview':'▶ اجرای پیش‌نمایش','■ Stop preview':'■ توقف پیش‌نمایش','Snippet set':'کد گذاشته شده','Empty · placeholder shown':'خالی · جای‌نما نمایش داده می‌شود','Preview screen width':'عرض صفحه در پیش‌نمایش',
 'Banner':'بنر','Medium rectangle':'مستطیل متوسط','Responsive · 320×100 to 728×90':'واکنش‌گرا · از ۳۲۰×۱۰۰ تا ۷۲۸×۹۰','Wallpaper lists':'لیست والپیپرها','Wallpaper viewer':'نمایشگر والپیپر','Home page':'صفحه‌ی اصلی',
 'In the grid after every 18th wallpaper, and at the end of lists with 6–17 wallpapers (Home feed, categories, Popular, search…).':'داخل شبکه بعد از هر ۱۸ والپیپر، و انتهای لیست‌هایی که ۶ تا ۱۷ والپیپر دارند (فید خانه، دسته‌ها، محبوب، جستجو…).','Under the control buttons (Set wallpaper, Preview…).':'زیر دکمه‌های کنترل (تنظیم والپیپر، پیش‌نمایش…).','Between “Popular collections” and the “Popular / For you” feed.':'بین «مجموعه‌های محبوب» و فید «محبوب / برای شما».',
 'Under 500px':'زیر ۵۰۰ پیکسل','500–767px':'۵۰۰ تا ۷۶۷ پیکسل','768–859px':'۷۶۸ تا ۸۵۹ پیکسل','860–979px':'۸۶۰ تا ۹۷۹ پیکسل','980px and up':'۹۸۰ پیکسل به بالا','Phone (under 500px)':'گوشی (زیر ۵۰۰)','Large phone (500–767px)':'گوشی بزرگ (۵۰۰ تا ۷۶۷)','Tablet (768–859px)':'تبلت (۷۶۸ تا ۸۵۹)','Small desktop (860–979px)':'دسکتاپ کوچک (۸۶۰ تا ۹۷۹)','Desktop (980px and up)':'دسکتاپ (۹۸۰ به بالا)',
-'Loaded once before the first ad (for example your ad network’s main script).':'یک‌بار پیش از اولین تبلیغ بارگذاری می‌شود (مثلاً اسکریپت اصلی شبکه‌ی تبلیغاتی).','Preview runs your snippet in a sandbox at the exact size. Some ad networks show nothing here (different domain, no ad to fill).':'پیش‌نمایش کد شما را در محیط ایزوله و با همان اندازه اجرا می‌کند. بعضی شبکه‌ها اینجا چیزی نشان نمی‌دهند (دامنه‌ی متفاوت یا نبودن تبلیغ).'});
+'Your ad network’s main script. Paste either a web address (one per line) or the full <script>…<\/script> code exactly as the network gives it. It runs once, at the first ad.':'اسکریپت اصلی شبکه‌ی تبلیغاتی. یا آدرس وب (هر خط یکی) یا کد کامل <script>…<\/script> را همان‌طور که شبکه می‌دهد بچسبانید. یک‌بار و هنگام اولین تبلیغ اجرا می‌شود.','Preview runs your snippet in a sandbox at the exact size. Some ad networks show nothing here (different domain, no ad to fill).':'پیش‌نمایش کد شما را در محیط ایزوله و با همان اندازه اجرا می‌کند. بعضی شبکه‌ها اینجا چیزی نشان نمی‌دهند (دامنه‌ی متفاوت یا نبودن تبلیغ).'});
 Object.assign(FA,{'Badge (optional)':'نشان (اختیاری)','Leave empty to show no badge':'خالی بگذارید تا نشانی نمایش داده نشود','No badge':'بدون نشان'});
 RULES.push([/^Ad placeholder · (\d+)×(\d+)$/,m=>'جای بنر '+m[1]+'×'+m[2]]);
 /* ---------- bulk select, unassigned, reorder, bulk upload ---------- */
@@ -457,7 +458,7 @@ document.addEventListener('input',async e=>{const t=e.target,d=t.dataset;let ch=
  if(t.id&&t.id.startsWith('n_')&&t.closest('#nov')){readN();{const a=$('#n_dj'),b=$('#n_ej');a&&(a.textContent=jal(NE.date));b&&(b.textContent=jal(NE.exp))}const q=$('#npvx');q&&(q.innerHTML=NCARD(NE,['Live','ok'],1));return}
  if(t.id==='e_t'){const q=document.querySelector('.pvt');q&&(q.textContent=t.value||'Untitled');return}
  if(d.cat)C.categories[+d.cat].name=t.value;else if(d.an)C.authors[+d.an].name=t.value;else if(d.cn)C.collections[+d.cn].name=t.value;else if(d.ce)C.collections[+d.ce].emoji=t.value;else if(d.pn)C.plans[+d.pn].note=t.value;else if(d.pp)C.plans[+d.pp].price=t.value;
- else if(d.ad){C.ads[d.ad]=d.ad==='scripts'?t.value.split('\n').map(s=>s.trim()).filter(Boolean):t.value}else if(t.id==='appurl')C.appUrl=t.value.trim();else ch=0;if(ch){clearTimeout(input.t);input.t=setTimeout(save,300)}});
+ else if(d.ad){C.ads[d.ad]=d.ad==='scripts'?parseScripts(t.value):t.value}else if(t.id==='appurl')C.appUrl=t.value.trim();else ch=0;if(ch){clearTimeout(input.t);input.t=setTimeout(save,300)}});
 const input={};
 /* drag & drop onto zones */
 ['dragover','dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('[data-dz]');if(!z)return;e.preventDefault();z.classList.toggle('hov',ev==='dragover');if(ev==='drop')setFile(z.dataset.dz,e.dataTransfer.files[0])}));
