@@ -208,3 +208,8 @@ Wallpapers page: the "دسته‌بندی‌ها" heading with its arrow is remo
 
 ----- v1.9.28 -----
 Restore purchase moved from the subscription-management sheet (gear on the Wallzz+ card) to the bottom of the Wallzz+ page, next to Terms of use and Privacy. FAQ text updated (fa + en).
+
+----- v1.9.29 -----
+- A wallpaper can belong to several categories (it shows in every one of them: category page, home filter, search, collections by category).
+- Category cards use the cover wallpaper chosen in the admin (first wallpaper of the category when none is chosen).
+- Cloud: run supabase/schema.sql once more (adds wallpaper_categories and categories.cover_wallpaper_id; catalog_json returns "categories" per wallpaper and "cover" per category).

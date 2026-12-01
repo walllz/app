@@ -867,7 +867,7 @@ nav button,nav button.on{font-weight:700}
 </style>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="wpg" gradientUnits="userSpaceOnUse" x1="2" y1="3" x2="22" y2="21"><stop offset="0" stop-color="#ffb347"/><stop offset=".28" stop-color="#ff5fa2"/><stop offset=".52" stop-color="#b388ff"/><stop offset=".76" stop-color="#4cc9f0"/><stop offset="1" stop-color="#7dffb2"/></linearGradient></defs></svg>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">Wallzz</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.28";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">Wallzz</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.29";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1013,7 +1013,7 @@ const l7=Math.floor(r()*r()*700),l30=l7+Math.floor(r()*1800);
 walls.push({id:'w'+(++n),cat:slug,type:TY[i],author:AU[sd%6],ver:sd%2===0,title:name+' '+fa(i+1),tags:[name],seed:sd,h:[h1+r()*30,h2+r()*30],likes:{week:l7,month:l30,all:l30+Math.floor(r()*6000)}})}});
 const TY2=['video','24h','dual','battery','video','dual','24h','battery'];
 CATS.forEach(([slug,name,h1,h2],ci)=>{for(let i=9;i<9+TY2.length;i++){const sd=ci*100+i+7,r=rng(sd),l7=Math.floor(r()*r()*700),l30=l7+Math.floor(r()*1800);walls.push({id:'w'+(++n),cat:slug,type:TY2[i-9],author:AU[sd%6],ver:sd%2===0,title:name+' '+fa(i+1),tags:[name],seed:sd,h:[h1+r()*30,h2+r()*30],likes:{week:l7,month:l30,all:l30+Math.floor(r()*6000)}})}});
-const byId=id=>walls.find(w=>w.id===id),cname=s=>CATS.find(c=>c[0]===s)[1],colWalls=i=>COL[i][3]?COL[i][3].map(byId).filter(Boolean):walls.filter(w=>COL[i][1].includes(w.cat));
+const byId=id=>walls.find(w=>w.id===id),cname=s=>CATS.find(c=>c[0]===s)[1],colWalls=i=>COL[i][3]?COL[i][3].map(byId).filter(Boolean):walls.filter(w=>COL[i][1].some(s=>inCat(w,s))),wcats=w=>w.cats&&w.cats.length?w.cats:[w.cat],inCat=(w,s)=>wcats(w).includes(s),CCOV={},catCover=s=>(CCOV[s]&&walls.find(w=>w.id===CCOV[s]&&inCat(w,s)))||walls.find(w=>inCat(w,s));
 const AUV=[],verK=k=>AUV[k]!=null?AUV[k]:k%2===0;
 const U=u=>u.replace(/\(/g,'%28').replace(/\)/g,'%29').replace(/'/g,'%27');
 const cache={};
@@ -1125,7 +1125,7 @@ let adn=0;const adKept=k=>{try{const b=ADS.keep[k];return !!(b&&b.dataset.ld)}ca
 function cardH(w,i,rank){return `<button class="card t-${w.type} ${rank?'rkd':''}" style="--i:${i%12}" data-open="${i}" aria-label="${w.title}"><div class="fc">${face(w,1)}</div>${BP[w.type]?bps(BP[w.type]):''}${w.type!=='img'&&!rank?`<span class="vb">${ic('play')}</span>`:''}${(w.type==='dual'||w.type==='img')&&!rank?`<span class="ls" style="--d:${-(w.seed%(w.type==='dual'?8:11))}s"><i>${w.type==='dual'?'صفحه‌ی قفل':'والپیپر'}</i><i>صفحه‌ی اصلی</i></span>`:''}${rank&&i<3?`<span class="rk r${i+1}">${RTL?fa(i+1)+'#':'#'+(i+1)}</span>`:''}</button>`+((i+1)%18===0?AD():'')}
 function grid(list,rank){return '<div class="grid">'+list.map((w,i)=>cardH(w,i,rank)).join('')+(list.length>=6&&list.length<18?AD():'')+'</div>'}
 const sh=(t,g)=>`<button class="sh" data-go="${g}"><h3>${t}</h3>${ic('arl')}</button>`;
-const wide=c=>`<button class="wide" data-pick="${c[0]}"><img alt="" src="${art(walls.find(w=>w.cat===c[0]))}"><div><b>${c[1]}</b></div>${c[0]==='live'?bps(['image','video']):''}</button>`;
+const wide=c=>`<button class="wide" data-pick="${c[0]}"><img alt="" src="${art(catCover(c[0]))}"><div><b>${c[1]}</b></div>${c[0]==='live'?bps(['image','video']):''}</button>`;
 const tall=i=>{const l=colWalls(i);return `<button class="tall" style="${cc(i)}" data-col="${i}"><img alt="" src="${art(l[0])}"><div><b>${COL[i][0]}</b><em>${COLX[i][0]}</em></div>${l.some(w=>w.type==='video')?bps(['image','video']):''}</button>`};
 const chips=(a,k)=>`<div class="chips"><button class="chip ${a?'':'on'}" data-${k}="">همه</button>`+CATS.map(c=>`<button class="chip ${a===c[0]?'on':''}" data-${k}="${c[0]}">${c[1]}</button>`).join('')+'</div>';
 const hdr=(t,x='')=>`<div class="ph"><button class="ib2" data-act="back" aria-label="بازگشت">${ic('back')}</button><h1>${t}</h1>${x}</div>`;
@@ -1138,7 +1138,7 @@ function homeBody(){const q=ui.q.trim(),ty=ui.htab,T=w=>ty==='all'||w.type===ty;
 if(q){ui.pl=null;cur=walls.filter(w=>T(w)&&(w.title.includes(q)||w.tags[0].includes(q)||w.author.includes(q)||tl(w.title).toLowerCase().includes(q.toLowerCase())||tl(w.tags[0]).toLowerCase().includes(q.toLowerCase())||tl(w.author).toLowerCase().includes(q.toLowerCase())));cur=byPref(cur);return cur.length?grid(cur):emp('search','نتیجه‌ای برای «'+esc(q)+'» پیدا نشد','چیز دیگری جستجو کنید یا نوع والپیپر را عوض کنید.',['پاک کردن جستجو','clearq'])}
 if(ty==='all')h+=bdBan()+`<div class="hrow">${catsOrdered().map(wide).join('')}</div>`+sh('مجموعه‌های محبوب','cpop')+`<div class="hrow">${colOrder().map(i=>tall(i)).join('')}</div>`+AD(1)+`<div class="sh"><h3>${hasPrefs()?'برای شما':'محبوب'}</h3></div>`;
 else h+=typeHead(ty);
-cur=personalize(walls.filter(w=>T(w)&&(ty==='all'||!ui.cat||w.cat===ui.cat)).sort((a,b)=>b.likes.week-a.likes.week));const k=ty+'|'+(ui.cat||'');if(ui.pk!==k){ui.pk=k;ui.n=18}ui.pl=cur;cur=cur.slice(0,ui.n);
+cur=personalize(walls.filter(w=>T(w)&&(ty==='all'||!ui.cat||inCat(w,ui.cat))).sort((a,b)=>b.likes.week-a.likes.week));const k=ty+'|'+(ui.cat||'');if(ui.pk!==k){ui.pk=k;ui.n=18}ui.pl=cur;cur=cur.slice(0,ui.n);
 return h+(cur.length?grid(cur)+(ui.pl.length>cur.length?'<div id="more" class="mr"></div>':''):ty!=='all'&&!walls.some(w=>w.type===ty)?emp(TIC[ty]||'image',EMT[ty],'به‌زودی والپیپرهای تازه اضافه می‌شود.'):emp('image','هنوز موردی در این دسته نیست','به‌زودی والپیپرهای تازه اضافه می‌شود.',['نمایش همه','clearcat']))}
 function themeBlock(){const dk=matchMedia('(prefers-color-scheme: dark)').matches;const O=[['light','روشن','sun'],['dark','تیره','moon'],['system','خودکار','monitor']];
 return `<b>پوسته‌ی برنامه</b><div class="seg" style="display:flex;margin:8px 0">${O.map(o=>`<button style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px" class="${S.theme===o[0]?'on':''}" data-theme-set="${o[0]}">${ic(o[2])}${o[1]}</button>`).join('')}</div><p class="sub" style="margin-bottom:18px">${S.theme==='system'?'پوسته با تنظیمات دستگاه همگام است و خودکار عوض می‌شود. اکنون: '+(dk?'تیره':'روشن'):'پوسته‌ی انتخابی شما ثابت می‌ماند.'}</p>`}
@@ -1175,14 +1175,14 @@ const norm=t=>String(t).replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').toLowerCase(
 /* v1.5.4: Content preferences really shape what is shown.
    score 2 = wallpaper is in a chosen category; 1 = matches one of the user's own typed categories (title / tag / author / category name). */
 const hasPrefs=()=>!!((S.prefs&&S.prefs.length)||(S.pcustom&&S.pcustom.length));
-const prefScore=w=>{if(!w)return 0;if(S.prefs&&S.prefs.includes(w.cat))return 2;const k=S.pcustom||[];if(k.length&&k.some(x=>wMatch(w,x)))return 1;return 0};
+const prefScore=w=>{if(!w)return 0;if(S.prefs&&wcats(w).some(s=>S.prefs.includes(s)))return 2;const k=S.pcustom||[];if(k.length&&k.some(x=>wMatch(w,x)))return 1;return 0};
 /* stable: preferred first (keeps the incoming order inside each group) */
 const byPref=l=>hasPrefs()?l.map((w,i)=>[w,i,prefScore(w)]).sort((a,b)=>b[2]-a[2]||a[1]-b[1]).map(x=>x[0]):l;
 /* feed: preferred first, but one non-preferred item after every 4 preferred ones so new things still get discovered */
 const personalize=l=>{if(!hasPrefs())return l;const P=byPref(l.filter(w=>prefScore(w)>0)),O=l.filter(w=>prefScore(w)===0);if(!P.length||!O.length)return l;const r=[];let i=0,j=0;while(i<P.length||j<O.length){for(let k=0;k<4&&i<P.length;k++)r.push(P[i++]);if(j<O.length)r.push(O[j++]);else while(i<P.length)r.push(P[i++])}return r};
 const colScore=i=>{const c=COL[i];return c[1].reduce((t,x)=>t+((S.prefs||[]).includes(x)?1:0),0)};
 const colOrder=()=>COL.map((c,i)=>i).sort((a,b)=>colScore(b)-colScore(a)||a-b);
-const wMatch=(w,q)=>{const n=norm(q);return norm(w.title).includes(n)||norm(w.tags[0]).includes(n)||norm(w.author).includes(n)||norm(cname(w.cat)).includes(n)||norm(tl(w.title)).includes(n)||norm(tl(w.author)).includes(n)||norm(tl(cname(w.cat))).includes(n)};
+const wMatch=(w,q)=>{const n=norm(q);return norm(w.title).includes(n)||norm(w.tags[0]).includes(n)||norm(w.author).includes(n)||wcats(w).some(s=>norm(cname(s)).includes(n))||norm(tl(w.title)).includes(n)||norm(tl(w.author)).includes(n)||wcats(w).some(s=>norm(tl(cname(s))).includes(n))};
 const TIC={img:'image',video:'video','24h':'clock',dual:'dual',battery:'battery'};
 const srchBar=(v,res)=>`<div class="srb ${v?'has':''}"><button class="ib2" data-act="sback" aria-label="بازگشت">${ic('back')}</button><div class="sf"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="جستجو در والز" value="${esc(v)}"><button class="ib2 sx" data-act="sclr" aria-label="پاک کردن">${ic('x')}</button></div><button class="ib2 go" data-act="sgo" aria-label="جستجو">${ic('search')}</button></div>`;
 function histList(f){const h=SQ().filter(x=>!f||norm(x).includes(norm(f)));
@@ -1244,7 +1244,7 @@ return (u?'':`<div class="ph"><h1>من</h1>${NT.meBell()}</div>`)+(u?`<div class
 +(cur.length?`<div class="sh"><h3>فعالیت اخیر</h3></div><div class="hrow">${cur.map((w,i)=>`<button class="rc" data-open="${i}" aria-label="${w.title}"><img alt="" src="${art(w)}"></button>`).join('')}</div>`:`<div class="sh"><h3>فعالیت اخیر</h3></div><div class="mini">${ic('image')}<span>هنوز والپیپری ندیده‌اید</span></div>`)
 +settingsBody()},
 notifs:()=>NT.page(),
-cat:a=>{cur=walls.filter(w=>w.cat===a);return hdr(cname(a))+grid(cur)},
+cat:a=>{cur=walls.filter(w=>inCat(w,a));return hdr(cname(a))+grid(cur)},
 col:a=>{const i=+a,c=COL[i],X=COLX[i],k=AU.indexOf(X[1]);cur=colWalls(i);const nv=cur.filter(w=>w.type==='video').length,sv=S.cfav.includes(i);
 return `<div class="cph"><button class="ib2" data-act="back" aria-label="بازگشت">${ic('back')}</button><button class="cb" data-act="cauthor" data-k="${k}"><span class="av2 pav">${AVLOGO}</span><b>${X[1]}</b>${verK(k)?`<span class="vf">${ic('check')}</span>`:''}</button><button class="ib2 ${sv?'on':''}" data-act="cfav" data-c="${i}" aria-label="ذخیره‌ی مجموعه">${ic('favorites')}</button><button class="ib2" data-act="cmenu" data-c="${i}" aria-label="بیشتر">${ic('morev')}</button></div>
 <div class="chd"><span class="cov" style="${cc(i)}"><img alt="" src="${art(cur[0])}"></span><h1>${c[0]} <span class="em">${X[0]}</span></h1><div class="cst"><span>${ic('image')}${fa(cur.length-nv)} تصویر</span>${nv?`<span>${ic('video')}${fa(nv)} ویدیو</span>`:''}</div></div>
@@ -1753,10 +1753,10 @@ video:`<svg class="il" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradi
 battery:`<svg class="il" viewBox="0 0 48 48" aria-hidden="true"><defs>${IG('zB1',['#4ade80','#facc15','#fb923c','#f472b6'],0,1)}</defs><rect class="m-cap" x="18.5" y="2.5" width="11" height="5.5" rx="2.7" fill="#4ade80"/><rect x="10.5" y="7.5" width="27" height="38" rx="8.5" fill="#0b1220" stroke="url(#zB1)" stroke-width="3"/><rect class="m-b m-b1" x="15" y="12.5" width="18" height="6" rx="2.6" fill="#4ade80"/><rect class="m-b m-b2" x="15" y="20.2" width="18" height="6" rx="2.6" fill="#bef264"/><rect class="m-b m-b3" x="15" y="27.9" width="18" height="6" rx="2.6" fill="#fb923c"/><rect class="m-b m-b4" x="15" y="35.6" width="18" height="6" rx="2.6" fill="#f472b6"/></svg>`,
 dual:`<svg class="il" viewBox="0 0 48 48" aria-hidden="true"><defs>${IG('zD1',['#ff3d71','#ffa62b','#8b5cf6','#3b82f6'],1,1)}${IG('zD2',['#ffffff','#ffb3d1','#8fd3ff'],1,1)}${IG('zD3',['#1a2260','#0a0e2c'],0,1)}</defs><rect class="dg-bd" x="4.5" y="4.5" width="39" height="39" rx="11.5" fill="url(#zD3)" stroke="url(#zD1)" stroke-width="3.2"/><g class="dg-h" fill="none" stroke="url(#zD2)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 25 24 16l10 9v9a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 14 34z"/><path d="M20.5 36.5v-7h7v7"/></g><g class="dg-l" fill="none" stroke="url(#zD2)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="15.5" y="22.5" width="17" height="13.5" rx="3.5"/><path d="M19.5 22.5v-3.6a4.5 4.5 0 0 1 9 0v3.6M24 28v3"/></g></svg>`});
 const TCFG={video:{cats:['live','nature','car','neon','space','game','abstract'],col:1},'24h':{cats:['space','nature','sunset','abstract','minimal','3d','neon']},dual:{cats:['nature','car','couple','girls','boys','neon','game']},battery:{cats:[]}};
-const tw=(ty,sl,i)=>{const w=walls.find(x=>x.cat===sl&&x.type===ty)||walls.find(x=>x.cat===sl),M=MEDIA[w.id]||{},A=art(w);
+const tw=(ty,sl,i)=>{const w=walls.find(x=>inCat(x,sl)&&x.type===ty)||walls.find(x=>inCat(x,sl)),M=MEDIA[w.id]||{},A=art(w);
 const im=ty==='dual'?`<span class="sp2"><img alt="" loading="lazy" src="${M.lock||A}"><img alt="" loading="lazy" src="${M.home||A}" style="filter:hue-rotate(70deg)"></span>`:`<img alt="" loading="lazy" src="${M.day||A}">`;
 return `<button class="wide" style="--k:${i}" data-tpick="${ty}:${sl}">${im}<div><b>${cname(sl)}</b></div><span class="bd">${ic(ty==='video'&&i===0?'check':BD[ty])}</span></button>`};
-function typeHead(ty){if(!walls.some(w=>w.type===ty))return '';const C=TCFG[ty]||{cats:[]};let h='';const own=new Set(walls.filter(w=>w.type===ty).map(w=>w.cat)),cs=C.cats.filter(s=>own.has(s));
+function typeHead(ty){if(!walls.some(w=>w.type===ty))return '';const C=TCFG[ty]||{cats:[]};let h='';const own=new Set(walls.filter(w=>w.type===ty).flatMap(wcats)),cs=C.cats.filter(s=>own.has(s));
 if(cs.length)h+=`<div class="hrow zr">${cs.map((s,i)=>tw(ty,s,i)).join('')}</div>`;
 if(C.col){const L=COL.map((c,i)=>i).filter(i=>colWalls(i).some(w=>w.type==='video'));if(L.length)h+=sh('مجموعه‌های محبوب','cpop')+`<div class="hrow">${L.map(i=>tall(i)).join('')}</div>`+AD(1)}
 return h+'<div class="sh"><h3>محبوب</h3></div>'}
@@ -1770,7 +1770,7 @@ const pos=e=>e.offsetLeft+(e.offsetWidth-44)/2,x=pos(a),pv=!k&&ui.tixk&&ui.tixk!
 i.style.transition='none';i.style.transform='translateX('+(pv?pos(pv):x)+'px)';void i.offsetWidth;i.style.transition='';i.style.transform='translateX('+x+'px)';ui.tixk=ui.htab}
 addEventListener('resize',()=>tind(1));
 function swapIn(){if(!ui.sw)return;ui.sw=0;const h=$('#hb');if(!h)return;h.style.setProperty('--sx',ui.sx+'px');h.classList.remove('swap');void h.offsetWidth;h.classList.add('swap');if(scrollY>0)scrollTo({top:0,behavior:'smooth'})}
-PG.tcat=a=>{const[ty,sl]=a.split(':');cur=walls.filter(w=>w.type===ty&&w.cat===sl).sort((x,y)=>y.likes.week-x.likes.week);return hdr(cname(sl)+' · '+TL[ty])+`<div class="zg"><p class="sub tch">${ic(BD[ty])}${fa(cur.length)} والپیپر ${TL[ty]}</p>${cur.length?grid(cur):emp('image','هنوز موردی نیست','به‌زودی اضافه می‌شود.')}</div>`};
+PG.tcat=a=>{const[ty,sl]=a.split(':');cur=walls.filter(w=>w.type===ty&&inCat(w,sl)).sort((x,y)=>y.likes.week-x.likes.week);return hdr(cname(sl)+' · '+TL[ty])+`<div class="zg"><p class="sub tch">${ic(BD[ty])}${fa(cur.length)} والپیپر ${TL[ty]}</p>${cur.length?grid(cur):emp('image','هنوز موردی نیست','به‌زودی اضافه می‌شود.')}</div>`};
 const cc=i=>'--c:hsl('+((i*47+23)%360)+',70%,60%)';
 function domCol(im){try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0,w=0;
 for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),sa=(mx-mn)/(mx||1),k=.05+sa*sa;r+=d[i]*k;g+=d[i+1]*k;b+=d[i+2]*k;w+=k}
@@ -1938,15 +1938,15 @@ async fromContent(){const r=await fetch('content.js',{cache:'no-cache'});if(!r.o
 async fromAdmin(){const db=await new Promise((res,rej)=>{const q=indexedDB.open('walls-admin',1);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onupgradeneeded=()=>{q.transaction.abort();rej(new Error('no admin data'))}});
 const get=(st,k)=>new Promise((res,rej)=>{const q=db.transaction(st).objectStore(st).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 const C=await get('kv','content');if(!C)throw new Error('no admin data');const R={img:['cover'],video:['video','cover'],'24h':['day','night'],dual:['lock','home'],battery:['cover']},walls=[];
-for(const w of C.walls||[]){const f={};let miss=0;for(const k of R[w.type]||['cover']){const b=await get('blobs',w.id+'/'+k);if(b)f[k]=URL.createObjectURL(b);else miss=1}if(!miss)walls.push({id:w.id,type:w.type,cat:w.cat,author:w.author,title:w.title,pop:w.pop,files:f})}
+for(const w of C.walls||[]){const f={};let miss=0;for(const k of R[w.type]||['cover']){const b=await get('blobs',w.id+'/'+k);if(b)f[k]=URL.createObjectURL(b);else miss=1}if(!miss)walls.push({id:w.id,type:w.type,cat:w.cat,cats:w.cats,author:w.author,title:w.title,pop:w.pop,files:f})}
 db.close();return Object.assign({},C,{walls,notifications:C.notifications||[]})}};
 /* admin content -> the catalog shape applyCatalog() understands */
 function adminToCatalog(c){const hue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h%360},COLORS=['#e8893a','#4f7cff','#b44cff','#ff4c5c','#2ecc71','#8aa0b8','#ff6fa5','#f5b800'];
-const cats=(c.categories||[]).map(x=>({slug:x.slug,name:x.name,h1:hue(x.slug),h2:(hue(x.slug)+45)%360})),authors=(c.authors||[]).map(a=>({slug:a.id,name:a.name,verified:!!a.verified}));
+const cats=(c.categories||[]).map(x=>({slug:x.slug,name:x.name,cover:x.cover||'',h1:hue(x.slug),h2:(hue(x.slug)+45)%360})),authors=(c.authors||[]).map(a=>({slug:a.id,name:a.name,verified:!!a.verified}));
 const wallpapers=(c.walls||[]).map(w=>{const f=w.files||{},p=Math.max(0,+w.pop||0),m={};
 if(w.type==='video'){m.video=f.video;m.poster=f.cover}else if(w.type==='24h'){m.day=f.day;m.night=f.night}else if(w.type==='dual'){m.lock=f.lock;m.home=f.home}else m.main=f.cover;
 let added;const t=parseInt(String(w.id).slice(1,9),36);if(t>1.6e12&&t<4.1e12)added=new Date(t).toISOString();
-return {id:w.id,title:w.title||'',type:w.type,category:w.cat,author:w.author,added,likes:{week:p,month:p,all:p},media:m}});
+return {id:w.id,title:w.title||'',type:w.type,category:w.cat,categories:w.cats,author:w.author,added,likes:{week:p,month:p,all:p},media:m}});
 const ids=new Set(wallpapers.map(w=>w.id)),collections=(c.collections||[]).map((x,i)=>({title:x.name,emoji:x.emoji||'',color:COLORS[i%COLORS.length],author:x.author,wallIds:(x.walls||[]).filter(id=>ids.has(id))}));
 return {categories:cats,authors,collections,wallpapers}}
 /* plans, ads, app URL and notifications from the admin */
@@ -1961,17 +1961,17 @@ const au=c.authors&&c.authors.length?c.authors:[{slug:'walls',name:'Wallzz',veri
 const cm={};c.categories.forEach(x=>cm[x.slug]=x);const OTH='_other',UA={slug:'_walls',name:'Wallzz',verified:true};if(c.wallpapers.some(x=>!cm[x.category]))cm[OTH]={slug:OTH,name:'سایر',h1:200,h2:260};
 const TYPES=['img','video','24h','dual','battery'];
 Object.keys(MEDIA).forEach(k=>delete MEDIA[k]);Object.keys(cache).forEach(k=>delete cache[k]);
-const W=[];c.wallpapers.forEach((x,i)=>{const ct=cm[x.category]||cm[OTH];if(!ct)return;const m=x.media||{},a=aN[x.author]||(au.find(z=>z.name===UA.name)||UA),id=String(x.id||x.slug||'w'+(i+1)),ty=TYPES.includes(x.type)?x.type:'img',L=x.likes||{};
+const W=[];c.wallpapers.forEach((x,i)=>{const xl=(Array.isArray(x.categories)&&x.categories.length?x.categories:[x.category]).filter(s=>cm[s]),ct=cm[x.category]||cm[xl[0]]||cm[OTH];if(!ct)return;const cl=[...new Set([ct.slug,...xl])];const m=x.media||{},a=aN[x.author]||(au.find(z=>z.name===UA.name)||UA),id=String(x.id||x.slug||'w'+(i+1)),ty=TYPES.includes(x.type)?x.type:'img',L=x.likes||{};
 MEDIA[id]={video:m.video||undefined,day:m.day||m.main,night:m.night||undefined,lock:m.lock||m.main,home:m.home||undefined};
-const t={id,cat:ct.slug,type:ty,author:a.name,ver:!!a.verified,title:x.title||ct.name+' '+fa(i+1),tags:[ct.name],seed:i+1,h:[ct.h1==null?200:ct.h1,ct.h2==null?260:ct.h2],likes:{week:+L.week||0,month:+L.month||0,all:+L.all||0}};
+const t={id,cat:ct.slug,cats:cl,type:ty,author:a.name,ver:!!a.verified,title:x.title||ct.name+' '+fa(i+1),tags:[ct.name],seed:i+1,h:[ct.h1==null?200:ct.h1,ct.h2==null?260:ct.h2],likes:{week:+L.week||0,month:+L.month||0,all:+L.all||0}};
 const s=m.thumb||m.main||m.day||m.lock||m.poster||'',f=m.main||m.day||m.lock||m.thumb||'';if(s)t.src=s;if(f)t.full=f;if(x.added)t.date=x.added;if(x.uid)t.uid=x.uid;if(c._cloud&&window.__own&&window.__own(id))t.own=1;W.push(t)});
 if(!W.length)return false;
-walls.splice(0,walls.length,...W);
-const used=new Set(W.map(w=>w.cat));
+walls.splice(0,walls.length,...W);Object.keys(CCOV).forEach(k=>delete CCOV[k]);c.categories.forEach(x=>{if(x.cover)CCOV[x.slug]=x.cover});
+const used=new Set(W.flatMap(w=>w.cats));
 CATS.splice(0,CATS.length,...[...c.categories,...(cm[OTH]?[cm[OTH]]:[])].filter(x=>used.has(x.slug)).map(x=>[x.slug,x.name,x.h1==null?200:x.h1,x.h2==null?260:x.h2]));
 const auUsed=(au.some(a=>a.name===UA.name)?au:[...au,UA]).filter(a=>W.some(w=>w.author===a.name));
 AU.splice(0,AU.length,...auUsed.map(a=>a.name));AUV.length=0;auUsed.forEach((a,i)=>AUV[i]=!!a.verified);
-const cols=(c.collections||[]).map(x=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.includes(w.cat));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'']}}).filter(Boolean);
+const cols=(c.collections||[]).map(x=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.some(s=>inCat(w,s)));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'']}}).filter(Boolean);
 COL.splice(0,COL.length,...cols.map(o=>o.c));COLX.splice(0,COLX.length,...cols.map(o=>o.x));
 const ok=id=>W.some(w=>w.id===id);
 S.favs=S.favs.filter(ok);S.cols.forEach(x=>x.ids=x.ids.filter(ok));S.dl=S.dl.filter(ok);S.recent=S.recent.filter(ok);S.cfav=S.cfav.filter(i=>COL[i]);S.prefs=S.prefs.filter(s=>used.has(s));if(S.auto.last&&!ok(S.auto.last))S.auto.last='';

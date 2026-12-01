@@ -33,3 +33,6 @@ Favorites, personal collections, saved collections and downloads sync automatica
 - Version is 1.8.8 (`APP_VER` in index.html and `VER` in sw.js).
 - Also synced per account (table user_settings): content preferences, auto-change options (not the on/off switch), theme, language, search history, recent wallpapers (10 max; written at most once per 45 s and when the app goes to background), read notifications. Category suggestions go to category_suggestions. Subscription state is NOT synced (needs real payment verification).
 - Profile photo is stored in profiles.avatar_url (small data URL); reports are inserted into the reports table. Not yet wired: subscriptions/purchases, server-sent push.
+
+## v2.10.0 (admin) / v1.9.29 (app)
+Run `schema.sql` once more: it adds `wallpaper_categories` (extra categories of a wallpaper) and `categories.cover_wallpaper_id` (cover of a category), and `catalog_json()` now returns `categories` per wallpaper and `cover` per category. Publishing several categories or covers needs it; everything else works without.

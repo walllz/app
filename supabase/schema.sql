@@ -76,6 +76,16 @@ alter table wallpapers alter column category_id drop not null;  -- for databases
 create index if not exists wallpapers_cat_idx    on wallpapers (category_id) where status = 'published';
 create index if not exists wallpapers_author_idx on wallpapers (author_id);
 
+-- v2.10.0: several categories per wallpaper + a cover wallpaper per category
+create table if not exists wallpaper_categories (   -- all categories of a wallpaper when it has more than one (the first is also wallpapers.category_id)
+  wallpaper_id uuid references wallpapers(id) on delete cascade,
+  category_id  uuid references categories(id) on delete cascade,
+  position     int not null default 0,
+  primary key (wallpaper_id, category_id)
+);
+create index if not exists wallpaper_categories_cat_idx on wallpaper_categories (category_id);
+alter table categories add column if not exists cover_wallpaper_id uuid references wallpapers(id) on delete set null;
+
 create table if not exists collection_wallpapers (
   collection_id uuid references collections(id) on delete cascade,
   wallpaper_id  uuid references wallpapers(id)  on delete cascade,
@@ -220,7 +230,7 @@ language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'version', 2,
     'updated', now(),
-    'categories', coalesce((select jsonb_agg(jsonb_build_object('slug',slug,'name',name,'h1',h1,'h2',h2) order by sort, name) from categories), '[]'::jsonb),
+    'categories', coalesce((select jsonb_agg(jsonb_build_object('slug',slug,'name',name,'h1',h1,'h2',h2,'cover',(select w2.slug from wallpapers w2 where w2.id = categories.cover_wallpaper_id and w2.status = 'published')) order by sort, name) from categories), '[]'::jsonb),
     'authors',    coalesce((select jsonb_agg(jsonb_build_object('slug',slug,'name',name,'verified',verified,'avatar',avatar_url) order by name) from authors), '[]'::jsonb),
     'collections', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -233,6 +243,7 @@ language sql stable security definer set search_path = public as $$
       select jsonb_agg(jsonb_build_object(
         'uid', w.id, 'id', w.slug, 'slug', w.slug, 'title', w.title, 'type', w.type,
         'category', cat.slug,
+        'categories', coalesce((select jsonb_agg(c2.slug order by (c2.id = w.category_id) desc, wc.position) from wallpaper_categories wc join categories c2 on c2.id = wc.category_id where wc.wallpaper_id = w.id), '[]'::jsonb),
         'author', (select a.slug from authors a where a.id = w.author_id),
         'tags', w.tags, 'added', w.created_at,
         'likes', jsonb_build_object('week', l.week, 'month', l.month, 'all', l."all"),
@@ -295,6 +306,7 @@ alter table collection_categories enable row level security;
 alter table collection_wallpapers enable row level security;
 alter table wallpapers            enable row level security;
 alter table wallpaper_media       enable row level security;
+alter table wallpaper_categories  enable row level security;
 alter table app_settings          enable row level security;
 alter table notifications         enable row level security;
 alter table profiles              enable row level security;
@@ -313,12 +325,12 @@ do $$
 declare t text;
 begin
   -- public read for catalog tables
-  foreach t in array array['categories','authors','collections','collection_categories','collection_wallpapers','app_settings'] loop
+  foreach t in array array['categories','authors','collections','collection_categories','collection_wallpapers','app_settings','wallpaper_categories'] loop
     execute format('drop policy if exists %I on %I', t||'_read', t);
     execute format('create policy %I on %I for select using (true)', t||'_read', t);
   end loop;
   -- admin: full access to every catalog table (+ notifications, wallpapers, media)
-  foreach t in array array['categories','authors','collections','collection_categories','collection_wallpapers','app_settings','notifications','wallpapers','wallpaper_media'] loop
+  foreach t in array array['categories','authors','collections','collection_categories','collection_wallpapers','app_settings','notifications','wallpapers','wallpaper_media','wallpaper_categories'] loop
     execute format('drop policy if exists %I on %I', t||'_admin', t);
     execute format('create policy %I on %I for all using (is_admin()) with check (is_admin())', t||'_admin', t);
   end loop;
