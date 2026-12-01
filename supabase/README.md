@@ -1,4 +1,4 @@
-# Walls × Supabase — setup (about 20 minutes)
+# Wallzz × Supabase — setup (about 20 minutes)
 
 ## 1. Create the project (skip if you already have one)
 1. supabase.com → New project. Pick the region closest to your users; set a strong DB password.

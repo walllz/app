@@ -1,4 +1,4 @@
-Walls PWA v1.4.0 - deploy
+Wallzz PWA v1.4.0 - deploy
 1) Upload ALL files (index.html, manifest.webmanifest, sw.js, icons/, screenshots/) to the same folder on an HTTPS host.
 2) Open index.html once online; the install button / browser install prompt then appears.
 3) Set APP_URL (search "APP_URL" in index.html) to your real address so shared links are correct.
@@ -6,17 +6,17 @@ Walls PWA v1.4.0 - deploy
 
 5) Desktop: Chrome/Edge show the install offer (in-page banner + address-bar icon + Settings entry). Safari on Mac: File > Add to Dock. Firefox desktop does not support installing web apps.
 
-6) Settings now live at the bottom of the "Me" page. Purchase restore and demo subscription states are in the account-management sheet (gear icon on the subscription card / Walls+ banner). The last item of the "Me" page is Logout (or Login when signed out).
+6) Settings now live at the bottom of the "Me" page. Purchase restore and demo subscription states are in the account-management sheet (gear icon on the subscription card / Wallzz+ banner). The last item of the "Me" page is Logout (or Login when signed out).
 
 7) Version: change it in two places when you release - APP_VER in index.html (search "APP_VER") and VER in sw.js. Users can tap Me > Check for updates; a changed sw.js triggers the 'new version ready' prompt.
 
 8) Content: put images in wallpapers/<category>/<type>/ and run  python3 tools/build-catalog.py  (guide in Persian: wallpapers/README-fa.txt).
    It writes data/catalog.json (+ thumbs/). Categories/authors/collections are edited in data/meta.json.
    data/schema.sql is the standard database schema for the online step (Postgres/Supabase). The app reads through the DB object in index.html (provider 'static' now, 'supabase' later).
-9) Install diagnostics: Me > Install Walls on device shows a checklist (HTTPS, manifest, icons, service worker, install event).
+9) Install diagnostics: Me > Install Wallzz on device shows a checklist (HTTPS, manifest, icons, service worker, install event).
 
 10) v1.3.0: new search flow (tap the home search field -> search page with history -> results page with type tabs, related chips and creators),
-    content-preferences page (Me > favorite categories), and the 3D Walls+ promo banner on the Me page.
+    content-preferences page (Me > favorite categories), and the 3D Wallzz+ promo banner on the Me page.
     Search history is stored in S.sh (localStorage, max 12 items).
 
 11) v1.3.1: Me page cleanup (profile header, merged sections, timer icon, toast icon mapping, Persian version digits).
@@ -25,13 +25,13 @@ Walls PWA v1.4.0 - deploy
 14) v1.3.4: profile photo upload (Me > Edit profile; shown in the Me tab of the nav bar when logged in), auto-change labels follow theme colors, and the auto-change sheet reopens after "preview next wallpaper".
 15) v1.3.5: English language added (Me > App > Language). Persian stays the default. English strings live in the I18N block of index.html (dictionary + rules); the UI flips to LTR automatically.
 
-16) v1.4.0: Walls Admin is part of the package and the app reads what it publishes.
+16) v1.4.0: Wallzz Admin is part of the package and the app reads what it publishes.
     - admin.html sits next to index.html (open  https://your-site/admin.html , or index.html#admin once to get an "Admin panel" row in Me > App on that device).
     - Workflow: edit in the admin -> "Preview in app" (index.html?preview=1, shows your unpublished changes, saves nothing) -> "Export for the app (.zip)" -> unzip next to index.html, replacing content.js and media/.
-    - The app loads content.js first (wallpapers, categories, authors, collections, Walls+ plan texts, ad snippets, app URL, notifications). If content.js has no complete wallpapers it falls back to data/catalog.json, then to the built-in demo.
+    - The app loads content.js first (wallpapers, categories, authors, collections, Wallzz+ plan texts, ad snippets, app URL, notifications). If content.js has no complete wallpapers it falls back to data/catalog.json, then to the built-in demo.
     - admin-backup.json next to admin.html is loaded the first time the admin opens in a browser (metadata only - the backup has no images, so re-add the images; those wallpapers show a red "!" until then).
     - The admin keeps its data in the browser it runs in (IndexedDB). Use Publish & backup > Export regularly; the zip is also the backup.
-17) Notifications (new): admin > Notifications. Each item: title, message, style, what it opens (wallpaper / category / Walls+ / web address), audience (everyone / free / Walls+), show-from (future = scheduled) and hide-after times, optional system notification.
+17) Notifications (new): admin > Notifications. Each item: title, message, style, what it opens (wallpaper / category / Wallzz+ / web address), audience (everyone / free / Wallzz+), show-from (future = scheduled) and hide-after times, optional system notification.
     - In the app: bell on the home page (badge = unread), list at Me > App > Notifications, toast for new items while the app is open, checked on open, on return to the app and every 10 minutes.
     - System notifications: the user turns them on in the Notifications page. They appear when the app/service worker notices a new item (app in background, or Periodic Background Sync on installed Chromium apps).
       Delivery while the app is fully closed on every device needs a Web Push server; sw.js already has a 'push' handler (payload {title,body,id}) for that step.
@@ -50,12 +50,12 @@ Walls PWA v1.4.0 - deploy
 21) v1.4.7: update + notification check run during the splash. A newer version (new sw.js) is downloaded, activated and applied (one automatic reload, guarded against loops) while the splash shows 'Updating...'; the content.js notification list is fetched in the same window and the new-notification toast appears right after the splash. Splash waits at most 4 s for these checks. Resume splash (installed app, away >10 min) does the same.
 
 22) v1.4.8: Back button - the history guard entry is now pushed after the first real touch/click (Chrome skips history entries created without user interaction, which made Back leave the app at once). First Back on home shows "press back again to exit", a second Back within ~2.7 s leaves.
-    Me page - "Replay the tour" now sits above "FAQ". Account sheet - "Restore purchase" sits right under "See Walls+ offer"; the "Account & purchases" label, the "Demo" section and the "Walls demo version..." note were removed.
-    Demo: a refresh button next to the gear on the Walls+ / subscription card cycles the four scenarios (no subscription -> active -> ending soon -> expired).
+    Me page - "Replay the tour" now sits above "FAQ". Account sheet - "Restore purchase" sits right under "See Wallzz+ offer"; the "Account & purchases" label, the "Demo" section and the "Wallzz demo version..." note were removed.
+    Demo: a refresh button next to the gear on the Wallzz+ / subscription card cycles the four scenarios (no subscription -> active -> ending soon -> expired).
 
 23) v1.4.9: toast "Added to favorites" uses a filled heart and action toasts stay on one line; pull-down-to-refresh (custom, native browser refresh disabled) re-fetches the content and re-renders only the current page; Edit profile - green badge on the photo removed, the pick-photo button icon is green; device info under the app version is smaller (11px).
 
-24) v1.5.0: wallpaper viewer - wider gap between the main wallpaper and its neighbours (26px), banner ad under the control buttons (hidden for Walls+). "More" sheet - order is now preview buttons, Add to collection, description, then tags (smaller) next to Report; the wallpaper ID moved to the end of the report sheet. Fixed taps on "New collection" being swallowed by a toast that sat on top of the sheet (toasts ignore touches while a sheet is open).
+24) v1.5.0: wallpaper viewer - wider gap between the main wallpaper and its neighbours (26px), banner ad under the control buttons (hidden for Wallzz+). "More" sheet - order is now preview buttons, Add to collection, description, then tags (smaller) next to Report; the wallpaper ID moved to the end of the report sheet. Fixed taps on "New collection" being swallowed by a toast that sat on top of the sheet (toasts ignore touches while a sheet is open).
 
 25) v1.5.1: sharing a collection now sends a deep link (#col-<index>-<title>) that opens that exact collection page (route() matches the title first, then the index).
 
@@ -85,7 +85,7 @@ Walls PWA v1.4.0 - deploy
 
 Version numbering was reset from 1.5.13 to 1.6.4 (APP_VER in index.html and VER in sw.js must always match).
 
-38) v1.6.5: Toasts - the icon colour now follows the meaning of the message (data-tone on #toast; mapping in tTone(), colours at the end of the CSS block): green = done, red = error/delete, amber = warning (logout, report, lock, offline), blue = info (notifications, tour, update/restore), pink = added to favorites, gold = Walls+, purple = gift, grey = turned off / removed from favorites. New icons: wifion ("back online", no slash) and info; new-notification / new-wallpaper toasts use the bell; the exit hint uses info; birthday uses the gift.
+38) v1.6.5: Toasts - the icon colour now follows the meaning of the message (data-tone on #toast; mapping in tTone(), colours at the end of the CSS block): green = done, red = error/delete, amber = warning (logout, report, lock, offline), blue = info (notifications, tour, update/restore), pink = added to favorites, gold = Wallzz+, purple = gift, grey = turned off / removed from favorites. New icons: wifion ("back online", no slash) and info; new-notification / new-wallpaper toasts use the bell; the exit hint uses info; birthday uses the gift.
     Auto wallpaper change sheet - changes are now a draft: nothing is applied until "Save" (bottom of the form, next to "Cancel"). Cancel / closing the sheet discards the draft; "Preview next wallpaper" uses the draft and reopens the sheet with it. Save is disabled until something changed.
     "Wi-Fi only" is OFF by default (a one-time reset for existing devices, S.auto.wv). When ON, the automatic change waits while the browser reports a cellular connection (page tick + sw.js periodic check); if the browser cannot report the connection type it is treated as allowed.
 
@@ -98,33 +98,33 @@ Version numbering was reset from 1.5.13 to 1.6.4 (APP_VER in index.html and VER 
 42) v1.6.9: Navigation (phones) - the stretched elliptical ends from 1.6.8 were reverted; the floating bar is back to its 1.6.7 shape (30px corners, 6px padding). The sliding selected-tab frame (35% black) stays.
 
 43) v1.6.10: Popular page - the sub-title ("Most popular in the last 7 days...") now sits right under the heading, above the week/month/all-time switch.
-    Home - compact header: when the real header (search bar + type tabs) scrolls out of view, a slim bar (#mh) slides in at the top and stays there with the same icons: search, the five type tabs (icons only, selected one in colour with a green underline), notification bell and Walls+. It overlays the page, so nothing jumps while scrolling. Logic: miniHdr()/miniPos() in index.html.
+    Home - compact header: when the real header (search bar + type tabs) scrolls out of view, a slim bar (#mh) slides in at the top and stays there with the same icons: search, the five type tabs (icons only, selected one in colour with a green underline), notification bell and Wallzz+. It overlays the page, so nothing jumps while scrolling. Logic: miniHdr()/miniPos() in index.html.
 
 44) v1.7.0: Supabase backend. See supabase/README.md. New files: cloud-config.js, supabase-lite.js, supabase/schema.sql (replaces data/schema.sql). admin.html has a "Cloud (Supabase)" page (sign in, Publish, Pull). index.html reads the catalog from Supabase when cloud-config.js is filled, with Google sign-in and synced favorites/collections/downloads.
 
-45) v1.7.7: Unassigned wallpapers (no category and/or author in the admin) are now shown in the app: no category -> category "سایر" (Other), no author -> "والز" (Walls). Only wallpapers with missing FILES stay out. Cloud users: re-run supabase/schema.sql (category_id may now be null).
+45) v1.7.7: Unassigned wallpapers (no category and/or author in the admin) are now shown in the app: no category -> category "سایر" (Other), no author -> "Wallzz". Only wallpapers with missing FILES stay out. Cloud users: re-run supabase/schema.sql (category_id may now be null).
     Auto wallpaper change: "change lock screen too" is OFF by default (one-time reset on existing devices, S.auto.lv); "Preview next wallpaper" opens the next wallpaper directly in the home-screen preview (tap it to return to the normal viewer).
 
 46) v1.7.8 (admin 2.6.1): ads - the network's main script (Admin > Ads > Extra script URLs) no longer uses crossorigin=anonymous (it blocked scripts from servers without CORS headers, so banners stayed empty), a pasted <script src=...> tag is converted to its address, and banner snippets wait for the main script to load (max 6 s).
 
 47) v1.7.9 (admin 2.7.0): ads - 'Extra script URLs' also accepts a full script block (inline code such as Yektanet's main script) besides plain addresses. Slots that are only a div (e.g. yn-bnr / ynpos-...) are placed first and the network script is started right after; if a slot appears after the script already ran, the script is run again (throttled) so the network can fill it. A fixed id (like ynpos-21806) can exist only once on a page, so a new slot with the same id takes it over from the older one.
 
-48) v1.8.0 (was 1.7.10): ads / Walls+ plans now follow the admin reliably. Settings (plans, ads, app URL) are re-applied on every content refresh (pull-to-refresh, return to the app), ad slots that were already on screen are filled again when the ad settings arrive or change, and the last good settings are kept on the device so the first screen already uses them. New: open index.html?diag=1 to see where the app got its settings (cloud / content.js / data/catalog.json), the plans and ad snippets it received, the state of every ad slot, and a hint when the online catalog has no plans/ads (run supabase/schema.sql again) or the settings were never published.
+48) v1.8.0 (was 1.7.10): ads / Wallzz+ plans now follow the admin reliably. Settings (plans, ads, app URL) are re-applied on every content refresh (pull-to-refresh, return to the app), ad slots that were already on screen are filled again when the ad settings arrive or change, and the last good settings are kept on the device so the first screen already uses them. New: open index.html?diag=1 to see where the app got its settings (cloud / content.js / data/catalog.json), the plans and ad snippets it received, the state of every ad slot, and a hint when the online catalog has no plans/ads (run supabase/schema.sql again) or the settings were never published.
 
 49) v1.8.1: (a) Home type tabs (video / dual / 24-hour / battery) are always active; a type with no wallpapers shows its own empty state ("No battery wallpapers yet") and no longer breaks the page (the type header crashed when a listed category had no wallpapers). (b) Ad frames no longer go empty: a slot rebuilt by a page re-render receives the already filled ad content, and a slot emptied because another slot took the same fixed id (e.g. ynpos-...) is filled again when it scrolls back into view. (c) Viewer slider: neighbours (+-2) are fetched and decoded ahead, and the slides get backface-visibility:hidden to stop GPU flicker.
 
-49) v1.8.4: logo is now flat white on black everywhere (splash, default profile avatar, Walls+ banner, app icons / favicon / apple-touch / maskable); all logo gradients removed. Store screenshots (manifest) re-shot in dark theme. cloud-config.js is filled with the Supabase project URL + publishable key (never put the sb_secret key in this folder).
-50) v1.8.5: Walls+ page image mosaic: tilted more (-6deg -> -10deg, oversized so no empty corners), moves faster (~30 / 25 px/s instead of ~21 / 17), and rows are always full: the image list is repeated as needed for the screen width (also with only a few wallpapers). Speed is computed per row from the image count.
+49) v1.8.4: logo is now flat white on black everywhere (splash, default profile avatar, Wallzz+ banner, app icons / favicon / apple-touch / maskable); all logo gradients removed. Store screenshots (manifest) re-shot in dark theme. cloud-config.js is filled with the Supabase project URL + publishable key (never put the sb_secret key in this folder).
+50) v1.8.5: Wallzz+ page image mosaic: tilted more (-6deg -> -10deg, oversized so no empty corners), moves faster (~30 / 25 px/s instead of ~21 / 17), and rows are always full: the image list is repeated as needed for the screen width (also with only a few wallpapers). Speed is computed per row from the image count.
 51) v1.8.6: removed the coloured glow (and the grey drop shadow) behind the main tab icons (wallpapers / video / battery / dual / 24h).
 52) v1.8.7: bottom nav selected-item rectangle: opacity 35% -> 25%, white in the dark theme, black in the light theme.
 53) v1.8.8: (a) Me > Check for updates: while the check runs the row says "Checking..." with a spinning icon (it waits for a new version that is still downloading, up to 8 s), then goes back to its normal label and shows the result toast. (b) Google sign-in: errors that Supabase puts in the address query (not only in the hash) are now picked up and shown as a clear message (provider not enabled, wrong Google keys, cancelled...); the raw reason is in ?diag=1 ("google sign-in") and in the console. The return address is always the page the login started on; inside a frame the login opens in the top window / a new tab (Google cannot load in a frame); the login buttons are re-enabled after Back or after 8 s instead of staying stuck on the spinner.
 
-54) v1.8.9: (a) Home header: the notifications bell now sits next to the search field for everyone (the Walls+ button stays for non-premium users). The floating mini header shows only one of the two: Walls+ for non-premium, the bell for premium - never both. (b) Floating mini header and bottom nav now share the same transparency (78% light / 74% dark, same blur). (c) Bottom nav selected-item background: opacity 25% -> 5% (20 points less) in both themes.
+54) v1.8.9: (a) Home header: the notifications bell now sits next to the search field for everyone (the Wallzz+ button stays for non-premium users). The floating mini header shows only one of the two: Wallzz+ for non-premium, the bell for premium - never both. (b) Floating mini header and bottom nav now share the same transparency (78% light / 74% dark, same blur). (c) Bottom nav selected-item background: opacity 25% -> 5% (20 points less) in both themes.
 
 55) v1.8.10: splash: the logo is exactly centred and bigger (132 -> 210 px, max 58% of the width); the name and version texts sit at the bottom edge with a gap. After the logo finishes drawing (~2 s) the splash now holds ~1.4 s before it fades (minimum splash time 2.4 s -> 3.4 s; after a long absence 1.9 s -> 2.9 s).
 
 
-v1.9.1: login page - the animated Walls logo sits centred in the free space above the content and stays; the background is four of the app's own wallpapers at 50% opacity with a very slow zoom and soft cross-fade (9 s each); the area under the texts/buttons stays dark like the Walls+ page. With 'Live preview' off the background is a still picture.
+v1.9.1: login page - the animated Wallzz logo sits centred in the free space above the content and stays; the background is four of the app's own wallpapers at 50% opacity with a very slow zoom and soft cross-fade (9 s each); the area under the texts/buttons stays dark like the Wallzz+ page. With 'Live preview' off the background is a still picture.
 
 ----- v1.9.8: Wallzz name + PWABuilder -----
 App name is now "Wallzz" (manifest name/short_name, <title>, application-name, apple-mobile-web-app-title, notification titles).
@@ -173,7 +173,7 @@ Wallpaper viewer, full-screen mode: the publisher photo (circle), the wallpaper 
 Fixed the flash when sliding between wallpapers in the viewer: for a split second the bottom buttons (share / download / like / more) jumped to the top of the screen and the bottom was empty. Cause: the carousel's temporary "no transition" class was named `nt`, which collides with the global `.nt` night-layer class (position:absolute; inset:0). Renamed it to `ntr`.
 
 ----- v1.9.20 -----
-No more full-page refresh: (1) Walls+ page - choosing a plan only moves the highlight and updates the button label (the backdrop and animations keep running). (2) Collection page - tapping the save (heart) button only toggles the heart. (3) Liking/unliking inside the wallpaper viewer no longer rebuilds the page behind it, so the list (Favorites / collection) stays stable and the viewer never jumps to another wallpaper; the page refreshes when the viewer is closed.
+No more full-page refresh: (1) Wallzz+ page - choosing a plan only moves the highlight and updates the button label (the backdrop and animations keep running). (2) Collection page - tapping the save (heart) button only toggles the heart. (3) Liking/unliking inside the wallpaper viewer no longer rebuilds the page behind it, so the list (Favorites / collection) stays stable and the viewer never jumps to another wallpaper; the page refreshes when the viewer is closed.
 
 ----- v1.9.21 -----
 (1) The publisher's profile circle (wallpaper viewer header, collection page header, publisher page) now shows the app's default profile picture instead of a wallpaper image.
@@ -182,3 +182,6 @@ No more full-page refresh: (1) Walls+ page - choosing a plan only moves the high
 
 ----- v1.9.22 -----
 Wallpaper viewer: tapping "Add to collection" now also likes the wallpaper if it was not liked yet (the heart lights up right away). Removing it from a collection does not remove the like.
+
+----- v1.9.23 -----
+App name unified to "Wallzz" everywhere it is shown on its own (splash, login logo, Wallzz+ pill/banner/page logo, share titles, default publisher name, install/notification titles, English UI, admin panel). Persian sentences and multi-word Persian phrases that contain "والز" are unchanged. Internal keys (storage keys, cache names, WALLS_CLOUD / WALLS_CONTENT) are intentionally unchanged so existing data and installs keep working. Downloaded/shared image files are now named wallzz-<id>.

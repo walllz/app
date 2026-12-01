@@ -1,4 +1,4 @@
-/* Walls - tiny Supabase REST client (no dependencies). Reads window.WALLS_CLOUD from cloud-config.js.
+/* Wallzz - tiny Supabase REST client (no dependencies). Reads window.WALLS_CLOUD from cloud-config.js.
    Used by index.html (catalog, Google sign-in, user data) and admin.html (admin sign-in, publish, storage). */
 (function(){
 var cfg=window.WALLS_CLOUD||{},base=String(cfg.url||'').replace(/\/+$/,''),KEY='walls:sb',ses=null;

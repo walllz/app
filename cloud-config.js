@@ -1,4 +1,4 @@
-/* Walls cloud config - values from Supabase > Project Settings > API Keys.
+/* Wallzz cloud config - values from Supabase > Project Settings > API Keys.
    The publishable key (sb_publishable_...) is PUBLIC by design: it is safe in the browser,
    Row Level Security protects the data. It replaces the old "anon" key.
    NEVER put the secret key (sb_secret_...) or the service_role key here or anywhere in this folder.

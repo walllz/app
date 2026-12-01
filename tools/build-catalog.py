@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Walls - catalog builder.
+Wallzz - catalog builder.
 
 Drop images/videos into  wallpapers/<category>/<type>/  and run:
 

@@ -1,5 +1,5 @@
 -- =====================================================================
--- Walls (والز) - Supabase schema v2  (safe to run more than once)
+-- Wallzz - Supabase schema v2  (safe to run more than once)
 -- Run in: Supabase Dashboard > SQL Editor > New query > Run
 -- Changes vs data/schema.sql (v1):
 --   * FIXED privacy leak: v1 had "favorites_count_read using (true)" which let ANYONE read every user's favorites.
