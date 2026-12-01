@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><script>try{var _s=JSON.parse(localStorage.getItem("walls:v1")||"{}");if(_s.lang==="en"){var _d=document.documentElement;_d.lang="en";_d.dir="ltr"}}catch(e){}</script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#101014"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="application-name" content="Wallzz"><meta name="description" content="Wallzz — والپیپر ثابت، ۲۴ ساعته، ویدیویی و دوتایی"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wallzz">
 <title>Wallzz — والپیپر</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
@@ -841,6 +841,20 @@ nav button,nav button.on{font-weight:700}
 .fsc input:checked~.e1{display:none}.fsc input:checked~.eo{display:contents}
 #dt.fs .dh .fsc{width:44px;height:44px;padding:0;gap:0;justify-content:center;border-radius:50%}
 #dt.fs .dh .fsc .i{width:22px;height:22px}
+/* v1.9.37: pinch / double-tap zoom is disabled on touch devices */
+html,body{touch-action:pan-x pan-y}
+/* v1.9.38: Me tab - the profile photo is ~25% smaller (88 -> 66px) with some empty space on both sides */
+.prof:not(.avp) .av{width:66px;height:66px;flex:none;margin-inline:10px;font-size:27px}
+.prof:not(.avp) .av.vip::after{width:24px;height:24px;font-size:13px}
+/* v1.9.39: the offline banner can be swiped away (up or sideways); it comes back the next time the connection drops */
+#off{touch-action:none}#off.dis,#off.on.dis{transform:translateY(-110%)}#off.sw{transition:none}
+/* v1.9.40: Me tab photo ring - Wallzz+ members always get the Wallzz+ gradient ring (selected or not); everyone else gets no ring until the tab is selected, then a theme-colored ring like the other tabs */
+nav button .nav-av{box-shadow:none}
+nav button.on:not(.vip) .nav-av{box-shadow:0 0 0 1.5px var(--nvc)}
+nav button.on:not(.vip) .nav-av::before{content:none}
+nav button.vip .nav-av{box-shadow:none;overflow:visible;position:relative}
+nav button.vip .nav-av::before{content:"";position:absolute;inset:-2px;border-radius:50%;padding:2px;background:var(--wpg);background-size:220% 100%;animation:pgr 7s ease-in-out infinite alternate;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+nav button.vip .nav-av>img,nav button.vip .nav-av>svg{border-radius:50%}
 @keyframes fsh{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
 @keyframes fsrise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes fsfade{from{opacity:0}}
@@ -916,7 +930,7 @@ html[dir=ltr] #cel li{--d:-1}
 </style>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="wpg" gradientUnits="userSpaceOnUse" x1="2" y1="3" x2="22" y2="21"><stop offset="0" stop-color="#ffb347"/><stop offset=".28" stop-color="#ff5fa2"/><stop offset=".52" stop-color="#b388ff"/><stop offset=".76" stop-color="#4cc9f0"/><stop offset="1" stop-color="#7dffb2"/></linearGradient></defs></svg>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">Wallzz</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.36";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">Wallzz</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.40";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1148,7 +1162,7 @@ var HAP={t:0};function hap(k){try{if(S.hap===false||!navigator.vibrate)return;co
 function hapToast(tn,m){if(tn==='info')return;if(/اینترنت وصل شد|والپیپر جدید|والز نصب شد|به\u200cروز/.test(m))return;hap(tn==='er'?'err':tn==='mu'?'soft':'tap')}
 function likeFx(){hap('tap');const b=$('#dt [data-act=like]');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;b.classList.remove('lkb');void b.offsetWidth;b.classList.add('lkb');const n=7;for(let i=0;i<n;i++){const d=document.createElement('i');d.className='lkd';const a=i/n*Math.PI*2+.4;d.style.setProperty('--dx',Math.round(Math.cos(a)*22)+'px');d.style.setProperty('--dy',Math.round(Math.sin(a)*22)+'px');d.style.setProperty('--dl',(i%3)*30+'ms');b.appendChild(d)}setTimeout(()=>{b.classList.remove('lkb');b.querySelectorAll('.lkd').forEach(x=>x.remove())},750);}
 function heart(){const c=$('#dt .car');if(!c)return;const h=document.createElement('div');h.className='bh';h.innerHTML=ic('favorites');c.appendChild(h);setTimeout(()=>h.remove(),800)}
-function net(){const o=$('#off'),x=!navigator.onLine;o.innerHTML=x?ic('wifi')+'اینترنت وصل نیست؛ بعضی بخش‌ها کار نمی‌کنند':'';o.classList.toggle('on',x)}
+function net(){const o=$('#off'),x=!navigator.onLine;if(!x)o.classList.remove('dis');o.innerHTML=x?ic('wifi')+'اینترنت وصل نیست؛ بعضی بخش‌ها کار نمی‌کنند':'';o.classList.toggle('on',x)}
 function bad(m){const i=$('#cn');i.classList.remove('shk');void i.offsetWidth;i.classList.add('shk','bad');let e=$('#ce');if(!e){e=document.createElement('small');e.id='ce';e.className='fe';i.parentNode.appendChild(e)}e.textContent=m;i.focus()}
 
 /* v1.9.30: full-screen celebration when a Wallzz+ plan becomes active (replaces the old toast). Closes with: X, "start" button, tap outside, swipe down/up, Esc, system Back. */
@@ -1288,7 +1302,7 @@ function afterLogin(msg){ui.sub=null;ui.hist=[];ui.tab='me';if(!S.pAsked&&!hasPr
 function newsSync(email,on){if(S.user){S.user.newsAt=Date.now();save()}}
 const row=(act,at,t,sub,on)=>`<button class="li" data-act="${act}" ${at}><span style="flex:1"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span><span class="sw ${on?'on':''}"><i></i></span></button>`;
 const avInner=s=>s?`<img class="avi" alt="" src="${esc(s)}">`:AVLOGO;
-let AVN='';const navMe=()=>{const b=document.querySelector('#nav [data-tab="me"]');if(!b)return;const u=S.user,k=u?(u.avatar?'c'+u.avatar.length+u.avatar.slice(-20):'d'):'o';if(b.dataset.av===k)return;b.dataset.av=k;const f=b.firstElementChild;if(!f)return;if(!AVN)AVN=AVLOGO.split('avg').join('avn');f.outerHTML=u?`<span class="nav-av">${u.avatar?`<img alt="" src="${esc(u.avatar)}">`:AVN}</span>`:ic('user')};
+let AVN='';const navMe=()=>{const b=document.querySelector('#nav [data-tab="me"]');if(!b)return;b.classList.toggle('vip',!!prem());const u=S.user,k=u?(u.avatar?'c'+u.avatar.length+u.avatar.slice(-20):'d'):'o';if(b.dataset.av===k)return;b.dataset.av=k;const f=b.firstElementChild;if(!f)return;if(!AVN)AVN=AVLOGO.split('avg').join('avn');f.outerHTML=u?`<span class="nav-av">${u.avatar?`<img alt="" src="${esc(u.avatar)}">`:AVN}</span>`:ic('user')};
 const avProc=file=>new Promise((res,rej)=>{if(!file||(!/^image\//.test(file.type)&&!/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name||'')))return rej('type');if(file.size>25*1048576)return rej('big');
 const done=(src,w,h,fin)=>{try{const s=320,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),m=Math.min(w,h);x.fillStyle='#fff';x.fillRect(0,0,s,s);x.imageSmoothingQuality='high';x.drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,s,s);fin&&fin();res(c.toDataURL('image/jpeg',.86))}catch(e){fin&&fin();rej('fail')}};
 const viaImg=()=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>done(i,i.naturalWidth,i.naturalHeight,()=>URL.revokeObjectURL(u));i.onerror=()=>{URL.revokeObjectURL(u);rej('fail')};i.src=u};
@@ -1623,6 +1637,15 @@ render(sc);if(sc)scrollTo(0,0)});
 document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;e.target.closest('.sr').classList.toggle('has',!!ui.q);$('#hb').innerHTML=homeBody();keepScroll($('#hb'));watchMore()}if(e.target.id==='pn'&&ui.pf)ui.pf.name=e.target.value;if(e.target.id==='pe'&&ui.pf)ui.pf.email=e.target.value;if(e.target.id==='pt'&&ui.pf)ui.pf.phone=e.target.value;if(e.target.id==='pb'&&ui.pf){ui.pf.birth=e.target.value;const g=$('#gc');if(g)g.innerHTML=giftCard(ui.pf.birth);const h=$('#pbh');if(h)h.textContent=ui.pf.birth?dstr(ui.pf.birth):'اختیاری'}if(e.target.id==='cn'){e.target.classList.remove('bad');const x=$('#ce');x&&x.remove()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='pcin'&&e.key==='Enter'){e.preventDefault();pcAdd();return}if(e.target.id==='cn'&&e.key==='Enter'){ui.sh.type==='name'?setName():ui.sh.type==='rncol'?rnCol():mk();return}if(ui.d==null||ui.sh)return;if(e.key===(RTL?'ArrowLeft':'ArrowRight'))slide(1);else if(e.key===(RTL?'ArrowRight':'ArrowLeft'))slide(-1);else if(e.key==='Escape'){ui.d=null;ui.pv='';detail();render();if(ui.ab){ui.ab=0;ui.sh={type:'auto'};sheet()}}});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(ui.tab==='me'&&!ui.sub)render()})}catch(e){}
+/* v1.9.37: block pinch zoom (iOS Safari ignores user-scalable=no) */
+['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
+/* v1.9.39: swipe the offline banner away */
+(()=>{const o=$('#off');if(!o)return;let on=0,x0=0,y0=0,dx=0,dy=0,mv=0;
+o.addEventListener('pointerdown',e=>{if(!o.classList.contains('on'))return;on=1;mv=0;x0=e.clientX;y0=e.clientY;dx=dy=0});
+o.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=Math.min(0,e.clientY-y0);if(!mv&&Math.hypot(dx,dy)>10){mv=1;o.classList.add('sw');try{o.setPointerCapture(e.pointerId)}catch(_){}}if(mv){o.style.transform='translate('+dx+'px,'+dy+'px)';o.style.opacity=Math.max(.2,1-Math.max(Math.abs(dx)/260,-dy/60))}});
+const end=()=>{if(!on)return;on=0;o.classList.remove('sw');const go=mv&&(Math.abs(dx)>70||dy<-24);if(go)o.classList.add('dis');o.style.transform='';o.style.opacity='';mv=0};
+o.addEventListener('pointerup',end);o.addEventListener('pointercancel',end)})();
 function showFab(){const f=$('#dt .fab');if(!f)return;f.classList.add('on');clearTimeout(showFab.t);showFab.t=setTimeout(()=>f.classList.remove('on'),4500)}
 document.addEventListener('click',e=>{if(ui.d==null||ui.sh||ui.pv||!ui.fs||!e.target.closest('[data-main]'))return;showFab()});
 document.addEventListener('dblclick',e=>{if(ui.d==null||ui.sh||ui.fs||fx||!e.target.closest('[data-main]'))return;const w=cur[ui.d];if(!isFav(w)){S.favs=[...S.favs,w.id];save();detail();const x=$('#dt [data-act=like] .i');x&&x.classList.add('pop');likeFx()}heart()});
@@ -1987,10 +2010,10 @@ return 'آیکون نصب (مانیتور با فلش) در سمت راست نو
 
 /* ---- toast: swipe sideways or down to dismiss ---- */
 (()=>{const t=document.getElementById('toast');let x0,y0,dx=0,dy=0,on=0,mv=0;
-const set=()=>{t.style.transform='translate(calc(-50% + '+dx+'px),'+dy+'px)';t.style.opacity=Math.max(.2,1-Math.max(Math.abs(dx)/260,dy/120))};
+const set=()=>{t.style.transform='translate(calc(-50% + '+dx+'px),'+dy+'px)';t.style.opacity=Math.max(.2,1-Math.max(Math.abs(dx)/260,Math.abs(dy)/120))};
 t.addEventListener('pointerdown',e=>{if(!t.classList.contains('on'))return;on=1;mv=0;x0=e.clientX;y0=e.clientY;dx=dy=0;clearTimeout(toast.t)});
-t.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=Math.max(0,e.clientY-y0);if(!mv&&Math.hypot(dx,dy)>(e.target.closest&&e.target.closest('.tact')?22:12)){mv=1;const w0=t.getBoundingClientRect().width;t.style.width=w0+'px';t.style.maxWidth='none';t.style.flex='none';t.classList.add('sw');try{t.setPointerCapture(e.pointerId)}catch(_){}}if(mv)set()});
-const end=()=>{if(!on)return;on=0;t.classList.remove('sw');if(mv&&(Math.abs(dx)>70||dy>40)){t.style.transition='opacity .2s,transform .25s ease-in';t.style.transform='translate(calc(-50% + '+(dx*3)+'px),'+(dy>40?120:dy)+'px)';t.style.opacity='0';t.classList.remove('on');setTimeout(()=>{t.style.transition='';t.style.transform='';t.style.opacity='';t.style.width='';t.style.maxWidth='';t.style.flex=''},300)}
+t.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;if(!mv&&Math.hypot(dx,dy)>(e.target.closest&&e.target.closest('.tact')?22:12)){mv=1;const w0=t.getBoundingClientRect().width;t.style.width=w0+'px';t.style.maxWidth='none';t.style.flex='none';t.classList.add('sw');try{t.setPointerCapture(e.pointerId)}catch(_){}}if(mv)set()});
+const end=()=>{if(!on)return;on=0;t.classList.remove('sw');if(mv&&(Math.abs(dx)>70||Math.abs(dy)>40)){t.style.transition='opacity .2s,transform .25s ease-in';t.style.transform='translate(calc(-50% + '+(dx*3)+'px),'+(dy>40?120:dy<-40?-120:dy)+'px)';t.style.opacity='0';t.classList.remove('on');setTimeout(()=>{t.style.transition='';t.style.transform='';t.style.opacity='';t.style.width='';t.style.maxWidth='';t.style.flex=''},300)}
 else{t.style.transform='';t.style.opacity='';t.style.width='';t.style.maxWidth='';t.style.flex='';if(t.classList.contains('on'))toast.t=setTimeout(()=>t.classList.remove('on'),t.classList.contains('act')?5000:2600)}};
 t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end);
 t.addEventListener('click',e=>{if(mv){e.preventDefault();e.stopPropagation();mv=0}},true)})();
