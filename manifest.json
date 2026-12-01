@@ -1,7 +1,7 @@
 {
   "background_color": "#ffffff",
   "dir": "rtl",
-  "display": "fullscreen",
+  "display": "standalone",
   "name": "Wallzz",
   "orientation": "any",
   "scope": "/",

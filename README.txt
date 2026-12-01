@@ -195,3 +195,7 @@ Wallpaper viewer - the full-screen preview now follows the finger.
 (3) The picture is moved by changing its real box (left/top/width/height) and the .fs class is switched only at the very end from the identical box, so there is no jump or flash at the hand-over.
 Haptics (small vibration, same 12 ms pulse as liking): like / add-to-collection like / double-tap like; important toasts (done, saved, deleted, Wallzz+, gift, warnings = 12 ms; errors = double pulse; "removed" = lighter 8 ms; plain info and automatic toasts like "back online" stay silent); entering / leaving the full-screen preview (8 ms); pull-to-refresh trigger (8 ms); choosing a Wallzz+ plan (8 ms).
 Me > App > "لرزش / Vibration" switches all of it off (S.hap). hap() / hapToast() live next to likeFx(). iOS Safari / iOS PWAs have no Vibration API, so iPhones stay silent; Android Chrome works.
+
+----- v1.9.25 -----
+Wallzz+ colour: every gold accent of Wallzz+ now uses the Wallzz+ colour gradient (the same one as the "+" in the logo) - header Wallzz+ button border + crown icon, mini-header crown button, subscription card crown, "pro" toast icon, VIP avatar ring + crown badge, first bullet of the Wallzz+ page. Defined once as --wpg (CSS) and #wpg (SVG stroke) in index.html.
+Navigation: the profile photo of the "Me" tab has a gradient ring while the tab is active; when inactive the ring is white (dark theme) / black (light theme) like the other items.

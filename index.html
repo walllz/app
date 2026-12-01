@@ -24,7 +24,7 @@ h1{font-size:22px;margin:0}h2{margin:0;font-size:18px}h3{margin:0;font-size:18px
 .bar-top{display:flex;gap:10px;align-items:center;padding:10px 0}
 .sr{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:0 14px;height:48px;color:var(--mu)}
 .sr input{flex:1;min-width:0;width:100%;background:none;border:0;outline:0;color:var(--tx);font:inherit}
-.pill{flex:none;white-space:nowrap;display:flex;align-items:center;gap:6px;height:48px;padding:0 14px;border-radius:10px;background:var(--sf);border:1px solid var(--ln);font-weight:700}.pill .i{color:#f5a524}
+.pill{flex:none;white-space:nowrap;display:flex;align-items:center;gap:6px;height:48px;padding:0 14px;border-radius:10px;background:var(--sf);border:1px solid var(--ln);font-weight:700}.pill .i{stroke:url(#wpg)}
 .tabs{display:flex;gap:18px;overflow-x:auto;border-bottom:1px solid var(--ln);margin:0 -14px;padding:0 8px;scrollbar-width:none}@media(min-width:600px){.tabs{gap:30px}}
 .tab{flex:none;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:60px;padding:10px 0 8px;color:var(--mu);border-bottom:3px solid transparent;font-size:13px}
 .tab.on{color:var(--tx);border-color:var(--ac);font-weight:700}
@@ -62,14 +62,14 @@ h1{font-size:22px;margin:0}h2{margin:0;font-size:18px}h3{margin:0;font-size:18px
 .prof{display:flex;align-items:center;gap:16px;margin:6px 0 12px}
 .av{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#6c5ce7);display:grid;place-items:center;font-size:36px;font-weight:700;color:#fff}
 .ban{position:relative;border-radius:14px;padding:18px;text-align:center;background:linear-gradient(135deg,#2a1f5c,#123d2a);color:#fff;margin:8px 0}.ban p{margin:6px 0 12px;opacity:.85}.ban .ib2{position:absolute;top:10px;inset-inline-end:10px;width:36px;height:36px;color:#fff;background:rgba(255,255,255,.14)}
-.cr{display:inline-flex;align-items:center;gap:6px;font-size:20px}.cr .i{color:#f5a524}
+.cr{display:inline-flex;align-items:center;gap:6px;font-size:20px}.cr .i{stroke:url(#wpg)}
 .rc{flex:none;width:104px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;padding:0;background:var(--ph)}.rc img{width:100%;height:100%;object-fit:cover}
 .li{display:flex;align-items:center;gap:20px;padding:14px 4px;width:100%;text-align:start}.li small{display:block;color:var(--mu)}
 .pm{position:relative;min-height:100vh;overflow:hidden;background:#0b0b0f;color:#fff;margin:0 -14px}
 .pm::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,#0b0b0f 46%)}
 
 .pb{position:relative;z-index:2;padding:34vh 20px 30px;max-width:480px;margin:0 auto}
-.logo{font-size:38px;font-weight:700;text-align:center;letter-spacing:1px}.logo span{color:#f5a524}
+.logo{font-size:38px;font-weight:700;text-align:center;letter-spacing:1px}.logo span{color:#ff5fa2}
 .pb h2{text-align:center;margin:6px 0 14px}.pb ul{list-style:none;padding:0;margin:0 0 18px}.pb li{padding:3px 0}.pb li i{font-style:normal;font-weight:700;margin-inline-end:10px}
 .pl{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:12px 14px;border:2px solid #444;border-radius:12px;margin-bottom:10px;color:#fff;opacity:.7}.pl.on{border-color:var(--ac);opacity:1}
 .pl small{display:block;opacity:.8}.pl em{font-style:normal;font-size:12px;background:#f2eefc;color:#222;padding:2px 8px;border-radius:6px}
@@ -139,11 +139,11 @@ nav button.on .i{animation:bnc .45s}
 .inp.bad{border-color:#ff5a6e}.shk{animation:shk .4s}.fe{display:block;color:#ff5a6e;padding:6px 4px 0}
 .pb li{animation:up .5s both}.pb li:nth-child(2){animation-delay:.07s}.pb li:nth-child(3){animation-delay:.14s}.pb li:nth-child(4){animation-delay:.21s}.pb li:nth-child(5){animation-delay:.28s}
 .logo span{display:inline-block;animation:fl 2.4s ease-in-out infinite}
-.pill.vip{border-color:#f5b800}.av{position:relative}.av.vip{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #f5b800}.av.vip::after{content:"♛";position:absolute;bottom:-4px;inset-inline-end:-4px;width:30px;height:30px;border-radius:50%;background:#f5b800;color:#2a1d00;display:grid;place-items:center;font-size:16px}
+.pill.vip{border-color:transparent;background:linear-gradient(var(--sf),var(--sf)) padding-box,var(--wpg) border-box}.av{position:relative}.av.vip{box-shadow:0 0 0 3px var(--bg)}.av.vip::before{content:"";position:absolute;inset:-7px;border-radius:50%;padding:3px;background:var(--wpg);background-size:220% 100%;animation:pgr 7s ease-in-out infinite alternate;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}.av.vip::after{content:"♛";position:absolute;bottom:-4px;inset-inline-end:-4px;width:30px;height:30px;border-radius:50%;background:var(--wpg);background-size:220% 100%;color:#1b1b22;display:grid;place-items:center;font-size:16px}
 .subc{border-radius:14px;padding:16px;margin:8px 0;color:#fff;background:linear-gradient(135deg,#1c2f6b,#0f5a3a);position:relative;overflow:hidden;animation:pop .45s both}
 .subc::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);background-size:250% 100%;animation:shn 4s ease-in-out infinite;pointer-events:none}@keyframes shn{from{background-position:150% 0}to{background-position:-150% 0}}
 .subc>*{position:relative}.subc.soon{background:linear-gradient(135deg,#6b3b0c,#8a2a1f)}.subc.ex{background:linear-gradient(135deg,#34343f,#26262e)}.subc .btn{background:#fff;color:#111}
-.sh1{display:flex;align-items:center;gap:8px;font-size:18px}.sh1 .i{color:#f5b800}.sh1 .sc2{margin-inline-start:auto;display:flex;gap:6px}.sh1 .sc2 .ib2{margin-inline-start:0}.wp .ib2.sm{inset-inline-end:54px}.sh1 .ib2{margin-inline-start:auto;width:36px;height:36px;color:#fff;background:rgba(255,255,255,.14)}
+.sh1{display:flex;align-items:center;gap:8px;font-size:18px}.sh1 .i{stroke:url(#wpg)}.sh1 .sc2{margin-inline-start:auto;display:flex;gap:6px}.sh1 .sc2 .ib2{margin-inline-start:0}.wp .ib2.sm{inset-inline-end:54px}.sh1 .ib2{margin-inline-start:auto;width:36px;height:36px;color:#fff;background:rgba(255,255,255,.14)}
 .stt{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:rgba(255,255,255,.16);padding:2px 10px;border-radius:6px}.stt i{width:8px;height:8px;border-radius:50%;background:#4cff9a;animation:pls 1.6s infinite}.soon .stt i{background:#ffb84c}@keyframes pls{0%{box-shadow:0 0 0 0 #4cff9a99}100%{box-shadow:0 0 0 8px transparent}}
 .rows{display:grid;margin:10px 0 8px}.rows div{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}.rows .i{width:18px;height:18px;opacity:.8}.rows span{flex:1;opacity:.8}
 .pbar{height:8px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}.pbar i{display:block;height:100%;width:var(--p);border-radius:6px;background:#4cff9a;animation:gr 1.1s cubic-bezier(.2,.8,.3,1)}.soon .pbar i{background:#ffb84c}@keyframes gr{from{width:0}}
@@ -599,7 +599,7 @@ img,svg,video{-webkit-user-drag:none}
 .nav-av{width:20px;height:20px;margin:2px;border-radius:50%;display:grid;place-items:center;overflow:hidden;flex:none;background:#000;box-shadow:0 0 0 1.5px var(--ln)}
 .nav-av img{width:100%;height:100%;object-fit:cover;display:block}
 .nav-av .avl{width:62%;height:auto}
-nav button.on .nav-av{box-shadow:0 0 0 2px var(--ac);animation:bnc .45s}
+nav button.on .nav-av{box-shadow:none;animation:bnc .45s}
 .af,.af .sub,.af b,.af small,.af .li small,.af h3,.af .sh .i,.af .mini,.af .mini span,.af .mini .i,.af .seg button:not(.on),.af .chip:not(.on){color:var(--tx)}
 .af button.li,.sheet .af button.li{color:var(--tx)}
 .sheet .af .seg button.on,.sheet .af .chip.on,.af .seg button.on,.af .chip.on{color:var(--on)}
@@ -669,7 +669,7 @@ html,body{overscroll-behavior-y:contain}
 body.shopen #toast,body.shopen #toast.on{pointer-events:none}
 .inp[readonly]{opacity:.65;cursor:default;background:var(--ph)}
 /* v1.6.5: toast icon colours by function */
-#toast[data-tone=ok] .i{color:#1a8f4d}#toast[data-tone=er] .i,#toast[data-tone=del] .i{color:#d4243b}#toast[data-tone=warn] .i{color:#b86e00}#toast[data-tone=info] .i{color:#1d5fd1}#toast[data-tone=fav] .i{color:#d81b60}#toast[data-tone=pro] .i{color:#b7791f}#toast[data-tone=gift] .i{color:#7c3aed}#toast[data-tone=mu] .i{color:#6b6880}
+#toast[data-tone=ok] .i{color:#1a8f4d}#toast[data-tone=er] .i,#toast[data-tone=del] .i{color:#d4243b}#toast[data-tone=warn] .i{color:#b86e00}#toast[data-tone=info] .i{color:#1d5fd1}#toast[data-tone=fav] .i{color:#d81b60}#toast[data-tone=pro] .i{stroke:url(#wpg)}#toast[data-tone=gift] .i{color:#7c3aed}#toast[data-tone=mu] .i{color:#6b6880}
 .sheet .btn:disabled{opacity:.45;pointer-events:none}
 /* v1.6.6: sliding selection frame in the navigation (light theme: black, dark theme: white, 25% opacity) */
 nav{isolation:isolate}
@@ -689,9 +689,9 @@ nav button.on,:root:not([data-theme="light"]) nav button.on,:root[data-theme="da
 #mh .mhi{max-width:1100px;margin:0 auto;padding:0 14px;display:flex;align-items:center;gap:6px}
 #mh .mts{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-evenly}
 #mh .mb,#mh .bell{flex:none;width:40px;height:40px;border-radius:10px;background:var(--sf);border:1px solid var(--ln);display:grid;place-items:center;color:var(--tx)}
-#mh .vp .i{color:#f5a524}
+#mh .vp .i{stroke:url(#wpg)}
 /* v1.8.3: Wallzz+ header button has a visible gold stroke; the Wallzz+ page CTA bounces on a repeating timer */
-.pill:not(.vip),#mh .mb.vp{border:2px solid #f5a524}
+.pill:not(.vip),#mh .mb.vp{border:2px solid transparent;background:linear-gradient(var(--sf),var(--sf)) padding-box,var(--wpg) border-box;background-size:100% 100%,220% 100%;animation:pgr 7s ease-in-out infinite alternate}
 @keyframes ctaB{0%,38%,100%{transform:translateY(0) scale(1)}8%{transform:translateY(-9px) scale(1.03)}16%{transform:translateY(0) scale(.98)}24%{transform:translateY(-5px) scale(1.01)}32%{transform:translateY(0) scale(1)}}
 .pc .btn.big[data-plan]{animation:ctaB 2.6s ease-in-out 1s infinite}
 #mh .mt{position:relative;flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
@@ -787,13 +787,15 @@ body.dtopen #mh{display:none}
 .nolive .lgbg img{animation:none}.nolive .lgbg img:first-child{opacity:.5}
 @media(max-height:500px){.lgl{display:none}}
 /* v1.9.4: navigation items (text + icons) all share the selected item's contrast: pure black (light theme) / pure white (dark theme) */
-:root{--nvc:#000}
+:root{--nvc:#000;--wpg:linear-gradient(100deg,#ffb347,#ff5fa2 28%,#b388ff 52%,#4cc9f0 76%,#7dffb2)}.wg{background:var(--wpg);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:pgr 7s ease-in-out infinite alternate}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--nvc:#fff}}
 :root[data-theme="dark"]{--nvc:#fff}
 nav button,nav button.on{color:var(--nvc)}
 nav button .i{color:var(--nvc);stroke:var(--nvc)}
 nav button .nav-av{box-shadow:0 0 0 1.5px var(--nvc)}
-nav button.on .nav-av{box-shadow:0 0 0 2px var(--ac)}
+nav button.on .nav-av{box-shadow:none;overflow:visible;position:relative}
+nav button.on .nav-av::before{content:"";position:absolute;inset:-2px;border-radius:50%;padding:2px;background:var(--wpg);background-size:220% 100%;animation:pgr 7s ease-in-out infinite alternate;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+nav button.on .nav-av>img,nav button.on .nav-av>svg{border-radius:50%}
 /* v1.9.10: all navigation labels use the selected item's bold weight */
 nav button,nav button.on{font-weight:700}
 /* v1.9.11: viewer - swipe down = full-screen preview, swipe up = back; checkbox "پیش‌نمایش" hides everything over the image */
@@ -864,7 +866,8 @@ nav button,nav button.on{font-weight:700}
 .ph.pr{gap:10px}.ph.pr h1{min-width:0;white-space:nowrap}.ph.pr .seg{flex:none;margin:0}.ph.pr .seg button{padding:5px 12px;font-size:13px}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">Wallzz</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.24";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="wpg" gradientUnits="userSpaceOnUse" x1="2" y1="3" x2="22" y2="21"><stop offset="0" stop-color="#ffb347"/><stop offset=".28" stop-color="#ff5fa2"/><stop offset=".52" stop-color="#b388ff"/><stop offset=".76" stop-color="#4cc9f0"/><stop offset="1" stop-color="#7dffb2"/></linearGradient></defs></svg>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">Wallzz</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.25";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1280,8 +1283,8 @@ return hdr('ویرایش مشخصات')+`<div class="prof avp"><div class="avw">
 ${u.method==='phone'?`<label class="fl"><span>شماره‌ی همراه</span><input id="pt" class="inp" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="done" dir="ltr" value="${esc(f.phone)}" placeholder="09123456789" style="text-align:start"><small>شماره‌ی تازه را با ۰۹ شروع کنید</small></label>`:(u.method==='google'?`<label class="fl"><span>ایمیل</span><input id="pe" class="inp" type="email" dir="ltr" value="${esc(u.email||'')}" readonly aria-readonly="true" tabindex="-1" style="text-align:start"><small>ایمیل از حساب گوگل شما گرفته شده و قابل ویرایش نیست</small></label>`:`<label class="fl"><span>ایمیل</span><input id="pe" class="inp" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" dir="ltr" value="${esc(f.email)}" placeholder="you@example.com" style="text-align:start"><small>اختیاری</small></label>`)}
 ${u.method==='phone'?'':`<button class="li" data-act="pfnews"><span class="ck ${f.news?'on':''}">${f.news?ic('check'):''}</span><span style="flex:1"><b>اخبار والز را به ایمیلم بفرستید</b><small>هر وقت خواستید می‌توانید خاموشش کنید.</small></span></button>`}
 <div class="acts"><button class="btn o" data-act="pfno">انصراف</button><button class="btn" data-act="pfok">تأیید</button></div>`},
-premium:()=>{const F=[['#f5a524','بدون تبلیغات'],['#ff4fa3','مجموعه‌های نامحدود'],['#2ecc71','دانلود با کیفیت اصلی'],['#8b7bff','علاقه‌مندی‌هایتان روی همه‌ی دستگاه‌ها'],['#fff','مرور سریع‌تر']];
-return `<div class="pm"><div class="mos">${(()=>{const M=mosRows();return M.rows.map((l,r)=>{const im=l.map(w=>`<img alt="" src="${art(w)}">`).join(''),sp=r===1?25:30,du=Math.round(M.cnt*M.stride/sp);return `<div class="mrow ${r===1?'':'r'}"><div class="trk" style="animation-duration:${du}s">${im+im}</div></div>`}).join('')})()}</div><button class="ib2 x" data-act="back" aria-label="بستن">${ic('x')}</button><div class="pb"><div class="pa"><div class="logo">والز<span>+</span></div><h2>والز پلاس؛ حتی بهتر!</h2><ul>${F.map(f=>`<li><i style="color:${f[0]}">+</i>${f[1]}</li>`).join('')}</ul></div><div class="pc"><p class="sub c">یک طرح انتخاب کنید</p>${[2,1,0].map(i=>{const p=PLANS[i];return `<button class="pl ${ui.plan===i?'on':''}" data-plansel="${i}"><span class="rd"></span><span style="flex:1"><b>${p[0]}</b><small>${p[2]}</small></span>${prem()&&S.sub&&S.sub.plan===i?'<em style="background:var(--ac);color:var(--on)">طرح فعلی</em>':p[1]?`<em>${p[1]}</em>`:''}</button>`}).join('')}<button class="btn big" data-plan="1">${planCta()}</button><div class="ft"><a>شرایط استفاده</a>|<a>حریم خصوصی</a></div></div></div></div>`},
+premium:()=>{const F=[['wpg','بدون تبلیغات'],['#ff4fa3','مجموعه‌های نامحدود'],['#2ecc71','دانلود با کیفیت اصلی'],['#8b7bff','علاقه‌مندی‌هایتان روی همه‌ی دستگاه‌ها'],['#fff','مرور سریع‌تر']];
+return `<div class="pm"><div class="mos">${(()=>{const M=mosRows();return M.rows.map((l,r)=>{const im=l.map(w=>`<img alt="" src="${art(w)}">`).join(''),sp=r===1?25:30,du=Math.round(M.cnt*M.stride/sp);return `<div class="mrow ${r===1?'':'r'}"><div class="trk" style="animation-duration:${du}s">${im+im}</div></div>`}).join('')})()}</div><button class="ib2 x" data-act="back" aria-label="بستن">${ic('x')}</button><div class="pb"><div class="pa"><div class="logo">والز<span>+</span></div><h2>والز پلاس؛ حتی بهتر!</h2><ul>${F.map(f=>`<li><i ${f[0]==='wpg'?'class="wg"':`style="color:${f[0]}"`}>+</i>${f[1]}</li>`).join('')}</ul></div><div class="pc"><p class="sub c">یک طرح انتخاب کنید</p>${[2,1,0].map(i=>{const p=PLANS[i];return `<button class="pl ${ui.plan===i?'on':''}" data-plansel="${i}"><span class="rd"></span><span style="flex:1"><b>${p[0]}</b><small>${p[2]}</small></span>${prem()&&S.sub&&S.sub.plan===i?'<em style="background:var(--ac);color:var(--on)">طرح فعلی</em>':p[1]?`<em>${p[1]}</em>`:''}</button>`}).join('')}<button class="btn big" data-plan="1">${planCta()}</button><div class="ft"><a>شرایط استفاده</a>|<a>حریم خصوصی</a></div></div></div></div>`},
 login:()=>`<div class="pm lg">${lgBg()}<button class="ib2 x" data-act="back" aria-label="بازگشت">${ic('back')}</button><div class="pb"><div class="lgl">${LGLOGO}<b class="lgw">Wallzz</b></div><div class="lgc"><h2>وارد شوید تا از همه‌ی امکانات استفاده کنید</h2><p class="sub c">امکانات تازه را زودتر ببینید. علاقه‌مندی‌ها و دانلودهایتان هم یک‌جا می‌ماند.</p><button class="lb w" data-act="login" data-m="google"><svg class="gl" viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>ورود با گوگل</button><button class="tbtn lgskip" data-act="demologin">رد کردن</button><p class="sub c" style="font-size:12px;margin:12px 0 0">با ورود، اخبار والز برایتان ایمیل می‌شود. هر وقت خواستید از «ویرایش مشخصات» خاموشش کنید.</p></div></div></div>`};
 /* Wallzz+ backdrop: images already in the cache come first; if there are more than needed, a random subset in random order; the rest is topped up from uncached ones. Picked once per visit so re-renders (choosing a plan) don't reshuffle. */
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
