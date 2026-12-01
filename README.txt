@@ -162,3 +162,6 @@ Badges over images are smaller (20px high, 12px icons; the video play badge too)
 ----- v1.9.16 -----
 Ads: a slot takes NO space (label, close button, frame all collapsed) until its creative has really loaded (image decoded, frame loaded, AdSense "filled", or a sized widget such as the Yektanet banner). When it loads the slot expands and fades in. A broken/blocked/unfilled ad stays collapsed. A slot that was already shown keeps its space when the page re-renders. The empty "جای بنر" placeholder is no longer shown to users. In the wallpaper viewer the bottom ad area also gives up its spacing while empty.
 Note: a few networks only fill slots that are visible; collapsed slots stay in the layout (width kept) so common networks still fill them - if one network does not, tell me which and I will special-case it.
+
+----- v1.9.17 -----
+Wallpaper viewer: the eye (preview) button next to "Set wallpaper" was removed. Only the Set wallpaper button floats over the image now. (Full-screen preview with the top "پیش‌نمایش" checkbox, via swipe down, stays.)
