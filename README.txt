@@ -171,3 +171,14 @@ Wallpaper viewer, full-screen mode: the publisher photo (circle), the wallpaper 
 
 ----- v1.9.19 -----
 Fixed the flash when sliding between wallpapers in the viewer: for a split second the bottom buttons (share / download / like / more) jumped to the top of the screen and the bottom was empty. Cause: the carousel's temporary "no transition" class was named `nt`, which collides with the global `.nt` night-layer class (position:absolute; inset:0). Renamed it to `ntr`.
+
+----- v1.9.20 -----
+No more full-page refresh: (1) Walls+ page - choosing a plan only moves the highlight and updates the button label (the backdrop and animations keep running). (2) Collection page - tapping the save (heart) button only toggles the heart. (3) Liking/unliking inside the wallpaper viewer no longer rebuilds the page behind it, so the list (Favorites / collection) stays stable and the viewer never jumps to another wallpaper; the page refreshes when the viewer is closed.
+
+----- v1.9.21 -----
+(1) The publisher's profile circle (wallpaper viewer header, collection page header, publisher page) now shows the app's default profile picture instead of a wallpaper image.
+(2) Full-screen wallpaper preview: the back arrow becomes a close (X) icon.
+(3) Full-screen preview: a swipe in ANY direction (up, down, left, right) - or an arrow key / mouse wheel on desktop - goes back out of the preview. Outside full screen nothing changed (swipe down still enters it, left/right still slides).
+
+----- v1.9.22 -----
+Wallpaper viewer: tapping "Add to collection" now also likes the wallpaper if it was not liked yet (the heart lights up right away). Removing it from a collection does not remove the like.
