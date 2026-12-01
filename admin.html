@@ -2,9 +2,13 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Walls Admin v2.7.0</title>
 <link rel="icon" href="icons/favicon-32.png">
+<script>try{var t=localStorage.getItem('walls-admin-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
 :root{--bg:#f4f5f8;--sf:#fff;--tx:#16171c;--mu:#6b6f7b;--ln:#e3e5ec;--ac:#22b365;--on:#fff;--dg:#e5384f}
-@media(prefers-color-scheme:dark){:root{--bg:#0e0f13;--sf:#17181d;--tx:#eceef3;--mu:#9296a3;--ln:#2a2c34;--ac:#2ecc71;--on:#07130c}}
+:root{color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e0f13;--sf:#17181d;--tx:#eceef3;--mu:#9296a3;--ln:#2a2c34;--ac:#2ecc71;--on:#07130c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e0f13;--sf:#17181d;--tx:#eceef3;--mu:#9296a3;--ln:#2a2c34;--ac:#2ecc71;--on:#07130c}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f5f8;--sf:#fff;--tx:#16171c;--mu:#6b6f7b;--ln:#e3e5ec;--ac:#22b365;--on:#fff;--dg:#e5384f}
 *{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Vazirmatn,sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh}
 button,input,select,textarea{font:inherit;color:inherit}
 aside{width:210px;flex:none;background:var(--sf);border-inline-end:1px solid var(--ln);padding:16px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px}
@@ -80,7 +84,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{b:'',md:'',scripts:[]},appUrl:'',notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.8.0';let C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.9.0';let C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>DB.set('kv','content',C),uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -96,7 +100,11 @@ async function delFile(w,role){await DB.del('blobs',w.id+'/'+role);drop(w.id+'/'
 
 /* ---------- navigation ---------- */
 const NAV=[['overview','Overview'],['walls','Wallpapers',()=>C.walls.length],['categories','Categories',()=>C.categories.length],['collections','Collections',()=>C.collections.length],['authors','Authors',()=>C.authors.length],['notifications','Notifications',()=>C.notifications.length],['plans','Walls+ plans'],['ads','Ads'],['cloud','Cloud (Supabase)',()=>CL.on()&&CB?(nDiff(dif(SNAP(),CB))||''):''],['publish','Publish & backup']];
-function nav(){$('#nav').innerHTML='<h1>Walls <b>Admin</b><small class="ver">v'+ADMIN_VER+'</small></h1>'+NAV.map(([k,l,n])=>`<button class="nv ${V===k?'on':''}" data-v="${k}">${l}${n?`<small>${n()}</small>`:''}</button>`).join('')+'<button class="nv sv" data-act="save">💾 '+(typeof TR==='function'?TR('Save to folder'):'Save to folder')+'</button>'+'<button class="nv lg" data-lang="1">🌐 '+(LANG==='fa'?'English':'فارسی')+'</button>'+'<a class="nv lk" href="index.html?preview=1" target="_blank" rel="noopener">Preview in app ↗</a>'}
+/* v2.9.0: theme switch - Auto (follows the device) / Light / Dark, remembered in this browser */
+let THEME='auto';try{THEME=localStorage.getItem('walls-admin-theme')||'auto'}catch(e){}if(THEME!=='light'&&THEME!=='dark')THEME='auto';
+function themeLabel(){const fa=typeof LANG!=='undefined'&&LANG==='fa';return THEME==='light'?'☀️ '+(fa?'تم: روشن':'Theme: Light'):THEME==='dark'?'🌙 '+(fa?'تم: تیره':'Theme: Dark'):'🌓 '+(fa?'تم: خودکار':'Theme: Auto')}
+function setTheme(t){THEME=t;try{localStorage.setItem('walls-admin-theme',t)}catch(e){}if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);nav()}
+function nav(){$('#nav').innerHTML='<h1>Walls <b>Admin</b><small class="ver">v'+ADMIN_VER+'</small></h1>'+NAV.map(([k,l,n])=>`<button class="nv ${V===k?'on':''}" data-v="${k}">${l}${n?`<small>${n()}</small>`:''}</button>`).join('')+'<button class="nv sv" data-act="save">💾 '+(typeof TR==='function'?TR('Save to folder'):'Save to folder')+'</button>'+'<button class="nv th" data-theme-sw="1" aria-label="'+(LANG==='fa'?'تم':'Theme')+'">'+themeLabel()+'</button>'+'<button class="nv lg" data-lang="1">🌐 '+(LANG==='fa'?'English':'فارسی')+'</button>'+'<a class="nv lk" href="index.html?preview=1" target="_blank" rel="noopener">Preview in app ↗</a>'}
 async function draw(){nav();const m=$('#main');m.innerHTML=await VIEW[V]();after[V]&&after[V]()}
 const catName=s=>(C.categories.find(c=>c.slug===s)||{}).name||s,authName=id=>(C.authors.find(a=>a.id===id)||{}).name||'—';
 
@@ -422,6 +430,7 @@ document.addEventListener('click',async e=>{const t=e.target,g=s=>t.closest(s);l
  if(x=g('[data-seg]')){Q.seg=x.dataset.seg;SEL.clear();return draw()}
  if(x=g('[data-sel]')){const id=x.dataset.sel,on=!SEL.has(id);on?SEL.add(id):SEL.delete(id);x.classList.toggle('sel',on);const k=x.querySelector('.ck');k&&k.classList.toggle('on',on);const c=$('#selc');c&&(c.textContent=SEL.size);return}
  if(x=g('[data-cmv]')){const[i,d]=x.dataset.cmv.split('|').map(Number),j=i+d;if(j<0||j>=C.categories.length)return;const t=C.categories[i];C.categories[i]=C.categories[j];C.categories[j]=t;await save();return draw()}
+ if(g('[data-theme-sw]')){setTheme(THEME==='auto'?'light':THEME==='light'?'dark':'auto');return}
  if(g('[data-lang]')){setLang(LANG==='fa'?'en':'fa');return}
  if(x=g('[data-delw]')){e.stopPropagation();return delWall(x.dataset.delw)}
  if(x=g('[data-ndel]'))return delNotif(x.dataset.ndel);

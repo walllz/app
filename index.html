@@ -814,6 +814,9 @@ nav button,nav button.on{font-weight:700}
 #dt.fs .dh .tp{background:rgba(20,20,26,.38);border-color:transparent}
 #dt.fs .dh .wt{text-shadow:0 1px 6px rgba(0,0,0,.55)}
 #dt.fs .dh .fsc{display:inline-flex;align-items:center;gap:8px;position:relative;height:36px;padding:0 12px 0 10px;border-radius:18px;background:rgba(20,20,26,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:13px;font-weight:600;flex:none;cursor:pointer;margin-inline-start:6px}
+/* v1.9.18: full-screen - no publisher photo, title or tags in the header, and no sliding between wallpapers */
+#dt.fs .dh .au,#dt.fs .dh .wt,#dt.fs .dh .tp{display:none}
+#dt.fs .pk:not([data-main]){display:none}
 #dt.fh .dh{background:none}
 #dt.fh .dh>:not(.fsc){display:none!important}
 #dt.fh .dh .fsc{margin-inline-start:auto}
@@ -844,7 +847,7 @@ nav button,nav button.on{font-weight:700}
 .ph.pr{gap:10px}.ph.pr h1{min-width:0;white-space:nowrap}.ph.pr .seg{flex:none;margin:0}.ph.pr .seg button{padding:5px 12px;font-size:13px}
 </style>
 <body>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.17";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">والز</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.18";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1361,7 +1364,7 @@ if(hit){ui.pd=ui.pd||[...S.prefs];if(!ui.pd.includes(hit[0]))ui.pd.push(hit[0]);
 if(pc.some(x=>x.toLowerCase()===t.toLowerCase()))return pcBad('این دسته را قبلاً اضافه کرده‌اید');
 if(pc.length>=5)return pcBad('حداکثر ۵ دسته‌ی دلخواه می‌توانید اضافه کنید');
 pc.push(t);render();pcFocus()}
-function step(d){if(ui.d==null)return;ui.d=(ui.d+d+cur.length)%cur.length;ui.pv='';detail()}
+function step(d){if(ui.d==null||ui.fs)return;ui.d=(ui.d+d+cur.length)%cur.length;ui.pv='';detail()}
 async function dl(w,msg){const B=$('.dlb');if(!navigator.onLine){toast('دانلود انجام نشد؛ اینترنت وصل نیست','تلاش دوباره','retrydl',1);return}
 if(B){if(B.classList.contains('busy'))return;B.classList.add('busy')}
 try{const im=new Image();im.crossOrigin='anonymous';im.src=w.full||art(w);await im.decode();const c=document.createElement('canvas');c.width=1080;c.height=1920;c.getContext('2d').drawImage(im,0,0,1080,1920);
@@ -1494,9 +1497,9 @@ addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'){const p=t
 addEventListener('offline',()=>{net();render()});addEventListener('online',()=>{net();toast('اینترنت وصل شد');render()});
 const Wd=c=>{const m=c&&c.querySelector('.pk[data-main]');return m?m.offsetWidth*.92+26:1};
 function lay(dx){const c=$('#dt .car');if(!c)return;const w=Wd(c);c.querySelectorAll('.pk').forEach(p=>{const o=+p.style.getPropertyValue('--o'),x=o+dx/w,a=Math.min(1,Math.abs(x));p.style.transform=`translateX(calc(-50% + ${x*w}px)) scale(${1-.16*a})`;p.style.opacity=1-.3*a;p.style.zIndex=a<.5?2:1})}
-let busy=0;function slide(d){const c=$('#dt .car');if(!c||ui.d==null||cur.length<2){lay(0);return}if(busy)return;busy=1;c.classList.remove('drag');lay(d*(RTL?1:-1)*Wd(c));setTimeout(()=>{busy=0;step(d)},360)}
+let busy=0;function slide(d){const c=$('#dt .car');if(!c||ui.d==null||ui.fs||cur.length<2){lay(0);return}if(busy)return;busy=1;c.classList.remove('drag');lay(d*(RTL?1:-1)*Wd(c));setTimeout(()=>{busy=0;step(d)},360)}
 let dg=null,mv=0;
-document.addEventListener('pointerdown',e=>{const c=e.target.closest('#dt .car');if(!c||ui.sh||ui.pv||busy)return;dg={x:e.clientX,t:Date.now(),id:e.pointerId};mv=0});
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('#dt .car');if(!c||ui.sh||ui.pv||ui.fs||busy)return;dg={x:e.clientX,t:Date.now(),id:e.pointerId};mv=0});
 document.addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.id)return;const dx=e.clientX-dg.x;if(Math.abs(dx)>6&&!mv){const c=$('#dt .car');c&&c.setPointerCapture&&c.setPointerCapture(e.pointerId)}mv=Math.max(mv,Math.abs(dx));if(mv>6){const c=$('#dt .car');c&&c.classList.add('drag');lay(dx)}});
 const pend=e=>{if(!dg||e.pointerId!==dg.id)return;const dx=e.clientX-dg.x,v=Math.abs(dx)/(Date.now()-dg.t+1),c=$('#dt .car');dg=null;if(!c)return;c.classList.remove('drag');if(mv<=6)return;if(Math.abs(dx)>Wd(c)*.25||(v>.5&&Math.abs(dx)>30))slide((dx>0?1:-1)*(RTL?1:-1));else lay(0)};
 document.addEventListener('pointerup',pend);document.addEventListener('pointercancel',pend);

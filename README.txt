@@ -165,3 +165,6 @@ Note: a few networks only fill slots that are visible; collapsed slots stay in t
 
 ----- v1.9.17 -----
 Wallpaper viewer: the eye (preview) button next to "Set wallpaper" was removed. Only the Set wallpaper button floats over the image now. (Full-screen preview with the top "پیش‌نمایش" checkbox, via swipe down, stays.)
+
+----- v1.9.18 -----
+Wallpaper viewer, full-screen mode: the publisher photo (circle), the wallpaper name and the type/category tags are no longer shown in the top bar, and sliding between wallpapers (swipe, mouse wheel, arrow keys) is disabled while in full screen. Back button, the top "پیش‌نمایش" checkbox and the Set wallpaper button stay. Swipe up still leaves full screen.
