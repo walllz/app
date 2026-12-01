@@ -855,6 +855,16 @@ nav button.on:not(.vip) .nav-av::before{content:none}
 nav button.vip .nav-av{box-shadow:none;overflow:visible;position:relative}
 nav button.vip .nav-av::before{content:"";position:absolute;inset:-2px;border-radius:50%;padding:2px;background:var(--wpg);background-size:220% 100%;animation:pgr 7s ease-in-out infinite alternate;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
 nav button.vip .nav-av>img,nav button.vip .nav-av>svg{border-radius:50%}
+/* v1.9.41: bottom menus slide up from the bottom, can be dragged down to close, and slide down when they close */
+@keyframes shup{from{transform:translateY(100%)}to{transform:none}}
+@keyframes shdn{to{transform:translateY(100%)}}
+@keyframes sho{to{opacity:0}}
+#sh.in .sheet>div{animation:shup .42s cubic-bezier(.22,.9,.28,1)}
+#sh.out{pointer-events:none}
+#sh.out .sheet{animation:sho .26s ease forwards}
+#sh.out .sheet>div{animation:shdn .26s cubic-bezier(.4,0,.9,.6) forwards}
+.sheet>div{will-change:transform}
+.sheet .gb{position:relative;touch-action:none;cursor:grab}.sheet .gb::after{content:"";position:absolute;inset:-14px -60px}
 @keyframes fsh{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
 @keyframes fsrise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes fsfade{from{opacity:0}}
@@ -930,7 +940,7 @@ html[dir=ltr] #cel li{--d:-1}
 </style>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="wpg" gradientUnits="userSpaceOnUse" x1="2" y1="3" x2="22" y2="21"><stop offset="0" stop-color="#ffb347"/><stop offset=".28" stop-color="#ff5fa2"/><stop offset=".52" stop-color="#b388ff"/><stop offset=".76" stop-color="#4cc9f0"/><stop offset="1" stop-color="#7dffb2"/></linearGradient></defs></svg>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">Wallzz</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.40";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><b class="sp-w">Wallzz</b><small class="sp-v">نسخه <bdi dir="ltr" id="spv"></bdi></small><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.41";document.getElementById("spv").textContent=document.documentElement.lang==="fa"?APP_VER.replace(/\d/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):APP_VER</script>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="dt" hidden></div>
@@ -1475,7 +1485,10 @@ function tIcon(m,er,k){if(er)return 'alert';if(k==='notifs'||k==='autonext')retu
 /* v1.6.5: toast icon colour follows what the toast means (data-tone, styled in the CSS block at the end) */
 function tTone(m,er,n){if(er)return 'er';if(/خاموش شد/.test(m))return 'mu';if(n==='favorites')return /اضافه/.test(m)?'fav':'mu';return({crown:'pro',gift:'gift',trash:'del',logout:'warn',lock:'warn',wifi:'warn',flag:'warn',alert:'er',bell:'info',info:'info',compass:'info',refresh:'info'})[n]||'ok'}
 function toast(m,a,k,er){const t=$('#toast');t.style.transform='';t.style.opacity='';t.style.width='';t.style.maxWidth='';t.style.flex='';const ni=tIcon(m,er,k);t.dataset.tone=tTone(m,er,ni);hapToast(t.dataset.tone,m);t.innerHTML=ic(ni).replace('class="i ',/اضافه شد/.test(m)&&/علاقه/.test(m)?'class="i fillh ':'class="i ')+`<span style="flex:1">${esc(m)}</span>`+(a?`<button class="tact" data-act="${k||'addcol'}">${a}</button>`:'');t.classList.toggle('er',!!er);t.classList.add('on');t.classList.toggle('act',!!a);clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),a?5000:2600)}
-function sheet(){const o=$('#sh'),s=ui.sh;if(!s){if(!ui.ab)ui.ad=null;o.hidden=true;o.innerHTML='';return}document.body.classList.toggle('shopen',!!s);const was=!o.hidden;o.hidden=false;o.classList.toggle('in',!was);let b='';
+function sheet(){const o=$('#sh'),s=ui.sh;if(!s){if(!ui.ab)ui.ad=null;document.body.classList.remove('shopen');
+if(!sheet.skip&&!o.hidden&&o.firstElementChild&&!matchMedia('(prefers-reduced-motion: reduce)').matches){if(!o.classList.contains('out')){o.classList.remove('in');o.classList.add('out');clearTimeout(sheet.t);sheet.t=setTimeout(()=>{if(!ui.sh){o.hidden=true;o.innerHTML='';o.classList.remove('out')}},260)}return}
+sheet.skip=0;clearTimeout(sheet.t);o.classList.remove('out');o.hidden=true;o.innerHTML='';return}
+clearTimeout(sheet.t);document.body.classList.toggle('shopen',!!s);const was=!o.hidden&&!o.classList.contains('out');o.classList.remove('out');o.hidden=false;o.classList.toggle('in',!was);let b='';
 if(s.type==='new'||s.type==='name'){const nm=s.type==='name';b=`<b>${nm?'ویرایش نام':'مجموعه‌ی جدید'}</b><div style="padding:4px 16px 12px"><input id="cn" class="inp" maxlength="24" value="${nm&&S.user?esc(S.user.name):''}" placeholder="${nm?'نام شما':'نام مجموعه، مثلاً «شاهکارها»'}"></div><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="${nm?'setname':'mkcol'}" style="flex:1">${nm?'ذخیره':'ساخت'}</button></div>`}
 else if(s.type==='sub'){const u=S.sub,ex=!!(u&&u.end&&u.end<=Date.now()),SL=t=>`<b style="font-size:12px;color:var(--mu);padding-top:14px">${t}</b>`;b=`<b>مدیریت حساب</b>`+(u?`<p class="sub" style="padding:0 16px">اشتراک والز+ · طرح ${PN[u.plan]}${u.end?(ex?' · پایان '+dstr(u.end):' · تا '+dstr(u.end)):' · همیشگی'}</p>`:`<p class="sub" style="padding:0 16px">اشتراک فعالی ندارید.</p>`)+(u&&u.end&&!ex?`<button data-act="autotoggle"><span style="flex:1">تمدید خودکار<small style="display:block;color:var(--mu)">${u.auto?'در پایان دوره خودکار تمدید می‌شود':'بعد از پایان دوره تمدید نمی‌شود'}</small></span><span class="sw ${u.auto?'on':''}"><i></i></span></button>`:'')+(u&&u.end?`<button data-act="subplan">${ic('layers')}تغییر یا تمدید طرح</button>`:`<button data-act="subplan">${ic('crown')}${u?'والز+':'دیدن پیشنهاد والز+'}</button>`)}
 
@@ -1494,7 +1507,7 @@ else if(s.type==='delc'){const c=S.cols.find(c=>c.id===ui.fcol);b=`<b>حذف م�
 else if(s.type==='cmenu')b=`<b>${COL[s.c][0]}</b><button data-act="cshare">${ic('share')}اشتراک‌گذاری مجموعه</button><button data-act="report">${ic('flag')}گزارش مجموعه</button>`;
 else if(s.type==='auto')b=`<b class="sht">تغییر خودکار والپیپر</b><div style="padding:0 16px 8px">${autoForm()}</div>`;
 else{const w=byId(s.wid);b=`<b>افزودن «${w.title}» به مجموعه</b>`+(S.cols.length?S.cols.map(c=>{const on=c.ids.includes(w.id);return `<button data-act="tcol" data-cid="${c.id}">${ic('folder')}<span style="flex:1">${esc(c.name)}</span><span class="ck ${on?'on':''}">${on?ic('check'):''}</span></button>`}).join(''):'<p class="sub" style="padding:0 16px">هنوز مجموعه‌ای نساخته‌اید. همه‌ی علاقه‌مندی‌ها در «همه» نگهداری می‌شوند.</p>')+`<button data-act="newcol">${ic('plus')}مجموعه‌ی جدید</button><div style="padding:8px 16px 0"><button class="btn" data-act="shx2" style="width:100%">تأیید</button></div>`}
-o.innerHTML=`<div class="sheet ${s.type==='more'?'info':''}" data-act="shx"><div><i class="gb"></i>${b}</div></div>`;if(s.type==='new'||s.type==='name'||s.type==='rncol')setTimeout(()=>{const i=$('#cn');i&&i.focus()},50);if(s.type==='inst')instDiag()}
+o.innerHTML=`<div class="sheet ${s.type==='more'?'info':''}" data-act="shx"><div><i class="gb"></i>${b}</div></div>`;if(s.type==='new'||s.type==='name'||s.type==='rncol')setTimeout(()=>{const i=$('#cn');i&&i.focus()},50);if(s.type==='inst')instDiag();requestAnimationFrame(()=>{const P=o.querySelector('.sheet>div');if(P&&P.scrollHeight<=P.clientHeight+1)P.style.touchAction='none'})}
 function mk(){const nm=($('#cn').value||'').trim();if(!nm)return bad('یک نام برای مجموعه بنویسید');
 if(S.cols.some(c=>c.name===nm))return bad('مجموعه‌ای با این نام دارید');
 if(!prem()&&S.cols.length>=3){toast('در نسخه‌ی رایگان فقط ۳ مجموعه می‌توانید بسازید','ارتقا','goprem',1);return}
@@ -1646,6 +1659,21 @@ o.addEventListener('pointerdown',e=>{if(!o.classList.contains('on'))return;on=1;
 o.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=Math.min(0,e.clientY-y0);if(!mv&&Math.hypot(dx,dy)>10){mv=1;o.classList.add('sw');try{o.setPointerCapture(e.pointerId)}catch(_){}}if(mv){o.style.transform='translate('+dx+'px,'+dy+'px)';o.style.opacity=Math.max(.2,1-Math.max(Math.abs(dx)/260,-dy/60))}});
 const end=()=>{if(!on)return;on=0;o.classList.remove('sw');const go=mv&&(Math.abs(dx)>70||dy<-24);if(go)o.classList.add('dis');o.style.transform='';o.style.opacity='';mv=0};
 o.addEventListener('pointerup',end);o.addEventListener('pointercancel',end)})();
+/* v1.9.41: drag a bottom menu down to close it */
+(()=>{const o=$('#sh');if(!o)return;let P=null,Sh=null,y0=0,dy=0,on=0,mv=0,ly=0,lt=0,vy=0,kind='';
+const base=()=>Sh.classList.contains('info')?.32:.55;
+const start=(y,tg,k)=>{if(!ui.sh||o.classList.contains('out'))return;P=o.querySelector('.sheet>div');Sh=o.querySelector('.sheet');if(!P||!P.contains(tg))return;if(tg.closest&&tg.closest('input,textarea,select'))return;if(k==='m'&&!tg.closest('.gb'))return;y0=ly=y;lt=Date.now();dy=0;vy=0;on=1;mv=0;kind=k};
+const move=(y,e)=>{if(!on)return;const d=y-y0;if(!mv){if(Math.abs(d)<6)return;if(d<0||P.scrollTop>0){on=0;return}mv=1;P.style.animation='none';Sh.style.animation='none';P.style.transition=Sh.style.transition='none'}
+if(e.cancelable)e.preventDefault();dy=Math.max(0,d);const n=Date.now();if(n>lt){vy=(y-ly)/(n-lt);ly=y;lt=n}P.style.transform='translateY('+dy+'px)';Sh.style.background='rgba(0,0,0,'+(base()*Math.max(0,1-dy/Math.max(200,P.offsetHeight))).toFixed(3)+')'};
+const end=()=>{if(!on)return;on=0;if(!mv)return;mv=0;const h=P.offsetHeight||300,Pp=P,Ss=Sh;
+if(dy>Math.min(120,h*.35)||(vy>.7&&dy>24)){Pp.style.transition='transform .24s cubic-bezier(.4,0,.9,.6)';Ss.style.transition='background .24s';Pp.style.transform='translateY(100%)';Ss.style.background='rgba(0,0,0,0)';setTimeout(()=>{if(!ui.sh||!o.contains(Pp))return;ui.sh=null;sheet.skip=1;sheet();if(ui.d==null)render()},240)}
+else{Pp.style.transition='transform .28s cubic-bezier(.2,.9,.3,1)';Ss.style.transition='background .28s';Pp.style.transform='';Ss.style.background='';setTimeout(()=>{Pp.style.transition='';Ss.style.transition=''},300)}};
+o.addEventListener('touchstart',e=>{if(e.touches.length===1)start(e.touches[0].clientY,e.target,'t')},{passive:true});
+o.addEventListener('touchmove',e=>{if(e.touches.length===1)move(e.touches[0].clientY,e)},{passive:false});
+o.addEventListener('touchend',end);o.addEventListener('touchcancel',end);
+o.addEventListener('mousedown',e=>{if(e.button===0)start(e.clientY,e.target,'m')});
+document.addEventListener('mousemove',e=>{if(on&&kind==='m')move(e.clientY,e)});
+document.addEventListener('mouseup',()=>{if(kind==='m')end()})})();
 function showFab(){const f=$('#dt .fab');if(!f)return;f.classList.add('on');clearTimeout(showFab.t);showFab.t=setTimeout(()=>f.classList.remove('on'),4500)}
 document.addEventListener('click',e=>{if(ui.d==null||ui.sh||ui.pv||!ui.fs||!e.target.closest('[data-main]'))return;showFab()});
 document.addEventListener('dblclick',e=>{if(ui.d==null||ui.sh||ui.fs||fx||!e.target.closest('[data-main]'))return;const w=cur[ui.d];if(!isFav(w)){S.favs=[...S.favs,w.id];save();detail();const x=$('#dt [data-act=like] .i');x&&x.classList.add('pop');likeFx()}heart()});
