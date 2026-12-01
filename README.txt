@@ -185,3 +185,5 @@ Wallpaper viewer: tapping "Add to collection" now also likes the wallpaper if it
 
 ----- v1.9.23 -----
 App name unified to "Wallzz" everywhere it is shown on its own (splash, login logo, Wallzz+ pill/banner/page logo, share titles, default publisher name, install/notification titles, English UI, admin panel). Persian sentences and multi-word Persian phrases that contain "والز" are unchanged. Internal keys (storage keys, cache names, WALLS_CLOUD / WALLS_CONTENT) are intentionally unchanged so existing data and installs keep working. Downloaded/shared image files are now named wallzz-<id>.
+
+v1.9.23 (addition): drag to skip - the first-run tour can be flicked away in any direction (touch or mouse), and the install banner can be dragged sideways/down (same as "Not now"). Back-button double-press exit was verified unchanged: 1st Back on home shows the toast, 2nd Back exits.
