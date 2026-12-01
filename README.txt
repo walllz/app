@@ -202,3 +202,9 @@ Navigation: the profile photo of the "Me" tab has a gradient ring while the tab 
 
 ----- v1.9.26 -----
 TWA / PWABuilder: added .well-known/assetlinks.json (fill in package name + SHA-256), .nojekyll (so GitHub Pages serves .well-known) and TWA-FA.txt (Persian guide). This removes the Chrome address bar at the top of the Android APK once Digital Asset Links verify. No app code changes.
+
+----- v1.9.27 -----
+Wallpapers page: the "دسته‌بندی‌ها" heading with its arrow is removed; only the category cards row remains. Double-tap-to-like now works only in the normal viewer, not in full screen.
+
+----- v1.9.28 -----
+Restore purchase moved from the subscription-management sheet (gear on the Wallzz+ card) to the bottom of the Wallzz+ page, next to Terms of use and Privacy. FAQ text updated (fa + en).
