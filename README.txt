@@ -199,3 +199,6 @@ Me > App > "لرزش / Vibration" switches all of it off (S.hap). hap() / hapToa
 ----- v1.9.25 -----
 Wallzz+ colour: every gold accent of Wallzz+ now uses the Wallzz+ colour gradient (the same one as the "+" in the logo) - header Wallzz+ button border + crown icon, mini-header crown button, subscription card crown, "pro" toast icon, VIP avatar ring + crown badge, first bullet of the Wallzz+ page. Defined once as --wpg (CSS) and #wpg (SVG stroke) in index.html.
 Navigation: the profile photo of the "Me" tab has a gradient ring while the tab is active; when inactive the ring is white (dark theme) / black (light theme) like the other items.
+
+----- v1.9.26 -----
+TWA / PWABuilder: added .well-known/assetlinks.json (fill in package name + SHA-256), .nojekyll (so GitHub Pages serves .well-known) and TWA-FA.txt (Persian guide). This removes the Chrome address bar at the top of the Android APK once Digital Asset Links verify. No app code changes.
