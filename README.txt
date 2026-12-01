@@ -213,3 +213,18 @@ Restore purchase moved from the subscription-management sheet (gear on the Wallz
 - A wallpaper can belong to several categories (it shows in every one of them: category page, home filter, search, collections by category).
 - Category cards use the cover wallpaper chosen in the admin (first wallpaper of the category when none is chosen).
 - Cloud: run supabase/schema.sql once more (adds wallpaper_categories and categories.cover_wallpaper_id; catalog_json returns "categories" per wallpaper and "cover" per category).
+
+----- v1.9.30 -----
+- Getting a Wallzz+ plan (new or changed) now shows a full-screen animated celebration (crown, rings, confetti, benefits) instead of the small toast. Close: X, button, tap outside, swipe, Esc or system Back. Motion is skipped when the device asks for reduced motion.
+
+----- v1.9.31 -----
+- The wallpaper viewer shows a small, thin line under the title telling which section it was opened from (For you, Popular + range, Favorites + collection name, Collection, Downloads, Category, Search results, Recent activity, Notification, Next wallpaper).
+
+----- v1.9.32 -----
+- On the type pages (24-hour, Dual, Battery, Video) the section heading above the wallpaper grid now shows the type's own title instead of "Popular".
+
+----- v1.9.33 -----
+- A wallpaper grid that starts directly under the type tabs (home search results) now has the same 12px top gap as the Video tab.
+
+----- v1.9.34 -----
+- Search results page: the type tabs now use the same order, icons and titles as the home type tabs (Wallpapers, Video, Battery, Dual, 24-hour) in Persian and English. The Dual tab no longer shows "Couples" in English.
