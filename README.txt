@@ -136,3 +136,25 @@ PWABuilder: host over HTTPS, open https://<your-site>/ in pwabuilder.com. Serve 
 Me > settings order: Live preview, Content preferences, Auto wallpaper change, Saved storage, Downloads.
 Content preferences page: shorter texts (title, hint, buttons "ذخیره" / "بعداً").
 First login: right after signing in (only once, and only if no preferences are saved yet) the Content preferences page opens before Home. Flag: S.pAsked in localStorage "walls:v1".
+
+----- v1.9.10 -----
+Bottom navigation: every label now uses the selected item's bold weight (700).
+
+----- v1.9.11 -----
+Wallpaper viewer: swipe DOWN = full-screen preview (image fills the screen, the "Set wallpaper" + eye buttons stay visible); swipe UP = back to the normal viewer.
+A "پیش‌نمایش" checkbox at the top (full-screen only): ticked = hides every label/button over the image (header, set-wallpaper buttons, battery %, clock/home-screen mock-ups); unticked = they return.
+Back button / hardware back leaves full screen first. Desktop: arrow down / arrow up keys. Left-right swiping between wallpapers still works in full screen.
+
+----- v1.9.12 -----
+Popular collections now have ad slots: on the "مجموعه‌های محبوب" page (after every 6th collection + one at the end) and under the collections row inside typed tabs (same as Home).
+Tapping the active bottom-nav tab again returns to that tab's main page (Home: back to the "all" type tab / no category; Categories: category list; Popular: no category; Favorites: all favorites).
+Popular always starts on Monthly (default range = month; entering the Popular tab resets it to Monthly).
+
+----- v1.9.13 -----
+Bottom navigation behaves the same on all five tabs: tap the active tab = back to that tab's main page (Home also clears the search box and horizontal strip positions); tap again while already on the main page = smooth scroll to top.
+
+----- v1.9.14 -----
+Search results page: the related-tag chips row and the "سازندگان" (creators) row were removed. The result tabs (all / video / dual / 24h / battery) and the wallpaper grid remain. Search matching itself is unchanged (title, tag, creator name, category).
+
+----- v1.9.15 -----
+Badges over images are smaller (20px high, 12px icons; the video play badge too). Category and collection cards (Categories page, Home rows, type-tab rows) use exactly the same badge size.
