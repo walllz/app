@@ -168,3 +168,6 @@ Wallpaper viewer: the eye (preview) button next to "Set wallpaper" was removed. 
 
 ----- v1.9.18 -----
 Wallpaper viewer, full-screen mode: the publisher photo (circle), the wallpaper name and the type/category tags are no longer shown in the top bar, and sliding between wallpapers (swipe, mouse wheel, arrow keys) is disabled while in full screen. Back button, the top "پیش‌نمایش" checkbox and the Set wallpaper button stay. Swipe up still leaves full screen.
+
+----- v1.9.19 -----
+Fixed the flash when sliding between wallpapers in the viewer: for a split second the bottom buttons (share / download / like / more) jumped to the top of the screen and the bottom was empty. Cause: the carousel's temporary "no transition" class was named `nt`, which collides with the global `.nt` night-layer class (position:absolute; inset:0). Renamed it to `ntr`.
