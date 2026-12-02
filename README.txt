@@ -260,3 +260,9 @@ Restore purchase moved from the subscription-management sheet (gear on the Wallz
 26) v1.9.56: deleting a Favorites collection now has a checkbox "remove the wallpapers from Favorites too" (off by default). When on, the collection's wallpapers are also removed from Favorites and from the other collections.
 
 27) v1.9.57 / admin v2.12.0: ad banners. (a) Every size now names its device (default banner size table, size presets, the places table) and each banner card shows which devices it fits on without scaling. (b) Four new places for custom banners: Categories page, Favorites page, Search results, Me page (they show only when a custom banner exists for that place and device, so nothing changes until you add one). (c) The token buttons ({{id}}, {{w}}, {{h}}) have hover tips and a "What are tokens?" help box.
+
+28) v1.9.58: (a) Subscription cards (Wallzz+ card, expired card, promo banner): the demo-state refresh button is gone; tapping the card itself now cycles the demo state (the gear and the renew / see-offer buttons still work as before). (b) Auto wallpaper change: the "Enable" row is replaced by a switch on the same line as the title; the "A collection" source is disabled while you have no collections.
+
+29) v1.9.59: (a) Notifications: the "Mark all as read" button now has a double-tick icon. (b) Bottom navigation: the "Favorites" tab label is shortened (Persian: علاقه‌ها; the page itself is still titled Favorites).
+
+30) v1.9.60: Content preferences: the "selected categories are shown first" note now sits right under the title, and the "Later" button uses the same gradient as "Save".
