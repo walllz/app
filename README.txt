@@ -268,3 +268,5 @@ Restore purchase moved from the subscription-management sheet (gear on the Wallz
 30) v1.9.60: Content preferences: the "selected categories are shown first" note now sits right under the title, and the "Later" button uses the same gradient as "Save".
 31) v1.9.61: Favorites: an ad banner now sits above the wallpapers, right under the saved collections (when there are any). It uses the admin's "favs" banner for the device, or the default banner. The old bottom banner on this page was removed.
 32) v1.9.62: Wallzz+ celebration screen: plan-change title is now "اشتراک شما بروز شد" with the line "تغییرات تازه‌تان از همین حالا فعال است."; the close X sits on the right; the big badge's shine is slower and softer; the hint under the start button was removed.
+33) v1.9.63: Wallzz+ subscription card (active / ending soon): only the top-left settings button remains (the bottom renew button was removed) and its icon is pure white. The expired card is unchanged.
+34) v1.9.64: Favorites > saved collections now use the same tall cover cards in a horizontal row as the popular collections on Home (was a vertical list).
