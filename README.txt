@@ -228,3 +228,20 @@ Restore purchase moved from the subscription-management sheet (gear on the Wallz
 
 ----- v1.9.34 -----
 - Search results page: the type tabs now use the same order, icons and titles as the home type tabs (Wallpapers, Video, Battery, Dual, 24-hour) in Persian and English. The Dual tab no longer shows "Couples" in English.
+
+----- v1.9.42 -----
+- Me page: the Wallzz+ promo banner and the subscription card are hidden while the user is logged out.
+- Tapping the buy button while logged out shows the "log in first" toast and then opens the login page by itself. After a successful login (demo or Google) the user lands back on the Wallzz+ page (flag kept in sessionStorage for 10 minutes so it survives the Google redirect).
+- App-icon shortcut renamed "Wallpaper of the day" (manifest url ./index.html#today). It opens the viewer with two swipeable wallpapers: the wallpaper of the day (picked by date from all wallpapers, same for everyone, changes at local midnight) and one random wallpaper from the user's content preferences (random from all wallpapers when no preferences). The viewer label shows "Wallpaper of the day" / "For you". #next is unchanged and still used by the auto-change notification. Already-installed apps get the new shortcut when Chrome refreshes the manifest (or after reinstall).
+
+----- v1.9.43 -----
+- Me page header (profile header when logged in, "Me" title row when logged out) now has 20px space above and below instead of touching the edges.
+
+----- v1.9.44 -----
+- Collections lists now share the layout of the "Popular collections" page (vertical rows: thumbnail, name, counts, creator): the creator page's collections and the saved collections on the Favorites page. The home page keeps its horizontal preview row, which opens the full list. One shared row builder (cli) is used by all lists.
+
+----- v1.9.45 -----
+- Edit profile: the Cancel / Save buttons are pinned to the bottom of the screen (they no longer scroll away), the bottom menu is hidden on this page like on the other full-screen forms, and the confirm button is now called "Save" (FAQ text updated, fa + en).
+
+----- v1.9.46 -----
+- Unread notifications now have a calm, continuous motion: the bell icon sways softly every ~6 s, the red badge breathes (soft ring), and the unread dot on notification cards pulses slowly. Everything stops when there is nothing unread, and is switched off for "reduce motion" devices.

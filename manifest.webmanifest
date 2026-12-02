@@ -54,9 +54,9 @@
   ],
   "shortcuts": [
     {
-      "name": "والپیپر بعدی",
-      "short_name": "بعدی",
-      "url": "./index.html#next",
+      "name": "والپیپر روز",
+      "short_name": "والپیپر روز",
+      "url": "./index.html#today",
       "icons": [
         {
           "src": "icons/icon-192.png",
