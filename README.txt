@@ -245,3 +245,18 @@ Restore purchase moved from the subscription-management sheet (gear on the Wallz
 
 ----- v1.9.46 -----
 - Unread notifications now have a calm, continuous motion: the bell icon sways softly every ~6 s, the red badge breathes (soft ring), and the unread dot on notification cards pulses slowly. Everything stops when there is nothing unread, and is switched off for "reduce motion" devices.
+
+
+21) v1.9.51: dynamic fixed-size banners. The admin (v2.11.0) can publish any number of banners, each with its own size, device (phone <768px / tablet 768-1023px / desktop >=1024px / any) and places (lists, viewer, home). The app picks the banner for the current device and place; with no match it uses the default b / md banners exactly as before. Fixed-size banners are scaled down only when wider than the screen.
+
+22) v1.9.52: bottom nav - the Me tab's photo now has the same 22px box as the icons (label no longer sits lower); unselected photo has a white outline.
+
+23) v1.9.53: auto wallpaper change - the next wallpaper is chosen ahead of time (S.auto.nid) and sent to the service worker. At the due time the system notification says the new wallpaper is ready, names it, shows its image (when it is a normal image URL) and has a Download button; tapping the notification opens that wallpaper in the viewer, tapping Download opens it and downloads it at once (#dl-<id>). Browsers cannot set the wallpaper by themselves, so the final Set wallpaper step stays in the viewer.
+
+24) v1.9.54: auto-change notification sender order - a real Web Push with {t:'auto'} is shown at once; if no push arrives, Periodic Background Sync (re-registered whenever auto change is on, asks for the shortest interval the browser allows) sends it after the due time. Both move the due time on, so it is never sent twice. The app does not create a push subscription yet: that needs a push server (VAPID keys).
+
+25) v1.9.55: SEO. index.html now has a keyword title and description (Persian, switched to English when the app language is English), canonical, robots, Open Graph / Twitter card, JSON-LD (WebSite + WebApplication), font preconnect and a <noscript> fallback with the categories. admin.html is noindex. New robots.txt (blocks admin.html, admin-backup.json, supabase/, tools/) and sitemap.xml. The site address https://walllz.github.io/ is used in canonical, og:url, og:image, robots.txt and sitemap.xml: replace it with your real domain (search "walllz.github.io").
+
+26) v1.9.56: deleting a Favorites collection now has a checkbox "remove the wallpapers from Favorites too" (off by default). When on, the collection's wallpapers are also removed from Favorites and from the other collections.
+
+27) v1.9.57 / admin v2.12.0: ad banners. (a) Every size now names its device (default banner size table, size presets, the places table) and each banner card shows which devices it fits on without scaling. (b) Four new places for custom banners: Categories page, Favorites page, Search results, Me page (they show only when a custom banner exists for that place and device, so nothing changes until you add one). (c) The token buttons ({{id}}, {{w}}, {{h}}) have hover tips and a "What are tokens?" help box.
