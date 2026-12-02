@@ -271,3 +271,4 @@ Restore purchase moved from the subscription-management sheet (gear on the Wallz
 33) v1.9.63: Wallzz+ subscription card (active / ending soon): only the top-left settings button remains (the bottom renew button was removed) and its icon is pure white. The expired card is unchanged.
 34) v1.9.64: Favorites > saved collections now use the same tall cover cards in a horizontal row as the popular collections on Home (was a vertical list).
 35) v1.9.65: Favorites: "new collection" is now a plus chip at the end of the collection chips (the two-button row under them was removed); "edit collection" moved to an icon button in the top action bar (disabled while "All" is selected).
+36) v1.9.66: The round settings button in the top corner of the Wallzz+ card is no longer shown on the purple (no subscription) card and the gray (expired) card; it stays on the active / ending-soon card.
