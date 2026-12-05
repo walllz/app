@@ -1,10 +1,12 @@
 try{importScripts('cloud-config.js')}catch(e){}
-const VER='1.9.66',V='walls-'+VER,SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg','icons/maskable-512.png','icons/apple-touch-icon.png','cloud-config.js','supabase-lite.js'];
+const VER='1.9.68',V='walls-'+VER,SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg','icons/maskable-512.png','icons/apple-touch-icon.png','cloud-config.js','supabase-lite.js','terms.html','privacy.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='walls-known').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||r.headers.has('range'))return;const u=new URL(r.url);
 /* the admin panel is its own page: never cache it and never let it replace the app shell */
 if(u.origin===location.origin&&/\/admin\.html$/.test(u.pathname))return;
+/* terms.html and privacy.html are standalone pages: network first, own cached copy when offline, and never stored as the app shell */
+if(u.origin===location.origin&&/\/(terms|privacy)\.html$/.test(u.pathname)){const pg=u.pathname.split('/').pop();e.respondWith(fetch(r).then(x=>{if(x&&x.ok){const c=x.clone();caches.open(V).then(k=>k.put(pg,c))}return x}).catch(()=>caches.match(pg)));return}
 /* content written by the admin (content.js) and the data folder: network first, cached copy when offline */
 if(u.origin===location.origin&&/\/(data\/[^/]+\.json|content\.js|cloud-config\.js)$/.test(u.pathname)){e.respondWith(fetch(r).then(x=>{if(x&&x.ok){const c=x.clone();caches.open(V).then(k=>k.put(r,c))}return x}).catch(()=>caches.match(r)));return}
 if(r.mode==='navigate'){e.respondWith(fetch(r).then(x=>{const c=x.clone();caches.open(V).then(h=>h.put('index.html',c));return x}).catch(()=>caches.match('index.html')));return}
