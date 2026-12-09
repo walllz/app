@@ -18,11 +18,11 @@
    اگر اصلاً Play ندارید، خط دوم را پاک کنید.
 
 3) کل پوشه را روی ریشه‌ی سایت آپلود کنید، طوری که این آدرس‌ها باز شوند:
-   https://walllz.github.io/.well-known/assetlinks.json
+   https://wallzz.ir/.well-known/assetlinks.json
    (فایل .nojekyll هم باید کنار index.html باشد؛ وگرنه GitHub Pages پوشه‌ی
    نقطه‌دار .well-known را منتشر نمی‌کند.)
    ⚠️ این‌ها فقط وقتی کار می‌کنند که سایت در ریشه‌ی دامنه باشد
-   (مخزن باید دقیقاً walllz.github.io نام داشته باشد، نه walllz.github.io/repo).
+   (دامنه‌ی اصلی اکنون wallzz.ir است؛ فایل را در ریشه‌ی همین دامنه بگذارید.)
 
 4) برنامه را حذف و APK را دوباره نصب کنید (کروم نتیجه‌ی تأیید را کش می‌کند)،
    یا Chrome > تنظیمات > Apps > داده‌ی Chrome را پاک کنید.

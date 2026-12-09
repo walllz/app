@@ -1,16 +1,86 @@
 try{importScripts('cloud-config.js')}catch(e){}
-const VER='1.9.70',V='walls-'+VER,SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg','icons/maskable-512.png','icons/apple-touch-icon.png','cloud-config.js','supabase-lite.js','terms.html','privacy.html'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='walls-known').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||r.headers.has('range'))return;const u=new URL(r.url);
-/* the admin panel is its own page: never cache it and never let it replace the app shell */
-if(u.origin===location.origin&&/\/admin\.html$/.test(u.pathname))return;
-/* terms.html and privacy.html are standalone pages: network first, own cached copy when offline, and never stored as the app shell */
-if(u.origin===location.origin&&/\/(terms|privacy)\.html$/.test(u.pathname)){const pg=u.pathname.split('/').pop();e.respondWith(fetch(r).then(x=>{if(x&&x.ok){const c=x.clone();caches.open(V).then(k=>k.put(pg,c))}return x}).catch(()=>caches.match(pg)));return}
-/* content written by the admin (content.js) and the data folder: network first, cached copy when offline */
-if(u.origin===location.origin&&/\/(data\/[^/]+\.json|content\.js|cloud-config\.js)$/.test(u.pathname)){e.respondWith(fetch(r).then(x=>{if(x&&x.ok){const c=x.clone();caches.open(V).then(k=>k.put(r,c))}return x}).catch(()=>caches.match(r)));return}
-if(r.mode==='navigate'){e.respondWith(fetch(r).then(x=>{const c=x.clone();caches.open(V).then(h=>h.put('index.html',c));return x}).catch(()=>caches.match('index.html')));return}
-if(u.origin===location.origin||/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(caches.match(r).then(h=>{const n=fetch(r).then(x=>{if(x&&(x.ok||x.type==='opaque')){const c=x.clone();caches.open(V).then(k=>k.put(r,c))}return x}).catch(()=>h);return h||n}))}});
+/* Wallzz service worker (v1.9.80, rewritten for speed and safety)
+   Caches:  walls-<VER>   app shell (precache, replaced on every release)
+            walls-pages   generated SEO pages opened by the user (max PAGES_MAX, oldest dropped)
+            walls-data    data/*.json + content.js (kept across releases so the catalog is there offline right after an update)
+            walls-img     wallpaper images (Supabase Storage + local images), max IMG_MAX, files over IMG_BYTES skipped
+            walls-known   notification bookkeeping (see below)
+   Strategies: shell navigation = network first (2.5 s), then cached index.html, then offline.html
+               SEO pages, terms, privacy = network first, own cached copy, then offline.html
+               data / content.js / cloud-config.js = network first (3-3.5 s), then cached copy
+               fonts, icons, app.js?v= = cache first (their URL or the release changes when they do)
+               everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
+               Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
+   Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
+const VER='1.9.81',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const PAGES_MAX=60,IMG_MAX=250,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
+const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
+/* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
+const CORE=['index.html','app.js?v='+VER,'offline.html','manifest.webmanifest','cloud-config.js','supabase-lite.js'];
+const MORE=['icons/icon-192.png','icons/icon-512.png','icons/icon-144.png','icons/icon.svg','icons/maskable-512.png','icons/monochrome-512.png','icons/apple-touch-icon.png','fonts/vazirmatn-arabic-400.woff2','fonts/vazirmatn-latin-400.woff2','fonts/vazirmatn-arabic-600.woff2','fonts/vazirmatn-latin-600.woff2','fonts/vazirmatn-arabic-700.woff2','fonts/vazirmatn-latin-700.woff2','terms.html','privacy.html'];
+const SBH=(()=>{try{return new URL(self.WALLS_CLOUD.url).hostname}catch(e){return''}})();
+
+self.addEventListener('install',e=>{e.waitUntil((async()=>{
+  const c=await caches.open(V),rq=p=>new Request(U(p),{cache:'reload'}); /* 'reload' = never fill the new cache from a stale HTTP cache */
+  await c.addAll(CORE.map(rq));
+  await Promise.allSettled(MORE.map(p=>c.add(rq(p))));
+  await self.skipWaiting()})())});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{
+  try{await self.registration.navigationPreload.enable()}catch(x){} /* the browser starts the page request while this worker boots */
+  for(const k of await caches.keys())if(!KEEP.includes(k))await caches.delete(k);
+  await self.clients.claim()})())});
+
+/* ---- helpers ---- */
+let puts=0;
+async function trim(c,max){const k=await c.keys();for(let i=0;i<k.length-max;i++)await c.delete(k[i])}
+async function put(name,key,res,max){try{const c=await caches.open(name);await c.put(key,res);if(max&&++puts%10===0)await trim(c,max)}catch(x){/* quota full or bad response: skip, never break the page */}}
+const wait=ms=>new Promise(r=>setTimeout(()=>r(null),ms));
+const offline=async()=>(await caches.match(U('offline.html')))||new Response('Offline',{status:503,headers:{'Content-Type':'text/plain;charset=utf-8'}});
+/* network first: answer with the network if it is fast and not a server error; otherwise the cached copy; a late network answer still refreshes the cache */
+async function netFirst(e,req,o){
+  const key=o.key||req,ms=o.ms||SHELL_MS;
+  const net=(async()=>{const x=(o.pre&&await o.pre)||await fetch(req);if(x&&x.ok)e.waitUntil(put(o.name,key,x.clone(),o.max));return x})();
+  const first=await Promise.race([net.catch(()=>null),wait(ms)]);
+  if(first&&first.status<500)return first;
+  const hit=await caches.match(key,{cacheName:o.name});
+  if(hit)return hit;
+  return first||await net.catch(()=>null)}
+async function cacheFirst(e,req,name){
+  const hit=await caches.match(req,{cacheName:name});if(hit)return hit;
+  const x=await fetch(req);if(x&&x.ok)e.waitUntil(put(name,req,x.clone()));return x}
+async function swr(e,req,name,max){
+  const hit=await caches.match(req,{cacheName:name});
+  const net=fetch(req).then(x=>{if(x&&x.ok)e.waitUntil(put(name,req,x.clone(),max));return x}).catch(()=>null);
+  if(hit){e.waitUntil(net);return hit}
+  return net}
+async function imgRoute(e,r){
+  const c=await caches.open(IMG),hit=await c.match(r.url);if(hit)return hit;
+  try{const x=await fetch(new Request(r.url,{mode:'cors',credentials:'omit'}));
+    if(x&&x.ok&&+(x.headers.get('content-length')||0)<IMG_BYTES)e.waitUntil(put(IMG,r.url,x.clone(),IMG_MAX));
+    return x}catch(err){return fetch(r)}}
+async function navRoute(e,r,u){
+  const p=u.pathname,pre=e.preloadResponse;let x;
+  if(/\/(terms|privacy)\.html$/.test(p))x=await netFirst(e,r,{name:V,key:U(p.split('/').pop()),pre});
+  else if(/\/(c|w|a|collection)\/./.test(p))x=await netFirst(e,r,{name:PAGES,key:r.url,pre,max:PAGES_MAX}); /* generated pages never replace the app shell */
+  else x=await netFirst(e,r,{name:V,key:U('index.html'),pre,ms:SHELL_MS});
+  return x||offline()}
+
+self.addEventListener('fetch',e=>{
+  const r=e.request;if(r.method!=='GET'||r.headers.has('range'))return;
+  const u=new URL(r.url);if(u.protocol!=='http:'&&u.protocol!=='https:')return;
+  if(SBH&&u.hostname===SBH){if(r.destination==='image'&&u.pathname.indexOf('/storage/v1/object/public/')===0)e.respondWith(imgRoute(e,r).catch(()=>Response.error()));return}
+  if(u.origin!==location.origin)return;
+  const p=u.pathname;
+  if(/\/admin\.html$/.test(p))return; /* the admin panel is its own page: never cached, never the app shell */
+  if(r.mode==='navigate'){e.respondWith(navRoute(e,r,u).catch(offline));return}
+  let h;
+  if(/\/(data\/[^/]+\.json|content\.js)$/.test(p))h=netFirst(e,r,{name:DATA,ms:DATA_MS});
+  else if(/\/cloud-config\.js$/.test(p))h=netFirst(e,r,{name:V,ms:DATA_MS});
+  else if(/\/(fonts|icons)\//.test(p)||(/\/app\.js$/.test(p)&&u.search))h=cacheFirst(e,r,V);
+  else if(r.destination==='image')h=swr(e,r,IMG,IMG_MAX);
+  else h=swr(e,r,V);
+  e.respondWith(h.then(x=>x||Response.error()).catch(()=>Response.error()))});
+self.addEventListener('message',e=>{if(e.data&&e.data.t==='version'&&e.source)e.source.postMessage({t:'ver',v:VER})});
 
 /* ---------- notifications ----------
    The page tells us which notification ids it already knows ({t:'known'}), so a background check never repeats them.
@@ -46,3 +116,35 @@ self.addEventListener('notificationclick',e=>{e.notification.close();const dt=e.
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{const c=l.find(x=>x.url.startsWith(self.registration.scope));
     if(c){c.focus();if(go)c.postMessage({t:'nopen',go,wid});else if(id)c.postMessage({t:'nopen',id});return}
     return clients.openWindow('./index.html#'+((go==='next'||go==='dl')?go+(wid?'-'+wid:''):id?'n-'+id:'notifs'))}))});
+
+/* ---------- background sync (outbox) ----------
+   What is queued: user reports (table 'reports'). The page hands the row over ({t:'queue'}), it is kept in IndexedDB ('walls-outbox')
+   and sent with the public (publishable) key as soon as the browser reports a connection - even when the app was closed in the meantime.
+   Rows are sent with user_id=null because the service worker has no sign-in token (the 'reports' policy allows that).
+   Browsers without Background Sync (Safari, Firefox) get the same flush when the page comes back online or opens ({t:'flush'}).
+   'walls-user' only wakes an open page so it can push the user's favorites / collections / settings (SYNC in app.js); it needs the sign-in token, which lives in the page. */
+const OB='walls-outbox',OB_TABLES=['reports'],OB_MAX_AGE=7*864e5;
+function odb(){return new Promise((ok,no)=>{const q=indexedDB.open(OB,1);q.onupgradeneeded=()=>q.result.createObjectStore('q',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+async function otx(mode,fn){const d=await odb();try{return await new Promise((ok,no)=>{const t=d.transaction('q',mode);let out;const r=fn(t.objectStore('q'));if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}finally{d.close()}}
+const oAdd=it=>otx('readwrite',s=>s.add(it)),oAll=()=>otx('readonly',s=>s.getAll()),oDel=id=>otx('readwrite',s=>s.delete(id));
+async function tellPages(m){try{(await clients.matchAll({type:'window',includeUncontrolled:true})).forEach(c=>c.postMessage(m))}catch(e){}}
+async function flush(){const cl=self.WALLS_CLOUD;if(!cl||!cl.url||!cl.anonKey)return 0;
+  const items=(await oAll())||[];let sent=0,again=false;
+  for(const it of items){
+    if(!OB_TABLES.includes(it.table)||Date.now()-(it.at||0)>OB_MAX_AGE){await oDel(it.id);continue}
+    try{const r=await fetch(cl.url.replace(/\/$/,'')+'/rest/v1/'+it.table,{method:'POST',headers:Object.assign({apikey:cl.anonKey,'Content-Type':'application/json',Prefer:'return=minimal'},/^eyJ/.test(cl.anonKey)?{Authorization:'Bearer '+cl.anonKey}:{}),body:JSON.stringify([it.row])});
+      if(r.ok){await oDel(it.id);sent++}
+      else if(r.status>=400&&r.status<500&&r.status!==408&&r.status!==429)await oDel(it.id); /* the server refused it for good: do not retry forever */
+      else again=true}
+    catch(e){again=true}}
+  if(sent)tellPages({t:'outbox',sent});
+  if(again)throw new Error('outbox: retry later');
+  return sent}
+let FL=null;const flushOnce=()=>FL||(FL=flush().finally(()=>{FL=null}));
+self.addEventListener('sync',e=>{if(e.tag==='walls-outbox')e.waitUntil(flushOnce());else if(e.tag==='walls-user')e.waitUntil(tellPages({t:'bgsync'}))});
+self.addEventListener('message',e=>{const d=e.data||{};
+  if(d.t==='queue'&&OB_TABLES.includes(d.table)&&d.row&&typeof d.row==='object'){
+    e.waitUntil(oAdd({table:d.table,row:Object.assign({},d.row,{user_id:null}),at:Date.now()}).then(()=>{
+      if(self.registration.sync)return self.registration.sync.register('walls-outbox').catch(()=>flushOnce().catch(()=>{}));
+      return flushOnce().catch(()=>{})}).catch(()=>{}))}
+  else if(d.t==='flush')e.waitUntil(flushOnce().catch(()=>{}))});

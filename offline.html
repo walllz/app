@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101014">
+<meta name="robots" content="noindex,nofollow">
+<title>Wallzz — آفلاین</title>
+<style>
+/* self-contained on purpose: this page is also served for URLs like /w/abc/, where relative files would not resolve */
+:root{color-scheme:dark light;--bg:#101014;--fg:#f4f4f6;--mu:#a3a3ad;--bd:#26262d;--ac:#fff;--ac-fg:#101014}
+@media (prefers-color-scheme:light){:root{--bg:#f6f6f8;--fg:#14141a;--mu:#6b6b76;--bd:#dcdce2;--ac:#14141a;--ac-fg:#fff}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.7 Vazirmatn,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:360px;text-align:center}
+.ic{width:84px;height:84px;margin:0 auto 22px;border-radius:24px;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center}
+.ic svg{width:42px;height:42px;stroke:var(--fg);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:21px;font-weight:700;margin:0 0 8px}
+p{margin:0 0 26px;color:var(--mu);font-size:14.5px}
+.b{display:block;width:100%;border:0;border-radius:14px;padding:14px 18px;font:600 15px/1.2 Vazirmatn,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+.p{background:var(--ac);color:var(--ac-fg)}
+.s{background:transparent;color:var(--fg);border:1px solid var(--bd);margin-top:10px}
+.b:active{transform:scale(.98)}
+.st{margin-top:18px;font-size:12.5px;color:var(--mu);min-height:20px}
+</style></head><body>
+<main>
+<div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.4a10.5 10.5 0 0 1 14 0"/><path d="M8.5 16a5.5 5.5 0 0 1 7 0"/><path d="M12 19.5h.01"/><path d="M3 3l18 18"/></svg></div>
+<h1 id="t">به اینترنت وصل نیستید</h1>
+<p id="d">این صفحه هنوز روی دستگاه ذخیره نشده است. اتصال را بررسی کنید؛ والپیپرهایی که قبلاً دیده‌اید در برنامه در دسترس‌اند.</p>
+<button class="b p" id="r" type="button">تلاش دوباره</button>
+<a class="b s" id="h" href="./">باز کردن Wallzz</a>
+<div class="st" id="s" role="status" aria-live="polite"></div>
+</main>
+<script>
+(function(){
+var fa=true;
+try{var cfg=JSON.parse(localStorage.getItem("walls:v1")||"{}");if(cfg.lang==="en")fa=false}catch(e){}
+if(!fa){document.documentElement.lang="en";document.documentElement.dir="ltr";document.title="Wallzz — Offline";
+ t.textContent="You are offline";
+ d.textContent="This page is not saved on your device yet. Check your connection; wallpapers you have already viewed are still available in the app.";
+ r.textContent="Try again";h.textContent="Open Wallzz"}
+var msgNo=fa?"هنوز آفلاین هستید":"Still offline",msgOn=fa?"اتصال برقرار شد؛ در حال بارگذاری…":"Back online; loading…";
+/* the real address of the app = the scope of the service worker (works for any URL this page is served on) */
+var home="./";
+try{navigator.serviceWorker.getRegistration().then(function(g){if(g&&g.scope){home=g.scope;h.href=home}}).catch(function(){})}catch(e){}
+function retry(){
+ if(!navigator.onLine){s.textContent=msgNo;return}
+ s.textContent=msgOn;
+ /* a page that failed once is reloaded; the service worker answers with the real page when the network is back */
+ location.reload()}
+r.addEventListener("click",retry);
+addEventListener("online",function(){s.textContent=msgOn;setTimeout(function(){location.reload()},400)});
+})();
+</script>
+</body></html>

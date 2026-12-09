@@ -1,8 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
-Disallow: /admin-backup.json
 Disallow: /supabase/
 Disallow: /tools/
 
-Sitemap: https://walllz.github.io/sitemap.xml
+Sitemap: https://wallzz.ir/sitemap.xml
