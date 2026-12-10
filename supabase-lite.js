@@ -2,6 +2,7 @@
    Used by index.html (catalog, Google sign-in, user data) and admin.html (admin sign-in, publish, storage). */
 (function(){
 var cfg=window.WALLS_CLOUD||{},base=String(cfg.url||'').replace(/\/+$/,''),KEY='walls:sb',ses=null;
+if(base&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)([:\/]|$))/i.test(base)){try{console.warn('[Wallzz] cloud url must start with https:// - cloud is switched off')}catch(e){}base=''}
 function on(){return !!(base&&cfg.anonKey)}
 try{ses=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 function store(s){ses=s;try{s?localStorage.setItem(KEY,JSON.stringify(s)):localStorage.removeItem(KEY)}catch(e){}}
@@ -31,7 +32,7 @@ function api(path,o){
       if(r.status===401&&ses)return refresh().then(function(s){return s?go(s.access_token):r});
       return r})})}
 function fail(r,t){var m='';try{var j=JSON.parse(t);m=j.message||j.msg||j.error_description||j.error||''}catch(e){}var e=new Error(m||('HTTP '+r.status));e.status=r.status;return e}
-function json(path,o){return api(path,o).then(function(r){return r.text().then(function(t){if(!r.ok)throw fail(r,t);return t?JSON.parse(t):null})})}
+function json(path,o){return api(path,o).then(function(r){return r.text().then(function(t){if(!r.ok){if(r.status>=500&&window.WZERR)window.WZERR.report('api','HTTP '+r.status+' '+String(path).split('?')[0].slice(0,100),{fpExtra:String(path).split('?')[0].slice(0,60)});throw fail(r,t)}return t?JSON.parse(t):null})})}
 var JH={'Content-Type':'application/json'};
 function mix(a,b){var o={};for(var k in a)o[k]=a[k];for(var j in b)o[j]=b[j];return o}
 var rest={

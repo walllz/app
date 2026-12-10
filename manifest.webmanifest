@@ -142,6 +142,21 @@
     ]
   },
   "handle_links": "preferred",
+  "protocol_handlers": [
+    {
+      "protocol": "web+wallzz",
+      "url": "./index.html?link=%s"
+    }
+  ],
+  "share_target": {
+    "action": "./index.html?share=1",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
   "screenshots": [
     {
       "src": "screenshots/desktop-wide.png",

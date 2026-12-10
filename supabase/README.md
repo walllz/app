@@ -36,3 +36,44 @@ Favorites, personal collections, saved collections and downloads sync automatica
 
 ## v2.10.0 (admin) / v1.9.29 (app)
 Run `schema.sql` once more: it adds `wallpaper_categories` (extra categories of a wallpaper) and `categories.cover_wallpaper_id` (cover of a category), and `catalog_json()` now returns `categories` per wallpaper and `cover` per category. Publishing several categories or covers needs it; everything else works without.
+
+
+## Web Push (v1.9.82) — notifications that arrive even when the app is closed
+Needs about 15 minutes, once. Until `vapidKey` is filled in, push stays off and nothing else changes.
+
+1. **Keys.** On any computer with Node: `npx web-push generate-vapid-keys`. You get a Public and a Private key.
+2. **App.** Paste the **Public** key into `cloud-config.js` → `vapidKey`. (The Private key must never go into this folder.)
+3. **Database.** SQL Editor → run `supabase/migrations/003_push.sql`. Existing notifications are marked as already pushed, so nothing old is re-sent.
+4. **Function.** With the Supabase CLI (`supabase login`, `supabase link --project-ref <ref>`):
+   ```
+   supabase secrets set VAPID_PUBLIC_KEY=<public> VAPID_PRIVATE_KEY=<private> VAPID_SUBJECT=mailto:you@your-domain PUSH_SECRET=<any long random string>
+   supabase functions deploy send-push --no-verify-jwt
+   ```
+   (`--no-verify-jwt` is intended: the function checks the caller itself — the cron secret or a signed-in admin.)
+5. **Scheduling.** A notification with "Also send as a system notification" is pushed when its *Show from* time arrives. Something has to call the function every few minutes. Enable the `pg_cron` and `pg_net` extensions (Database → Extensions), then in the SQL Editor:
+   ```sql
+   select cron.schedule('wallzz-push', '*/5 * * * *', $$
+     select net.http_post(
+       url := 'https://<project-ref>.supabase.co/functions/v1/send-push',
+       headers := '{"Content-Type":"application/json","x-push-secret":"<PUSH_SECRET>"}'::jsonb,
+       body := '{}'::jsonb) $$);
+   ```
+   Remove it later with `select cron.unschedule('wallzz-push');`.
+6. **Instantly.** In the admin, open a published notification → **Send push now**.
+
+How it works / limits
+- The browser permission prompt appears only through the user's own actions (the notification switch, the "allow notifications" sheet after install, auto change). Switching it off unsubscribes the device and deletes its row.
+- Each notification is pushed once (`notifications.pushed_at`). Audience *free / premium* uses the plan the app reports; subscription state is not verified on the server, so treat it as targeting, not security.
+- Dead subscriptions (HTTP 404/410 from the push service) are deleted automatically on the next send.
+- iPhone/iPad: push works only for the installed app (Add to Home Screen), iOS 16.4 or newer.
+- Delivery to a device that is off is kept by the push service for 3 days (TTL).
+- Test quickly: allow notifications in the app, publish a notification, press **Send push now**; the function answers `{"by":"admin","notifications":[{"id":…,"sent":N,…}]}` (the admin shows the count).
+
+
+## Security migrations
+- `migrations/004_rbac_hardening.sql` (v1.9.85): closes grant-level gaps and warns about tables without RLS. Run once, then run `checks/rbac-audit.sql` and compare with the "expected" comments.
+- `migrations/005_audit_log.sql` (v1.9.86): audit_log table + triggers on the catalog / admins / subscriptions tables. Admin v2.16.0 shows it under **Audit log**.
+- `migrations/006_rate_limit.sql`: database-side rate limits (HTTP 429) for reports, category suggestions, push registration and per-user tables. Test with `checks/rate-limit-test.sql`. Re-run 005 once (its IP source changed).
+- `migrations/007_input_validation.sql` (v1.9.87): 31 CHECK constraints (lengths, slug format, https-only urls, avatar data-url types, size caps). Audit with `checks/input-audit.sql`.
+
+- `migrations/008_error_tracking.sql` (v1.9.89, quality step 2): `client_errors` table for anonymous error reports from the app (`errlog.js`), rate-limited (needs 006), 14-day retention, readable only by admins; `error_summary()` feeds admin panel > **Errors** (admin v2.17.0). Test with `checks/error-tracking-test.sql`.

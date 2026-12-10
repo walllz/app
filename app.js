@@ -1,3 +1,4 @@
+const LAUNCH0=location.href; /* v1.9.83: the address the app was opened with (see DL / launchQueue) */
 const $=s=>document.querySelector(s);
 const fa=n=>Number(n).toLocaleString(LANG==='en'?'en-US':'fa-IR');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -70,7 +71,7 @@ const HT=[['all','والپیپرها','image','#7c5cff'],['video','ویدیوی�
 const TL={img:'تصویر',video:'ویدیویی','24h':'۲۴ ساعته',dual:LANG==='en'?'Dual':'دوتایی',battery:'باتری'},BD={video:'video','24h':'clock',dual:'dual',battery:'battery'};
 const BP={video:['image','video'],'24h':['clock'],dual:['image','dual'],battery:['battery']};const bps=a=>`<span class="bd">${a.map(ic).join('')}</span>`;
 const RPT={wall:['کیفیت پایین','تصویر ناقص یا بریده','حجم خیلی زیاد تصویر','هرزنامه یا گمراه‌کننده'],col:['عنوان یا توضیح نامناسب','هرزنامه یا گمراه‌کننده']};
-const AU=['آتلیه نیلوفر','هنرکده مهر','استودیو آرتا','ماهان‌طرح','کیمیا آرت','سیاوش'],TY=['img','img','video','24h','img','dual','img','battery','img'];
+const AU=['آتلیه نیلوفر','هنرکده مهر','استودیو آرتا','ماهان‌طرح','کیمیا آرت','سیاوش'],AUS=[],TY=['img','img','video','24h','img','dual','img','battery','img'];
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const walls=[];let n=0;
 CATS.forEach(([slug,name,h1,h2],ci)=>{for(let i=0;i<9;i++){const sd=ci*100+i+7,r=rng(sd);
@@ -142,7 +143,7 @@ open(id){const n=this.raw.find(x=>x.id===id);if(!n){this.pend=id;return}this.rea
 if(w){openWall([w],0,'اعلان‌ها');return}
 if(l.k==='cat'&&CATS.some(c=>c[0]===l.v)){ui.d=null;ui.sh=null;ui.pv='';detail();push();ui.sub='cat:'+l.v;render(1);scrollTo(0,0);return}
 if(l.k==='premium'){ui.d=null;ui.sh=null;detail();go('premium');render(1);return}
-if(l.k==='url'&&/^https?:\/\//i.test(l.v||'')){window.open(l.v,'_blank','noopener')}
+if(l.k==='url'&&/^https:\/\//i.test(l.v||'')){window.open(l.v,'_blank','noopener,noreferrer')}
 render()},
 meBell(){const u=this.unread();return `<button class="bell ${u?'un':''}" data-go="notifs" aria-label="اعلان‌ها">${ic('bell')}${u?`<span class="bd dot"></span>`:''}</button>`},
 bell(){if(!this.show())return'';const u=this.unread(),r=this.ring;this.ring=0;return `<button class="bell ${r?'rg':''} ${u?'un':''}" data-go="notifs" aria-label="اعلان‌ها">${ic('bell')}${u?`<span class="bd dot"></span>`:''}</button>`},
@@ -150,7 +151,7 @@ ago(d){const t=Date.parse(d);if(!t)return'';const m=Math.floor((Date.now()-t)/6e
 card(n){const un=!S.nr.read.includes(n.id),i0={update:'refresh',promo:'gift',wallpaper:'image',premium:'crown'}[n.type]||'bell';return `<div class="nc ${un?'un':''}" data-nopen="${esc(n.id)}" role="button" tabindex="0"><span class="ni">${ic(i0)}</span><div class="nb2"><b>${esc(n.title||'')}</b>${n.body?`<p>${esc(n.body)}</p>`:''}<time>${this.ago(n.date)}</time></div>${un?'<i class="nu"></i>':`<button class="nx" data-ndel="${esc(n.id)}" aria-label="حذف">${ic('x')}</button>`}</div>`},
 canSys(){return 'Notification'in window&&'serviceWorker'in navigator},
 sysRow(){if(!this.canSys())return'';const on=Notification.permission==='granted'&&S.nr.sys!==false;return `<button class="li lm" data-act="nsys">${ic('bell')}<b>اعلان‌های سیستم</b><span class="sw ${on?'on':''}" style="margin-inline-start:auto"><i></i></span></button>`},
-async toggleSys(){if(!this.canSys())return;const on=Notification.permission==='granted'&&S.nr.sys!==false;if(on){S.nr.sys=false;save();toast('اعلان‌های سیستم خاموش شد');render();return}let p=Notification.permission;if(p==='default'){try{p=await Notification.requestPermission()}catch(e){}}if(p==='granted'){S.nr.sys=true;save();this.periodic();toast('اعلان‌های سیستم روشن شد')}else toast('مرورگر اعلان‌ها را مسدود کرده؛ در تنظیمات سایت اجازه بدهید.',null,null,true);render()},
+async toggleSys(){if(!this.canSys())return;const on=Notification.permission==='granted'&&S.nr.sys!==false;if(on){S.nr.sys=false;save();PUSH.disable();toast('اعلان‌های سیستم خاموش شد');render();return}let p=Notification.permission;if(p==='default'){try{p=await Notification.requestPermission()}catch(e){}}if(p==='granted'){S.nr.sys=true;save();this.periodic();PUSH.enable();toast('اعلان‌های سیستم روشن شد')}else toast('مرورگر اعلان‌ها را مسدود کرده؛ در تنظیمات سایت اجازه بدهید.',null,null,true);render()},
 page(){const A=this.vis(),T=this.NTY.map(y=>[y,A.filter(n=>this.tyOf(n)===y[0])]).filter(x=>x[1].length),cur=T.some(x=>x[0][0]===ui.ntype)?ui.ntype:'';ui.ntype=cur;const L=cur?A.filter(n=>this.tyOf(n)===cur):A,un=L.some(n=>!S.nr.read.includes(n.id)),
 bar=T.length>1?`<div class="fbar"><div class="chips" style="padding-top:0"><button class="chip ${cur?'':'on'}" data-ntype="">همه <span class="nb">${fa(A.length)}</span></button>${T.map(([y,l])=>`<button class="chip ${cur===y[0]?'on':''}" data-ntype="${y[0]}">${y[1]} <span class="nb">${fa(l.length)}</span></button>`).join('')}</div></div>`:'';
 return hdr('اعلان‌ها',un?`<button class="btn o sm" data-act="nreadall">${ic('checks')}همه خوانده شد</button>`:'')+(A.length?bar+`<div class="nl">${L.map(n=>this.card(n)).join('')}</div>${ADP('notifs')}`:emp('bell','اعلانی ندارید','وقتی خبر یا پیام تازه‌ای باشد اینجا نمایش داده می‌شود.'))},
@@ -166,7 +167,8 @@ const SIMB=`<b>شبیه‌سازی وضعیت اشتراک (نمایشی)</b><di
 /* v1.9.24: haptics - one short pulse (same as liking) at the important moments; Me > App > Vibration switches it off. Browsers without the Vibration API (iOS Safari) stay silent. */
 var HAP={t:0};function hap(k){try{if(S.hap===false||!navigator.vibrate)return;const n=Date.now();if(n-HAP.t<40)return;HAP.t=n;navigator.vibrate(k==='err'?[14,50,14]:k==='soft'?8:12)}catch(e){}}
 function hapToast(tn,m){if(tn==='info')return;if(/اینترنت وصل شد|والپیپر جدید|والز نصب شد|به\u200cروز/.test(m))return;hap(tn==='er'?'err':tn==='mu'?'soft':'tap')}
-function likeFx(){hap('tap');const b=$('#dt [data-act=like]');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;b.classList.remove('lkb');void b.offsetWidth;b.classList.add('lkb');const n=7;for(let i=0;i<n;i++){const d=document.createElement('i');d.className='lkd';const a=i/n*Math.PI*2+.4;d.style.setProperty('--dx',Math.round(Math.cos(a)*22)+'px');d.style.setProperty('--dy',Math.round(Math.sin(a)*22)+'px');d.style.setProperty('--dl',(i%3)*30+'ms');b.appendChild(d)}setTimeout(()=>{b.classList.remove('lkb');b.querySelectorAll('.lkd').forEach(x=>x.remove())},750);}
+function wzEv(e){try{window.WZAN&&WZAN.track(e)}catch(x){}}
+function likeFx(){wzEv('like');hap('tap');const b=$('#dt [data-act=like]');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;b.classList.remove('lkb');void b.offsetWidth;b.classList.add('lkb');const n=7;for(let i=0;i<n;i++){const d=document.createElement('i');d.className='lkd';const a=i/n*Math.PI*2+.4;d.style.setProperty('--dx',Math.round(Math.cos(a)*22)+'px');d.style.setProperty('--dy',Math.round(Math.sin(a)*22)+'px');d.style.setProperty('--dl',(i%3)*30+'ms');b.appendChild(d)}setTimeout(()=>{b.classList.remove('lkb');b.querySelectorAll('.lkd').forEach(x=>x.remove())},750);}
 function heart(){const c=$('#dt .car');if(!c)return;const h=document.createElement('div');h.className='bh';h.innerHTML=ic('favorites');c.appendChild(h);setTimeout(()=>h.remove(),800)}
 function net(){const o=$('#off'),x=!navigator.onLine;if(!x)o.classList.remove('dis');o.innerHTML=x?ic('wifi')+'اینترنت وصل نیست؛ بعضی بخش‌ها کار نمی‌کنند':'';o.classList.toggle('on',x)}
 function bad(m){const i=$('#cn');i.classList.remove('shk');void i.offsetWidth;i.classList.add('shk','bad');let e=$('#ce');if(!e){e=document.createElement('small');e.id='ce';e.className='fe';i.parentNode.appendChild(e)}e.textContent=m;i.focus()}
@@ -222,10 +224,10 @@ const p=ui.plan,n=Date.now(),ch=prem()&&S.sub&&S.sub.plan!==p;S.premium=true;S.s
 const MEDIA={};
 const LKUI='<span class="lk1"><b>۹:۴۱</b><small>شنبه ۷ آذر</small></span>',HMUI='<span class="hm1">'+'<i></i>'.repeat(8)+'</span><span class="dk1"></span>';
 function face(w,live){const M=MEDIA[w.id]||{},A=art(w),d='--d:'+(-(w.seed%(w.type==='dual'?8:11)))+'s';
-if(w.type==='dual')return `<div class="dx" style="${d}"><div><img alt="" src="${M.lock||A}">${LKUI}</div><div class="ly2"><img alt="" src="${M.home||A}"${M.home?'':' style="filter:hue-rotate(70deg)"'}>${HMUI}</div></div>`;
-if(w.type==='24h')return `<img alt="" loading="lazy" src="${M.day||A}">`+(M.night?`<img class="nx" alt="" loading="lazy" src="${M.night}" style="${d}">`:`<span class="nt" style="${d}"></span>`);
+if(w.type==='dual')return `<div class="dx" style="${d}"><div><img alt="${esc(tl(w.title)||'Wallzz')}" src="${M.lock||A}">${LKUI}</div><div class="ly2"><img alt="" src="${M.home||A}"${M.home?'':' style="filter:hue-rotate(70deg)"'}>${HMUI}</div></div>`;
+if(w.type==='24h')return `<img alt="${esc(tl(w.title)||'Wallzz')}" loading="lazy" src="${M.day||A}">`+(M.night?`<img class="nx" alt="" loading="lazy" src="${M.night}" style="${d}">`:`<span class="nt" style="${d}"></span>`);
 if(w.type==='video'&&M.video)return `<video data-lv muted loop playsinline preload="none" poster="${A}" src="${M.video}"></video>`;
-return `<img alt="" loading="lazy" src="${A}">`+(w.type==='battery'?'<span class="bt">٪۸۰</span>':'')+(w.type==='img'&&live?`<div class="ly2 hmv" style="${d}">${HMUI}</div>`:'')}
+return `<img alt="${esc(tl(w.title)||'Wallzz')}" loading="lazy" src="${A}">`+(w.type==='battery'?'<span class="bt">٪۸۰</span>':'')+(w.type==='img'&&live?`<div class="ly2 hmv" style="${d}">${HMUI}</div>`:'')}
 
 const pfa=t=>LANG==='en'?t:t.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const gift=()=>!!(S.gift&&S.gift.until>Date.now()),adfree=()=>prem()||gift();
@@ -480,7 +482,7 @@ const L=cur.length,w=cur[ui.d],f=isFav(w),at=i=>cur[(ui.d+i+L)%L],fc=x=>`<div cl
 const html=`<div class="dh"><button class="ib2" data-act="close" aria-label="بازگشت"><span class="ibb">${ic('back')}</span><span class="ibx">${ic('x')}</span></button><button class="au" data-act="author" aria-label="${esc(w.author)}"><span class="av2 pav">${AVLOGO}</span></button><span class="wtw"><b class="wt">${esc(w.title)}</b>${(x=>x?`<small class="ws">${esc(x)}</small>`:'')(srcLbl())}</span><span class="sp"></span><span class="tp">${TL[w.type]}<i class="tc"> · ${cname(w.cat)}</i></span><label class="fsc"><input type="checkbox" data-fh aria-label="پیش‌نمایش" ${ui.fh?'checked':''}><span class="e1">${ic('eye')}</span><span class="eo">${ic('eyeoff')}</span></label></div>
 <div class="car">${L>1?`<div class="pk" style="--o:${RTL?-1:1}" data-act="next">${fc(at(1))}</div><div class="pk" style="--o:${RTL?1:-1}" data-act="prev">${fc(at(-1))}</div>`:''}<div class="pk" style="--o:0" data-main>${fc(w)}</div><div class="fab"><button class="fbp" data-act="setwp">${ic('phone')}تنظیم والپیپر</button></div></div>
 <div class="ctl"><button class="ib2" data-act="share" aria-label="اشتراک‌گذاری">${ic('share')}</button><button class="dlb" data-act="setwp" aria-label="تنظیم والپیپر">${ic('download')}</button><button class="ib2 ${f?'on':''}" data-act="like" aria-label="پسندیدن">${ic('favorites')}</button><button class="ib2" data-act="more" aria-label="بیشتر">${ic('more')}</button></div><div class="dad">${AD(0,'viewer')}</div>`
-+(ui.pv?`<div class="pvw ${ui.pv}" data-act="unpv"><img src="${art(w)}" alt=""><div class="fake"><div class="clk">۹:۴۱</div><div class="dt">شنبه ۷ آذر</div><div class="dock"></div></div></div>`:'');
++(ui.pv?`<div class="pvw ${ui.pv}" data-act="unpv"><img src="${art(w)}" alt="${esc(tl(w.title)||'Wallzz')}"><div class="fake"><div class="clk">۹:۴۱</div><div class="dt">شنبه ۷ آذر</div><div class="dock"></div></div></div>`:'');
 if(wasOpen&&patchDetail(o,html,w,at,L,fc))return;o.innerHTML=html}
 /* v1.4.1: update the open viewer in place. The carousel keeps its DOM nodes (images stay decoded, loops keep their phase),
    so sliding / liking no longer re-creates every picture (that re-creation was the flash). */
@@ -539,14 +541,14 @@ if(pc.some(x=>x.toLowerCase()===t.toLowerCase()))return pcBad('این دسته �
 if(pc.length>=5)return pcBad('حداکثر ۵ دسته‌ی دلخواه می‌توانید اضافه کنید');
 pc.push(t);render();pcFocus()}
 function step(d){if(ui.d==null||ui.fs)return;ui.d=(ui.d+d+cur.length)%cur.length;ui.pv='';detail()}
-async function dl(w,msg){const B=$('.dlb');if(!navigator.onLine){toast('دانلود انجام نشد؛ اینترنت وصل نیست','تلاش دوباره','retrydl',1);return}
+async function dl(w,msg){wzEv('download');const B=$('.dlb');if(!navigator.onLine){toast('دانلود انجام نشد؛ اینترنت وصل نیست','تلاش دوباره','retrydl',1);return}
 if(B){if(B.classList.contains('busy'))return;B.classList.add('busy')}
 try{const im=new Image();im.crossOrigin='anonymous';im.src=w.full||art(w);await im.decode();const c=document.createElement('canvas');c.width=1080;c.height=1920;c.getContext('2d').drawImage(im,0,0,1080,1920);
 await new Promise((r,j)=>c.toBlob(b=>{if(!b)return j();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wallzz-'+w.id+'.png';S.dlz[w.id]=b.size;a.click();r()}));
 if(!S.dl.includes(w.id))S.dl.unshift(w.id);save();toast(msg||'دانلود شروع شد');if(B){B.classList.add('done');B.innerHTML=ic('check');setTimeout(()=>{B.classList.remove('done');B.innerHTML=ic('download')},1400)}}
 catch(e){toast('دانلود انجام نشد','تلاش دوباره','retrydl',1)}
 if(B)B.classList.remove('busy')}
-async function share(w){const url=baseUrl()+'#w-'+w.id,base={title:tl(w.title)+' · '+'Wallzz',text:tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url};if(!(PLAT.ios||PLAT.android)){shareAny(base);return}prepShare(w);let f=SHF[w.id];if(!f&&!PLAT.ios){await Promise.race([prepShare(w),new Promise(r=>setTimeout(r,900))]);f=SHF[w.id]}shareAny({title:tl(w.title)+' · '+'Wallzz',text:tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url:baseUrl()+'#w-'+w.id,file:f||undefined})}
+async function share(w){wzEv('share');const url=baseUrl()+'#w-'+w.id,base={title:tl(w.title)+' · '+'Wallzz',text:tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url};if(!(PLAT.ios||PLAT.android)){shareAny(base);return}prepShare(w);let f=SHF[w.id];if(!f&&!PLAT.ios){await Promise.race([prepShare(w),new Promise(r=>setTimeout(r,900))]);f=SHF[w.id]}shareAny({title:tl(w.title)+' · '+'Wallzz',text:tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url:baseUrl()+'#w-'+w.id,file:f||undefined})}
 const push=()=>ui.hist.push(ui.sub);
 /* v1.9.20: the Wallzz+ button label is shared by the page template and the in-place plan switch */
 function planCta(){return prem()&&S.sub&&ui.plan!==S.sub.plan?'تغییر طرح':active()?'عضو والز+ هستید':(S.sub&&ui.plan!==2?'تمدید اشتراک':'ادامه')}
@@ -769,14 +771,14 @@ document.body.classList.toggle('nolive',S.live===false);
 /* keep horizontal scrollers (chips, rows) in place across re-renders */
 function keepScroll(root){const pg=(ui.sub||ui.tab).split(':')[0],n={};(root||document).querySelectorAll('.chips,.hrow').forEach(el=>{const t=el.classList.contains('hrow')?'h':'c';n[t]=n[t]||0;const k=pg+':'+t+n[t]++;el.dataset.sk=k;const v=ui.cs[k];if(v)el.scrollLeft=v})}
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sk)ui.cs[t.dataset.sk]=t.scrollLeft},true);
-function doSearch(q){q=(q||'').trim();if(!q)return;addSq(q);ui.rq=q;ui.rt='all';ui.sub='sres';if(document.activeElement)document.activeElement.blur();render(1);scrollTo(0,0)}
+function doSearch(q){q=(q||'').trim();if(!q)return;wzEv('search');addSq(q);ui.rq=q;ui.rt='all';ui.sub='sres';if(document.activeElement)document.activeElement.blur();render(1);scrollTo(0,0)}
 document.addEventListener('input',e=>{if(e.target.id==='sq'){ui.sv=e.target.value;e.target.closest('.srb').classList.toggle('has',!!ui.sv);const l=$('#sl');l&&(l.innerHTML=histList(ui.sv.trim()))}});
 document.addEventListener('keydown',e=>{if(e.target.id==='sq'&&e.key==='Enter'){e.preventDefault();doSearch(e.target.value)}});
 /* search caret only while focused */
 document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&a.id==='q'&&!e.target.closest('.sr'))a.blur()});
 document.addEventListener('keydown',e=>{if(e.target.id==='q'&&e.key==='Enter')e.target.blur()});
 /* open a wallpaper / shortcut links */
-function openWall(l,i,src){cur=l;ui.d=i;ui.src=src||'';const v=l[i];S.recent=[v.id,...S.recent.filter(x=>x!==v.id)].slice(0,10);S.seen[v.id]=art(v).length;save();detail()}
+function openWall(l,i,src){wzEv('view');cur=l;ui.d=i;ui.src=src||'';const v=l[i];S.recent=[v.id,...S.recent.filter(x=>x!==v.id)].slice(0,10);S.seen[v.id]=art(v).length;save();detail()}
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='pav'||!ui.pf)return;const f=t.files&&t.files[0];t.value='';if(!f)return;avProc(f).then(d=>{if(ui.pf){ui.pf.av=d;render()}}).catch(er=>toast(er==='big'?'حجم عکس زیاد است؛ عکس کوچک‌تری انتخاب کنید':er==='type'?'فقط فایل تصویر قابل انتخاب است':'این تصویر باز نشد؛ عکس دیگری انتخاب کنید',null,null,1))});
 /* v1.4.4: auto wallpaper change is announced as a system notification; after install we ask for the notification permission */
 const AUTOMS={h6:216e5,day:864e5,week:6048e5};
@@ -794,7 +796,7 @@ const AUTON={
   let shown=[];try{const r=await navigator.serviceWorker.ready;shown=await r.getNotifications({tag:'walls-auto'})}catch(e){}
   if(shown.length)shown.forEach(n=>n.close());else toast('والپیپر جدید آماده است','دیدن','autonext')},
  async ask(){if(!('Notification'in window)||Notification.permission!=='default')return;let p;try{p=await Notification.requestPermission()}catch(e){return}
-  if(p==='granted'){S.nr.sys=true;save();NT.periodic();this.toSW();toast('اعلان‌ها روشن شد؛ از والپیپر تازه خبردار می‌شوید')}
+  if(p==='granted'){S.nr.sys=true;save();NT.periodic();PUSH.enable();this.toSW();toast('اعلان‌ها روشن شد؛ از والپیپر تازه خبردار می‌شوید')}
   else if(p==='denied')toast('اعلان‌ها مسدود است؛ برای خبردارشدن از والپیپر جدید در تنظیمات مرورگر اجازه بدهید.',null,null,1);render()},
  maybeAsk(k){if(!('Notification'in window)||!navigator.serviceWorker||Notification.permission!=='default'||!isStandalone()||(S.nr.ask||0)+3*864e5>Date.now())return;
   if(T||ui.d!=null||ui.sh||/^(premium|login)$/.test(ui.sub||'')){if((k||0)<8)setTimeout(()=>AUTON.maybeAsk((k||0)+1),15000);return}
@@ -809,7 +811,29 @@ function autoOpen(kind,wid){S.tourSeen=true;nextWall('',wid);if(kind==='dl')setT
 let TODAY_ID=null;
 function dayWall(){if(!walls.length)return null;const l=walls.slice().sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),d=new Date(),k=d.getFullYear()*372+d.getMonth()*31+d.getDate();return l[(k*2654435761>>>0)%l.length]}
 function todayWall(){const d=dayWall();if(!d){nextWall();return}TODAY_ID=d.id;let p=walls.filter(w=>w.id!==d.id&&prefScore(w)>0);if(!p.length)p=walls.filter(w=>w.id!==d.id);const r=p.length?p[Math.floor(Math.random()*p.length)]:null;ui.pv='';openWall(r?[d,r]:[d],0,'@today');requestAnimationFrame(showFab)}
-function route(){const h=location.hash.slice(1);if(/^(next|dl)(-.+)?$/.test(h)){const m=h.match(/^(next|dl)(?:-(.+))?$/);autoOpen(m[1],m[2])}else if(h==='today'){S.tourSeen=true;todayWall()}else if(/^w-/.test(h)&&byId(h.slice(2))){S.tourSeen=true;openWall([byId(h.slice(2))],0)}else if(/^col-\d+/.test(h)){const m=h.match(/^col-(\d+)(?:-(.*))?$/);let t='';try{t=decodeURIComponent(m[2]||'')}catch(e){}let i=t?COL.findIndex(c=>c[0]===t):-1;if(i<0)i=+m[1];if(COL[i]){S.tourSeen=true;ui.d=null;ui.sh=null;ui.tab='home';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^(popular|categories|favs|me)$/.test(h)){ui.tab=h;render(1)}else if(h==='notifs'){ui.d=null;go('notifs');render(1)}else if(/^n-/.test(h)){NT.open(h.slice(2))}else if(h==='admin'){S.adm=true;save();location.href='admin.html';return}if(h){try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){}}}
+/* v1.9.83: deep links. One place turns every kind of link into an in-app route (#w-<id>, #c-<category>, #a-<author>, #cs-<collection>, #popular ...):
+   https://site/#w-x (hash), https://site/w/x/ c/x/ a/x/ collection/x/ (the static SEO pages), web+wallzz://w/x (protocol handler),
+   a link shared into the app (Web Share Target) and the address an installed app is launched with (launchQueue). Used by route(), boot and launchQueue. */
+const DL={
+ dec(s){try{return decodeURIComponent(s)}catch(e){return s}},
+ hash(u){try{u=String(u||'').trim();if(!u)return'';let x,own=1;
+  if(/^web\+wallzz:/i.test(u))x=new URL('https://app.invalid/'+u.replace(/^web\+wallzz:\/*/i,''));
+  else{x=new URL(u,location.href);own=x.origin===location.origin}
+  if(!own)return'';
+  if(/^#[a-z]/i.test(x.hash))return x.hash;
+  let p=x.pathname;const base=new URL('./',document.baseURI).pathname;if(p.indexOf(base)===0)p=p.slice(base.length);p=p.replace(/^\/+/,'');
+  let m=/^(w|c|a|collection)\/([^/]+)/.exec(p);
+  if(m)return'#'+{w:'w-',c:'c-',a:'a-',collection:'cs-'}[m[1]]+m[2];
+  m=/^(popular|categories|favs|me|notifs|today)\/?$/.exec(p);
+  return m?'#'+m[1]:''}catch(e){return''}},
+ go(u){const h=this.hash(u);if(!h)return false;
+  if(this.recent&&this.recent.h===h&&Date.now()-this.recent.t<5000)return true; /* the same link arriving twice (page load + launchQueue) opens once */
+  if(location.hash===h)route();else location.hash=h;return true},
+ boot(){try{const q=new URLSearchParams(location.search);let l=q.get('link');
+  if(!l){const m=((q.get('url')||'')+' '+(q.get('text')||'')).match(/(?:https?:\/\/|web\+wallzz:)[^\s]+/i);if(m)l=m[0]} /* Web Share Target: a link shared into the app */
+  if(!l&&!q.has('share'))return;['link','url','text','title','share'].forEach(k=>q.delete(k));const qs=q.toString(),h=l?this.hash(l):'';
+  history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+(h||location.hash))}catch(e){}}};
+function route(){const h=location.hash.slice(1);if(/^(next|dl)(-.+)?$/.test(h)){const m=h.match(/^(next|dl)(?:-(.+))?$/);autoOpen(m[1],m[2])}else if(h==='today'){S.tourSeen=true;todayWall()}else if(/^w-/.test(h)&&byId(h.slice(2))){S.tourSeen=true;openWall([byId(h.slice(2))],0)}else if(/^col-\d+/.test(h)){const m=h.match(/^col-(\d+)(?:-(.*))?$/);let t='';try{t=decodeURIComponent(m[2]||'')}catch(e){}let i=t?COL.findIndex(c=>c[0]===t):-1;if(i<0)i=+m[1];if(COL[i]){S.tourSeen=true;ui.d=null;ui.sh=null;ui.tab='home';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^c-./.test(h)){const s=DL.dec(h.slice(2));if(CATS.some(c=>c[0]===s)){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.sub='cat:'+s;render(1);scrollTo(0,0)}}else if(/^a-./.test(h)){const s=DL.dec(h.slice(2));let k=AUS.indexOf(s);if(k<0)k=AU.indexOf(s);if(k>=0){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.ab=0;ui.sub='author:'+k;render(1);scrollTo(0,0)}}else if(/^cs-./.test(h)){const s=DL.dec(h.slice(3)),i=COLX.findIndex(x=>x[3]===s);if(i>=0){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^(popular|categories|favs|me)$/.test(h)){ui.tab=h;render(1)}else if(h==='notifs'){ui.d=null;go('notifs');render(1)}else if(/^n-/.test(h)){NT.open(h.slice(2))}else if(h==='admin'){S.adm=true;save();location.href='admin.html';return}if(h){DL.recent={h:'#'+h,t:Date.now()};try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){}}}
 addEventListener('hashchange',route);
 /* v1.4.7: update + notification check during the splash.
    If a newer version exists it is downloaded and activated while the splash is shown, then the page reloads once (no "update" toast).
@@ -963,7 +987,7 @@ return 'hsl('+Math.round(h)+','+Math.round(Math.min(85,Math.max(55,(M?df/M:0)*10
 function tint(){document.querySelectorAll('.tall:not([data-t]),.cli:not([data-t]),.cov:not([data-t])').forEach(e=>{e.dataset.t=1;const im=e.querySelector('img');if(!im)return;const go=()=>{const c=domCol(im);if(c)e.style.setProperty('--c',c)};im.complete&&im.naturalWidth?go():im.addEventListener('load',go,{once:true})})}
 new MutationObserver(tint).observe(document.body,{childList:true,subtree:true});
 try{history.scrollRestoration='manual'}catch(e){}
-net();render(1);route();save();tint();if(!location.hash)scrollTo(0,0);addEventListener('pageshow',e=>{if(!location.hash&&!ui.d&&!ui.sub&&scrollY>0)scrollTo(0,0)});
+net();render(1);DL.boot();route();save();tint();if(!location.hash)scrollTo(0,0);addEventListener('pageshow',e=>{if(!location.hash&&!ui.d&&!ui.sub&&scrollY>0)scrollTo(0,0)});
 setTimeout(()=>{if(!S.tourSeen&&!T&&ui.tab==='home'&&!ui.sub&&ui.d==null)startTour(0);else maybeIb()},1500);
 
 /* ===== v5 runtime ===== */
@@ -977,7 +1001,7 @@ let away=0,lastUc=0;document.addEventListener('visibilitychange',()=>{if(documen
 if(Date.now()-lastUc>3e5&&window.REGP&&!PREVIEW){lastUc=Date.now();REGP.then(r=>r&&r.update()).catch(()=>0)}
 if(away&&Date.now()-away>10*60*1000&&matchMedia('(display-mode: standalone)').matches){document.body.insertAdjacentHTML('afterbegin',html);BOOT.done=0;const e=document.getElementById('splash'),a=performance.now();checks(0).then(()=>hide(e,2900,a))}away=0})})();
 /* service worker (needed for real install on https) */
-let SWERR='';if('serviceWorker'in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)))(window.REGP=navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})).then(r=>{REG=r}).catch(e=>{SWERR=String(e&&e.message||e)});
+let SWERR='';if('serviceWorker'in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)))(window.REGP=navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})).then(r=>{REG=r}).catch(e=>{SWERR=String(e&&e.message||e);window.WZERR&&WZERR.report('sw','Service worker registration failed: '+SWERR)});
 /* ---- ads: panel-agnostic slot standard ----
    Every placement is a STATIC fixed-size box (.ad[data-k]): default slots are b = 320x100 and md = 300x250 on every screen, custom banners use the size set in the admin. Nothing shifts when an ad loads and the size never follows the creative.
    Paste the snippet your ad panel gives you into ADS.slots.<b|md>.html.
@@ -1031,7 +1055,7 @@ function loginReset(){document.querySelectorAll('.lb').forEach(x=>{x.disabled=fa
 addEventListener('pageshow',e=>{if(e.persisted)loginReset()});
 /* v1.8.8: readable reason when Google / Supabase reports a failed sign-in */
 function authMsg(e){const m=String(e||'');return /access_denied/i.test(m)?'ورود با گوگل لغو شد':/provider is not enabled|unsupported provider/i.test(m)?'ورود با گوگل در سرور فعال نیست':/redirect_uri_mismatch|invalid_client|exchange external code|oauth secret/i.test(m)?'کلید گوگل در سرور درست تنظیم نشده':/saving new user/i.test(m)?'ساخت حساب در سرور انجام نشد':'ورود با گوگل انجام نشد'}
-function baseUrl(){if(APP_URL)return APP_URL.split('#')[0];let u=location.href.split('#')[0];if(!/^https?:/.test(u)){try{u=top.location.href.split('#')[0]}catch(e){}}if(!/^https?:/.test(u)&&document.referrer)u=document.referrer.split('#')[0];return u}
+function baseUrl(){if(APP_URL)return APP_URL.split('#')[0].replace(/^http:\/\/(?!localhost|127\.)/i,'https://');let u=location.href.split('#')[0];if(!/^https?:/.test(u)){try{u=top.location.href.split('#')[0]}catch(e){}}if(!/^https?:/.test(u)&&document.referrer)u=document.referrer.split('#')[0];return u}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}}
 const SHF={};
 async function prepShare(w){if(SHF[w.id]!==undefined)return;SHF[w.id]=null;try{const im=new Image();im.src=art(w);await im.decode();const c=document.createElement('canvas');c.width=720;c.height=1280;c.getContext('2d').drawImage(im,0,0,720,1280);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(b)SHF[w.id]=new File([b],'wallzz-'+w.id+'.jpg',{type:'image/jpeg'})}catch(e){}}
@@ -1077,7 +1101,7 @@ if(io){let tm;const scan=()=>document.querySelectorAll('.card:not([data-o]),.wid
 new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,80)}).observe(document.getElementById('view'),{childList:true,subtree:true});scan()}})();
 /* ---- set wallpaper: best the web allows ---- */
 async function wallFile(w){const im=new Image();im.src=art(w);await im.decode();const c=document.createElement('canvas');c.width=1080;c.height=1920;c.getContext('2d').drawImage(im,0,0,1080,1920);const b=await new Promise(r=>c.toBlob(r,'image/png'));return b&&new File([b],'wallzz-'+w.id+'.png',{type:'image/png'})}
-async function setWall(w,where){
+async function setWall(w,where){wzEv('set_wall');
 if(PLAT.ios&&navigator.share){try{const f=await wallFile(w);if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});toast('«Save Image» را بزنید؛ بعد در Photos ← اشتراک ← Use as Wallpaper '+where);return}}catch(e){if(e&&e.name==='AbortError')return}}
 await dl(w,'تصویر ذخیره شد');
 if(PLAT.android&&!PLAT.ff)toast('حالا تنظیم والپیپر را باز کنید و همین تصویر را انتخاب کنید','باز کردن','openwp');
@@ -1161,8 +1185,8 @@ walls.splice(0,walls.length,...W);Object.keys(CCOV).forEach(k=>delete CCOV[k]);c
 const used=new Set(W.flatMap(w=>w.cats));
 CATS.splice(0,CATS.length,...[...c.categories,...(cm[OTH]?[cm[OTH]]:[])].filter(x=>used.has(x.slug)).map(x=>[x.slug,x.name,x.h1==null?200:x.h1,x.h2==null?260:x.h2]));
 const auUsed=(au.some(a=>a.name===UA.name)?au:[...au,UA]).filter(a=>W.some(w=>w.author===a.name));
-AU.splice(0,AU.length,...auUsed.map(a=>a.name));AUV.length=0;auUsed.forEach((a,i)=>AUV[i]=!!a.verified);
-const cols=(c.collections||[]).map(x=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.some(s=>inCat(w,s)));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'']}}).filter(Boolean);
+AU.splice(0,AU.length,...auUsed.map(a=>a.name));AUS.splice(0,AUS.length,...auUsed.map(a=>a.slug||''));AUV.length=0;auUsed.forEach((a,i)=>AUV[i]=!!a.verified);
+const cols=(c.collections||[]).map(x=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.some(s=>inCat(w,s)));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'',x.slug||'']}}).filter(Boolean);
 COL.splice(0,COL.length,...cols.map(o=>o.c));COLX.splice(0,COLX.length,...cols.map(o=>o.x));
 const ok=id=>W.some(w=>w.id===id);
 S.favs=S.favs.filter(ok);S.cols.forEach(x=>x.ids=x.ids.filter(ok));S.dl=S.dl.filter(ok);S.recent=S.recent.filter(ok);S.cfav=S.cfav.filter(i=>COL[i]);S.prefs=S.prefs.filter(s=>used.has(s));if(S.auto.last&&!ok(S.auto.last))S.auto.last='';
@@ -1204,7 +1228,8 @@ const live=()=>CL.on()&&CL.signedIn()&&!!me()&&walls.some(w=>w.uid);
 const prof=()=>({name:S.user.name||'',birth:S.user.birth||'',news:S.user.news!==false,avatar:/^data:/.test(S.user.avatar||'')?S.user.avatar:''});
 /* 3-way merge of two lists against their common base: an item survives unless one side deleted it */
 const m3=(b,l,r)=>{const B=new Set(b||[]),L=new Set(l||[]),R=new Set(r||[]),o=[];[...(l||[]),...(r||[])].forEach(x=>{if(o.includes(x))return;if(!B.has(x)||(L.has(x)&&R.has(x)))o.push(x)});return o};
-const inl=a=>'in.('+a.join(',')+')';
+/* v1.9.87: values that go into a PostgREST filter must be UUIDs - anything else is dropped, so a tampered value cannot add filters */
+const UU=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,uq=s=>UU.test(String(s))?String(s):'00000000-0000-0000-0000-000000000000',inl=a=>'in.('+a.filter(x=>UU.test(String(x))).join(',')+')';
 /* settings that follow the account (NOT synced: subscription/premium state, 'auto change on' switch, per-device notification bookkeeping) */
 const pick=d=>{d=d||{};const a=d.auto||{};return {prefs:d.prefs||[],pcustom:d.pcustom||[],auto:{every:a.every||'day',src:a.src||'favs',wifi:!!a.wifi,lock:!!a.lock},theme:d.theme||'system',lang:d.lang||'',sh:(d.sh||[]).slice(0,12),recent:(d.recent||[]).slice(0,10),nrRead:(d.nrRead||[]).slice(-200),nrDel:(d.nrDel||[]).slice(-200)}};
 const mine=()=>({prefs:S.prefs,pcustom:S.pcustom,auto:S.auto,theme:S.theme,lang:S.lang,sh:S.sh,recent:S.recent,nrRead:S.nr.read,nrDel:S.nr.del});
@@ -1239,18 +1264,18 @@ async function push(){if(!live()||!base||base.u!==me())return;const u=me(),R=CL.
  const ps=(S.psug||[]).map(x=>x.text).filter(t=>t&&!(b.psent||[]).includes(t));if(ps.length){await R.post('category_suggestions',ps.map(t=>({user_id:u,text:String(t).slice(0,60)})));b.psent=[...(b.psent||[]),...ps];sv()}
  const fa=S.favs.filter(known).filter(x=>!b.favs.includes(x)),fd=b.favs.filter(x=>!S.favs.includes(x)&&known(x));
  if(fa.length){await R.post('favorites',fa.map(x=>({user_id:u,wallpaper_id:uidOf(x)})),{qs:'on_conflict=user_id,wallpaper_id',prefer:'resolution=ignore-duplicates,return=minimal'});b.favs=[...b.favs,...fa];sv()}
- if(fd.length){await R.del('favorites','user_id=eq.'+u+'&wallpaper_id='+inl(fd.map(uidOf)));b.favs=b.favs.filter(x=>!fd.includes(x));sv()}
+ if(fd.length){await R.del('favorites','user_id=eq.'+uq(u)+'&wallpaper_id='+inl(fd.map(uidOf)));b.favs=b.favs.filter(x=>!fd.includes(x));sv()}
  const seen=new Set();
  for(const c of S.cols){if(seen.has(c.name))continue;seen.add(c.name);let id=b.colIds[c.name];
   if(!id){const o=await R.post('user_collections',[{user_id:u,name:c.name}],{prefer:'return=representation'});id=o&&o[0]&&o[0].id;if(!id)continue;b.colIds[c.name]=id;b.cols[c.name]=[];sv()}
   const have=b.cols[c.name]||[],a=c.ids.filter(known).filter(x=>!have.includes(x)),d=have.filter(x=>!c.ids.includes(x)&&known(x));
   if(a.length)await R.post('user_collection_items',a.map(x=>({collection_id:id,wallpaper_id:uidOf(x)})),{qs:'on_conflict=collection_id,wallpaper_id',prefer:'resolution=ignore-duplicates,return=minimal'});
-  if(d.length)await R.del('user_collection_items','collection_id=eq.'+id+'&wallpaper_id='+inl(d.map(uidOf)));
+  if(d.length)await R.del('user_collection_items','collection_id=eq.'+uq(id)+'&wallpaper_id='+inl(d.map(uidOf)));
   b.cols[c.name]=[...have.filter(x=>!d.includes(x)),...a];sv()}
- for(const n of Object.keys(b.colIds))if(!seen.has(n)){await R.del('user_collections','id=eq.'+b.colIds[n]);delete b.colIds[n];delete b.cols[n];sv()}
+ for(const n of Object.keys(b.colIds))if(!seen.has(n)){await R.del('user_collections','id=eq.'+uq(b.colIds[n]));delete b.colIds[n];delete b.cols[n];sv()}
  const want=S.cfav.map(colU).filter(Boolean),sa=want.filter(x=>!b.saved.includes(x)),sd=b.saved.filter(x=>!want.includes(x)&&colI(x)>=0);
  if(sa.length){await R.post('saved_collections',sa.map(x=>({user_id:u,collection_id:x})),{qs:'on_conflict=user_id,collection_id',prefer:'resolution=ignore-duplicates,return=minimal'});b.saved=[...b.saved,...sa];sv()}
- if(sd.length){await R.del('saved_collections','user_id=eq.'+u+'&collection_id='+inl(sd));b.saved=b.saved.filter(x=>!sd.includes(x));sv()}
+ if(sd.length){await R.del('saved_collections','user_id=eq.'+uq(u)+'&collection_id='+inl(sd));b.saved=b.saved.filter(x=>!sd.includes(x));sv()}
  const da=S.dl.filter(known).filter(x=>!b.dl.includes(x));
  if(da.length){await R.post('downloads',da.map(x=>({user_id:u,wallpaper_id:uidOf(x)})));b.dl=[...b.dl,...da];sv()}}
 function arm(ms){clearTimeout(tm);tm=setTimeout(run,ms)}
@@ -1299,3 +1324,41 @@ if('serviceWorker'in navigator&&!PREVIEW){
   else if(d.t==='outbox'&&d.sent)toast('گزارش ذخیره‌شده‌ی شما ارسال شد')});
  addEventListener('online',()=>BGS.flush());
  setTimeout(()=>BGS.flush(),4000)}
+
+/* ===== v1.9.82: Web Push =====
+   Nothing here asks for permission. The browser prompt only appears through the existing, user-started flows (Notifications page switch,
+   the "allow notifications" sheet after install, turning on auto change). Once permission is granted and the switch is on, enable() subscribes
+   this device and registers it with the server (save_push_subscription); turning the switch off unsubscribes and deletes the row.
+   Needs vapidKey in cloud-config.js; without it every method returns at once. */
+const PUSH={
+ key(){return String((window.WALLS_CLOUD||{}).vapidKey||'').trim()},
+ ok(){return !PREVIEW&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window&&!!this.key()&&!!window.SB&&SB.on()},
+ u8(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))},
+ b64(buf){let s='';new Uint8Array(buf).forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+ same(sub){try{const a=new Uint8Array(sub.options.applicationServerKey),b=this.u8(this.key());return a.length===b.length&&a.every((v,i)=>v===b[i])}catch(e){return true}},
+ async enable(){
+  if(!this.ok()||Notification.permission!=='granted'||S.nr.sys===false)return;
+  try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+   if(sub&&!this.same(sub)){await sub.unsubscribe();sub=null} /* the server key was changed */
+   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:this.u8(this.key())});
+   const plan=prem()?'premium':'free',lang=(typeof LANG!=='undefined'&&LANG)||document.documentElement.lang||'fa',sig=sub.endpoint+'|'+plan+'|'+lang,R=S.nr;
+   if(R.psub&&R.psub.s===sig&&Date.now()-R.psub.at<6048e5)return; /* already registered this week with the same data */
+   await SB.rest.rpc('save_push_subscription',{p_endpoint:sub.endpoint,p_p256dh:this.b64(sub.getKey('p256dh')),p_auth:this.b64(sub.getKey('auth')),p_lang:lang,p_plan:plan});
+   R.psub={s:sig,at:Date.now()};save()}catch(e){console.warn('push',e)}},
+ async disable(){
+  if(!('serviceWorker'in navigator)||!('PushManager'in window))return;
+  try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+   if(sub){const ep=sub.endpoint;await sub.unsubscribe();if(window.SB&&SB.on())await SB.rest.rpc('delete_push_subscription',{p_endpoint:ep}).catch(()=>{})}
+   S.nr.psub=null;save()}catch(e){}},
+ sync(){if(PREVIEW||!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))return;
+  if(Notification.permission==='granted'&&S.nr.sys!==false)this.enable();else this.disable()}};
+if('serviceWorker'in navigator&&!PREVIEW){
+ navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='npull')NT.poll()});
+ setTimeout(()=>PUSH.sync(),7000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)PUSH.sync()})}
+
+/* ===== v1.9.83: launchQueue - an installed app opened (or focused again) by a link, a shortcut or a protocol link gets its address here =====
+   manifest launch_handler is focus-existing, so without this a shortcut or a link tapped while the app is already open would only bring the window forward. */
+if('launchQueue'in window&&!PREVIEW)launchQueue.setConsumer(p=>{const u=p&&p.targetURL;if(!u)return;
+ if(!DL.first){DL.first=1;if(u===LAUNCH0)return} /* the very first launch with this address was already routed at start-up */
+ DL.go(u)});

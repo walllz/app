@@ -5,5 +5,8 @@
    Leave both empty to keep running from the static files. */
 self.WALLS_CLOUD = {
   url: 'https://ntmhlnugwbjjoobaemjd.supabase.co',
-  anonKey: 'sb_publishable_mM7fd_hiaj5g9zMTK8w9zQ_uDXQruDX'   // publishable key (same role as the old anon key)
+  anonKey: 'sb_publishable_mM7fd_hiaj5g9zMTK8w9zQ_uDXQruDX',  // publishable key (same role as the old anon key)
+  /* Web Push: the PUBLIC VAPID key (npx web-push generate-vapid-keys -> "Public Key"). Empty = push is off and the app behaves as before.
+     The PRIVATE key never goes into this folder: it is a Supabase secret (see supabase/README.md, "Web Push"). */
+  vapidKey: ''
 };

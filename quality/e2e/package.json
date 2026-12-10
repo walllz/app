@@ -1,0 +1,14 @@
+{
+  "name": "wallzz-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser tests for Wallzz: offline and cache (quality step 6), cross-browser smoke (quality step 7)",
+  "scripts": {
+    "test": "playwright test",
+    "test:offline": "playwright test tests/offline.spec.mjs",
+    "test:browsers": "playwright test tests/smoke.spec.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1"
+  }
+}

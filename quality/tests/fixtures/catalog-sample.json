@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "updated": "2026-12-10",
+  "categories": [
+    {
+      "slug": "nature",
+      "name": "طبیعت",
+      "h1": 130,
+      "h2": 170
+    },
+    {
+      "slug": "cars",
+      "name": "ماشین",
+      "h1": 130,
+      "h2": 170
+    }
+  ],
+  "authors": [
+    {
+      "slug": "author-1",
+      "name": "آتلیه نیلوفر",
+      "verified": true
+    }
+  ],
+  "collections": [],
+  "wallpapers": [
+    {
+      "id": "w-001",
+      "title": "غروب \"طلایی\" <b>تست</b> & آسمان",
+      "type": "img",
+      "categories": [
+        "nature"
+      ],
+      "author": "author-1",
+      "tags": [
+        "غروب",
+        "آسمان"
+      ],
+      "added": "2026-01-01",
+      "likes": {
+        "all": 3
+      },
+      "media": {
+        "main": "https://cdn.example.test/w-001.jpg",
+        "thumb": "https://cdn.example.test/w-001-t.jpg"
+      }
+    },
+    {
+      "id": "w-002",
+      "title": "",
+      "type": "img",
+      "categories": [
+        "cars"
+      ],
+      "author": "",
+      "tags": [],
+      "added": "2026-01-02",
+      "likes": {
+        "all": 1
+      },
+      "media": {
+        "main": "https://cdn.example.test/w-002.jpg",
+        "thumb": "https://cdn.example.test/w-002-t.jpg"
+      }
+    },
+    {
+      "id": "w-003",
+      "title": "جنگل صبحگاهی",
+      "type": "img",
+      "categories": [
+        "nature"
+      ],
+      "author": "author-1",
+      "tags": [
+        "جنگل"
+      ],
+      "added": "2026-01-03",
+      "likes": {
+        "all": 2
+      },
+      "media": {
+        "main": "https://cdn.example.test/w-003.jpg",
+        "thumb": "https://cdn.example.test/w-003-t.jpg"
+      }
+    },
+    {
+      "id": "w-004",
+      "title": "</script><script>alert(1)</script> <!--x",
+      "type": "img",
+      "categories": [
+        "nature"
+      ],
+      "author": "author-1",
+      "tags": [
+        "x"
+      ],
+      "added": "2026-01-04",
+      "likes": {
+        "all": 0
+      },
+      "media": {
+        "main": "https://cdn.example.test/w-004.jpg",
+        "thumb": "https://cdn.example.test/w-004-t.jpg"
+      }
+    },
+    {
+      "id": "w-005",
+      "title": "جنگل صبحگاهی",
+      "type": "img",
+      "categories": [
+        "nature"
+      ],
+      "author": "author-1",
+      "tags": [
+        "جنگل"
+      ],
+      "added": "2026-01-05",
+      "likes": {
+        "all": 0
+      },
+      "media": {
+        "main": "https://cdn.example.test/w-005.jpg",
+        "thumb": "https://cdn.example.test/w-005-t.jpg"
+      }
+    }
+  ]
+}

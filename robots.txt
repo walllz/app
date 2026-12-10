@@ -1,7 +1,20 @@
+# Wallzz robots.txt (SEO step 1, v1.9.90)
+# Public pages (wallpapers, categories, authors, collections, legal pages) are open to every crawler.
+# Admin, backups, source folders and preview links are closed. robots.txt does NOT remove a page from
+# search results by itself; admin.html and offline.html carry <meta name="robots" content="noindex">.
+
 User-agent: *
 Allow: /
+
 Disallow: /admin.html
+Disallow: /admin-backup.json
 Disallow: /supabase/
 Disallow: /tools/
+Disallow: /quality/
+Disallow: /security/
+Disallow: /.github/
+Disallow: /*?preview=
+Disallow: /*?noanalytics=
+Disallow: /*?norum=
 
 Sitemap: https://wallzz.ir/sitemap.xml

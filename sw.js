@@ -1,4 +1,5 @@
 try{importScripts('cloud-config.js')}catch(e){}
+try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)([:\/]|$))/i.test(String(c.url||'')))self.WALLS_CLOUD=null}catch(e){} /* v1.9.84: never talk to a cloud url that is not https */
 /* Wallzz service worker (v1.9.80, rewritten for speed and safety)
    Caches:  walls-<VER>   app shell (precache, replaced on every release)
             walls-pages   generated SEO pages opened by the user (max PAGES_MAX, oldest dropped)
@@ -12,11 +13,11 @@ try{importScripts('cloud-config.js')}catch(e){}
                everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
                Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
    Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
-const VER='1.9.81',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const VER='1.9.94',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
 const PAGES_MAX=60,IMG_MAX=250,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
-const CORE=['index.html','app.js?v='+VER,'offline.html','manifest.webmanifest','cloud-config.js','supabase-lite.js'];
+const CORE=['index.html','app.js?v='+VER,'errlog.js?v='+VER,'analytics.js?v='+VER,'rum.js?v='+VER,'offline.html','manifest.webmanifest','cloud-config.js','supabase-lite.js'];
 const MORE=['icons/icon-192.png','icons/icon-512.png','icons/icon-144.png','icons/icon.svg','icons/maskable-512.png','icons/monochrome-512.png','icons/apple-touch-icon.png','fonts/vazirmatn-arabic-400.woff2','fonts/vazirmatn-latin-400.woff2','fonts/vazirmatn-arabic-600.woff2','fonts/vazirmatn-latin-600.woff2','fonts/vazirmatn-arabic-700.woff2','fonts/vazirmatn-latin-700.woff2','terms.html','privacy.html'];
 const SBH=(()=>{try{return new URL(self.WALLS_CLOUD.url).hostname}catch(e){return''}})();
 
@@ -58,10 +59,14 @@ async function imgRoute(e,r){
   try{const x=await fetch(new Request(r.url,{mode:'cors',credentials:'omit'}));
     if(x&&x.ok&&+(x.headers.get('content-length')||0)<IMG_BYTES)e.waitUntil(put(IMG,r.url,x.clone(),IMG_MAX));
     return x}catch(err){return fetch(r)}}
+const DLK={w:'w-',c:'c-',a:'a-',collection:'cs-'};
+function dlHash(p){const base=new URL(SCOPE).pathname;if(p.indexOf(base)===0)p=p.slice(base.length);const m=/^(w|c|a|collection)\/([^/]+)/.exec(p.replace(/^\/+/,''));return m?'#'+DLK[m[1]]+m[2]:''}
 async function navRoute(e,r,u){
   const p=u.pathname,pre=e.preloadResponse;let x;
   if(/\/(terms|privacy)\.html$/.test(p))x=await netFirst(e,r,{name:V,key:U(p.split('/').pop()),pre});
-  else if(/\/(c|w|a|collection)\/./.test(p))x=await netFirst(e,r,{name:PAGES,key:r.url,pre,max:PAGES_MAX}); /* generated pages never replace the app shell */
+  else if(/\/(c|w|a|collection)\/./.test(p)){x=await netFirst(e,r,{name:PAGES,key:r.url,pre,max:PAGES_MAX}); /* generated pages never replace the app shell */
+    /* offline and never opened: the app (cached) can still open that wallpaper / category / author / collection, so send the visitor into it instead of an error page */
+    if(!x){const h=dlHash(p);if(h&&await caches.match(U('index.html')))return Response.redirect(SCOPE+h,302)}}
   else x=await netFirst(e,r,{name:V,key:U('index.html'),pre,ms:SHELL_MS});
   return x||offline()}
 
@@ -76,7 +81,7 @@ self.addEventListener('fetch',e=>{
   let h;
   if(/\/(data\/[^/]+\.json|content\.js)$/.test(p))h=netFirst(e,r,{name:DATA,ms:DATA_MS});
   else if(/\/cloud-config\.js$/.test(p))h=netFirst(e,r,{name:V,ms:DATA_MS});
-  else if(/\/(fonts|icons)\//.test(p)||(/\/app\.js$/.test(p)&&u.search))h=cacheFirst(e,r,V);
+  else if(/\/(fonts|icons)\//.test(p)||(/\/(app|errlog)\.js$/.test(p)&&u.search))h=cacheFirst(e,r,V);
   else if(r.destination==='image')h=swr(e,r,IMG,IMG_MAX);
   else h=swr(e,r,V);
   e.respondWith(h.then(x=>x||Response.error()).catch(()=>Response.error()))});
@@ -109,9 +114,25 @@ async function checkNew(){
   for(const n of fresh.slice(0,3))await self.registration.showNotification(n.title||'Wallzz',{body:n.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-'+n.id,data:{id:String(n.id)}});
   await setKnown([...known,...c.notifications.map(n=>String(n.id))])}
 self.addEventListener('periodicsync',e=>{if(e.tag==='walls-notifs')e.waitUntil(Promise.all([checkNew(),checkAuto()]))});
+/* Web Push (v1.9.82). Payload from the send-push Edge Function: {id,title,body,type,link}. A tap opens the notification (#n-<id>) like the in-app list does.
+   Chrome lets a push pass without a visible notification only while a window of the app is visible and focused - then the page just refreshes its list. */
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data&&e.data.text()}}
   if(d&&(d.t==='auto'||d.auto)){e.waitUntil(checkAuto(true));return}
-  e.waitUntil(self.registration.showNotification(d.title||'Wallzz',{body:d.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:d.id?'walls-'+d.id:undefined,data:{id:d.id||''}}))});
+  e.waitUntil((async()=>{
+    const l=await clients.matchAll({type:'window',includeUncontrolled:true});
+    if(l.some(c=>c.visibilityState==='visible'&&c.focused)){l.forEach(c=>c.postMessage({t:'npull'}));return}
+    const id=d.id?String(d.id):'';
+    await self.registration.showNotification(d.title||'Wallzz',{body:d.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:id?'walls-'+id:'walls-push',dir:'auto',data:{id}});
+    if(id)await setKnown([...(await getKnown()),id])})())});
+/* the browser renewed or dropped our subscription: subscribe again and tell the server (no sign-in token here, the functions accept the public key) */
+const b64u2u8=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const u8b64u=b=>{let s='';new Uint8Array(b).forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+async function rpcAnon(fn,args){const cl=self.WALLS_CLOUD;return fetch(cl.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:cl.anonKey,'Content-Type':'application/json'},/^eyJ/.test(cl.anonKey)?{Authorization:'Bearer '+cl.anonKey}:{}),body:JSON.stringify(args)})}
+self.addEventListener('pushsubscriptionchange',e=>e.waitUntil((async()=>{const cl=self.WALLS_CLOUD;if(!cl||!cl.url||!cl.anonKey||!cl.vapidKey||Notification.permission!=='granted')return;
+  let s=e.newSubscription;
+  if(!s){try{s=await self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u2u8(cl.vapidKey)})}catch(x){return}}
+  await rpcAnon('save_push_subscription',{p_endpoint:s.endpoint,p_p256dh:u8b64u(s.getKey('p256dh')),p_auth:u8b64u(s.getKey('auth'))});
+  if(e.oldSubscription&&e.oldSubscription.endpoint!==s.endpoint)await rpcAnon('delete_push_subscription',{p_endpoint:e.oldSubscription.endpoint}).catch(()=>{})})().catch(()=>{})));
 self.addEventListener('notificationclick',e=>{e.notification.close();const dt=e.notification.data||{},id=dt.id||'',wid=dt.wid||'',go=(e.action==='dl'&&dt.go==='next')?'dl':(dt.go||'');
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{const c=l.find(x=>x.url.startsWith(self.registration.scope));
     if(c){c.focus();if(go)c.postMessage({t:'nopen',go,wid});else if(id)c.postMessage({t:'nopen',id});return}
