@@ -1,0 +1,21 @@
+{
+  "name": "wallzz-arch",
+  "version": "0.8.2",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/core.test.mjs tests/services.test.mjs tests/api.test.mjs tests/versioning.test.mjs tests/env.test.mjs tests/release.test.mjs tests/observability.test.mjs tests/error-center.test.mjs tests/vitals.test.mjs tests/audit-assets.test.mjs tests/delivery.test.mjs",
+    "gen:openapi": "node tools/gen-openapi.mjs",
+    "check:openapi": "node tools/gen-openapi.mjs --check",
+    "check:compat": "node tools/api-compat.mjs",
+    "check:db": "python3 tools/check-db-contract.py --app ${WALLZZ_APP:-../walls-pwa}",
+    "check:env": "node tools/check-env.mjs --app ${WALLZZ_APP:-../walls-pwa}",
+    "build:config": "node tools/build-config.mjs --out dist/cloud-config.js",
+    "changelog": "node tools/changelog.mjs",
+    "check:release": "node tools/check-release.mjs",
+    "smoke": "node tools/smoke-test.mjs",
+    "logs:report": "node tools/log-report.mjs",
+    "perf:vitals": "node tools/check-vitals.mjs",
+    "perf:audit": "node tools/audit-assets.mjs",
+    "perf:delivery": "node tools/check-delivery.mjs"
+  }
+}

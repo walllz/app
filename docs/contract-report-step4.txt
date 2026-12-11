@@ -1,0 +1,36 @@
+DB: 24 functions, 27 tables
+Client RPCs: catalog_json, delete_push_subscription, error_summary, is_admin, my_sync, notifications_json, rum_track, save_push_subscription, sitemap_entries, track_event, wallpaper_by_slug, wallpaper_page
+Client tables: app_settings, audit_log, authors, categories, category_suggestions, client_errors, collection_wallpapers, collections, downloads, favorites, notifications, profiles, reports, saved_collections, user_collection_items, user_collections, user_settings, wallpaper_categories, wallpaper_media, wallpapers
+WARN  admin.html: direct table access to "app_settings" (admin); move behind a service or RPC
+WARN  admin.html: direct table access to "audit_log" (admin); move behind a service or RPC
+WARN  admin.html: direct table access to "authors" (admin); move behind a service or RPC
+WARN  admin.html: direct table access to "categories" (admin); move behind a service or RPC
+WARN  app.js: direct table access to "category_suggestions" (legacy); move behind a service or RPC
+WARN  admin.html: direct table access to "client_errors" (admin); move behind a service or RPC
+WARN  errlog.js: direct table access to "client_errors" (legacy); move behind a service or RPC
+WARN  admin.html: direct table access to "collection_wallpapers" (admin); move behind a service or RPC
+WARN  admin.html: direct table access to "collections" (admin); move behind a service or RPC
+WARN  app.js: direct table access to "downloads" (legacy); move behind a service or RPC
+WARN  app.js: direct table access to "favorites" (legacy); move behind a service or RPC
+WARN  admin.html: direct table access to "notifications" (admin); move behind a service or RPC
+WARN  app.js: direct table access to "profiles" (legacy); move behind a service or RPC
+WARN  app.js: direct table access to "reports" (legacy); move behind a service or RPC
+WARN  app.js: direct table access to "saved_collections" (legacy); move behind a service or RPC
+WARN  app.js: direct table access to "user_collection_items" (legacy); move behind a service or RPC
+WARN  app.js: direct table access to "user_collections" (legacy); move behind a service or RPC
+WARN  app.js: direct table access to "user_settings" (legacy); move behind a service or RPC
+WARN  admin.html: direct table access to "wallpaper_categories" (admin); move behind a service or RPC
+WARN  admin.html: direct table access to "wallpaper_media" (admin); move behind a service or RPC
+WARN  admin.html: direct table access to "wallpapers" (admin); move behind a service or RPC
+INFO  analytics_summary: not called by any client (ok if used by build, cron or admin SQL)
+INFO  client_ip: not called by any client (ok if used by build, cron or admin SQL)
+INFO  delete_push_subscription: defined in 2 files (supabase/migrations/003_push.sql, supabase/migrations/006_rate_limit.sql); last definition wins
+INFO  is_admin: defined in 2 files (supabase/schema.sql, supabase/migrations/004_rbac_hardening.sql); last definition wins
+INFO  purge_audit_log: not called by any client (ok if used by build, cron or admin SQL)
+INFO  rl_hit: not called by any client (ok if used by build, cron or admin SQL)
+INFO  rl_trusted: not called by any client (ok if used by build, cron or admin SQL)
+INFO  rum_summary: not called by any client (ok if used by build, cron or admin SQL)
+INFO  save_push_subscription: defined in 2 files (supabase/migrations/003_push.sql, supabase/migrations/006_rate_limit.sql); last definition wins
+INFO  wallpaper_page: defined in 2 files (supabase/migrations/002_seo_and_paging.sql, supabase/migrations/007_input_validation.sql); last definition wins
+
+0 error(s), 21 warning(s), 10 info

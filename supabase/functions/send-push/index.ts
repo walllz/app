@@ -103,8 +103,16 @@ Deno.serve(async (req) => {
     }
     const out = [];
     for (const n of list) out.push(await sendOne(n));
+    console.log(JSON.stringify({ ts: new Date().toISOString(), level: "info", service: "send-push",
+      event: "push.run", release: Deno.env.get("WALLZZ_RELEASE") ?? "", notifications: out.length,
+      sent: out.reduce((a, o) => a + o.sent, 0), failed: out.reduce((a, o) => a + o.failed, 0) }));
     return json({ by, notifications: out });
   } catch (e) {
-    return json({ error: String((e as any)?.message || e) }, 500);
+    const requestId = crypto.randomUUID();
+    // log the cause for the operator; send the client nothing but a reference
+    console.error(JSON.stringify({ ts: new Date().toISOString(), level: "error", service: "send-push",
+      event: "push.failed", request_id: requestId, release: Deno.env.get("WALLZZ_RELEASE") ?? "",
+      error: { name: (e as any)?.name ?? "Error", message: String((e as any)?.message ?? e).slice(0, 300) } }));
+    return json({ error: "Push failed. Quote this reference to the support team.", request_id: requestId }, 500);
   }
 });
