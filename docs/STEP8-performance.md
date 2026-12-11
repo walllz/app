@@ -1,6 +1,6 @@
 # Step 8 — Speed and performance
 
-Version: arch-step8 v0.8.2 (steps 8.1 to 8.3 of 8.10 done)
+Version: arch-step8 v0.8.2 (steps 8.1 to 8.3 and 8.6 of 8.10 done)
 
 This package holds the architecture, API, CI and tooling. It does **not** hold the app's pages, images, fonts or `sw.js`, so most items below cannot be confirmed from here. "Unknown" means: I could not see the file that decides it. Each step ends with a request for the app zip where that is needed.
 
@@ -13,7 +13,7 @@ This package holds the architecture, API, CI and tooling. It does **not** hold t
 | 3 | Responsive images (`srcset`) | Detector ready (8.2); result unknown | fix is step 8.9 |
 | 4 | Lazy loading of images | Detector ready (8.2); result unknown | also flags a lazy first image (hurts LCP) |
 | 5 | CDN for images and static files | Partly | site is on GitHub Pages; API answers carry `s-maxage` (step 3); `check-delivery` reports CDN headers per URL, but headers alone cannot prove a CDN |
-| 6 | Minified CSS and JS | Detector ready (8.2); no minify step exists | `pages.yml` copies files as they are; fix is step 8.6 |
+| 6 | Minified CSS and JS | JS: **Done in 8.6** (whitespace and comments removed in `dist/`). CSS: not done (inline in `index.html`) | `tools/minify-dist.mjs`, step in `pages.yml`; identifiers are not renamed |
 | 7 | Remove unused code | Not done | 8.2 only flags files over a size limit; real coverage is step 8.8 |
 | 8 | Code splitting, dynamic imports | Not done | `src/` is ES modules (step 1), but the running app is not built from it yet |
 | 9 | Preload of critical resources | Detector ready (8.2); result unknown | fix is step 8.5 |
@@ -32,7 +32,7 @@ This package holds the architecture, API, CI and tooling. It does **not** hold t
 | 8.3 | **Done** (this delivery). Delivery checker: protocol, `Cache-Control`, compression, for any URL | no |
 | 8.4 | Third-party scripts: reduce and defer | yes |
 | 8.5 | Font optimization and preload of critical resources | yes |
-| 8.6 | Minification in the Pages build | yes |
+| 8.6 | **Done** (this delivery). JS minified in the Pages build; CSS still inline | yes |
 | 8.7 | Cache: hashed file names and the CDN rules for `immutable` | yes |
 | 8.8 | Unused code removal | yes |
 | 8.9 | AVIF/WebP pipeline and `srcset` | yes |
@@ -118,3 +118,22 @@ Give it one page, one script, one stylesheet, one image and one API URL: each ki
 3. "CDN" is a guess from headers (`age`, `via`, `x-cache`, `cf-cache-status`…); a missing header does not prove there is no CDN.
 4. Only the final URL after redirects is judged, and only one request is made per URL (a first, cold request; cache hit rates are not measured).
 5. Plain (non-TLS) addresses are refused except with `--allow-http` (for local tests).
+
+## 8.6 How it works
+
+- The Pages workflow installs esbuild 0.25.0 into a temporary folder, then runs `node tools/minify-dist.mjs dist`.
+- Only `*.js` files in `dist/` are rewritten. Whitespace and comments are removed; names are not renamed and nothing is bundled, so globals shared between `app.js`, `sw.js`, `rum.js` and the others still work.
+- Every minified file is checked with `node --check`; a failure stops the deploy.
+- The repository source and `package.json` are unchanged.
+
+## 8.6 Results (simulated Pages build of the app zip)
+
+- JS: 280,623 B to 245,982 B (-12.3%). `app.js` 238,069 B to 216,586 B.
+- `audit-assets` no longer reports `not-minified`.
+- Test suite: 156 pass, 0 fail.
+
+## 8.6 Limits
+
+1. Gain is modest because identifiers are kept on purpose. Renaming them would need a bundler and a test pass in a browser.
+2. CSS is inline in `index.html`, so it is not touched by this step.
+3. Not yet measured on the live site.

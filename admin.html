@@ -85,6 +85,8 @@ details.dflt{margin:20px 0}details.dflt>summary{cursor:pointer;font-weight:600;p
 <aside id="nav"></aside><main id="main"></main><div id="toast"></div>
 <script src="cloud-config.js"></script><script src="supabase-lite.js"></script>
 <script>
+/* CSP: inline onclick attributes are not allowed; this replaces them */
+document.addEventListener('click',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-select'))t.select()});
 /* ---------- storage (IndexedDB): content JSON + image/video blobs, all local ---------- */
 const DB={db:null,open(){return new Promise((res,rej)=>{const r=indexedDB.open('walls-admin',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('blobs')};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
  tx(st,m,f){return new Promise((res,rej)=>{const t=this.db.transaction(st,m),q=f(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})},
@@ -251,7 +253,7 @@ async function paintEd(){const U={},w=ED,o=document.getElementById('ov')||Object
  const zs=await Promise.all(ROLES[w.type].map(async([k,l,kind])=>{const f=(w.files||{})[k],u=f&&(w._p[k]?URL.createObjectURL(w._p[k]):await url(w.id+'/'+k));U[k]=u;return `<div><div class="dz ${f?'has':''}" data-dz="${k}" style="${f&&kind==='image'?`background-image:url(${u})`:''}">${f&&kind==='video'?`<video src="${u}" muted loop autoplay playsinline></video>`:''}${f?'<button class="x" data-rm="'+k+'">×</button>':''}<span><b>${l}</b>${f?'Click or drop to replace':'Drop a file or click'}</span><input type="file" accept="${kind}/*" hidden data-fi="${k}"></div></div>`}));
  o.innerHTML=`<div class="card"><h2>${ED._new?'New wallpaper':'Edit wallpaper'}</h2>
  <div class="row"><label>Display name</label><input dir="auto" id="e_t" value="${esc(w.title)}" placeholder="${esc(autoTitle(w.id))}"></div>
-  <div class="row"><label>Share address</label><input id="e_id" dir="ltr" readonly value="${esc(w.id)}" onclick="this.select()"><button class="btn" data-act="copyid">Copy link</button><small class="sub" style="flex-basis:100%">Generated automatically and frozen. Only the display name can be changed.</small></div>
+  <div class="row"><label>Share address</label><input id="e_id" dir="ltr" readonly value="${esc(w.id)}" data-select><button class="btn" data-act="copyid">Copy link</button><small class="sub" style="flex-basis:100%">Generated automatically and frozen. Only the display name can be changed.</small></div>
  <div class="row"><label>Type</label><select id="e_ty">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${w.type===k?'selected':''}>${v}</option>`).join('')}</select></div>
  <div class="row"><label>Categories</label><div class="chips">${C.categories.length?C.categories.map(c=>{const on=(w.cats||[]).includes(c.slug);return `<label class="chip ${on?'on':''}"><input type="checkbox" data-ecat="${c.slug}" ${on?'checked':''}>${esc(c.name)}</label>`}).join(''):'<span class="sub">Create a category first</span>'}</div></div>
   ${(w.cats||[]).length?`<div class="row"><label>Category cover</label><div class="cvrs">${C.categories.filter(c=>(w.cats||[]).includes(c.slug)).map(c=>{const cur=c.cover&&c.cover!==w.id?C.walls.find(x=>x.id===c.cover):null;return `<label class="cvr"><input type="checkbox" data-ecov="${c.slug}" ${(w.cov||[]).includes(c.slug)?'checked':''}><span>Cover of “${esc(c.name)}”</span>${cur?`<small>Current cover: ${esc(cur.title||cur.id)}</small>`:''}</label>`}).join('')}</div></div>`:''}
