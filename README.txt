@@ -325,3 +325,5 @@ synthetic latency monitor (quality/synthetic, every 6 h), Playwright offline/cac
 k6 read-path load test (quality/load, staging only), periodic security workflow (gitleaks, Semgrep, live headers, ZAP baseline,
 read-only DB audits). Steps and status: quality/README-fa.md and security/README-fa.md.
 Release steps: VER in sw.js, APP_VER and the ?v= tags in index.html (checked by quality/tests/version-sync.test.js).
+
+v1.9.95: Skeleton loading on first paint. index.html now ships the skeleton (same markup as SK() in app.js) inside <main id="view">; render() replaces it and removes aria-busy. Checklist step 1 (UX / Skeleton Loading). No other behaviour changed.

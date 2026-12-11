@@ -442,7 +442,7 @@ function miniHdr(){let M=document.getElementById('mh');if(!M){M=document.createE
 function miniPos(){if(miniPos.r)return;miniPos.r=requestAnimationFrame(()=>{miniPos.r=0;const M=document.getElementById('mh'),T=$('.tabs');if(!M)return;if(!T||!M.firstChild){M.classList.remove('on');return}M.classList.toggle('on',T.getBoundingClientRect().bottom<M.offsetHeight*.6)})}
 function render(nv){adRot={};const N=$('#nav');if(!N.querySelector('button'))N.innerHTML=NAV.map(k=>`<button data-tab="${k[0]}">${ic(k[2])}${k[1]}</button>`).join('');[...N.children].forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));navMe();navPill();
 document.body.classList.toggle('nonav',/^(premium|login|search|sres|prefs|profile)$/.test(ui.sub||''));document.body.classList.toggle('pfp',ui.sub==='profile');
-const V=$('#view');clearTimeout(render.t);if(ui.sk){ui.sk=0;V.classList.remove('enter');V.innerHTML=SK();render.t=setTimeout(()=>render(1),180);return}
+const V=$('#view');clearTimeout(render.t);V.removeAttribute('aria-busy');if(ui.sk){ui.sk=0;V.classList.remove('enter');V.innerHTML=SK();render.t=setTimeout(()=>render(1),180);return}
 const sp=(ui.sub||'').split(':'),s=sp[0],a=sp.slice(1).join(':'),pg=s||ui.tab;
 const sy=scrollY,same=render.k===(ui.sub||ui.tab);render.k=ui.sub||ui.tab;const ts0=$('.tabs'),tl0=ts0?ts0.scrollLeft:0;const HTML=(!navigator.onLine&&/^(home|popular|categories)$/.test(pg))?emp('wifi','اینترنت وصل نیست','برای دیدن والپیپرها به اینترنت وصل شوید و دوباره تلاش کنید.',['تلاش دوباره','retry'],1):(PG[pg]||PG.home)(a);
 /* v1.4.1: on the home page keep the existing tab strip (icons, glow, green line) and swap only the search bar + content, so the tabs never re-create/flash */
