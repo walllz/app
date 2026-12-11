@@ -11,18 +11,24 @@
 // Deploy:  supabase functions deploy send-push --no-verify-jwt     (the function does its own check above)
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { clientIp, createLimiter, restCaller } from "../../../api/edge/rate-limit.mjs";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
 webpush.setVapidDetails(env("VAPID_SUBJECT") || "mailto:admin@wallzz.ir", env("VAPID_PUBLIC_KEY"), env("VAPID_PRIVATE_KEY"));
+
+// v1.9.102: failed attempts are counted in rate_counters (migrations 006 + 012). 10 wrong secrets / tokens per address in 10 minutes,
+// then 429 BEFORE the secret is compared. Correct calls (the cron job, the admin button) are never counted. Fails open if the counters are unreachable.
+const limiter = createLimiter(restCaller(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY")));
+const AUTH_FAIL = { name: "push-auth-fail", max: 10, secs: 600 };
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, content-type, x-push-secret, apikey",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-const json = (o: unknown, status = 200) =>
-  new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+const json = (o: unknown, status = 200, extra: Record<string, string> = {}) =>
+  new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json", ...extra } });
 
 function same(a: string, b: string) { // constant-time compare
   if (a.length !== b.length) return false;
@@ -78,8 +84,15 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   if (!env("VAPID_PUBLIC_KEY") || !env("VAPID_PRIVATE_KEY")) return json({ error: "VAPID keys are not set" }, 500);
+  const ip = clientIp(req.headers) ?? "?";
+  const gate = await limiter.peek(AUTH_FAIL.name, ip, AUTH_FAIL.max, AUTH_FAIL.secs);
+  if (gate.error) console.log(JSON.stringify({ level: "warn", service: "send-push", event: "ratelimit.skipped", error: gate.error }));
+  if (!gate.ok) return json({ error: "too many failed attempts" }, 429, { "Retry-After": String(gate.retryAfter) });
   const by = await who(req);
-  if (!by) return json({ error: "not allowed" }, 401);
+  if (!by) {
+    await limiter.hit(AUTH_FAIL.name, ip, AUTH_FAIL.max, AUTH_FAIL.secs);
+    return json({ error: "not allowed" }, 401);
+  }
   let body: any = {};
   try { body = await req.json(); } catch { /* empty body = send what is due */ }
   const now = new Date().toISOString();

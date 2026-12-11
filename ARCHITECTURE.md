@@ -7,7 +7,7 @@
 - **Sitemap and canonical.** `sitemap.xml` lists only `/`. The canonical tag is `/` on every view.
 - **No content links.** Apart from the Terms and Privacy pages, there are no `<a href>` links to content, so crawlers have nothing to follow.
 - **Monolithic data read.** `catalog_json()` returns the entire catalog (every wallpaper, collection, notification, ad and plan) in one RPC. Every cold start downloads all of it, and the cost grows with the library.
-- **Heavy grid images.** The grid uses `m.thumb || m.main`. When a thumbnail is missing, the full-resolution image is loaded into the grid. The admin creates only one thumbnail size and no `srcset` variants.
+- **Heavy grid images.** The grid uses `m.thumb || m.main`. When a thumbnail is missing, the full-resolution image is loaded into the grid. Since v1.9.101 the admin creates three WebP sizes (360/720/1080) and the app uses `srcset`; wallpapers published before that keep their single `.jpg` thumbnail until the next publish converts them.
 - **Render-blocking third parties.** Ad scripts from another origin load on the same page. (Vazirmatn is now self-hosted from `fonts/`, v1.9.73.)
 
 ## 2. Target: one source of truth, several views
@@ -96,8 +96,8 @@ Rules for weak devices, applied to the generated pages:
 4. Load ad scripts after the first interaction.
 
 **Phase 3 (media):**
-1. The admin generates three sizes per upload: a thumbnail at about 360 px wide, a main image at about 1080 px, and the original kept only for download. Store them as WebP with `srcset`.
-2. Set `media` roles accordingly. Use a single extra role per size, or a `srcset` string in the data.
+1. ~~The admin generates three sizes per upload.~~ Done in v1.9.101: WebP at 360, 720 and 1080 px wide next to the full image (kept for download and for setting the wallpaper).
+2. ~~Set `media` roles accordingly.~~ Done without a schema change: the `thumb` address ends in `-w360.webp` and the app derives `-w720` and `-w1080` from it.
 3. If the Supabase plan supports image transformations, use them instead of pre-generated sizes. Check the plan before relying on this.
 
 **Phase 4 (deploy), implemented:** `.github/workflows/pages.yml` runs hourly and on manual dispatch. It assembles the full site into `dist/` (app files only, without `tools/`, `supabase/` or this document), generates the SEO pages from Supabase with `--from-supabase`, checks that the key files and the sitemap exist, and deploys with GitHub Pages. If the build fails, the deploy does not run and the previous site stays live.

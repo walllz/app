@@ -95,7 +95,7 @@ test('rum: sends one batch per visit with rating, route name, device and connect
   assert.strictEqual(s.posted[0].url, 'https://abc.supabase.co/rest/v1/rpc/rum_track');
   const rows = s.posted[0].body.p_rows;
   const by = {}; rows.forEach(r => (by[r.metric] = r));
-  assert.deepStrictEqual(by.LCP, { metric: 'LCP', value: 3100, rating: 'needs-improvement', route: 'popular', device: 'phone', conn: '4g' });
+  assert.deepStrictEqual(by.LCP, { metric: 'LCP', value: 3100, rating: 'needs-improvement', route: 'popular', device: 'phone', conn: '4g', ads: 'off' });
   assert.strictEqual(by.CLS.value, 0.05); assert.strictEqual(by.CLS.rating, 'good');
   assert.strictEqual(by.FCP.rating, 'good');
   rows.forEach(r => assert(!('id' in r) && !('url' in r)));
@@ -128,6 +128,25 @@ test('rum: no rows when no metric was measured', () => {
   const s = sandbox('rum.js', { rand: 0 });
   hide(s);
   assert.strictEqual(s.posted.length, 0);
+});
+
+test('rum: v1.9.100 reports ads on/off, the app version and the ADS metric', () => {
+  const s = sandbox('rum.js', { rand: 0, loc: { hash: '' }, w: 390 });
+  s.win.APP_VER = '1.9.100'; s.win.WZ_ADS_ON = 1; s.win.WZ_ADS_T = 4200;
+  feed(s, 'paint', [{ name: 'first-contentful-paint', startTime: 1500 }]);
+  hide(s);
+  const rows = s.posted[0].body.p_rows, by = {}; rows.forEach(r => (by[r.metric] = r));
+  assert.deepStrictEqual(by.ADS, { metric: 'ADS', value: 4200, rating: 'needs-improvement', route: 'home', device: 'phone', conn: 'unknown', ads: 'on', ver: '1.9.100' });
+  assert.strictEqual(by.FCP.ads, 'on'); assert.strictEqual(by.FCP.ver, '1.9.100');
+});
+
+test('rum: a bad app version is never sent, and ads defaults to off', () => {
+  const s = sandbox('rum.js', { rand: 0 });
+  s.win.APP_VER = '1.9.x<script>';
+  feed(s, 'paint', [{ name: 'first-contentful-paint', startTime: 900 }]);
+  hide(s);
+  const r = s.posted[0].body.p_rows[0];
+  assert(!('ver' in r)); assert.strictEqual(r.ads, 'off');
 });
 
 let fails = 0;

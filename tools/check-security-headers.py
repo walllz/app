@@ -51,6 +51,10 @@ csp_meta = bool(re.search(r'<meta[^>]+http-equiv=["\']Content-Security-Policy["\
 add('Content-Security-Policy', bool(csp_header or csp_meta),
     'header' if csp_header else ('meta tag only (cannot set frame-ancestors / report-uri)' if csp_meta else 'missing'), 'warn')
 
+if csp_header:   # v1.9.102: the header must carry what a meta tag cannot
+    add('CSP header: frame-ancestors', 'frame-ancestors' in csp_header, 'present' if 'frame-ancestors' in csp_header else 'missing', 'warn')
+    add('CSP header: report endpoint', 'report-uri' in csp_header or 'report-to' in csp_header, 'present' if ('report-uri' in csp_header or 'report-to' in csp_header) else 'missing', 'info')
+
 add('X-Content-Type-Options: nosniff', h.get('x-content-type-options', '').lower() == 'nosniff',
     h.get('x-content-type-options', 'missing'), 'warn')
 add('Referrer-Policy', bool(h.get('referrer-policy')), h.get('referrer-policy', 'missing'), 'warn')

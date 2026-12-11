@@ -1,5 +1,50 @@
 # Changelog
 
+## 1.9.102 - 2026-12-12
+
+### Security
+- Content-Security-Policy as a real HTTP header (checklist Security, step 9). New Cloudflare Worker `security/cloudflare-worker.mjs` (setup in `security/README-fa.md`): for every HTML page it copies the policy that `tools/csp-build.mjs` already wrote into the page (so the script hashes cannot drift) and sends it as a header with `frame-ancestors 'none'` and `report-uri` / `report-to` added, plus `X-Frame-Options: DENY`. Every answer also gets HSTS (1 year, no includeSubDomains/preload), `nosniff`, Referrer-Policy and Permissions-Policy. `sw.js`, JSON and images get no CSP.
+- Violation reports go to `POST /__csp-report` on the same Worker and are stored in `client_errors` (admin panel > Errors): no query strings, no ids, extension noise dropped, one report per violation per minute per isolate.
+- Edge Functions now use `rate_counters`. `send-push`: 10 failed secrets/tokens per address in 10 minutes, then 429 before the secret is compared; correct calls are never counted. `api`: 60 writes and 600 reads per address in 10 minutes (counted in the function, because the database only sees the function's own address). Both fail open if the counters are unreachable. Shared code: `api/edge/rate-limit.mjs`.
+- Migration `supabase/migrations/012_rl_peek.sql` (run it before deploying the functions): `rl_peek()` and an explicit service-role grant on `rl_hit()`.
+- `tools/check-security-headers.py` also checks `frame-ancestors` and a report endpoint when a CSP header exists.
+- Tests: `tests/edge-headers.test.mjs`, `tests/rate-limit.test.mjs` (16 cases). The app itself is unchanged; the version only moves so caches refresh.
+
+## 1.9.101 - 2026-12-12
+
+### Performance
+- Wallpaper images come in three WebP sizes (360, 720 and 1080 px wide). Grid cards use `srcset` with 360/720 (`sizes` about half the screen), the full-screen viewer uses 720/1080 (`sizes` 92vw), so a phone downloads the size it shows instead of one file for everything. The full image (JPEG, up to 1080 x 1920) is kept for saving, sharing and setting the wallpaper.
+- Admin 2.18.0: publishing writes `<id>/thumb-<stamp>-w360.webp`, `-w720.webp` and `-w1080.webp`. The `-w360.webp` address is stored as the thumbnail and is the marker the app looks for; the two bigger names are derived from it. File names carry the publish stamp, so a file never changes under the same address (the upload already sends `max-age=31536000`). A browser that cannot write WebP (Safari) still gets the old 360 px JPEG thumbnail.
+- Old wallpapers: the first publish after this update counts every wallpaper that still has a `.jpg` thumbnail as changed and converts it (old files are deleted from storage). Wallpapers with an old thumbnail keep working in the app until then.
+- Static export (`content.js` + `media/`) gets the same three sizes (`media/<id>/thumb-w360.webp` ...) and `build-catalog.py` writes `thumbs/<name>-w360|w720|w1080.webp`.
+- Service worker: image cache limit 250 -> 400 files (three sizes per wallpaper).
+
+### Fixed
+- The full-screen viewer showed the 360 px thumbnail stretched to the screen when the catalog came from the cloud. It now uses the 720/1080 sizes (or the full image when there is no thumbnail).
+- Saving and sharing built their picture from the thumbnail (`art(w)`), so a downloaded wallpaper could be a stretched 360 px image. `wallFile()` and `prepShare()` now read the full image, with CORS so the canvas can be exported.
+
+### Not changed
+- No SQL to run: the storage bucket already allows `image/webp` and the thumbnail keeps the `thumb` media role.
+- AVIF is not produced: browsers cannot write AVIF from a canvas, so it needs a server-side step (see docs/STEP8-performance.md, 8.9).
+- 24-hour and dual wallpapers still show their full images in the grid (only the primary image gets sizes).
+- Tests: `quality/tests/image-variants.test.js` (13 cases, runs the real helper code from app.js).
+
+## 1.9.100 - 2026-12-12
+
+### Performance
+- The Yektanet ad network script no longer starts with the first ad slot. It starts after the first interaction (tap, key, scroll; begun when the browser is idle so the tap is not slowed) or, for a visitor who only looks, 3.5 s after the page's load event. Slots stay collapsed until their creative loads (v1.9.16), so nothing shifts. Only the start is delayed; slot, size and refresh rules are unchanged.
+- `again()` no longer starts a second run while the gate is closed; the one pending run scans every slot then on the page.
+
+### Monitoring
+- RUM rows now carry the app version and `ads` on/off, and a new metric `ADS` (ms until the ad script finished). Migration `supabase/migrations/011_rum_ads.sql` (run it before publishing this version; older clients keep working), admin function `rum_ads_impact(days)` and query D2 in `supabase/checks/monitoring-queries.sql` compare releases.
+- Tests: `quality/tests/ads-defer.test.js` (runs the real gate code), two new cases in `analytics-rum.test.js`.
+
+## 1.9.99 - 2026-12-12
+
+### UX
+- Image placeholders: every wallpaper image (grid cards, rails, collection tiles, viewer) shows the same shimmer as the first-paint skeleton until it has loaded, then fades in. The animation stops as soon as the image loads or fails, and follows prefers-reduced-motion.
+- The first-paint skeleton (v1.9.95) is unchanged.
+
 ## 1.9.98 - 2026-12-11
 
 ### Security

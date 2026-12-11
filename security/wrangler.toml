@@ -1,0 +1,10 @@
+# Cloudflare Worker for the security headers (see security/README-fa.md). Deploy:  npx wrangler deploy --config security/wrangler.toml
+name = "wallzz-headers"
+main = "cloudflare-worker.mjs"
+compatibility_date = "2026-12-01"
+routes = [{ pattern = "wallzz.ir/*", zone_name = "wallzz.ir" }]
+
+[vars]
+SUPABASE_URL = ""        # https://<project>.supabase.co
+SUPABASE_KEY = ""        # PUBLISHABLE key only (the same one cloud-config.js already ships). Never the service key.
+CSP_MODE = "enforce"     # or "report-only" for a trial day

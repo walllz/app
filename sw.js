@@ -5,6 +5,7 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
             walls-pages   generated SEO pages opened by the user (max PAGES_MAX, oldest dropped)
             walls-data    data/*.json + content.js (kept across releases so the catalog is there offline right after an update)
             walls-img     wallpaper images (Supabase Storage + local images), max IMG_MAX, files over IMG_BYTES skipped
+                          (v1.9.101: each wallpaper has three WebP sizes, so the limit went from 250 to 400 files)
             walls-known   notification bookkeeping (see below)
    Strategies: shell navigation = network first (2.5 s), then cached index.html, then offline.html
                SEO pages, terms, privacy = network first, own cached copy, then offline.html
@@ -13,8 +14,8 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
                everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
                Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
    Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
-const VER='1.9.98',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
-const PAGES_MAX=60,IMG_MAX=250,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
+const VER='1.9.102',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
 const CORE=['index.html','app.js?v='+VER,'errlog.js?v='+VER,'analytics.js?v='+VER,'rum.js?v='+VER,'offline.html','manifest.webmanifest','cloud-config.js','supabase-lite.js'];

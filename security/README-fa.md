@@ -224,3 +224,37 @@
 ### محدودیت‌ها و کارهای باقی‌مانده
 - پنل ادمین (`admin.html`) در این مرحله کامل بررسی نشده. حدود ۱۰ مورد `innerHTML` و چند الگوی `${...}` بدون `esc()` دارد. ریسک کمتر است چون فقط ادمین وارد آن می‌شود، ولی باید در مرحله‌ی جداگانه بررسی شود.
 - تست روی مرورگر انجام نشده.
+
+
+---
+
+## مرحله ۳ب — CSP به‌صورت هدر + محدودیت نرخ در Edge Functionها (v1.9.102)
+
+### آنچه در کد انجام شد
+- **`security/cloudflare-worker.mjs`**: جلوی سایت قرار می‌گیرد و برای هر صفحه‌ی HTML همان سیاستی را که `tools/csp-build.mjs` داخل صفحه نوشته (با hash اسکریپت‌ها) به‌صورت **هدر** می‌فرستد، به‌اضافه‌ی `frame-ancestors 'none'` و `report-uri`/`report-to`. چون سیاست از خود صفحه خوانده می‌شود، hashها هیچ‌وقت با هدر ناهماهنگ نمی‌شوند. روی همه‌ی پاسخ‌ها هم HSTS (یک سال، بدون `includeSubDomains` و `preload`)، `nosniff`، `Referrer-Policy` و `Permissions-Policy` اضافه می‌شود. فایل‌هایی مثل `sw.js`، JSON و تصویر CSP نمی‌گیرند.
+- **گزارش تخلف:** `POST /__csp-report` روی همان Worker گزارش را (بدون query string و بدون شناسه) در `client_errors` ذخیره می‌کند؛ در پنل ادمین > Errors دیده می‌شود. هر تخلف تکراری حداکثر دقیقه‌ای یک‌بار ارسال می‌شود.
+- **Edge Functionها روی `rate_counters`:**
+  - `send-push`: ۱۰ راز/توکن اشتباه از یک آدرس در ۱۰ دقیقه؛ بعد از آن 429 **قبل از مقایسه‌ی راز**. فراخوانی‌های درست (cron و دکمه‌ی ادمین) شمرده نمی‌شوند.
+  - `api`: ۶۰ نوشتن و ۶۰۰ خواندن از یک آدرس در ۱۰ دقیقه. شمارش در خود تابع انجام می‌شود، چون دیتابیس فقط آدرس خودِ تابع را می‌بیند.
+  - هر دو «fail open» هستند: اگر شمارنده در دسترس نباشد، درخواست رد نمی‌شود و فقط لاگ می‌افتد.
+
+### آنچه فقط شما می‌توانید انجام دهید
+1. **اول SQL:** `supabase/migrations/012_rl_peek.sql` را در SQL Editor اجرا کنید (قبل از deploy تابع‌ها).
+2. **Deploy تابع‌ها** مثل قبل (`supabase functions deploy send-push --no-verify-jwt` و `api`). `SUPABASE_SERVICE_ROLE_KEY` را خود Supabase به تابع می‌دهد.
+3. **دامنه پشت Cloudflare** باشد (رکورد DNS با ابر نارنجی). بعد در `security/wrangler.toml` مقدار `SUPABASE_URL` و `SUPABASE_KEY` (فقط کلید **publishable**) را بگذارید و اجرا کنید:
+   ```
+   npx wrangler deploy --config security/wrangler.toml
+   ```
+4. **یک روز آزمایشی:** `CSP_MODE = "report-only"` بگذارید، سایت را (ورود با Google، تبلیغ‌ها، ادمین) باز کنید و در ادمین > Errors تخلف‌ها را ببینید؛ بعد `enforce` کنید.
+5. **بررسی:**
+   ```
+   curl -sI https://wallzz.ir/ | grep -i -E "content-security-policy|strict-transport|x-frame"
+   python3 tools/check-security-headers.py https://wallzz.ir/
+   ```
+
+### محدودیت‌ها
+- **هیچ‌کدام از این‌ها روی سایت یا Supabase زنده اجرا نشده.** Worker با تست واحد و شبیه‌ساز fetch بررسی شد، تابع‌های Deno اجرا نشدند (فقط خواندن کد و تست ساختار).
+- بدون Cloudflare (فقط GitHub Pages) هدر CSP و `frame-ancestors` ممکن نیست؛ CSP داخل `<meta>` مثل قبل کار می‌کند.
+- روی مسیر `api`، تریگرهای دیتابیس (006) همچنان فقط آدرس خود تابع را می‌بینند؛ اپ مستقیم با Supabase حرف می‌زند و از این مسیر برای نوشتن استفاده نمی‌کند، ولی اگر کلاینتی بخواهد از `api` بنویسد، محدودیتِ همان کلاینت را شمارنده‌ی `api-w` اعمال می‌کند.
+- پنجره‌ها ثابت (fixed window) هستند؛ در مرز پنجره ممکن است تا دو برابر حد مجاز عبور کند.
+- `style-src` هنوز `unsafe-inline` دارد (مرحله‌ی ۳).

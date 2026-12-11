@@ -9,7 +9,7 @@ Drop images/videos into  wallpapers/<category>/<type>/  and run:
 
 It scans the folder and writes data/catalog.json (what the app reads).
 Optional:  --base URL   prefix for every media URL (use this when files live on cloud storage)
-           --no-thumbs  skip thumbnail generation
+           --no-thumbs  skip thumbnail generation (three WebP sizes per image: 360, 720 and 1080 wide, in thumbs/)
            --likes      keep existing like counters from the old catalog (default: yes)
 
 Folder rules (see wallpapers/README-fa.txt):
@@ -48,20 +48,27 @@ def human(stem):
     return re.sub(r'[-_]+', ' ', stem).strip()
 
 
-def make_thumb(src_abs, dst_abs, width=720):
+WIDTHS = (360, 720, 1080)   # v1.9.101: the app (imgAttrs in app.js) derives -w720 and -w1080 from the -w360 address
+
+
+def make_variants(src_abs, stem_abs):
+    """Writes <stem>-w360.webp, <stem>-w720.webp and <stem>-w1080.webp (never enlarged). True when all three exist.
+    The -w360 address is stored as media.thumb: that name is what tells the app the two bigger files are there."""
     try:
         from PIL import Image
     except ImportError:
         return False
     try:
-        os.makedirs(os.path.dirname(dst_abs), exist_ok=True)
-        if os.path.exists(dst_abs) and os.path.getmtime(dst_abs) >= os.path.getmtime(src_abs):
-            return True
-        im = Image.open(src_abs)
-        im = im.convert('RGB')
-        if im.width > width:
-            im = im.resize((width, round(im.height * width / im.width)))
-        im.save(dst_abs, 'JPEG', quality=82, optimize=True)
+        os.makedirs(os.path.dirname(stem_abs), exist_ok=True)
+        im = None
+        for n in WIDTHS:
+            dst = '%s-w%d.webp' % (stem_abs, n)
+            if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src_abs):
+                continue
+            if im is None:
+                im = Image.open(src_abs).convert('RGB')
+            v = im.resize((n, round(im.height * n / im.width)), Image.LANCZOS) if im.width > n else im
+            v.save(dst, 'WEBP', quality=78 if n == 360 else 82, method=6)
         return True
     except Exception as e:  # corrupt image etc.
         print('  ! thumb failed:', src_abs, e)
@@ -142,9 +149,9 @@ def main():
                     if 'day' in media: media['main'] = media['day']
                     elif 'lock' in media: media['main'] = media['lock']
                 if primary and not a.no_thumbs:
-                    th = os.path.splitext(primary)[0] + '.jpg'
-                    if make_thumb(os.path.join(wdir, primary), os.path.join(ROOT, 'thumbs', th)):
-                        media['thumb'] = url(a.base, 'thumbs/' + th) if a.base else url('', 'thumbs/' + th)
+                    th = os.path.splitext(primary)[0]
+                    if make_variants(os.path.join(wdir, primary), os.path.join(ROOT, 'thumbs', th)):
+                        media['thumb'] = url(a.base, 'thumbs/' + th + '-w360.webp') if a.base else url('', 'thumbs/' + th + '-w360.webp')
                 slug = f'{cat}-{wtype}-{stem}'.lower()
                 slug = re.sub(r'[^a-z0-9\u0600-\u06ff]+', '-', slug).strip('-') or hashlib.md5(slug.encode()).hexdigest()[:8]
                 ov = titles.get(stem, {})

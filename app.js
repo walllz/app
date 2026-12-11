@@ -88,6 +88,14 @@ let s=`<svg xmlns='http://www.w3.org/2000/svg' width='360' height='640' viewBox=
 for(let i=0;i<4;i++)s+=`<circle cx='${r()*360}' cy='${r()*640}' r='${40+r()*110}' fill='hsl(${a+r()*(b-a)},85%,${50+r()*20}%)' opacity='${.25+r()*.4}' filter='url(#f)'/>`;
 s+=`<path d='M0 ${420+r()*100} Q 90 ${360+r()*120} 180 ${440+r()*80} T 360 ${400+r()*100} V640 H0Z' fill='rgba(0,0,0,.28)'/></svg>`;
 return cache[w.id]='data:image/svg+xml,'+encodeURIComponent(s)}
+/* v1.9.101: image sizes. The admin stores a wallpaper's thumbnail as <name>-w360.webp and two bigger siblings, -w720.webp and -w1080.webp, in the same folder (same stamp). The thumbnail address is the marker: only an address that ends in -w360.webp has siblings. Older thumbnails (.jpg), the full image used as a thumbnail and the built-in art are used exactly as before. */
+const VAR_RE=/-w360\.webp(\?.*)?$/,hasVar=u=>typeof u==='string'&&VAR_RE.test(u),vUrl=(u,n)=>u.replace(/-w360\.webp/,'-w'+n+'.webp');
+/* big=0: grid card (360 / 720 wide, about half the screen). big=1: viewer card (720 / 1080 wide, about 92% of the screen) */
+function imgAttrs(w,big){const u=art(w);if(!hasVar(u))return ' src="'+esc(u)+'"';const a=big?[720,1080]:[360,720];return ' src="'+esc(vUrl(u,a[0]))+'" srcset="'+a.map(n=>esc(vUrl(u,n))+' '+n+'w').join(', ')+'" sizes="'+(big?'92vw':'(min-width:720px) 25vw, 46vw')+'"'}
+/* the size the viewer will ask for on this screen, so warm() preloads the same file the browser picks */
+function bigUrl(w){const u=art(w);if(!hasVar(u))return u;const px=Math.min(1080,(window.innerWidth||360)*.92*(window.devicePixelRatio||1));return vUrl(u,px>720?1080:720)}
+/* the full image (for sharing, saving and the wallpaper itself): never the thumbnail */
+const fullUrl=w=>w.full||art(w);
 
 const PREVIEW=/[?&]preview=1(&|$)/.test(location.search);
 let S={favs:[],cols:[],dl:[],recent:[],prefs:[],user:null,premium:false,theme:'system',seen:{},dlz:{},live:true};
@@ -223,11 +231,11 @@ const p=ui.plan,n=Date.now(),ch=prem()&&S.sub&&S.sub.plan!==p;S.premium=true;S.s
    Without media, calm simulated previews are drawn from the wallpaper art. */
 const MEDIA={};
 const LKUI='<span class="lk1"><b>۹:۴۱</b><small>شنبه ۷ آذر</small></span>',HMUI='<span class="hm1">'+'<i></i>'.repeat(8)+'</span><span class="dk1"></span>';
-function face(w,live){const M=MEDIA[w.id]||{},A=esc(art(w)),d='--d:'+(-(w.seed%(w.type==='dual'?8:11)))+'s';
+function face(w,live,big){const M=MEDIA[w.id]||{},A=esc(art(w)),d='--d:'+(-(w.seed%(w.type==='dual'?8:11)))+'s';
 if(w.type==='dual')return `<div class="dx" style="${d}"><div><img alt="${esc(tl(w.title)||'Wallzz')}" src="${M.lock||A}">${LKUI}</div><div class="ly2"><img alt="" src="${M.home||A}"${M.home?'':' style="filter:hue-rotate(70deg)"'}>${HMUI}</div></div>`;
 if(w.type==='24h')return `<img alt="${esc(tl(w.title)||'Wallzz')}" loading="lazy" src="${M.day||A}">`+(M.night?`<img class="nx" alt="" loading="lazy" src="${M.night}" style="${d}">`:`<span class="nt" style="${d}"></span>`);
 if(w.type==='video'&&M.video)return `<video data-lv muted loop playsinline preload="none" poster="${A}" src="${M.video}"></video>`;
-return `<img alt="${esc(tl(w.title)||'Wallzz')}" loading="lazy" src="${A}">`+(w.type==='battery'?'<span class="bt">٪۸۰</span>':'')+(w.type==='img'&&live?`<div class="ly2 hmv" style="${d}">${HMUI}</div>`:'')}
+return `<img alt="${esc(tl(w.title)||'Wallzz')}" loading="lazy"${imgAttrs(w,big)}>`+(w.type==='battery'?'<span class="bt">٪۸۰</span>':'')+(w.type==='img'&&live?`<div class="ly2 hmv" style="${d}">${HMUI}</div>`:'')}
 
 const pfa=t=>LANG==='en'?t:t.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const gift=()=>!!(S.gift&&S.gift.until>Date.now()),adfree=()=>prem()||gift();
@@ -453,7 +461,7 @@ keepScroll(V);watchMore();if(same&&!nv)scrollTo(0,sy);document.documentElement.c
 const ts1=$('.tabs');if(ts1){ts1.scrollLeft=tl0;const a1=ts1.querySelector('.tab.on');if(a1){const tr=ts1.getBoundingClientRect(),ar=a1.getBoundingClientRect();if(ar.left<tr.left)ts1.scrollBy({left:ar.left-tr.left-12,behavior:'smooth'});else if(ar.right>tr.right)ts1.scrollBy({left:ar.right-tr.right+12,behavior:'smooth'})}}tind();swapIn();miniHdr()}
 
 /* v1.8.1: pictures of the next two and previous two wallpapers are fetched and decoded ahead, so a recycled neighbour never shows blank */
-const WK=[],WS=new Set();function warm(w){const M=MEDIA[w.id]||{};[art(w),M.day,M.night,M.lock,M.home].forEach(u=>{if(!u||/^data:/.test(u)||WS.has(u))return;WS.add(u);const i=new Image();i.decoding='async';i.src=u;if(i.decode)i.decode().catch(()=>{});WK.push(i);if(WK.length>16){WK.shift();WS.clear();WK.forEach(x=>WS.add(x.src))}})}
+const WK=[],WS=new Set();function warm(w){const M=MEDIA[w.id]||{};[bigUrl(w),M.day,M.night,M.lock,M.home].forEach(u=>{if(!u||/^data:/.test(u)||WS.has(u))return;WS.add(u);const i=new Image();i.decoding='async';i.src=u;if(i.decode)i.decode().catch(()=>{});WK.push(i);if(WK.length>16){WK.shift();WS.clear();WK.forEach(x=>WS.add(x.src))}})}
 /* v1.9.69: the viewer banner used to stay the same while swiping. Now it is reloaded after 5 new wallpapers AND at least 30 s since it was last loaded (never while the page is hidden or for Wallzz+ / gift users). */
 let advW=null,advN=0,advT=0;
 function advTick(){if(ui.d==null){advW=null;return}const w=cur&&cur[ui.d];if(!w)return;if(advW===null){advW=w.id;advN=0;advT=Date.now();return}if(w.id===advW)return;advW=w.id;advN++;if(advN>=5&&Date.now()-advT>=3e4&&!document.hidden&&!adfree()){advN=0;advT=Date.now();try{const el=document.querySelector('#dt .dad .ad');el&&ADS.reload&&ADS.reload(el)}catch(e){}}}
@@ -478,7 +486,7 @@ function srcLbl(){
  }catch(e){}
  return ''}
 function detail0(){const o=$('#dt');if(ui.d==null){o.hidden=true;o.innerHTML='';return}
-const L=cur.length,w=cur[ui.d],f=isFav(w),at=i=>cur[(ui.d+i+L)%L],fc=x=>`<div class="fc t-${x.type}" data-wid="${x.id}">${face(x).split('loading="lazy"').join('loading="eager"')}</div>`;const wasOpen=!o.hidden&&!!o.querySelector('.car');o.hidden=false;
+const L=cur.length,w=cur[ui.d],f=isFav(w),at=i=>cur[(ui.d+i+L)%L],fc=x=>`<div class="fc t-${x.type}" data-wid="${x.id}">${face(x,0,1).split('loading="lazy"').join('loading="eager"')}</div>`;const wasOpen=!o.hidden&&!!o.querySelector('.car');o.hidden=false;
 const html=`<div class="dh"><button class="ib2" data-act="close" aria-label="بازگشت"><span class="ibb">${ic('back')}</span><span class="ibx">${ic('x')}</span></button><button class="au" data-act="author" aria-label="${esc(w.author)}"><span class="av2 pav">${AVLOGO}</span></button><span class="wtw"><b class="wt">${esc(w.title)}</b>${(x=>x?`<small class="ws">${esc(x)}</small>`:'')(srcLbl())}</span><span class="sp"></span><span class="tp">${TL[w.type]}<i class="tc"> · ${cname(w.cat)}</i></span><label class="fsc"><input type="checkbox" data-fh aria-label="پیش‌نمایش" ${ui.fh?'checked':''}><span class="e1">${ic('eye')}</span><span class="eo">${ic('eyeoff')}</span></label></div>
 <div class="car">${L>1?`<div class="pk" style="--o:${RTL?-1:1}" data-act="next">${fc(at(1))}</div><div class="pk" style="--o:${RTL?1:-1}" data-act="prev">${fc(at(-1))}</div>`:''}<div class="pk" style="--o:0" data-main>${fc(w)}</div><div class="fab"><button class="fbp" data-act="setwp">${ic('phone')}تنظیم والپیپر</button></div></div>
 <div class="ctl"><button class="ib2" data-act="share" aria-label="اشتراک‌گذاری">${ic('share')}</button><button class="dlb" data-act="setwp" aria-label="تنظیم والپیپر">${ic('download')}</button><button class="ib2 ${f?'on':''}" data-act="like" aria-label="پسندیدن">${ic('favorites')}</button><button class="ib2" data-act="more" aria-label="بیشتر">${ic('more')}</button></div><div class="dad">${AD(0,'viewer')}</div>`
@@ -543,7 +551,7 @@ pc.push(t);render();pcFocus()}
 function step(d){if(ui.d==null||ui.fs)return;ui.d=(ui.d+d+cur.length)%cur.length;ui.pv='';detail()}
 async function dl(w,msg){wzEv('download');const B=$('.dlb');if(!navigator.onLine){toast('دانلود انجام نشد؛ اینترنت وصل نیست','تلاش دوباره','retrydl',1);return}
 if(B){if(B.classList.contains('busy'))return;B.classList.add('busy')}
-try{const im=new Image();im.crossOrigin='anonymous';im.src=w.full||art(w);await im.decode();const c=document.createElement('canvas');c.width=1080;c.height=1920;c.getContext('2d').drawImage(im,0,0,1080,1920);
+try{const im=new Image();im.crossOrigin='anonymous';im.src=fullUrl(w);await im.decode();const c=document.createElement('canvas');c.width=1080;c.height=1920;c.getContext('2d').drawImage(im,0,0,1080,1920);
 await new Promise((r,j)=>c.toBlob(b=>{if(!b)return j();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wallzz-'+w.id+'.png';S.dlz[w.id]=b.size;a.click();r()}));
 if(!S.dl.includes(w.id))S.dl.unshift(w.id);save();toast(msg||'دانلود شروع شد');if(B){B.classList.add('done');B.innerHTML=ic('check');setTimeout(()=>{B.classList.remove('done');B.innerHTML=ic('download')},1400)}}
 catch(e){toast('دانلود انجام نشد','تلاش دوباره','retrydl',1)}
@@ -1014,10 +1022,18 @@ const AD_SRC_OK=/^https:\/\/cdn\.yektanet\.(ir|com)\//;
 const ld=s=>new Promise(r=>{s=String(s||'').trim();if(!s)return r();let src=s;
 if(/^</.test(s)){const m=/https:\/\/cdn\.yektanet\.(?:ir|com)\/[^"'\s,)\\]+/.exec(s);if(!m)return r();src=m[0].replace(/\?v=?$/,'');window.yektanetAnalyticsObject='yektanet';window.yektanet=window.yektanet||function(){window.yektanet.q.push(arguments)};window.yektanet.q=window.yektanet.q||[]}
 if(!AD_SRC_OK.test(src))return r();const e=document.createElement('script');e.dataset.ads=1;e.async=true;e.src=src+'?v='+new Date().toISOString().slice(0,13).replace(/\D/g,'');e.onload=e.onerror=()=>r();document.head.append(e)});
-const runAll=()=>{document.querySelectorAll('script[data-ads]').forEach(x=>x.remove());return Promise.race([Promise.all(ADS.scripts.map(ld)),new Promise(r=>setTimeout(r,6e3))])};
-const load=()=>pr||(pr=runAll());
+/* v1.9.100: the ad network script is third-party code, so it no longer starts with the first slot. It waits for the first user interaction (started when the browser is idle, so the tap itself is never slowed down) or, for a visitor who only looks, AD_WAIT ms after the page's load event. Slots stay collapsed meanwhile (v1.9.16: no space until the creative has loaded), so nothing shifts. rum.js reports ads on/off, the app version and the time the script finished (metric ADS) so the effect can be compared per release (supabase/migrations/011_rum_ads.sql). */
+const AD_WAIT=3500;let gOpen=0,gate=null;
+const adGate=()=>gate||(gate=new Promise(res=>{const EV=['pointerdown','touchstart','keydown','scroll','wheel'];
+ const open=()=>{if(gOpen)return;gOpen=1;EV.forEach(n=>removeEventListener(n,tap,true));res()};
+ const idle=()=>'requestIdleCallback'in window?requestIdleCallback(open,{timeout:1200}):setTimeout(open,300);
+ const tap=()=>{EV.forEach(n=>removeEventListener(n,tap,true));idle()};
+ EV.forEach(n=>addEventListener(n,tap,{capture:true,passive:true}));
+ const after=()=>setTimeout(idle,AD_WAIT);document.readyState==='complete'?after():addEventListener('load',after,{once:true})}));
+const runAll=()=>{if(ADS.scripts.length)window.WZ_ADS_ON=1;document.querySelectorAll('script[data-ads]').forEach(x=>x.remove());const all=Promise.all(ADS.scripts.map(ld)).then(()=>{if(ADS.scripts.length&&!window.WZ_ADS_T)window.WZ_ADS_T=Math.round(performance.now())});return Promise.race([all,new Promise(r=>setTimeout(r,6e3))])};
+const load=()=>pr||(pr=adGate().then(runAll));
 /* a slot that appears after the network script already ran: run the script again (throttled) so the network scans the new div */
-const again=()=>{clearTimeout(rt);rt=setTimeout(()=>{pr=runAll()},700)};
+const again=()=>{if(!gOpen)return;clearTimeout(rt);rt=setTimeout(()=>{pr=runAll()},700)}; /* before the gate opens, the one pending run scans every slot that is on the page by then */
 /* v1.8.2: one network id can live in only one slot at a time. A visible, filled slot is never emptied by another one any more (that was the "ad shows, then vanishes" flicker): the newcomer waits, collapsed, until the holder leaves the screen. The viewer's slot may always take over from a slot behind it. */
 const vis=s=>{const r=s.getBoundingClientRect();return s.isConnected&&r.height>0&&r.bottom>0&&r.top<innerHeight};
 /* v1.9.70: static size - the slot is always exactly its declared size (data-fw x data-fh). The creative is never measured. Only when the screen is narrower than the banner is it scaled down as a whole (so it is never cut off). */
@@ -1062,7 +1078,7 @@ function authMsg(e){const m=String(e||'');return /access_denied/i.test(m)?'ور�
 function baseUrl(){if(APP_URL)return APP_URL.split('#')[0].replace(/^http:\/\/(?!localhost|127\.)/i,'https://');let u=location.href.split('#')[0];if(!/^https?:/.test(u)){try{u=top.location.href.split('#')[0]}catch(e){}}if(!/^https?:/.test(u)&&document.referrer)u=document.referrer.split('#')[0];return u}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}}
 const SHF={};
-async function prepShare(w){if(SHF[w.id]!==undefined)return;SHF[w.id]=null;try{const im=new Image();im.src=art(w);await im.decode();const c=document.createElement('canvas');c.width=720;c.height=1280;c.getContext('2d').drawImage(im,0,0,720,1280);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(b)SHF[w.id]=new File([b],'wallzz-'+w.id+'.jpg',{type:'image/jpeg'})}catch(e){}}
+async function prepShare(w){if(SHF[w.id]!==undefined)return;SHF[w.id]=null;try{const im=new Image();im.crossOrigin='anonymous';im.src=fullUrl(w);await im.decode();const c=document.createElement('canvas');c.width=720;c.height=1280;c.getContext('2d').drawImage(im,0,0,720,1280);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(b)SHF[w.id]=new File([b],'wallzz-'+w.id+'.jpg',{type:'image/jpeg'})}catch(e){}}
 const canNative=()=>{try{if(typeof navigator.share!=='function')return false;if(window.isSecureContext===false)return false;return true}catch(e){return false}};
 async function shareAny(o){const text=(o.text||o.title)+'\n'+o.url,http=/^https?:/i.test(o.url),mobile=PLAT.ios||PLAT.android;
 if(canNative()){const d={title:o.title,text:http?(o.text||o.title):text};if(http)d.url=o.url;
@@ -1104,7 +1120,7 @@ const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach
 if(io){let tm;const scan=()=>document.querySelectorAll('.card:not([data-o]),.wide:not([data-o]),.tall:not([data-o])').forEach(el=>{el.dataset.o=1;io.observe(el)});
 new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,80)}).observe(document.getElementById('view'),{childList:true,subtree:true});scan()}})();
 /* ---- set wallpaper: best the web allows ---- */
-async function wallFile(w){const im=new Image();im.src=art(w);await im.decode();const c=document.createElement('canvas');c.width=1080;c.height=1920;c.getContext('2d').drawImage(im,0,0,1080,1920);const b=await new Promise(r=>c.toBlob(r,'image/png'));return b&&new File([b],'wallzz-'+w.id+'.png',{type:'image/png'})}
+async function wallFile(w){const im=new Image();im.crossOrigin='anonymous';im.src=fullUrl(w);await im.decode();const c=document.createElement('canvas');c.width=1080;c.height=1920;c.getContext('2d').drawImage(im,0,0,1080,1920);const b=await new Promise(r=>c.toBlob(r,'image/png'));return b&&new File([b],'wallzz-'+w.id+'.png',{type:'image/png'})}
 async function setWall(w,where){wzEv('set_wall');
 if(PLAT.ios&&navigator.share){try{const f=await wallFile(w);if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});toast('«Save Image» را بزنید؛ بعد در Photos ← اشتراک ← Use as Wallpaper '+where);return}}catch(e){if(e&&e.name==='AbortError')return}}
 await dl(w,'تصویر ذخیره شد');
@@ -1157,6 +1173,7 @@ function adminToCatalog(c){const hue=s=>{let h=0;for(const ch of String(s))h=(h*
 const cats=(c.categories||[]).map(x=>({slug:x.slug,name:x.name,cover:x.cover||'',h1:hue(x.slug),h2:(hue(x.slug)+45)%360})),authors=(c.authors||[]).map(a=>({slug:a.id,name:a.name,verified:!!a.verified}));
 const wallpapers=(c.walls||[]).map(w=>{const f=w.files||{},p=Math.max(0,+w.pop||0),m={};
 if(w.type==='video'){m.video=f.video;m.poster=f.cover}else if(w.type==='24h'){m.day=f.day;m.night=f.night}else if(w.type==='dual'){m.lock=f.lock;m.home=f.home}else m.main=f.cover;
+if(w.thumb)m.thumb=w.thumb;
 let added;const t=parseInt(String(w.id).slice(1,9),36);if(t>1.6e12&&t<4.1e12)added=new Date(t).toISOString();
 return {id:w.id,title:w.title||'',type:w.type,category:w.cat,categories:w.cats,author:w.author,added,likes:{week:p,month:p,all:p},media:m}});
 const ids=new Set(wallpapers.map(w=>w.id)),collections=(c.collections||[]).map((x,i)=>({title:x.name,emoji:x.emoji||'',color:COLORS[i%COLORS.length],author:x.author,wallIds:(x.walls||[]).filter(id=>ids.has(id))}));
@@ -1366,3 +1383,15 @@ if('serviceWorker'in navigator&&!PREVIEW){
 if('launchQueue'in window&&!PREVIEW)launchQueue.setConsumer(p=>{const u=p&&p.targetURL;if(!u)return;
  if(!DL.first){DL.first=1;if(u===LAUNCH0)return} /* the very first launch with this address was already routed at start-up */
  DL.go(u)});
+
+/* ===== v1.9.99: image placeholders =====
+   The shimmer comes from CSS (.fc/.wide/.rc without .imok). This marks a box .imok as soon as one of its images/videos has loaded (or failed),
+   which stops the animation. A MutationObserver covers boxes added later (render, loadMore, viewer); boxes with no media are marked at once,
+   so nothing shimmers forever. No timers, no polling. */
+(function(){const Q='.fc:not(.imok),.wide:not(.imok),.rc:not(.imok)';let raf=0;
+const box=t=>t&&t.closest&&(t.tagName==='IMG'||t.tagName==='VIDEO')?t.closest('.fc,.wide,.rc'):null;
+['load','loadeddata','error'].forEach(n=>document.addEventListener(n,e=>{const c=box(e.target);if(c)c.classList.add('imok')},true));
+const sweep=()=>{raf=0;document.querySelectorAll(Q).forEach(c=>{const m=c.querySelectorAll('img,video');
+ if(!m.length||[...m].some(x=>x.tagName==='VIDEO'?x.readyState>=2:x.complete))c.classList.add('imok')})};
+const ask=()=>{if(!raf)raf=requestAnimationFrame(sweep)};
+new MutationObserver(ask).observe(document.body,{childList:true,subtree:true});ask()})();

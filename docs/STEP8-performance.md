@@ -9,8 +9,8 @@ This package holds the architecture, API, CI and tooling. It does **not** hold t
 | # | Item | Status | Basis |
 |---|---|---|---|
 | 1 | Core Web Vitals targets (LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1) | **Done in 8.1** | `config/perf-budget.mjs`, `tools/check-vitals.mjs`, 9 tests |
-| 2 | AVIF / WebP images | Detector ready (8.2); result unknown | run `perf:audit` on the app; the fix is step 8.9 |
-| 3 | Responsive images (`srcset`) | Detector ready (8.2); result unknown | fix is step 8.9 |
+| 2 | AVIF / WebP images | **WebP done in 8.9 (v1.9.101)**; AVIF not done | admin writes WebP; browsers cannot write AVIF from a canvas, so AVIF needs a server-side step (see 8.9 limits) |
+| 3 | Responsive images (`srcset`) | **Done in 8.9 (v1.9.101)** for grid and viewer images | `imgAttrs()` in `app.js`; other images (category covers, rails) still use the 360 px thumbnail |
 | 4 | Lazy loading of images | Detector ready (8.2); result unknown | also flags a lazy first image (hurts LCP) |
 | 5 | CDN for images and static files | Partly | site is on GitHub Pages; API answers carry `s-maxage` (step 3); `check-delivery` reports CDN headers per URL, but headers alone cannot prove a CDN |
 | 6 | Minified CSS and JS | JS: **Done in 8.6** (whitespace and comments removed in `dist/`). CSS: not done (inline in `index.html`) | `tools/minify-dist.mjs`, step in `pages.yml`; identifiers are not renamed |
@@ -35,7 +35,7 @@ This package holds the architecture, API, CI and tooling. It does **not** hold t
 | 8.6 | **Done** (this delivery). JS minified in the Pages build; CSS still inline | yes |
 | 8.7 | Cache: hashed file names and the CDN rules for `immutable` | yes |
 | 8.8 | Unused code removal | yes |
-| 8.9 | AVIF/WebP pipeline and `srcset` | yes |
+| 8.9 | **Done in app v1.9.101** (WebP pipeline and `srcset`; AVIF not done) | yes |
 | 8.10 | Code splitting and dynamic imports | yes |
 
 ## 8.1 How to use
@@ -137,3 +137,19 @@ Give it one page, one script, one stylesheet, one image and one API URL: each ki
 1. Gain is modest because identifiers are kept on purpose. Renaming them would need a bundler and a test pass in a browser.
 2. CSS is inline in `index.html`, so it is not touched by this step.
 3. Not yet measured on the live site.
+
+## 8.9 How it works (app v1.9.101, admin 2.18.0)
+
+- Per wallpaper the admin uploads `<id>/thumb-<stamp>-w360.webp`, `-w720.webp` and `-w1080.webp` (WebP quality 78 / 82 / 82). The stamp changes on every publish, so a stored file never changes under the same address.
+- The `-w360.webp` address is saved as the `thumb` media role. The app only builds a `srcset` when the thumbnail address ends in `-w360.webp`; any other thumbnail is used as it is. That is why no SQL change was needed.
+- Grid: `srcset` 360w, 720w, `sizes="(min-width:720px) 25vw, 46vw"`. Viewer: 720w, 1080w, `sizes="92vw"`.
+- The first publish after the update converts old `.jpg` thumbnails (they show as changed once) and deletes the old files.
+- Static path: `tools/build-catalog.py` writes `thumbs/<name>-w360|w720|w1080.webp`; the admin's zip export writes `media/<id>/thumb-w360|w720|w1080.webp`.
+
+## 8.9 Limits
+
+1. Not run in a browser here: the WebP encoding in the admin (`canvas.toBlob('image/webp')`) is untested in a real browser. The helper code of the app and the structure of the admin code are covered by `quality/tests/image-variants.test.js`; the sizes written by `build-catalog.py` were checked with Pillow. Publish one wallpaper first and open the three addresses.
+2. AVIF: not produced. Chrome, Safari and Firefox cannot encode AVIF from a canvas. Options: a build step with Pillow 11+ / sharp, or Supabase image transformation (check that the plan includes it before relying on it).
+3. `Cache-Control: immutable`: the upload sends `max-age=31536000`. Whether Supabase Storage adds `immutable` was not verified; run `npm run perf:delivery -- <image address>` on a published file. The hashed-name rule is met because the name carries the stamp.
+4. The site's own files (`app.js?v=`, fonts) are still served by GitHub Pages with its short cache (step 8.7, not done).
+5. Not covered: 24-hour and dual wallpapers (full images in the grid), category covers, rails and mosaic (360 px thumbnail).

@@ -9,6 +9,8 @@ import { createRouter } from "../../api/router.mjs";
 // @ts-ignore
 import { routes } from "../../api/routes.mjs";
 // @ts-ignore
+import { clientIp, createLimiter, restCaller, problem429 } from "./rate-limit.mjs";
+// @ts-ignore
 import { createLogger } from "../../src/observability/logger.mjs";
 
 // @ts-ignore: Deno global
@@ -16,6 +18,11 @@ const env = (k: string) => Deno.env.get(k) ?? "";
 const SUPABASE_URL = env("SUPABASE_URL");
 const ANON_KEY = env("SUPABASE_ANON_KEY");
 const ALLOWED = (env("WALLZZ_API_ALLOWED_ORIGINS") || "https://wallzz.ir,https://walllz.github.io").split(",");
+
+// v1.9.102: per-address limits on rate_counters (migrations 006 + 012), counted here because the database only sees this function's address.
+// Writes 60 and reads 600 per 10 minutes per caller. Needs SUPABASE_SERVICE_ROLE_KEY (set by Supabase); without it the limiter is off. Fails open.
+const SERVICE_KEY = env("SUPABASE_SERVICE_ROLE_KEY");
+const limiter = SERVICE_KEY ? createLimiter(restCaller(SUPABASE_URL, SERVICE_KEY)) : null;
 
 // one logger for the whole function instance; each line goes to stdout = Supabase function logs
 const LOG_LEVEL = (env("WALLZZ_LOG_LEVEL") || "info") as "debug" | "info" | "warn" | "error" | "silent";
@@ -74,6 +81,16 @@ Deno.serve(async (req: Request) => {
     // strip the function prefix so routes read /v1/wallpapers, not /functions/v1/api/v1/wallpapers
     const path = url.pathname.replace(/^\/functions\/v1\/api/, "").replace(/^\/api/, "") || "/";
     const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "") || null;
+    if (limiter && req.method !== "OPTIONS") {
+      const write = req.method !== "GET" && req.method !== "HEAD";
+      const lim = await limiter.hit(write ? "api-w" : "api-r", clientIp(req.headers) ?? "?", write ? 60 : 600, 600);
+      if (lim.error) logger.warn("api.ratelimit.skipped", { error: lim.error });
+      if (!lim.ok) {
+        const p = problem429(lim.retryAfter);
+        const origin = req.headers.get("origin") ?? "";
+        return new Response(JSON.stringify(p.body), { status: 429, headers: { ...p.headers, ...(ALLOWED.includes(origin) ? { "Access-Control-Allow-Origin": origin, Vary: "Origin" } : {}) } });
+      }
+    }
     const router = createRouter({
       routes,
       allowedOrigins: ALLOWED,
