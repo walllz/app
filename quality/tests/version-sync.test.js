@@ -20,6 +20,11 @@ test('every app script tag uses the same ?v= (errlog, analytics, rum, app)', () 
   assert.deepStrictEqual(Object.keys(tags).sort(), ['analytics', 'app', 'errlog', 'rum']);
   for (const k of Object.keys(tags)) assert.strictEqual(tags[k], VER, k + '.js');
 });
+test('index.html links styles.css with the same ?v= and the service worker precaches it', () => {
+  assert.strictEqual((html.match(/<link rel="stylesheet" href="styles\.css\?v=([0-9.]+)">/) || [])[1], VER);
+  assert(sw.includes("'styles.css?v='+VER"), 'styles.css not in CORE');
+  assert(!/<style[\s>]/.test(html), 'index.html has an inline <style> again');
+});
 test('service worker precaches the same script versions', () => {
   for (const f of ['index.html', 'app.js?v=', 'errlog.js?v=', 'analytics.js?v=', 'rum.js?v=', 'offline.html']) {
     assert(sw.includes("'" + f) || sw.includes("'" + f.replace(/\?v=$/, '') + "'") || sw.includes(f), 'missing in CORE: ' + f);
@@ -27,7 +32,7 @@ test('service worker precaches the same script versions', () => {
   assert(sw.includes("'analytics.js?v='+VER") && sw.includes("'rum.js?v='+VER"), 'analytics/rum not in CORE');
 });
 test('the files exist', () => {
-  for (const f of ['analytics.js', 'rum.js', 'errlog.js', 'app.js', 'offline.html', 'supabase/migrations/009_analytics.sql', 'supabase/migrations/010_rum.sql']) {
+  for (const f of ['analytics.js', 'rum.js', 'errlog.js', 'app.js', 'styles.css', 'offline.html', 'supabase/migrations/009_analytics.sql', 'supabase/migrations/010_rum.sql']) {
     assert(fs.existsSync(path.join(root, f)), f);
   }
 });

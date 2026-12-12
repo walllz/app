@@ -3,7 +3,7 @@
    (position:absolute, starfield background, opacity pulse "ntf" every 11 s), so seen images were affected by that rule. */
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const root = path.join(__dirname, '..', '..');
-const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8'), css = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8'), css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 const T = [], test = (n, f) => T.push([n, f]);
 test('image code uses nti, never nt', () => {
   const i = app.indexOf('function imgDone'), j = app.indexOf("document.addEventListener('error'", i);

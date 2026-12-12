@@ -1,4 +1,4 @@
-Wallzz - راهنمای نگهداری و انتشار (نسخه‌ی 1.9.145)
+Wallzz - راهنمای نگهداری و انتشار (نسخه‌ی 1.9.147)
 ==================================================
 
 Wallzz یک برنامه‌ی وب (PWA) برای والپیپر موبایل است. کاربر آن را در مرورگر باز می‌کند و می‌تواند آن را مثل یک برنامه نصب کند.
@@ -24,6 +24,7 @@ data/                 کاتالوگ استاتیک، meta.json و schema.sql پ
 manifest.webmanifest  مشخصات نصب PWA
 icons/ splash/ fonts/ screenshots/   تصاویر و فونت‌ها
 rum.js errlog.js analytics.js        آمار واقعی کاربر، گزارش خطا و رویدادها
+styles.css                           همه‌ی CSS برنامه (نسخه‌دار با ?v=؛ از 1.9.147 بیرون از index.html)
 supabase/             schema.sql، migrations (002 تا 013)، Edge Function ارسال پوش (send-push) و کوئری‌های بررسی
 tools/                اسکریپت‌های ساخت صفحات، بررسی‌های انتشار، نقشه‌ی سایت و گزارش‌ها
 quality/              تست‌های کیفیت، Lighthouse، تست بار، تست‌های E2E و synthetic

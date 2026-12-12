@@ -458,12 +458,13 @@ const ts1=$('.tabs');if(ts1){ts1.scrollLeft=tl0;const a1=ts1.querySelector('.tab
    weak (or slow / save-data): nothing ahead; the current image loads on demand and only a few decoded images are kept. */
 const PF=(()=>{let tier=null;const get=()=>{if(tier)return tier;let t='strong';try{const c=navigator.connection||{},m=navigator.deviceMemory||8,n=navigator.hardwareConcurrency||8,et=c.effectiveType||'4g';
  if(c.saveData||/2g|3g/.test(et)||m<=2||n<=4)t='weak';else if(m<=4||n<=6)t='medium'}catch(e){}return tier=t};
- return{tier:get,offsets:()=>({strong:[1,-1,2,-2],medium:[1],weak:[]})[get()],keep:()=>({strong:16,medium:8,weak:4})[get()],variants:()=>get()==='strong'}})();
-const WK=[],WS=new Set();function warm(w){const M=MEDIA[w.id]||{};const list=PF.variants()?[bigUrl(w),M.day,M.night,M.lock,M.home]:[bigUrl(w)];list.forEach(u=>{if(!u||/^data:/.test(u)||WS.has(u))return;WS.add(u);const i=new Image();i.decoding='async';i.onload=()=>{try{SEEN.add(u)}catch(e){}};i.src=u;if(PF.tier()!=='weak'&&i.decode)i.decode().catch(()=>{});WK.push(i);if(WK.length>PF.keep()){WK.shift();WS.clear();WK.forEach(x=>WS.add(x.src))}})}
+ /* v1.9.146: budgets tightened. A decoded 1080x1920 RGBA bitmap is about 8 MB, so the number of decoded neighbours is the real RAM cost. Strong: 4 neighbours, decoded; medium: next wallpaper only, decoded; weak: nothing ahead of time. */
+return{tier:get,offsets:()=>({strong:[1,-1,2,-2],medium:[1],weak:[]})[get()],keep:()=>({strong:10,medium:5,weak:3})[get()],variants:()=>get()==='strong',decodes:k=>{const t=get();return t==='strong'||(t==='medium'&&k===1)}}})();
+const WK=[],WS=new Set();function warm(w,k){const M=MEDIA[w.id]||{};const list=PF.variants()?[bigUrl(w),M.day,M.night,M.lock,M.home]:[bigUrl(w)];list.forEach(u=>{if(!u||/^data:/.test(u)||WS.has(u))return;WS.add(u);const i=new Image();i.decoding='async';i.onload=()=>{try{SEEN.add(u)}catch(e){}};i.src=u;if((k==null||PF.decodes(k))&&i.decode)i.decode().catch(()=>{});WK.push(i);if(WK.length>PF.keep()){WK.shift();WS.clear();WK.forEach(x=>WS.add(x.src))}})}
 /* v1.9.69: the viewer banner used to stay the same while swiping. Now it is reloaded after 5 new wallpapers AND at least 30 s since it was last loaded (never while the page is hidden or for Wallzz+ / gift users). */
 let advW=null,advN=0,advT=0;
 function advTick(){if(ui.d==null){advW=null;return}const w=cur&&cur[ui.d];if(!w)return;if(advW===null){advW=w.id;advN=0;advT=Date.now();return}if(w.id===advW)return;advW=w.id;advN++;if(advN>=5&&Date.now()-advT>=3e4&&!document.hidden&&!adfree()){advN=0;advT=Date.now();try{const el=document.querySelector('#dt .dad .ad');el&&ADS.reload&&ADS.reload(el)}catch(e){}}}
-function detail(){advTick();document.body.classList.toggle('dtopen',ui.d!=null);detail0();{const o=$('#dt');if(ui.d==null){if(fx)fxAbort();ui.fs=0;ui.fh=0;if(o)o.classList.remove('fdrag','fsx-in','fsx-out')}if(o){o.classList.toggle('fs',!!ui.fs);o.classList.toggle('fh',!!ui.fh)}}if(ui.d!=null&&cur.length>1)PF.offsets().forEach(k=>{const x=cur[(ui.d+k+cur.length)%cur.length];if(x)warm(x)});const c=$('#dt .car');if(c){c.classList.add('ntr');lay(0);/* v1.4.1: a recycled neighbour fades in at the edge instead of popping */const rc=[...c.querySelectorAll('[data-rc]')];rc.forEach(p=>{p.style.opacity=0;delete p.dataset.rc});requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.remove('ntr');if(rc.length)lay(0)}))}}
+function detail(){advTick();document.body.classList.toggle('dtopen',ui.d!=null);detail0();{const o=$('#dt');if(ui.d==null){if(fx)fxAbort();ui.fs=0;ui.fh=0;if(o)o.classList.remove('fdrag','fsx-in','fsx-out')}if(o){o.classList.toggle('fs',!!ui.fs);o.classList.toggle('fh',!!ui.fh)}}if(ui.d!=null&&cur.length>1)PF.offsets().forEach(k=>{const x=cur[(ui.d+k+cur.length)%cur.length];if(x)warm(x,k)});const c=$('#dt .car');if(c){c.classList.add('ntr');lay(0);/* v1.4.1: a recycled neighbour fades in at the edge instead of popping */const rc=[...c.querySelectorAll('[data-rc]')];rc.forEach(p=>{p.style.opacity=0;delete p.dataset.rc});requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.remove('ntr');if(rc.length)lay(0)}))}}
 function srcLbl(){
  if(ui.src==='@today'){const v=cur&&cur[ui.d];return v&&v.id===TODAY_ID?'والپیپر روز':'برای شما'}
  if(ui.src)return ui.src;
@@ -541,7 +542,9 @@ const WHATS={
  '1.9.142':["تب انتخاب‌شده‌ی نوار پایین باریک‌تر شد و فاصله‌ی بقیه‌ی آیتم‌ها بیشتر شد."],
  '1.9.143':["نوار پایین با انیمیشن‌های نرم‌تر و آرام‌تر و ظاهری مینیمال و فلت."],
  '1.9.144':["نگه‌داشتن دکمه‌ی پسند در نمایش والپیپر، «افزودن به مجموعه» را باز می‌کند."],
- '1.9.145':["پس‌زمینه‌ی سربرگ‌ها هم‌رنگ صفحه شد و محو شدنش بیشتر و نرم‌تر است."]
+ '1.9.145':["پس‌زمینه‌ی سربرگ‌ها هم‌رنگ صفحه شد و محو شدنش بیشتر و نرم‌تر است."],
+ '1.9.146':["مصرف حافظه‌ی نمایش والپیپر در دستگاه‌های ضعیف و متوسط کم‌تر شد."],
+ '1.9.147':["بارگذاری ظاهر برنامه سریع‌تر و بهینه‌تر شد."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */

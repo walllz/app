@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const root = path.join(__dirname, '..', '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const html = read('index.html'), app = read('app.js');
+const html = read('index.html'), app = read('app.js'), css = read('styles.css'); /* v1.9.147: the CSS lives in styles.css */
 const T = [];
 const test = (n, f) => T.push([n, f]);
 
@@ -17,8 +17,8 @@ test('SK() in app.js uses the same .sk class', () => {
   assert(/const SK=\(\)=>`[^`]*class="card sk"/.test(app));
 });
 test('placeholder CSS covers .fc, .wide and .rc until .imok', () => {
-  assert(html.includes('.fc:not(.imok),.wide:not(.imok),.rc:not(.imok){'));
-  assert(/\.fc:not\(\.imok\)[^}]*animation:shim/.test(html));
+  assert(css.includes('.fc:not(.imok),.wide:not(.imok),.rc:not(.imok){'));
+  assert(/\.fc:not\(\.imok\)[^}]*animation:shim/.test(css));
 });
 test('app.js marks boxes .imok on load, loadeddata and error', () => {
   assert(/\['load','loadeddata','error'\]/.test(app));
@@ -29,7 +29,7 @@ test('app.js sweeps boxes added later and boxes without media', () => {
   assert(app.includes('!m.length||'));
 });
 test('reduced motion shortens every animation', () => {
-  assert(/prefers-reduced-motion:reduce\)\{\*,::before,::after\{animation-duration:\.01ms!important/.test(html));
+  assert(/prefers-reduced-motion:reduce\)\{\*,::before,::after\{animation-duration:\.01ms!important/.test(css));
 });
 
 let fails = 0;

@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.9.147 - 2026-12-12
+
+### Performance step 1: CSS in its own versioned file
+- The whole `<style>` block of `index.html` (about 124 KB) moved, unchanged and in the same order, to `styles.css`; `index.html` links it with `<link rel="stylesheet" href="styles.css?v=1.9.147">` at the same place in `<head>`. Nothing is reordered, so the cascade (many later rules override earlier ones) is exactly as before. `index.html` went from about 197 KB to about 73 KB.
+- `styles.css` is cached on its own: precached in `sw.js` CORE (`styles.css?v=`) and served cache-first when the URL has a version, like `app.js`. A release that changes only HTML no longer re-downloads the CSS, and the other way round.
+- Relative `url()` paths (fonts, icons) still resolve, because `styles.css` sits in the same folder as `index.html`.
+- Tests: `version-sync` now also checks the stylesheet link version, the `sw.js` CORE entry, and that no inline `<style>` came back; `img-nt-class` reads `styles.css`.
+- Not done on purpose: no critical-CSS split yet (it would need a visual check on a real device) and no CSS minification (the deploy minifier only handles `.js`).
+- Note: `tools/audit-assets.mjs` will now report `styles.css` against its 60 KB CSS file limit (`cssFileKb`); before, the CSS was inline and not counted.
+- What's New: one general line (the release test requires an entry for the current version). `seo-alt.test.js` fails on the original 1.9.142 upload too (decorative `alt=""` count 18, expected 17): not caused by this release, left for a separate review.
+- Version 1.9.147 (sw.js `VER`, `APP_VER`, `?v=` tags incl. the stylesheet, splash, README files).
+
+## 1.9.146 - 2026-12-12
+
+### App: lower memory in the wallpaper viewer (adaptive prefetch)
+- Decoding ahead is now limited by device tier. `PF.decodes(k)`: strong devices decode the neighbours at -2, -1, +1, +2; medium devices decode only the next wallpaper (+1); weak devices decode nothing ahead of time. Before, medium devices also decoded their neighbour and every tier except weak decoded at the decode step of `warm()`. Loading (the network download) is unchanged for the tiers that already had it.
+- `warm(w, k)` receives the offset so the decision is per neighbour.
+- Budget of kept neighbour images (`PF.keep`): strong 16 -> 10, medium 8 -> 5, weak 4 -> 3. One decoded 1080x1920 RGBA bitmap is about 8 MB, so this is the main RAM cost.
+- Day/night/lock/home variants are still prefetched only on strong devices (unchanged).
+- Version 1.9.146 (sw.js `VER`, `APP_VER`, `?v=` tags, splash, README files, What's New).
+
 ## 1.9.145 - 2026-12-12
 
 ### App: header glass (softer, page-coloured)
