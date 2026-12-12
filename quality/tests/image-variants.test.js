@@ -5,8 +5,6 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const root = path.join(__dirname, '..', '..');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
-const wallpaperTools = fs.readFileSync(path.join(root, 'chunks', 'wallpaper-tools.js'), 'utf8');
-const sharingTools = fs.readFileSync(path.join(root, 'chunks', 'share.js'), 'utf8');
 const T = []; const test = (n, f) => T.push([n, f]);
 
 const a = app.indexOf('const VAR_RE='), b = app.indexOf('const fullUrl=');
@@ -62,12 +60,10 @@ test('app.js uses the helpers where the pictures are drawn', () => {
   assert(app.includes('face(x,0,1)'), 'viewer cards ask for the big size');
   assert(app.includes('[bigUrl(w),M.day'), 'warm() preloads the viewer size');
 });
-test('sharing and saving read the full image with CORS from their lazy modules, never art(w)', () => {
-  assert(/async function wallFile\(wallpaper\)\s*\{[\s\S]*?image\.crossOrigin = 'anonymous';[\s\S]*?image\.src = fullUrl\(wallpaper\)/.test(wallpaperTools));
-  assert(/async function prepareShare\(w\)[\s\S]*?im\.crossOrigin = 'anonymous';[\s\S]*?im\.src = fullUrl\(w\)/.test(sharingTools));
-  assert(/im\.crossOrigin = 'anonymous';[\s\S]*?im\.src = fullUrl\(w\);[\s\S]*?canvas\.width = 720/.test(sharingTools));
-  assert(/import\('\.\/chunks\/wallpaper-tools\.js\?v='\+APP_VER\)/.test(app));
-  assert(/import\('\.\/chunks\/share\.js\?v='\+APP_VER\)/.test(app));
+test('sharing and saving read the full image with CORS, never art(w)', () => {
+  assert(/async function wallFile\(w\)\{const im=new Image\(\);im\.crossOrigin='anonymous';im\.src=fullUrl\(w\)/.test(app));
+  assert(/async function prepShare\(w\)[^\n]*im\.crossOrigin='anonymous';im\.src=fullUrl\(w\)/.test(app));
+  assert(/im\.crossOrigin='anonymous';im\.src=fullUrl\(w\);await im\.decode\(\);const c=document\.createElement\('canvas'\);c\.width=1080/.test(app));
 });
 test('static export: the app reads thumb from content.js', () => {
   assert(app.includes('if(w.thumb)m.thumb=w.thumb;'));

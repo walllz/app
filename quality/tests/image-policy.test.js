@@ -41,7 +41,7 @@ test('flat images (strips, thumbnails) are lazy + async; only the very first ima
 });
 test('reset starts a new page (render() calls it)', () => {
   const P = mk(); P.reset(); P.take(0); P.take(0); P.reset(); assert(/eager/.test(P.take(0).a));
-  assert(/function render\(nv\)\{[^}]*IMGP\.reset\(\);/.test(app), 'render resets image tracking after updating its route');
+  assert(app.includes('function render(nv){IMGP.reset();'));
 });
 test('next-scroll preload is limited and nearest first', () => {
   assert(/MAX:6/.test(app), 'limit of 6 in flight'); assert(/rootMargin:'100% 0px'/.test(app), 'one screen ahead');

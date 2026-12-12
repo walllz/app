@@ -6,7 +6,7 @@ const P={
 bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
 home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
 image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
-popular:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',sparkles:'<path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z"/><path d="m5 2 .8 2.2L8 5l-2.2.8L5 8l-.8-2.2L2 5l2.2-.8L5 2Z"/>',
+popular:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
 categories:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 favorites:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
@@ -73,7 +73,7 @@ const BP={video:['image','video'],'24h':['clock'],dual:['image','dual'],battery:
 const RPT={wall:['کیفیت پایین','تصویر ناقص یا بریده','حجم خیلی زیاد تصویر','هرزنامه یا گمراه‌کننده'],col:['عنوان یا توضیح نامناسب','هرزنامه یا گمراه‌کننده']};
 const AU=['آتلیه نیلوفر','هنرکده مهر','استودیو آرتا','ماهان‌طرح','کیمیا آرت','سیاوش'],AUS=[],TY=['img','img','video','24h','img','dual','img','battery','img'];
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const walls=[];let n=0;let cloudMoreAvailable=false;
+const walls=[];let n=0;
 CATS.forEach(([slug,name,h1,h2],ci)=>{for(let i=0;i<9;i++){const sd=ci*100+i+7,r=rng(sd);
 const l7=Math.floor(r()*r()*700),l30=l7+Math.floor(r()*1800);
 walls.push({id:'w'+(++n),cat:slug,type:TY[i],author:AU[sd%6],ver:sd%2===0,title:name+' '+fa(i+1),tags:[name],seed:sd,h:[h1+r()*30,h2+r()*30],likes:{week:l7,month:l30,all:l30+Math.floor(r()*6000)}})}});
@@ -131,7 +131,7 @@ const fmt=x=>x>=1000?fa(+(x/1000).toFixed(1))+' هزار':fa(x);
 const RANGES=[['week','هفتگی'],['month','ماهانه'],['all','همیشه']];
 const SUB={week:'محبوب‌ترین‌های ۷ روز گذشته',month:'محبوب‌ترین‌های ۳۰ روز گذشته',all:'محبوب‌ترین‌های تمام دوران'};
 const PLANS=[['ماهانه','','۲۹٬۰۰۰ تومان / ماه'],['سالانه','','۱۴۹٬۰۰۰ تومان / سال'],['همیشگی','🔥 یک‌بار پرداخت، برای همیشه','۲۴۹٬۰۰۰ تومان']];
-const NAV=[['home','خانه','home'],['for-you',LANG==='en'?'For You':'برای تو','sparkles'],['popular','محبوب‌ها','popular'],['categories','دسته‌ها','categories'],['favs','علاقه‌ها','favorites'],['me','من','user']];
+const NAV=[['home','خانه','home'],['popular','محبوب‌ها','popular'],['categories','دسته‌ها','categories'],['favs','علاقه‌ها','favorites'],['me','من','user']];
 const catsOrdered=()=>[...CATS].sort((a,b)=>S.prefs.includes(b[0])-S.prefs.includes(a[0]));
 const emp=(i,t,d,b,er)=>`<div class="emp ${er?'er':''}"><div class="ei">${ic(i)}</div><b>${t}</b><p>${d}</p>${b?`<button class="btn ${er?'':'o'}" data-act="${b[1]}">${b[0]}</button>`:''}</div>`;
 const SK=()=>`<div class="sk" style="height:48px;border-radius:10px;margin:10px 0"></div><div class="sk" style="height:22px;width:40%;margin:18px 0 10px"></div><div class="grid">${'<div class="card sk"></div>'.repeat(9)}</div>`;
@@ -195,12 +195,47 @@ function heart(){const c=$('#dt .car');if(!c)return;const h=document.createEleme
 /* v1.9.133: the red offline banner stays only a normal time (OFFMS) after the connection is lost, then slides away by itself; it comes back the next time the connection drops. Swiping it away still works. */ const OFFMS=4000; function net(){const o=$('#off'),x=!navigator.onLine;if(!x){o.classList.remove('dis');clearTimeout(net.t)}else if(!net.s){clearTimeout(net.t);net.t=setTimeout(()=>o.classList.add('dis'),OFFMS)}net.s=x;o.innerHTML=x?ic('wifi')+'اینترنت وصل نیست؛ بعضی بخش‌ها کار نمی‌کنند':'';o.classList.toggle('on',x)}
 function bad(m){const i=$('#cn');i.classList.remove('shk');void i.offsetWidth;i.classList.add('shk','bad');let e=$('#ce');if(!e){e=document.createElement('small');e.id='ce';e.className='fe';i.parentNode.appendChild(e)}e.textContent=m;i.focus()}
 
-/* Optional Wallzz+ celebration is downloaded only after a plan becomes active. */
-let WZCEL=null,WZCELP=null;
-function lzCelebrate(){if(WZCEL)return Promise.resolve(WZCEL);return WZCELP||(WZCELP=import('./chunks/celebrate.js?v='+APP_VER).then(m=>(WZCEL=m.createCelebration({PN,mosRows,esc,art,ic,hap}),WZCEL)).catch(e=>{WZCELP=null;throw e}))}
-function celEnd(q){if(WZCEL)WZCEL.close(q)}
-function celOpen(){return !!(WZCEL&&WZCEL.isOpen())}
-async function celebrate(p,ch){try{const C=await lzCelebrate();C.celebrate(p,ch)}catch(e){toast(ch?'اشتراک شما به‌روز شد':'والز+ فعال شد')}}
+/* v1.9.30: full-screen celebration when a Wallzz+ plan becomes active (replaces the old toast). Closes with: X, "start" button, tap outside, swipe down/up, Esc, system Back. */
+var CEL=null;
+function celEnd(q){const e=CEL;if(!e)return;CEL=null;cancelAnimationFrame(e.raf);removeEventListener('resize',e.rs);e.el.classList.add('out');const gone=()=>{e.el.remove()};q?gone():setTimeout(gone,260);hap('soft')}
+function celebrate(p,ch){
+ if(CEL)celEnd(1);
+ const el=document.createElement('div');el.id='cel';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+ const B=[['wpg','بدون تبلیغات'],['#ff4fa3','مجموعه‌های نامحدود'],['#2ecc71','دانلود با کیفیت اصلی'],['#8b7bff','علاقه‌مندی‌هایتان روی همه‌ی دستگاه‌ها'],['#fff','مرور سریع‌تر']];
+ const mos=(()=>{try{const M=mosRows();return M.rows.map((l,r)=>{const im=l.map(w=>`<img alt="" src="${esc(art(w))}">`).join(''),sp=r===1?25:30,du=Math.round(M.cnt*M.stride/sp);return `<div class="mrow ${r===1?'':'r'}"><div class="trk" style="animation-duration:${du}s">${im+im}</div></div>`}).join('')}catch(e){return ''}})();
+ const T=ch?'اشتراک شما بروز شد':'تبریک! والز+ فعال شد';
+ el.setAttribute('aria-label',T);
+ el.innerHTML=`<div class="mos">${mos}</div><div class="ce_ov"></div><canvas></canvas><button class="ce_cx" data-cel="x" aria-label="بستن">${ic('x')}</button><div class="ce_cm"><div class="ce_cc"><i></i><i></i><i></i><div class="ce_cb">${ic('crown')}</div></div><h2>${T}</h2><p class="ce_cs">${ch?'تغییرات تازه‌تان از همین حالا فعال است.':'از همین حالا بدون تبلیغ و با همه‌ی امکانات لذت ببرید.'}</p><span class="ce_cp">${ic('crown')}طرح ${PN[p]}</span><ul>${B.map((x,i)=>`<li style="--n:${i}"><i ${x[0]==='wpg'?'class="wg"':`style="color:${x[0]}"`}>+</i>${x[1]}</li>`).join('')}</ul></div><button class="ce_cn" data-cel="x">شروع لذت بردن</button>`;
+ document.body.appendChild(el);
+ const st={el,raf:0,rs:0};CEL=st;
+ /* close: tap outside the content, buttons, swipe */
+ let y0=null,dy=0;
+ el.addEventListener('click',e=>{if(e.target.closest('[data-cel]')||!e.target.closest('.ce_cm'))celEnd()});
+ el.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0});
+ el.addEventListener('pointermove',e=>{if(y0==null)return;dy=e.clientY-y0;if(Math.abs(dy)>8){el.style.animation='none';el.style.transform='translateY('+dy*.7+'px)';el.style.opacity=Math.max(.35,1-Math.abs(dy)/380)}});
+ const up=()=>{if(y0==null)return;y0=null;if(Math.abs(dy)>90){el.style.transition='transform .25s,opacity .25s';el.style.transform='translateY('+(dy>0?'110%':'-110%')+')';el.style.opacity='0';const e2=CEL;CEL=null;if(e2){cancelAnimationFrame(e2.raf);removeEventListener('resize',e2.rs)}setTimeout(()=>el.remove(),260);return}el.style.transition='transform .25s,opacity .25s';el.style.transform='';el.style.opacity='';setTimeout(()=>{el.style.transition=''},260)};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ hap('ok');const f=el.querySelector('.ce_cn');if(f)try{f.focus({preventScroll:true})}catch(e){}
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ /* confetti: two bursts from the crown + a light rain */
+ const cv=el.querySelector('canvas'),cx=cv.getContext('2d');let W=0,H=0,dp=Math.min(devicePixelRatio||1,2);
+ const fit=()=>{W=innerWidth;H=innerHeight;cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0)};fit();st.rs=fit;addEventListener('resize',fit);
+ const COL=['#ffd36b','#ffb02e','#2ecc71','#8b7bff','#ff4fa3','#5ad7ff','#ffffff'],P=[];
+ const burst=(n,ox,oy)=>{for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.25,v=7+Math.random()*10;P.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.2+Math.random()*.1,w:5+Math.random()*7,h:3+Math.random()*5,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,c:COL[i%COL.length],k:Math.random()<.28?1:0,f:Math.random()*6.28,l:0})}};
+ const rain=n=>{for(let i=0;i<n;i++)P.push({x:Math.random()*W,y:-20-Math.random()*H*.35,vx:(Math.random()-.5)*1.4,vy:1.6+Math.random()*2.4,g:.012,w:5+Math.random()*6,h:3+Math.random()*5,r:Math.random()*6.28,vr:(Math.random()-.5)*.2,c:COL[(Math.random()*COL.length)|0],k:Math.random()<.3?1:0,f:Math.random()*6.28,l:0})};
+ const o=()=>({x:W/2,y:Math.min(H*.3,H/2-110)+0});
+ setTimeout(()=>{if(CEL===st){const q=o();burst(70,q.x,q.y)}},260);
+ setTimeout(()=>{if(CEL===st){const q=o();burst(45,q.x,q.y);rain(40)}},900);
+ setTimeout(()=>{if(CEL===st)rain(34)},1900);
+ let last=performance.now();
+ const tick=t=>{if(CEL!==st)return;const k=Math.min((t-last)/16.67,2.5);last=t;cx.clearRect(0,0,W,H);
+  for(let i=P.length-1;i>=0;i--){const q=P[i];q.vx*=Math.pow(.992,k);q.vy+=q.g*k;if(q.vy>5.5&&q.g>.1)q.vy*=Math.pow(.96,k);q.x+=q.vx*k+Math.sin(q.f+=.07*k)*.6;q.y+=q.vy*k;q.r+=q.vr*k;q.l+=k;
+   if(q.y>H+30){P.splice(i,1);continue}
+   cx.save();cx.translate(q.x,q.y);cx.rotate(q.r);cx.fillStyle=q.c;cx.globalAlpha=Math.min(1,q.l/6);
+   if(q.k){cx.beginPath();cx.arc(0,0,q.w/2.2,0,6.283);cx.fill()}else{cx.scale(1,Math.cos(q.r*2.2)*.8+.2);cx.fillRect(-q.w/2,-q.h/2,q.w,q.h)}
+   cx.restore()}
+  st.raf=requestAnimationFrame(tick)};
+ st.raf=requestAnimationFrame(tick)}
 function buy(b){b.classList.add('ld');b.disabled=true;setTimeout(()=>{if(!navigator.onLine){toast('پرداخت انجام نشد؛ اینترنت قطع شد','تلاش دوباره','retrybuy',1);render();return}
 const p=ui.plan,n=Date.now(),ch=prem()&&S.sub&&S.sub.plan!==p;S.premium=true;S.sub={plan:p,start:n,end:p===0?n+30*DAY:p===1?n+365*DAY:null,auto:p!==2};save();ui.sub=null;ui.hist=[];ui.tab='me';render(1);scrollTo(0,0);celebrate(p,ch)},700)}
 
@@ -231,7 +266,7 @@ const ADP=pl=>{try{const d=adDev();if(adfree()||!(ADS.items||[]).some(i=>i.place
 /* v1.9.69: feed ads - the first one after `first` cards, then every `every` cards (defaults 9 / 15, set in the admin); a grid can name its own place (dl / author) so that place's banners are used there */
 const adCfg=()=>{let f={};try{f=ADS.feed||{}}catch(e){}return{a:Math.min(60,Math.max(4,+f.first||9)),e:Math.min(60,Math.max(6,+f.every||15))}};
 const adAt=i=>{const{a,e}=adCfg(),n=i+1;return n===a||(n>a&&(n-a)%e===0)};
-function cardH(w,i,rank,pl,reason){return `<button class="card t-${w.type} ${rank?'rkd':''}" style="--i:${i%12}" data-open="${i}" aria-label="${esc(w.title)}"><div class="fc">${face(w,1)}</div>${w.type==='dual'&&BP[w.type]?bps(BP[w.type]):''}${w.type!=='img'&&!rank?`<span class="vb">${ic('play')}</span>`:''}${w.type==='dual'&&!rank?`<span class="ls" style="--d:${-(w.seed%8)}s"><i>صفحه‌ی قفل</i><i>صفحه‌ی اصلی</i></span>`:''}${rank&&i<3?`<span class="rk r${i+1}">${RTL?fa(i+1)+'#':'#'+(i+1)}</span>`:''}${reason?`<span class="rec-tag">${esc(reason)}</span>`:''}</button>`+(adAt(i)?AD(0,pl):'')}
+function cardH(w,i,rank,pl){return `<button class="card t-${w.type} ${rank?'rkd':''}" style="--i:${i%12}" data-open="${i}" aria-label="${esc(w.title)}"><div class="fc">${face(w,1)}</div>${w.type==='dual'&&BP[w.type]?bps(BP[w.type]):''}${w.type!=='img'&&!rank?`<span class="vb">${ic('play')}</span>`:''}${w.type==='dual'&&!rank?`<span class="ls" style="--d:${-(w.seed%8)}s"><i>صفحه‌ی قفل</i><i>صفحه‌ی اصلی</i></span>`:''}${rank&&i<3?`<span class="rk r${i+1}">${RTL?fa(i+1)+'#':'#'+(i+1)}</span>`:''}</button>`+(adAt(i)?AD(0,pl):'')}
 function grid(list,rank,noEnd,pl){return '<div class="grid">'+list.map((w,i)=>cardH(w,i,rank,pl)).join('')+(!noEnd&&list.length>=6&&list.length<adCfg().a?AD(0,pl):'')+'</div>'}
 const sh=(t,g)=>`<button class="sh" data-go="${g}"><h3>${t}</h3>${ic('arl')}</button>`;
 const wide=c=>`<button class="wide" data-pick="${c[0]}"><img alt=""${IMGP.flat()} src="${esc(art(catCover(c[0])))}"><div><b>${c[1]}</b></div>${c[0]==='live'?bps(['image','video']):''}</button>`;
@@ -244,21 +279,13 @@ const nb=n=>`<span class="nb">${fa(n)}</span>`;
 const lm=(i,l,g,s,x)=>`<button class="li lm ${x||''}" data-go="${g}">${ic(i)}<b>${l}</b>${s?`<small>${s}</small>`:''}</button>`,lmA=(i,l,a,s,x)=>`<button class="li lm ${x||''}" data-act="${a}">${ic(i)}<b>${l}</b>${s?`<small>${s}</small>`:''}</button>`;
 const li=(i,l,g,s)=>`<button class="li" data-go="${g}">${ic(i)}<span><b>${l}</b>${s?`<small>${s}</small>`:''}</span></button>`;
 
-function recommendationBody(){
- if(!WZREC_ENGINE)return emp('wifi','پیشنهادها در دسترس نیستند','برای بارگذاری دوباره تلاش کنید.',['تلاش دوباره','retry'],1);
- const page=WZREC.buildRecommendationPage(WZREC_ENGINE,{walls,signals:{preferences:S.prefs,customPreferences:S.pcustom,favorites:S.favs,downloads:S.dl,recent:S.recent},categories:CATS,collections:COL,language:LANG,limit:36,esc,categoryName:c=>LANG==='en'?tl(c[1]):c[1],sparkleHTML:()=>ic('sparkles'),cardHTML:(w,i,reason)=>cardH(w,i,0,'for-you',reason),collectionHTML:i=>tall(i),emptyHTML:()=>LANG==='en'?emp('image','No recommendations yet','View or save a few wallpapers to improve your feed.',['Explore wallpapers','gohome']):emp('image','هنوز پیشنهادی پیدا نشد','با دیدن یا ذخیره‌کردن چند والپیپر، پیشنهادهای بهتری می‌سازیم.',['مرور والپیپرها','gohome'])});
- cur=page.items;
- return page.html;
-}
-
 const EMT={video:'هنوز والپیپر ویدیویی اضافه نشده','24h':'هنوز والپیپر ۲۴ ساعته اضافه نشده',dual:'هنوز والپیپر دوتایی اضافه نشده',battery:'هنوز والپیپر باتری اضافه نشده'};
-function homeList(){const ty=ui.htab;return personalize(walls.filter(w=>(ty==='all'||w.type===ty)&&(ty==='all'||!ui.cat||inCat(w,ui.cat))).sort((a,b)=>b.likes.week-a.likes.week))}
 function homeBody(){const q=ui.q.trim(),ty=ui.htab,T=w=>ty==='all'||w.type===ty;let h='';
 if(q){ui.pl=null;cur=walls.filter(w=>T(w)&&(w.title.includes(q)||w.tags[0].includes(q)||w.author.includes(q)||tl(w.title).toLowerCase().includes(q.toLowerCase())||tl(w.tags[0]).toLowerCase().includes(q.toLowerCase())||tl(w.author).toLowerCase().includes(q.toLowerCase())));cur=byPref(cur);return cur.length?grid(cur):emp('search','نتیجه‌ای برای «'+esc(q)+'» پیدا نشد','چیز دیگری جستجو کنید یا نوع والپیپر را عوض کنید.',['پاک کردن جستجو','clearq'])}
 if(ty==='all')h+=bdBan()+`<div class="hrow zr">${catsOrdered().map(wide).join('')}</div>`+(COL.length?sh('مجموعه‌های محبوب','cpop')+`<div class="hrow">${colOrder().map(i=>tall(i)).join('')}</div>`:'')+AD(1)+`<div class="sh"><h3>${hasPrefs()?'برای شما':'محبوب'}</h3></div>`;
 else h+=typeHead(ty);
-cur=homeList();const k=ty+'|'+(ui.cat||'');if(ui.pk!==k){ui.pk=k;ui.n=18}ui.pl=cur;cur=cur.slice(0,ui.n);
-return h+(cur.length?grid(cur)+(ui.pl.length>cur.length||cloudMoreAvailable?'<div id="more" class="mr"></div>':''):ty!=='all'&&!walls.some(w=>w.type===ty)?emp(TIC[ty]||'image',EMT[ty],'به‌زودی والپیپرهای تازه اضافه می‌شود.'):emp('image','هنوز موردی در این دسته نیست','به‌زودی والپیپرهای تازه اضافه می‌شود.',['نمایش همه','clearcat']))}
+cur=personalize(walls.filter(w=>T(w)&&(ty==='all'||!ui.cat||inCat(w,ui.cat))).sort((a,b)=>b.likes.week-a.likes.week));const k=ty+'|'+(ui.cat||'');if(ui.pk!==k){ui.pk=k;ui.n=18}ui.pl=cur;cur=cur.slice(0,ui.n);
+return h+(cur.length?grid(cur)+(ui.pl.length>cur.length?'<div id="more" class="mr"></div>':''):ty!=='all'&&!walls.some(w=>w.type===ty)?emp(TIC[ty]||'image',EMT[ty],'به‌زودی والپیپرهای تازه اضافه می‌شود.'):emp('image','هنوز موردی در این دسته نیست','به‌زودی والپیپرهای تازه اضافه می‌شود.',['نمایش همه','clearcat']))}
 function themeBlock(){const dk=matchMedia('(prefers-color-scheme: dark)').matches;const O=[['light','روشن','sun'],['dark','تیره','moon'],['system','خودکار','monitor']];
 return `<b>پوسته‌ی برنامه</b><div class="seg" style="display:flex;margin:8px 0">${O.map(o=>`<button style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px" class="${S.theme===o[0]?'on':''}" data-theme-set="${o[0]}">${ic(o[2])}${o[1]}</button>`).join('')}</div><p class="sub" style="margin-bottom:18px">${S.theme==='system'?'پوسته با تنظیمات دستگاه همگام است و خودکار عوض می‌شود. اکنون: '+(dk?'تیره':'روشن'):'پوسته‌ی انتخابی شما ثابت می‌ماند.'}</p>`}
 
@@ -290,7 +317,7 @@ const promoBan=()=>`<div class="wp" data-act="simcycle">${p3('a1')}${p3('a2')}${
 /* search: history, suggestions, results */
 const SQ=()=>(S.sh=S.sh||[]);
 function addSq(q){q=q.trim();if(!q)return;S.sh=[q,...SQ().filter(x=>x!==q)].slice(0,12);save()}
-const norm=t=>{let v=String(t==null?'':t);try{v=v.normalize('NFKC')}catch(e){}return v.replace(/[۰-۹٠-٩]/g,c=>'01234567890123456789'['۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(c)]||c).replace(/[يى]/g,'ی').replace(/[ك]/g,'ک').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[\u200c\u200e\u200f\ufeff]/g,' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ')};
+const norm=t=>String(t).replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').toLowerCase();
 /* v1.5.4: Content preferences really shape what is shown.
    score 2 = wallpaper is in a chosen category; 1 = matches one of the user's own typed categories (title / tag / author / category name). */
 const hasPrefs=()=>!!((S.prefs&&S.prefs.length)||(S.pcustom&&S.pcustom.length));
@@ -301,7 +328,7 @@ const byPref=l=>hasPrefs()?l.map((w,i)=>[w,i,prefScore(w)]).sort((a,b)=>b[2]-a[2
 const personalize=l=>{if(!hasPrefs())return l;const P=byPref(l.filter(w=>prefScore(w)>0)),O=l.filter(w=>prefScore(w)===0);if(!P.length||!O.length)return l;const r=[];let i=0,j=0;while(i<P.length||j<O.length){for(let k=0;k<4&&i<P.length;k++)r.push(P[i++]);if(j<O.length)r.push(O[j++]);else while(i<P.length)r.push(P[i++])}return r};
 const colScore=i=>{const c=COL[i];return c[1].reduce((t,x)=>t+((S.prefs||[]).includes(x)?1:0),0)};
 const colOrder=()=>COL.map((c,i)=>i).sort((a,b)=>colScore(b)-colScore(a)||a-b);
-const wMatch=(w,q)=>{const n=norm(q);if(!n)return true;const tags=Array.isArray(w.tags)?w.tags:[];const cats=wcats(w).map(s=>{const c=CATS.find(x=>x[0]===s);return c?c[1]:s});const hay=norm([w.title,w.author,...tags,...cats,tl(w.title),tl(w.author),...cats.map(tl)].join(' '));return n.split(' ').filter(Boolean).every(term=>hay.includes(term))};
+const wMatch=(w,q)=>{const n=norm(q);return norm(w.title).includes(n)||norm(w.tags[0]).includes(n)||norm(w.author).includes(n)||wcats(w).some(s=>norm(cname(s)).includes(n))||norm(tl(w.title)).includes(n)||norm(tl(w.author)).includes(n)||wcats(w).some(s=>norm(tl(cname(s))).includes(n))};
 const TIC={img:'image',video:'video','24h':'clock',dual:'dual',battery:'battery'};
 const srchBar=(v,res)=>`<div class="srb ${v?'has':''}"><button class="ib2" data-act="sback" aria-label="بازگشت">${ic('back')}</button><div class="sf"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="جستجو در والز" value="${esc(v)}"><button class="ib2 sx" data-act="sclr" aria-label="پاک کردن">${ic('x')}</button></div><button class="ib2 go" data-act="sgo" aria-label="جستجو">${ic('search')}</button></div>`;
 function histList(f){const h=SQ().filter(x=>!f||norm(x).includes(norm(f)));
@@ -318,10 +345,10 @@ function newsSync(email,on){if(S.user){S.user.newsAt=Date.now();save()}}
 const row=(act,at,t,sub,on)=>`<button class="li" data-act="${act}" ${at}><span style="flex:1"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span><span class="sw ${on?'on':''}"><i></i></span></button>`;
 const avInner=s=>s?`<img class="avi" alt="" src="${esc(s)}">`:AVLOGO;
 let AVN='';const navMe=()=>{const b=document.querySelector('#nav [data-tab="me"]');if(!b)return;b.classList.toggle('vip',!!prem());const u=S.user,k=u?(u.avatar?'c'+u.avatar.length+u.avatar.slice(-20):'d'):'o';if(b.dataset.av===k)return;b.dataset.av=k;const f=b.firstElementChild;if(!f)return;if(!AVN)AVN=AVLOGO.split('avg').join('avn');f.outerHTML=u?`<span class="nav-av">${u.avatar?`<img alt="" src="${esc(u.avatar)}">`:AVN}</span>`:ic('user')};
-/* Avatar processing is optional and is loaded only when a profile image is selected. */
-let WZAV=null,WZAVP=null;
-function lzAvatar(){if(WZAV)return Promise.resolve(WZAV);return WZAVP||(WZAVP=import('./chunks/avatar.js?v='+APP_VER).then(m=>(WZAV=m,m)).catch(e=>{WZAVP=null;throw e}))}
-async function avProc(file){const m=await lzAvatar();return m.processAvatar(file)}
+const avProc=file=>new Promise((res,rej)=>{if(!file||(!/^image\//.test(file.type)&&!/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name||'')))return rej('type');if(file.size>25*1048576)return rej('big');
+const done=(src,w,h,fin)=>{try{const s=320,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),m=Math.min(w,h);x.fillStyle='#fff';x.fillRect(0,0,s,s);x.imageSmoothingQuality='high';x.drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,s,s);fin&&fin();res(c.toDataURL('image/jpeg',.86))}catch(e){fin&&fin();rej('fail')}};
+const viaImg=()=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>done(i,i.naturalWidth,i.naturalHeight,()=>URL.revokeObjectURL(u));i.onerror=()=>{URL.revokeObjectURL(u);rej('fail')};i.src=u};
+if(window.createImageBitmap)createImageBitmap(file,{imageOrientation:'from-image'}).then(b=>done(b,b.width,b.height,()=>b.close&&b.close())).catch(viaImg);else viaImg()});
 /* v1.9.103 - code splitting (step 8.10). The Me pages, the FAQ and the auto-change sheet are in chunks/me.js and load on first use.
    The URL carries the release number, so the browser cache and the service worker always get the chunk that matches this app.
    Nothing else in the app reads those functions directly: callers go through WZME (the module namespace). */
@@ -333,7 +360,6 @@ let DEVX='',OSV='';
 try{const ud=navigator.userAgentData;if(ud&&ud.getHighEntropyValues)ud.getHighEntropyValues(['model','platformVersion']).then(v=>{if(v.model)DEVX=v.model;if(v.platformVersion&&/android/i.test(navigator.userAgent)){const mj=String(v.platformVersion).split('.')[0];if(+mj)OSV=mj}if(WZME)document.querySelectorAll('.dv').forEach(e=>e.textContent=WZME.devName())}).catch(()=>{})}catch(e){}
 const PG={
 home:()=>`<div class="bar-top"><button class="sr sfld" data-act="opensearch" aria-label="جستجو در والز">${ic('search')}<span>جستجو در والز</span></button>${NT.bell()}${prem()?'':`<button class="pill" data-go="premium">${ic('crown')}والز+</button>`}</div><div class="tabs">${HT.map(t=>`<button class="tab ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span>${t[1]}</button>`).join('')}<i class="tind"></i></div><div id="hb" class="zg">${homeBody()}</div>`,
-'for-you':()=>recommendationBody(),
 popular:()=>{cur=walls.slice().sort((a,b)=>likes(b,ui.range)-likes(a,ui.range)).slice(0,27);
 return `<div class="ph pr"><h1>محبوب‌ترین‌ها</h1><div class="seg">${RANGES.map(r=>`<button class="${ui.range===r[0]?'on':''}" data-range="${r[0]}">${r[1]}</button>`).join('')}</div></div><p class="sub">${SUB[ui.range]}</p>${cur.length?grid(cur,1):emp('popular','هنوز والپیپر محبوبی نیست','وقتی کاربران والپیپرها را بپسندند، اینجا نمایش داده می‌شوند.')}`},
 categories:()=>`<div class="ph"><h1>دسته‌بندی‌ها</h1></div><div class="cats">${catsOrdered().map(wide).join('')}</div>${ADP('cats')}`,
@@ -362,7 +388,12 @@ prefs:()=>{const d=ui.pd||(ui.pd=[...S.prefs]),pc=ui.pc||(ui.pc=[...(S.pcustom||
 return `<div class="cp"><div class="cx"><button class="ib2" data-act="prefno" aria-label="بستن">${ic('x')}</button><h1>ترجیحات محتوا</h1></div><div class="ct"><h2>دسته‌های موردعلاقه‌تان را انتخاب کنید</h2><p class="cpn">دسته‌های انتخابی اول نشان داده می‌شوند.</p><div class="pw">${CATS.map(c=>`<button class="pp ${d.includes(c[0])?'on':''}" aria-pressed="${d.includes(c[0])}" data-pref="${c[0]}">${c[1]}</button>`).join('')+pc.map((t,i)=>`<button class="pp on cu" aria-label="${esc(t)}" data-act="pcdel" data-k="${i}"><span>${esc(t)}</span><i>${ic('x')}</i></button>`).join('')}</div><div class="pa2"><input id="pcin" class="inp" maxlength="24" autocomplete="off" placeholder="دسته‌ی دلخواه را بنویسید"><button class="btn" data-act="pcadd">افزودن</button></div></div><div class="bt2"><button class="pbtn" data-act="prefok" ${n?'':'disabled'}>ذخیره</button><button class="tbtn" data-act="prefno">بعداً</button></div></div>`},
 
 search:()=>`<div class="pgw" style="padding-top:0">${srchBar(ui.sv||'')}<div id="sl">${histList(ui.sv||'')}</div></div>`,
-sres:()=>{const L=Array.isArray(ui.srItems)?ui.srItems:[];cur=L;const opts={query:ui.rq||'',items:L,type:ui.rt||'all',counts:ui.srCounts||{},categories:CATS.map(c=>[c[0],LANG==='en'?tl(c[1]):c[1]]),authors:[...new Set(AU)].sort((a,b)=>a.localeCompare(b)).map(a=>[a,LANG==='en'?tl(a):a]),category:ui.srCat||'all',author:ui.srAuthor||'all',sort:ui.srSort||'relevance',sortOptions:[['relevance',LANG==='en'?'Most relevant':'مرتبط‌ترین'],['popular',LANG==='en'?'Most popular':'محبوب‌ترین'],['recent',LANG==='en'?'Newest':'جدیدترین']],types:HT.map(h=>[h[0],h[1],h[2]]),language:LANG,loading:!!ui.srLoading,hasMore:!!ui.srHasMore,isMoreLoading:!!ui.srLoading,limited:!!ui.srLimited,esc,icon:ic,countLabel:CNT,grid,empty:emp,ad:ADP};return WZSEARCH?WZSEARCH.renderSearchResults(opts):`<div class=\"pgw\"><div class=\"srb has\"><button class=\"ib2\" data-act=\"sback\">${ic('back')}</button><span class=\"sf\">${esc(ui.rq||'')}</span></div><div class=\"srloading\">${ui.srLoadError?(LANG==='en'?'Search could not load. Tap to retry.':'جستجو بارگذاری نشد؛ برای تلاش دوباره لمس کنید.'):(LANG==='en'?'Loading search…':'در حال آماده‌سازی جستجو…')}</div>${ui.srLoadError?`<button class=\"srmore\" data-act=\"srretry\">${LANG==='en'?'Retry':'تلاش دوباره'}</button>`:''}</div>`},
+sres:()=>{const q=ui.rq||'',m=walls.filter(w=>wMatch(w,q)),ty=ui.rt||'all',L=m.filter(w=>ty==='all'||w.type===ty).sort((a,b)=>b.likes.week-a.likes.week);cur=L;
+const cnt=t=>t==='all'?m.length:m.filter(w=>w.type===t).length,CAP=HT.map(h=>[h[0],h[1],h[2]]);
+return `<div class="pgw" style="padding-top:0"><div class="srb has"><button class="ib2" data-act="sback" aria-label="بازگشت">${ic('back')}</button><button class="sf" data-act="sedit" style="text-align:start;height:44px;font-size:17px"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q)}</span></button><button class="ib2 go" data-act="sedit" aria-label="جستجوی تازه">${ic('search')}</button></div>
+<div class="rt">${m.length?'نتایج جستجو':'نتیجه‌ای پیدا نشد'}</div>
+<div class="rtabs">${CAP.map(c=>`<button class="rtab ${ty===c[0]?'on':''} ${cnt(c[0])?'':'z'}" data-rt="${c[0]}">${ic(c[2])}<b>${CNT(cnt(c[0]))}</b>${c[1]}</button>`).join('')}</div>
+${m.length&&L.length?ADP('search'):''}${m.length?`${L.length?`<div class="zg">${grid(L)}</div>`:emp('image','موردی در این نوع نیست','نوع دیگری را انتخاب کنید.')}`:emp('search','نتیجه‌ای برای «'+esc(q)+'» پیدا نشد','عبارت دیگری را امتحان کنید یا دسته‌ها را مرور کنید.',['مرور دسته‌ها','scats'])}</div>`},
 cache:()=>{const sm=seenMap(),sv=sumv(sm),sn=Object.keys(sm).length,dz=sumv(S.dlz),dn=S.dl.length,t=sv+dz,pv=t?sv/t*100:0;setTimeout(est,30);
 return hdr('فضای ذخیره‌شده')+`<p class="sub">حجم تصاویری که دیده یا دانلود کرده‌اید را ببینید و هرکدام را جدا پاک کنید. علاقه‌مندی‌ها و مجموعه‌هایتان پاک نمی‌شوند.</p><div class="stc"><b class="big">${fsz(t)}</b><small>مجموع فضای اشغال‌شده</small><div class="sbar"><i style="width:${pv}%;background:var(--ac)"></i><i style="width:${t?100-pv:0}%;background:#8b7bff"></i></div></div>
 <div class="srow"><span class="dotc" style="background:var(--ac)"></span><span style="flex:1"><b>تصاویر دیده‌شده</b><small>${fa(sn)} تصویر · ${fsz(sv)}</small></span><button class="chip" data-act="clrask" data-w="seen" ${sn?'':'disabled'}>${ic('trash')}پاک‌کردن</button></div>
@@ -408,10 +439,9 @@ function miniHdr(){let M=document.getElementById('mh');if(!M){M=document.createE
  const h=`<div class="mhi"><button class="mb" data-act="opensearch" aria-label="${tl('جستجو در والز')}">${ic('search')}</button><div class="mts">${HT.map(t=>`<button class="mt ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" aria-label="${t[1]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span></button>`).join('')}</div>${prem()?NT.bell():`<button class="mb vp" data-go="premium" aria-label="${tl('والز+')}">${ic('crown')}</button>`}</div>`;
  if(M._h!==h){M._h=h;M.innerHTML=h}miniPos()}
 function miniPos(){if(miniPos.r)return;miniPos.r=requestAnimationFrame(()=>{miniPos.r=0;const M=document.getElementById('mh'),T=$('.tabs');if(!M)return;if(!T||!M.firstChild){M.classList.remove('on');return}M.classList.toggle('on',T.getBoundingClientRect().bottom<M.offsetHeight*.6)})}
-function wzSetAnalyticsRoute(){try{const sub=(ui.sub||'').split(':')[0],bySub={search:'search',sres:'search',cat:'cat',tcat:'cat',author:'author',col:'col',cpop:'col',notifs:'notifs',premium:'plan',login:'settings',prefs:'settings',profile:'me',settings:'settings'},byTab={home:'home','for-you':'for_you',popular:'popular',categories:'cat',favs:'favs',me:'me'};const r=ui.d!=null?'w':(bySub[sub]||byTab[ui.tab]||'other');if(/^(home|w|cat|author|col|popular|me|favs|notifs|today|plan|search|settings|other|for_you)$/.test(r))window.WZ_ROUTE=r}catch(e){}}
-function render(nv){wzSetAnalyticsRoute();IMGP.reset();adRot={};const N=$('#nav');if(!N.querySelector('button'))N.innerHTML=NAV.map(k=>`<button data-tab="${k[0]}" aria-label="${k[1]}">${ic(k[2])}<span class="nl">${k[1]}</span></button>`).join('');[...N.children].forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));navMe();navPill();
+function render(nv){IMGP.reset();adRot={};const N=$('#nav');if(!N.querySelector('button'))N.innerHTML=NAV.map(k=>`<button data-tab="${k[0]}" aria-label="${k[1]}">${ic(k[2])}<span class="nl">${k[1]}</span></button>`).join('');[...N.children].forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));navMe();navPill();
 document.body.classList.toggle('nonav',/^(premium|login|search|sres|prefs|profile)$/.test(ui.sub||''));document.body.classList.toggle('pfp',ui.sub==='profile');
-if(meGate())return;if(recommendGate())return;const V=$('#view');clearTimeout(render.t);V.removeAttribute('aria-busy');if(ui.sk){ui.sk=0;V.classList.remove('enter');V.innerHTML=SK();render.t=setTimeout(()=>render(1),180);return}
+if(meGate())return;const V=$('#view');clearTimeout(render.t);V.removeAttribute('aria-busy');if(ui.sk){ui.sk=0;V.classList.remove('enter');V.innerHTML=SK();render.t=setTimeout(()=>render(1),180);return}
 const sp=(ui.sub||'').split(':'),s=sp[0],a=sp.slice(1).join(':'),pg=s||ui.tab;
 const sy=scrollY,same=render.k===(ui.sub||ui.tab);render.k=ui.sub||ui.tab;const ts0=$('.tabs'),tl0=ts0?ts0.scrollLeft:0;const HTML=(!navigator.onLine&&/^(home|popular|categories)$/.test(pg))?emp('wifi','اینترنت وصل نیست','برای دیدن والپیپرها به اینترنت وصل شوید و دوباره تلاش کنید.',['تلاش دوباره','retry'],1):(PG[pg]||PG.home)(a);
 /* v1.4.1: on the home page keep the existing tab strip (icons, glow, green line) and swap only the search bar + content, so the tabs never re-create/flash */
@@ -419,7 +449,7 @@ let kept=false;if(pg==='home'&&same&&ts0&&ts0.isConnected&&ts0.parentNode===V){c
 if(!kept)V.innerHTML=HTML;
 V.classList.remove('enter');if(nv){void V.offsetWidth;V.classList.add('enter')}
 keepScroll(V);watchMore();if(same&&!nv)scrollTo(0,sy);document.documentElement.classList.toggle('lock',/^(premium|login)$/.test(ui.sub||''));
-const ts1=$('.tabs');if(ts1){ts1.scrollLeft=tl0;const a1=ts1.querySelector('.tab.on');if(a1){const tr=ts1.getBoundingClientRect(),ar=a1.getBoundingClientRect();if(ar.left<tr.left)ts1.scrollBy({left:ar.left-tr.left-12,behavior:'smooth'});else if(ar.right>tr.right)ts1.scrollBy({left:ar.right-tr.right+12,behavior:'smooth'})}}tind();swapIn();miniHdr();ensureCatalogForView()}
+const ts1=$('.tabs');if(ts1){ts1.scrollLeft=tl0;const a1=ts1.querySelector('.tab.on');if(a1){const tr=ts1.getBoundingClientRect(),ar=a1.getBoundingClientRect();if(ar.left<tr.left)ts1.scrollBy({left:ar.left-tr.left-12,behavior:'smooth'});else if(ar.right>tr.right)ts1.scrollBy({left:ar.right-tr.right+12,behavior:'smooth'})}}tind();swapIn();miniHdr()}
 
 /* v1.8.1: pictures of the next two and previous two wallpapers are fetched and decoded ahead, so a recycled neighbour never shows blank */
 /* v1.9.126: adaptive prefetch. The device tier is read once from deviceMemory, CPU cores, Save-Data and the connection type.
@@ -448,7 +478,6 @@ function srcLbl(){
  if(k==='favs'||(!k&&ui.tab==='favs')){const c=S.cols.find(c=>c.id===ui.fcol);return c?'علاقه‌مندی‌ها · '+c.name:'علاقه‌مندی‌ها'}
  if(k)return '';
  if(ui.tab==='home'){if(ui.q)return 'نتایج جستجو';let t='برای شما';if(ui.cat)t+=' · '+cname(ui.cat);if(ui.htab&&ui.htab!=='all'&&TL[ui.htab])t+=' · '+TL[ui.htab];return t}
- if(ui.tab==='for-you')return LANG==='en'?'For You':'برای تو';
  if(ui.tab==='popular'){const r=RANGES.find(r=>r[0]===ui.range);return 'محبوب‌ترین‌ها'+(r?' · '+r[1]:'')}
  if(ui.tab==='categories')return ui.cat?'دسته‌بندی‌ها · '+cname(ui.cat):'دسته‌بندی‌ها';
  if(ui.tab==='me')return 'فعالیت اخیر';
@@ -508,11 +537,7 @@ const WHATS={
  '1.9.133':["بنر قطع اینترنت پس از چند ثانیه خودکار کنار می‌رود و با قطع اتصال بعدی دوباره ظاهر می‌شود."],
  '1.9.134':["یک تداخل استایلی در نمایش فوری تصاویر قبلاً دیده‌شده و نوار ناوبری اصلاح شد."],
  '1.9.135':["پس‌زمینه‌ی سربرگ نرم‌تر و تدریجی ظاهر می‌شود؛ در موبایل فقط تب انتخاب‌شده‌ی نوار پایین عنوان دارد."],
- '1.9.136':["کنترل‌های انتشار و مهاجرت دیتابیس تقویت شدند؛ تداخل شماره‌ی مهاجرت‌ها رفع شد."],
- '1.9.137':["کاتالوگ والپیپرها مرحله‌ای بارگذاری می‌شود؛ ابتدا اطلاعات ضروری و ۴۸ تصویر اول، سپس صفحات بعدی متناسب با اسکرول یا ورود به جستجو و دسته‌ها دریافت می‌شوند."],
- '1.9.138':["ورودی‌ها و آدرس رسانه‌ای پنل مدیریت ایمن‌تر شدند و نشست ورود ادمین فقط در همان تب نگهداری می‌شود."],
- '1.9.139':["قابلیت‌های اشتراک‌گذاری، پردازش تصویر پروفایل، راهنمای نصب، جشن فعال‌سازی والز+ و تنظیم والپیپر هنگام نیاز بارگذاری می‌شوند تا کد اولیه‌ی برنامه سبک‌تر شود."],
- '1.9.140':["جستجوی والز اکنون عنوان، همه‌ی برچسب‌ها، دسته و سازنده را بهتر پیدا می‌کند؛ اعداد فارسی و عربی و شکل‌های مختلف حروف نیز یکسان‌سازی می‌شوند.","نتایج جستجو را می‌توانید بر اساس دسته و سازنده فیلتر و بر اساس مرتبط‌ترین، محبوب‌ترین یا جدیدترین مرتب کنید."], '1.9.141':["صفحه‌ی «برای تو» والپیپرهای تازه را بر اساس دسته‌های انتخابی، علاقه‌مندی‌ها، دانلودها و بازدیدهای اخیر مرتب می‌کند.","پیشنهادها با یک موتور سبک و محلی ساخته می‌شوند؛ هیچ جدول یا سرویس ردیابی تازه‌ای لازم نیست و تصاویر ذخیره‌شده و دانلودشده دوباره پیشنهاد نمی‌شوند."], '1.9.142':["پنل مدیریت یک داشبورد تازه برای روند رویدادها، بازدید والپیپر، دانلود، جستجو و عملکرد صفحه در دستگاه‌ها و مسیرهای مختلف دارد.","آمار به‌صورت ناشناس و تجمیعی نمایش داده می‌شود؛ تعداد رویدادها معادل تعداد افراد نیست و شناسه‌ی بازدیدکننده ذخیره نمی‌شود."], '1.9.143':["در صفحه‌ی شروع، نام Wallzz زیر لوگو و شماره‌ی نسخه زیر نوار پیشرفت نمایش داده می‌شود.","در نوار ناوبری موبایل، عنوان تب انتخاب‌شده کنار آیکون قرار می‌گیرد؛ عنوان تب‌های دیگر همچنان پنهان می‌ماند."],
+ '1.9.136':["کنترل‌های انتشار و مهاجرت دیتابیس تقویت شدند؛ تداخل شماره‌ی مهاجرت‌ها رفع شد."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, oldest first (a user who skipped releases sees all of them) */
@@ -529,7 +554,7 @@ clearTimeout(sheet.t);document.body.classList.toggle('shopen',!!s);const was=!o.
 if(s.type==='new'||s.type==='name'){const nm=s.type==='name';b=`<b>${nm?'ویرایش نام':'مجموعه‌ی جدید'}</b><div style="padding:4px 16px 12px"><input id="cn" class="inp" maxlength="24" value="${nm&&S.user?esc(S.user.name):''}" placeholder="${nm?'نام شما':'نام مجموعه، مثلاً «شاهکارها»'}"></div><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="${nm?'setname':'mkcol'}" style="flex:1">${nm?'ذخیره':'ساخت'}</button></div>`}
 else if(s.type==='sub'){const u=S.sub,ex=!!(u&&u.end&&u.end<=Date.now()),SL=t=>`<b style="font-size:12px;color:var(--mu);padding-top:14px">${t}</b>`;b=`<b>مدیریت حساب</b>`+(u?`<p class="sub" style="padding:0 16px">اشتراک والز+ · طرح ${PN[u.plan]}</p><div class="rows" style="padding:0 16px;margin:2px 0 6px"><div>${ic('calendar')}<span>شروع اشتراک</span><b>${dstr(u.start)}</b></div><div>${ic('clock')}<span>${u.end?(!ex&&u.auto?'تمدید بعدی':'پایان اشتراک'):'مدت'}</span><b>${u.end?dstr(u.end):'همیشگی'}</b></div></div>`:`<p class="sub" style="padding:0 16px">اشتراک فعالی ندارید.</p>`)+(u&&u.end&&!ex?`<button data-act="autotoggle"><span style="flex:1">تمدید خودکار<small style="display:block;color:var(--mu)">${u.auto?'در پایان دوره خودکار تمدید می‌شود':'بعد از پایان دوره تمدید نمی‌شود'}</small></span><span class="sw ${u.auto?'on':''}"><i></i></span></button>`:'')+(u&&u.end?`<button data-act="subplan">${ic('layers')}تغییر یا تمدید طرح</button>`:`<button data-act="subplan">${ic('crown')}${u?'والز+':'دیدن پیشنهاد والز+'}</button>`)}
 
-else if(s.type==='inst')b=`<b>نصب والز روی دستگاه</b><p id="ih" class="sub" style="padding:0 16px 8px">راهنمای نصب در حال بارگذاری…</p><div id="idg" style="padding:4px 0 12px"></div><div style="padding:0 16px"><button class="btn" data-act="shx2" style="width:100%">متوجه شدم</button></div>`;
+else if(s.type==='inst')b=`<b>نصب والز روی دستگاه</b><p class="sub" style="padding:0 16px 8px">${instHelp()}</p><div id="idg" style="padding:4px 0 12px"></div><div style="padding:0 16px"><button class="btn" data-act="shx2" style="width:100%">متوجه شدم</button></div>`;
 else if(s.type==='setwp')b=`<b>تنظیم والپیپر</b><button data-act="setwp1">${ic('phone')}صفحه‌ی اصلی</button><button data-act="setwp2">${ic('lock')}صفحه‌ی قفل</button><button data-act="setwp3">${ic('layers')}هر دو صفحه</button>${ADP('setwp')}`;
 else if(s.type==='pvsel')b=`<b>پیش‌نمایش والپیپر</b><button data-act="pvhome">${ic('phone')}پیش‌نمایش صفحه‌ی اصلی</button><button data-act="pvlock">${ic('lock')}پیش‌نمایش صفحه‌ی قفل</button>`;
 else if(s.type==='clr'){const T={seen:['پاک‌کردن تصاویر دیده‌شده؟','تصاویر ذخیره‌شده و سابقه‌ی بازدیدها پاک می‌شود. در صورت نیاز، تصاویر دوباره بارگذاری می‌شوند.'],dl:['پاک‌کردن تصاویر دانلودشده؟','فهرست دانلودها پاک می‌شود. فایل‌هایی که در گالری گوشی‌تان ذخیره کرده‌اید پاک نمی‌شوند.'],all:['پاک‌کردن همه؟','تصاویر ذخیره‌شده، سابقه‌ی بازدیدها و فهرست دانلودها پاک می‌شود. علاقه‌مندی‌ها و مجموعه‌ها می‌مانند.']}[s.what];b=`<b>${T[0]}</b><p class="sub" style="padding:0 16px 12px">${T[1]}</p><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="clrok" data-w="${s.what}" style="flex:1">پاک‌کردن</button></div>`}
@@ -573,17 +598,16 @@ if(B)B.classList.remove('busy')}
 function siteRoot(){try{return new URL('./',baseUrl()).href.split('#')[0].split('?')[0]}catch(e){return 'https://wallzz.ir/'}}
 function wallLink(id){return siteRoot()+'w/'+encodeURIComponent(String(id))+'/'}
 function collLink(c){const sl=COLX[c]&&COLX[c][3];return sl?siteRoot()+'collection/'+encodeURIComponent(sl)+'/':siteRoot()+'#col-'+c+'-'+encodeURIComponent(COL[c][0])}
-async function share(w){wzEv('share');const title=tl(w.title)+' · '+'Wallzz',text=tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url=wallLink(w.id),base={title,text,url};try{const m=await lzShare();if(!(PLAT.ios||PLAT.android)){await m.shareAny(base);return}const pending=m.prepareShare(w);let file=m.preparedFile(w);if(!file&&!PLAT.ios){await Promise.race([pending,new Promise(r=>setTimeout(r,900))]);file=m.preparedFile(w)}await m.shareAny({...base,file:file||undefined})}catch(e){toast('اشتراک‌گذاری بارگذاری نشد؛ دوباره تلاش کنید',null,null,1)}}
+async function share(w){wzEv('share');const url=wallLink(w.id),base={title:tl(w.title)+' · '+'Wallzz',text:tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url};if(!(PLAT.ios||PLAT.android)){shareAny(base);return}prepShare(w);let f=SHF[w.id];if(!f&&!PLAT.ios){await Promise.race([prepShare(w),new Promise(r=>setTimeout(r,900))]);f=SHF[w.id]}shareAny({title:tl(w.title)+' · '+'Wallzz',text:tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url:wallLink(w.id),file:f||undefined})}
 const push=()=>ui.hist.push(ui.sub);
 /* v1.9.20: the Wallzz+ button label is shared by the page template and the in-place plan switch */
 function planCta(){return prem()&&S.sub&&ui.plan!==S.sub.plan?'تغییر طرح':active()?'عضو والز+ هستید':(S.sub&&ui.plan!==2?'تمدید اشتراک':'ادامه')}
-function go(g){if(g==='for-you'&&(ui.tab!=='for-you'||!!ui.sub))wzEv('recommend_view');if(g==='notifs')ui.ntab='all';if(g==='premium'){ui.mos=null;ui.plan=2}if(g==='prefs'){ui.pd=[...S.prefs];ui.pc=[...(S.pcustom||[])]}if(g==='profile'&&S.user)ui.pf={name:S.user.name,birth:S.user.birth||'',news:S.user.news!==false,email:S.user.email||'',phone:S.user.phone||'',av:S.user.avatar||''};if(['home','for-you','popular','categories','favs','me'].includes(g)){ui.tab=g;ui.sub=null;ui.hist=[];if(g==='popular')ui.range='month'}else{push();ui.sub=g}}
+function go(g){if(g==='notifs')ui.ntab='all';if(g==='premium'){ui.mos=null;ui.plan=2}if(g==='prefs'){ui.pd=[...S.prefs];ui.pc=[...(S.pcustom||[])]}if(g==='profile'&&S.user)ui.pf={name:S.user.name,birth:S.user.birth||'',news:S.user.news!==false,email:S.user.email||'',phone:S.user.phone||'',av:S.user.avatar||''};if(['home','popular','categories','favs','me'].includes(g)){ui.tab=g;ui.sub=null;ui.hist=[];if(g==='popular')ui.range='month'}else{push();ui.sub=g}}
 
 const SEL='[data-tab],[data-cat],[data-pcat],[data-range],[data-open],[data-act],[data-plan],[data-plansel],[data-pick],[data-theme-set],[data-lang-set],[data-fcol],[data-ntab],[data-fc],[data-go],[data-col],[data-htab],[data-pref],[data-tpick],[data-sq],[data-sfill],[data-rt],[data-nopen],[data-ndel]';
 document.addEventListener('click',e=>{const t=e.target.closest(SEL);if(!t)return;const D=t.dataset,w=cur[ui.d],a=D.act;let sc=0;
 if(D.ndel){e.stopPropagation();NT.del(D.ndel);return}if(D.nopen){NT.open(D.nopen);return}
 if(a){if(a==='shx'&&e.target!==t)return;
-if(a==='srmore'){runSearchPage(false);return}else if(a==='srreset'){resetSearchFilters();return}else if(a==='srretry'){runSearchPage(true);return}
 if(a==='close'){if(ui.fs){fsGo(0);return}ui.d=null;ui.sh=null;ui.pv='';detail();render();if(ui.ab){ui.ab=0;ui.sh={type:'auto'};sheet()}else setTimeout(maybeIb,600)}
 else if(a==='back'){ui.sub=ui.hist.pop()||null;render(1);scrollTo(0,0)}
 else if(a==='nreadall')NT.readAll();else if(a==='nsys')NT.toggleSys();else if(a==='admin'){S.adm=true;save();location.href='admin.html'}else if(a==='notifs'){go('notifs');render(1);scrollTo(0,0)}
@@ -637,7 +661,6 @@ else if(a==='gohome'){ui.tab='home';ui.sub=null;ui.hist=[];render(1);scrollTo(0,
 else if(a==='golog'||a==='goprem'||a==='adx'){ui.ab=0;ui.d=null;ui.pv='';detail();ui.sh=null;sheet();$('#toast').classList.remove('on');if(a==='golog'){push();ui.sub='login'}else go('premium');render(1);scrollTo(0,0)}
 else if(a==='retrybuy'){$('#toast').classList.remove('on');const b=$('[data-plan]');b&&buy(b)}
 else if(a==='retrylog'){$('#toast').classList.remove('on');const b=$('.lb');b&&b.click()}
-else if(a==='retryMore'){const m=$('#more');if(m){m.dataset.failed='0';m.textContent='در حال بارگذاری…'}loadMore()}
 else if(a==='retrydl'){$('#toast').classList.remove('on');w&&dl(w)}else if(a==='retrysh'){$('#toast').classList.remove('on');w&&share(w)}
 else if(a==='pcadd')pcAdd();
 else if(a==='pcdel'){ui.pc=(ui.pc||[]).filter((x,i)=>i!==+D.k);render();pcFocus()}
@@ -670,12 +693,12 @@ else if(a==='subplan'){ui.sh=null;sheet();go('premium');render(1);scrollTo(0,0)}
 else if(a==='autotoggle'){if(!S.sub)return;S.sub.auto=!S.sub.auto;save();toast(S.sub.auto?'تمدید خودکار فعال شد':'تمدید خودکار خاموش شد؛ تا '+dstr(S.sub.end)+' فعال می‌مانید',S.sub.auto?null:'بازگرداندن','autotoggle');if(ui.sh)sheet();render()}
 else if(a==='simsub'||a==='simcycle'){let v=D.v;if(a==='simcycle'){const u=S.sub,n=Date.now();const cur=!u?'none':(u.end&&u.end<=n)?'expired':(u.end&&left(u)<=7)?'soon':'active';v={none:'active',active:'soon',soon:'expired',expired:'none'}[cur]}const n=Date.now();if(v==='none'){S.premium=false;S.sub=null}else{S.premium=true;S.sub={plan:v==='active'?1:0,start:n-(v==='active'?20:v==='soon'?26:35)*DAY,end:v==='active'?n+345*DAY:v==='soon'?n+4*DAY:n-3*DAY,auto:v!=='expired'}}save();toast('وضعیت اشتراک تغییر کرد');render();if(ui.sh&&ui.sh.type==='sub')sheet()}
 return}
-if('open'in D){ui.src='';ui.d=+D.open;wzSetAnalyticsRoute();const v=cur[ui.d];S.recent=[v.id,...S.recent.filter(x=>x!==v.id)].slice(0,10);S.seen[v.id]=art(v).length;save();detail();return}
-if('tab'in D){const same=ui.tab===D.tab,root=same&&!ui.sub&&tabIsRoot(D.tab);if(D.tab==='for-you'&&(!same||!!ui.sub))wzEv('recommend_view');ui.tab=D.tab;ui.sub=null;ui.hist=[];if(same)tabRoot(D.tab);if(D.tab==='popular')ui.range='month';if(root){scrollTo({top:0,behavior:'smooth'});return}sc=1}
+if('open'in D){ui.src='';ui.d=+D.open;const v=cur[ui.d];S.recent=[v.id,...S.recent.filter(x=>x!==v.id)].slice(0,10);S.seen[v.id]=art(v).length;save();detail();return}
+if('tab'in D){const same=ui.tab===D.tab,root=same&&!ui.sub&&tabIsRoot(D.tab);ui.tab=D.tab;ui.sub=null;ui.hist=[];if(same)tabRoot(D.tab);if(D.tab==='popular')ui.range='month';if(root){scrollTo({top:0,behavior:'smooth'});return}sc=1}
 else if('go'in D){go(D.go);sc=1}
 else if('sq'in D){doSearch(D.sq);return}
 else if('sfill'in D){ui.sv=D.sfill;const i=$('#sq');if(i){i.value=D.sfill;i.focus();i.setSelectionRange(i.value.length,i.value.length);i.closest('.srb').classList.add('has')}$('#sl').innerHTML=histList(D.sfill);return}
-else if('rt'in D){ui.rt=D.rt;if(ui.sub==='sres'){runSearchPage(true);return}ui.sx=0}
+else if('rt'in D){ui.rt=D.rt;ui.sx=0}
 else if('pick'in D){push();ui.sub='cat:'+D.pick;sc=1}
 else if('tpick'in D){push();ui.sub='tcat:'+D.tpick;sc=1}
 else if('col'in D){push();ui.sub='col:'+D.col;sc=1}
@@ -692,7 +715,7 @@ else if('langSet'in D){if(D.langSet!==LANG){S.lang=D.langSet;save();location.rel
 else if('themeSet'in D){const f=()=>{S.theme=D.themeSet;save();applyTheme();render()};document.startViewTransition?document.startViewTransition(f):f();return}
 else if('plan'in D){if(active()&&S.sub&&ui.plan===S.sub.plan)toast('شما همین حالا عضو والز+ هستید');else if(!navigator.onLine)toast('پرداخت انجام نشد؛ اینترنت وصل نیست','تلاش دوباره','retrybuy',1);else if(!S.user){try{sessionStorage.setItem('walls:buy',String(Date.now()))}catch(e){}toast('برای خرید اشتراک ابتدا وارد حساب شوید');setTimeout(()=>{if(!S.user&&ui.sub==='premium'){go('login');render(1);scrollTo(0,0)}},1100)}else{buy(t);return}}
 render(sc);if(sc)scrollTo(0,0)});
-document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;e.target.closest('.sr').classList.toggle('has',!!ui.q);$('#hb').innerHTML=homeBody();keepScroll($('#hb'));watchMore();if(ui.q&&cloudMoreAvailable){const q=ui.q;ensureAllCatalog().then(()=>{if(ui.q===q){const hb=$('#hb');if(hb){hb.innerHTML=homeBody();keepScroll(hb);watchMore()}}})}}if(e.target.id==='pn'&&ui.pf)ui.pf.name=e.target.value;if(e.target.id==='pe'&&ui.pf)ui.pf.email=e.target.value;if(e.target.id==='pt'&&ui.pf)ui.pf.phone=e.target.value;if(e.target.id==='pb'&&ui.pf){ui.pf.birth=e.target.value;const g=$('#gc');if(g)g.innerHTML=giftCard(ui.pf.birth);const h=$('#pbh');if(h)h.textContent=ui.pf.birth?dstr(ui.pf.birth):'اختیاری'}if(e.target.id==='cn'){e.target.classList.remove('bad');const x=$('#ce');x&&x.remove()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;e.target.closest('.sr').classList.toggle('has',!!ui.q);$('#hb').innerHTML=homeBody();keepScroll($('#hb'));watchMore()}if(e.target.id==='pn'&&ui.pf)ui.pf.name=e.target.value;if(e.target.id==='pe'&&ui.pf)ui.pf.email=e.target.value;if(e.target.id==='pt'&&ui.pf)ui.pf.phone=e.target.value;if(e.target.id==='pb'&&ui.pf){ui.pf.birth=e.target.value;const g=$('#gc');if(g)g.innerHTML=giftCard(ui.pf.birth);const h=$('#pbh');if(h)h.textContent=ui.pf.birth?dstr(ui.pf.birth):'اختیاری'}if(e.target.id==='cn'){e.target.classList.remove('bad');const x=$('#ce');x&&x.remove()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='pcin'&&e.key==='Enter'){e.preventDefault();pcAdd();return}if(e.target.id==='cn'&&e.key==='Enter'){ui.sh.type==='name'?setName():ui.sh.type==='rncol'?rnCol():mk();return}if(ui.d==null||ui.sh)return;if(e.key===(RTL?'ArrowLeft':'ArrowRight'))slide(1);else if(e.key===(RTL?'ArrowRight':'ArrowLeft'))slide(-1);else if(e.key==='Escape'){ui.d=null;ui.pv='';detail();render();if(ui.ab){ui.ab=0;ui.sh={type:'auto'};sheet()}}});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(ui.tab==='me'&&!ui.sub)render()})}catch(e){}
 /* v1.9.72: page pinch-zoom is allowed (accessibility); it stays blocked only while the wallpaper viewer or a sheet is open (the v1.9.37 behaviour) */
@@ -798,17 +821,14 @@ document.body.classList.toggle('nolive',S.live===false);
 /* keep horizontal scrollers (chips, rows) in place across re-renders */
 function keepScroll(root){const pg=(ui.sub||ui.tab).split(':')[0],n={};(root||document).querySelectorAll('.chips,.hrow').forEach(el=>{const t=el.classList.contains('hrow')?'h':'c';n[t]=n[t]||0;const k=pg+':'+t+n[t]++;el.dataset.sk=k;const v=ui.cs[k];if(v)el.scrollLeft=v})}
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sk)ui.cs[t.dataset.sk]=t.scrollLeft},true);
-function doSearch(q){q=(q||'').trim();if(!q)return;wzEv('search');addSq(q);ui.rq=q;ui.rt='all';ui.srCat='all';ui.srAuthor='all';ui.srSort='relevance';ui.srItems=[];ui.srCounts={all:0,img:0,video:0,battery:0,dual:0,'24h':0};ui.srTotal=0;ui.srOffset=0;ui.srHasMore=false;ui.srLimited=false;ui.srLoading=true;ui.srLoadError=false;ui.sub='sres';if(document.activeElement)document.activeElement.blur();render(1);scrollTo(0,0);runSearchPage(true)}
-async function runSearchPage(reset){try{ui.srLoadError=false;const controller=await getSearchController();return controller.run(reset)}catch(e){if(ui.sub==='sres'){ui.srLoadError=true;ui.srLoading=false;ui.srItems=[];ui.srTotal=0;ui.srCounts={};ui.srHasMore=false;render(0)}}}
-function resetSearchFilters(){ui.rt='all';ui.srCat='all';ui.srAuthor='all';ui.srSort='relevance';runSearchPage(true)}
+function doSearch(q){q=(q||'').trim();if(!q)return;wzEv('search');addSq(q);ui.rq=q;ui.rt='all';ui.sub='sres';if(document.activeElement)document.activeElement.blur();render(1);scrollTo(0,0)}
 document.addEventListener('input',e=>{if(e.target.id==='sq'){ui.sv=e.target.value;e.target.closest('.srb').classList.toggle('has',!!ui.sv);const l=$('#sl');l&&(l.innerHTML=histList(ui.sv.trim()))}});
 document.addEventListener('keydown',e=>{if(e.target.id==='sq'&&e.key==='Enter'){e.preventDefault();doSearch(e.target.value)}});
-document.addEventListener('change',e=>{const d=e.target&&e.target.dataset||{};if(ui.sub!=='sres')return;if('srcat'in d){ui.srCat=e.target.value||'all';runSearchPage(true)}else if('srauthor'in d){ui.srAuthor=e.target.value||'all';runSearchPage(true)}else if('srsort'in d){ui.srSort=e.target.value||'relevance';runSearchPage(true)}});
 /* search caret only while focused */
 document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&a.id==='q'&&!e.target.closest('.sr'))a.blur()});
 document.addEventListener('keydown',e=>{if(e.target.id==='q'&&e.key==='Enter')e.target.blur()});
 /* open a wallpaper / shortcut links */
-function openWall(l,i,src){cur=l;ui.d=i;wzSetAnalyticsRoute();wzEv('view');if(ui.tab==='for-you')wzEv('recommend_open');ui.src=src||'';const v=l[i];S.recent=[v.id,...S.recent.filter(x=>x!==v.id)].slice(0,10);S.seen[v.id]=art(v).length;save();detail()}
+function openWall(l,i,src){wzEv('view');cur=l;ui.d=i;ui.src=src||'';const v=l[i];S.recent=[v.id,...S.recent.filter(x=>x!==v.id)].slice(0,10);S.seen[v.id]=art(v).length;save();detail()}
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='pav'||!ui.pf)return;const f=t.files&&t.files[0];t.value='';if(!f)return;avProc(f).then(d=>{if(ui.pf){ui.pf.av=d;render()}}).catch(er=>toast(er==='big'?'حجم عکس زیاد است؛ عکس کوچک‌تری انتخاب کنید':er==='type'?'فقط فایل تصویر قابل انتخاب است':'این تصویر باز نشد؛ عکس دیگری انتخاب کنید',null,null,1))});
 /* v1.4.4: auto wallpaper change is announced as a system notification; after install we ask for the notification permission */
 const AUTOMS={h6:216e5,day:864e5,week:6048e5};
@@ -863,7 +883,7 @@ const DL={
   if(!l){const m=((q.get('url')||'')+' '+(q.get('text')||'')).match(/(?:https?:\/\/|web\+wallzz:)[^\s]+/i);if(m)l=m[0]} /* Web Share Target: a link shared into the app */
   if(!l&&!q.has('share'))return;['link','url','text','title','share'].forEach(k=>q.delete(k));const qs=q.toString(),h=l?this.hash(l):'';
   history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+(h||location.hash))}catch(e){}}};
-function route(){const h=location.hash.slice(1);if(/^(next|dl)(-.+)?$/.test(h)){const m=h.match(/^(next|dl)(?:-(.+))?$/);autoOpen(m[1],m[2])}else if(h==='today'){S.tourSeen=true;todayWall()}else if(/^w-/.test(h)&&byId(h.slice(2))){S.tourSeen=true;openWall([byId(h.slice(2))],0)}else if(/^col-\d+/.test(h)){const m=h.match(/^col-(\d+)(?:-(.*))?$/);let t='';try{t=decodeURIComponent(m[2]||'')}catch(e){}let i=t?COL.findIndex(c=>c[0]===t):-1;if(i<0)i=+m[1];if(COL[i]){S.tourSeen=true;ui.d=null;ui.sh=null;ui.tab='home';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^c-./.test(h)){const s=DL.dec(h.slice(2));if(CATS.some(c=>c[0]===s)){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.sub='cat:'+s;render(1);scrollTo(0,0)}}else if(/^a-./.test(h)){const s=DL.dec(h.slice(2));let k=AUS.indexOf(s);if(k<0)k=AU.indexOf(s);if(k>=0){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.ab=0;ui.sub='author:'+k;render(1);scrollTo(0,0)}}else if(/^cs-./.test(h)){const s=DL.dec(h.slice(3)),i=COLX.findIndex(x=>x[3]===s);if(i>=0){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^(for-you|popular|categories|favs|me)$/.test(h)){if(h==='for-you')wzEv('recommend_view');ui.tab=h;render(1)}else if(h==='notifs'){ui.d=null;go('notifs');render(1)}else if(/^n-/.test(h)){NT.open(h.slice(2))}else if(h==='admin'){S.adm=true;save();location.href='admin.html';return}if(h){DL.recent={h:'#'+h,t:Date.now()};try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){}}}
+function route(){const h=location.hash.slice(1);if(/^(next|dl)(-.+)?$/.test(h)){const m=h.match(/^(next|dl)(?:-(.+))?$/);autoOpen(m[1],m[2])}else if(h==='today'){S.tourSeen=true;todayWall()}else if(/^w-/.test(h)&&byId(h.slice(2))){S.tourSeen=true;openWall([byId(h.slice(2))],0)}else if(/^col-\d+/.test(h)){const m=h.match(/^col-(\d+)(?:-(.*))?$/);let t='';try{t=decodeURIComponent(m[2]||'')}catch(e){}let i=t?COL.findIndex(c=>c[0]===t):-1;if(i<0)i=+m[1];if(COL[i]){S.tourSeen=true;ui.d=null;ui.sh=null;ui.tab='home';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^c-./.test(h)){const s=DL.dec(h.slice(2));if(CATS.some(c=>c[0]===s)){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.sub='cat:'+s;render(1);scrollTo(0,0)}}else if(/^a-./.test(h)){const s=DL.dec(h.slice(2));let k=AUS.indexOf(s);if(k<0)k=AU.indexOf(s);if(k>=0){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.ab=0;ui.sub='author:'+k;render(1);scrollTo(0,0)}}else if(/^cs-./.test(h)){const s=DL.dec(h.slice(3)),i=COLX.findIndex(x=>x[3]===s);if(i>=0){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^(popular|categories|favs|me)$/.test(h)){ui.tab=h;render(1)}else if(h==='notifs'){ui.d=null;go('notifs');render(1)}else if(/^n-/.test(h)){NT.open(h.slice(2))}else if(h==='admin'){S.adm=true;save();location.href='admin.html';return}if(h){DL.recent={h:'#'+h,t:Date.now()};try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){}}}
 addEventListener('hashchange',route);
 /* v1.4.7: update + notification check during the splash.
    If a newer version exists it is downloaded and activated while the splash is shown, then the page reloads once (no "update" toast).
@@ -880,7 +900,7 @@ BOOT.upd=async function(){
  try{await Promise.race([r.update(),new Promise((_,j)=>setTimeout(j,3000))])}catch(e){BOOT.upd1=0;return}
  const nw=r.installing||r.waiting;
  if(!had||!nw||BOOT.done){BOOT.upd1=0;return}
- const sv=document.querySelector('#splash .sp-st');if(sv)sv.textContent=document.documentElement.lang==='fa'?'در حال به‌روزرسانی…':'Updating…';
+ const sv=document.querySelector('#splash .sp-v');if(sv)sv.textContent=document.documentElement.lang==='fa'?'در حال به‌روزرسانی…':'Updating…';
  await new Promise(res=>{if(nw.state==='activated')return res();nw.addEventListener('statechange',()=>{if(nw.state==='activated'||nw.state==='redundant')res()});setTimeout(res,3500)});
  if(BOOT.done||nw.state!=='activated'){BOOT.upd1=0;return}
  let last=0;try{last=+sessionStorage.getItem('walls:ur')||0}catch(e){}
@@ -899,7 +919,7 @@ const BK={armed:0,t:0,
  init(){const s=history.state;if(s&&s.w===1){this.g=1;return}if(!(s&&s.w===0)){try{history.replaceState({w:0},'')}catch(e){}}},
  act(){if(this.g||this.armed)return;const s=history.state;if(s&&s.w===1){this.g=1;return}this.guard()},
  step(){
-  if(celOpen()){celEnd();return true}
+  if(CEL){celEnd();return true}
   if(T){tourEnd(1);return true}
   if(ui.sh){ui.sh=null;sheet();if(ui.d==null)render();return true}
   if(ui.d!=null){if(ui.pv){ui.pv='';detail();return true}if(ui.fs){fsGo(0);return true}ui.d=null;ui.pv='';detail();render();if(ui.ab){ui.ab=0;ui.sh={type:'auto'};sheet()}else setTimeout(maybeIb,600);return true}
@@ -964,7 +984,7 @@ tp.style.left=x+'px';tp.style.top=y+'px'}
 function tourNext(){if(!T)return;if(T.i>=TS.length-1)return tourEnd();T.i++;tourShow()}
 function tourEnd(sk){if(!T)return;const early=T.i<TS.length-1;T=null;setTimeout(maybeIb,2500);const o=$('#tour');o.hidden=true;o.innerHTML='';if(sk&&early)toast('هر وقت خواستید: من ← دیدن دوباره‌ی تور')}
 addEventListener('resize',tourPos);addEventListener('scroll',tourPos,true);
-addEventListener('keydown',e=>{if(T&&e.key==='Escape')tourEnd(1);if(celOpen()&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){e.preventDefault();celEnd()}});
+addEventListener('keydown',e=>{if(T&&e.key==='Escape')tourEnd(1);if(CEL&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){e.preventDefault();celEnd()}});
 document.addEventListener('wheel',e=>{if(T)e.preventDefault()},{passive:false});
 /* v1.9.23: drag to skip - the first-run tour (any direction) and the install banner (sideways / down) can be flicked away with a finger or the mouse */
 function dragAway(el,opt){let x0=0,y0=0,dx=0,dy=0,on=0,mv=0;const tgt=()=>opt.tg?opt.tg():el;
@@ -980,14 +1000,7 @@ dragAway($('#ib'),{ok:()=>$('#ib').classList.contains('on'),done:()=>ibSnooze()}
 /* lazy-load more wallpapers near the end of the list */
 const mo=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loadMore()},{rootMargin:'700px'});
 function watchMore(){mo.disconnect();const m=$('#more');if(m)mo.observe(m)}
-function moreMarker(){let m=$('#more');const need=!!(ui.pl&&(ui.n<ui.pl.length)||DB.hasMore());if(need){if(!m){m=document.createElement('div');m.id='more';m.className='mr';const hb=$('#hb');hb&&hb.append(m)}if(m&&m.dataset.failed!=='1')watchMore()}else{m&&m.remove();mo.disconnect()}}
-async function loadMore(){const g=$('#hb .grid'),pl=ui.pl;if(!g||!pl)return;
- if(ui.n>=pl.length){if(!DB.hasMore()){moreMarker();return}if(loadMore.busy)return;loadMore.busy=1;const m=$('#more');if(m){m.textContent='در حال بارگذاری…';m.classList.add('loading')}
-  try{const rows=await DB.nextPage();appendCatalogPage(rows);if(!rows.length&&!DB.hasMore()){moreMarker();return}if(!$('#hb .grid')||ui.tab!=='home'||ui.q)return;ui.pl=homeList();loadMore.busy=0;moreMarker();if(ui.n<ui.pl.length)loadMore();else if(DB.hasMore())watchMore();return}
-  catch(e){loadMore.busy=0;const mm=$('#more');if(mm){mm.dataset.failed='1';mm.classList.remove('loading');mm.innerHTML='<button class="mr-retry" data-act="retryMore">دریافت ناموفق بود · تلاش دوباره</button>'}return}
-  finally{loadMore.busy=0}
- }
- const f=ui.n;ui.n=Math.min(f+18,pl.length);cur=pl.slice(0,ui.n);g.insertAdjacentHTML('beforeend',pl.slice(f,ui.n).map((w,k)=>cardH(w,f+k)).join(''));moreMarker()}
+function loadMore(){const g=$('#hb .grid'),pl=ui.pl;if(!g||!pl||ui.n>=pl.length)return;const f=ui.n;ui.n=Math.min(f+18,pl.length);cur=pl.slice(0,ui.n);g.insertAdjacentHTML('beforeend',pl.slice(f,ui.n).map((w,k)=>cardH(w,f+k)).join(''));if(ui.n>=pl.length){const m=$('#more');m&&m.remove();mo.disconnect()}else watchMore()}
 /* ===== v3: Zedge-style type pages + new tab icons ===== */
 const IG=(id,st,x2,y2)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${st.map((c,i)=>`<stop offset="${i/(st.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
 const SHN='<defs><linearGradient id="shG" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect class="shn" x="-26" y="-4" width="24" height="56" fill="url(#shG)"/>',SUN=(i,c)=>`<radialGradient id="${i}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffbc4"/><stop offset="1" stop-color="${c}"/></radialGradient>`,TILE=i=>`<clipPath id="${i}"><rect x="3" y="3" width="42" height="42" rx="12"/></clipPath>`,RING='<rect x="3" y="3" width="42" height="42" rx="12" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/>';
@@ -1103,11 +1116,6 @@ ADS.reload=el=>{try{const b=el&&el.querySelector('.ab');if(!b||!el.dataset.m)ret
 /* ---- sharing: native sheet where it exists (Android, iOS, Windows, macOS), otherwise our own sheet ---- */
 let APP_URL=''; /* e.g. 'https://walls.example.com/' — empty = detect automatically */
 const PLAT=(()=>{const u=navigator.userAgent,ip=/iphone|ipad|ipod/i.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);return{ios:ip,android:/android/i.test(u),win:/windows/i.test(u),mac:!ip&&/macintosh|mac os x/i.test(u),ff:/firefox|fxios/i.test(u),sam:/samsungbrowser/i.test(u),edge:/edg(e|a|ios)?\//i.test(u),safari:/safari/i.test(u)&&!/chrome|crios|chromium|android|fxios|edg/i.test(u),chrome:/chrome|crios/i.test(u)&&!/edg|opr\/|samsungbrowser/i.test(u),ioschr:ip&&/crios|fxios|edgios/i.test(u),linux:/linux/i.test(u)&&!/android/i.test(u),cros:/cros/i.test(u)}})();
-/* Install help and diagnostics are only needed when the user opens the install sheet. */
-let WZINST=null,WZINSTP=null;
-function lzInstall(){if(WZINST)return Promise.resolve(WZINST);return WZINSTP||(WZINSTP=import('./chunks/install.js?v='+APP_VER).then(m=>(WZINST=m,m)).catch(e=>{WZINSTP=null;throw e}))}
-function instDiag(){lzInstall().then(async m=>{const h=$('#ih');if(h)h.textContent=m.installHelp(PLAT);await m.installDiagnostics({SWERR,PW,isStandalone,esc})}).catch(()=>{const e=$('#idg');if(e)e.textContent='راهنمای نصب بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.'})}
-
 /* where Google sends the user back to: always the page the login started on (the session lives in this origin's storage) */
 function loginUrl(){try{if(/^https?:/.test(location.href)&&window.top===window.self)return location.origin+location.pathname}catch(e){}return baseUrl().split('?')[0]}
 function loginReset(){document.querySelectorAll('.lb').forEach(x=>{x.disabled=false;x.classList.remove('ld')})}
@@ -1116,11 +1124,33 @@ addEventListener('pageshow',e=>{if(e.persisted)loginReset()});
 function authMsg(e){const m=String(e||'');return /access_denied/i.test(m)?'ورود با گوگل لغو شد':/provider is not enabled|unsupported provider/i.test(m)?'ورود با گوگل در سرور فعال نیست':/redirect_uri_mismatch|invalid_client|exchange external code|oauth secret/i.test(m)?'کلید گوگل در سرور درست تنظیم نشده':/saving new user/i.test(m)?'ساخت حساب در سرور انجام نشد':'ورود با گوگل انجام نشد'}
 function baseUrl(){if(APP_URL)return APP_URL.split('#')[0].replace(/^http:\/\/(?!localhost|127\.)/i,'https://');let u=location.href.split('#')[0];if(!/^https?:/.test(u)){try{u=top.location.href.split('#')[0]}catch(e){}}if(!/^https?:/.test(u)&&document.referrer)u=document.referrer.split('#')[0];return u}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}}
-/* Share UI, image preparation and native-share fallbacks are loaded only on first share. */
-let WZSH=null,WZSHP=null;
-function lzShare(){if(WZSH)return Promise.resolve(WZSH);return WZSHP||(WZSHP=import('./chunks/share.js?v='+APP_VER).then(m=>(WZSH=m.createShareTools({PLAT,ic,toast,copyText,fullUrl}),WZSH)).catch(e=>{WZSHP=null;throw e}))}
-async function shareAny(o){try{const m=await lzShare();return await m.shareAny(o)}catch(e){toast('اشتراک‌گذاری بارگذاری نشد؛ دوباره تلاش کنید',null,null,1)}}
+const SHF={};
+async function prepShare(w){if(SHF[w.id]!==undefined)return;SHF[w.id]=null;try{const im=new Image();im.crossOrigin='anonymous';im.src=fullUrl(w);await im.decode();const c=document.createElement('canvas');c.width=720;c.height=1280;c.getContext('2d').drawImage(im,0,0,720,1280);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(b)SHF[w.id]=new File([b],'wallzz-'+w.id+'.jpg',{type:'image/jpeg'})}catch(e){}}
+const canNative=()=>{try{if(typeof navigator.share!=='function')return false;if(window.isSecureContext===false)return false;return true}catch(e){return false}};
+async function shareAny(o){const text=(o.text||o.title)+'\n'+o.url,http=/^https?:/i.test(o.url),mobile=PLAT.ios||PLAT.android;
+if(canNative()){const d={title:o.title,text:http?(o.text||o.title):text};if(http)d.url=o.url;
+try{if(mobile&&o.file&&navigator.canShare&&navigator.canShare({files:[o.file]})){await navigator.share({files:[o.file],title:o.title,text});return}
+if(!navigator.canShare||navigator.canShare(d)){await navigator.share(d);return}}catch(e){if(e&&e.name==='AbortError')return}}
+shareSheet(o,text)}
+function shareSheet(o,text){const q=encodeURIComponent,u=q(o.url),t=q(text),old=$('#shs');old&&old.remove();
+const L=[['t','تلگرام','#2aa3df','https://t.me/share/url?url='+u+'&text='+q(o.text||o.title)],['w','واتس‌اپ','#25b866','https://wa.me/?text='+t],['x','X','#111','https://x.com/intent/post?text='+q(o.text||o.title)+'&url='+u],['@','ایمیل','#6b7280','mailto:?subject='+q(o.title)+'&body='+t],[PLAT.mac||PLAT.ios?'💬':'✉',PLAT.mac||PLAT.ios?'پیام‌ها (iMessage)':'پیامک','#16a34a','sms:'+(PLAT.ios||PLAT.mac?'&':'?')+'body='+t]];
+const el=document.createElement('div');el.id='shs';el.className='sheet';el.style.cssText='position:fixed;inset:0;z-index:200';
+el.innerHTML='<div><i class="gb"></i><b>اشتراک‌گذاری'+(PLAT.win?' (ویندوز)':PLAT.mac?' (مک)':'')+'</b><button data-c="1">'+ic('share')+'کپی پیوند</button>'+L.map(x=>'<a class="shl" '+(/^https/.test(x[3])?'target="_blank" rel="noopener noreferrer" ':'')+'href="'+x[3]+'"><span class="dot" style="background:'+x[2]+'">'+x[0]+'</span>'+x[1]+'</a>').join('')+(canNative()||PLAT.ios||PLAT.android?'':'<p class="sub" style="padding:6px 16px 0">'+(PLAT.mac&&PLAT.chrome?'برای اشتراک‌گذاری مستقیم با AirDrop و برنامه‌های مک، والز را در Safari باز کنید؛ در Chrome از منوی ⋮ ← «Save and share» هم می‌توانید پیوند را بفرستید.':PLAT.mac?'برای AirDrop از دکمه‌ی اشتراک‌گذاری Safari استفاده کنید.':'مرورگر شما اشتراک‌گذاری سیستم را ندارد؛ پیوند را کپی کنید یا از یکی از برنامه‌های بالا بفرستید.')+'</p>')+'</div>';
+el.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(b){const ok=await copyText(o.url);el.remove();toast(ok?'پیوند کپی شد':'کپی ممکن نشد',null,null,!ok);return}if(e.target===el||e.target.closest('a.shl'))el.remove()});document.body.append(el)}
 /* ---- install help per browser/OS ---- */
+function instHelp(){let framed=false;try{framed=top!==self}catch(e){framed=true}
+if(framed)return 'این صفحه داخل یک قاب باز شده؛ آدرس سایت را در تب خود مرورگر باز کنید، بعد دوباره «نصب» را بزنید.';
+if(PLAT.ios&&PLAT.ioschr)return 'در این مرورگر دکمه‌ی اشتراک‌گذاری را بزنید و «Add to Home Screen» (افزودن به صفحه‌ی اصلی) را انتخاب کنید. اگر گزینه را ندیدید، والز را در Safari باز کنید.';
+if(PLAT.ios)return 'در Safari دکمه‌ی اشتراک‌گذاری (مربع با فلش رو به بالا) را بزنید، «Add to Home Screen» (افزودن به صفحه‌ی اصلی) و بعد «Add». برنامه با آیکون خودش و تمام‌صفحه باز می‌شود.';
+if(PLAT.android&&PLAT.ff)return 'در Firefox منوی ⋮ را باز کنید و «Install» (نصب) را بزنید تا آیکون برنامه به صفحه‌ی اصلی اضافه شود.';
+if(PLAT.android&&PLAT.sam)return 'در Samsung Internet منو را باز کنید و «افزودن صفحه به» ← «صفحه‌ی اصلی» یا «نصب» را بزنید.';
+if(PLAT.android)return 'از منوی مرورگر (⋮) گزینه‌ی «Install app» یا «Add to Home screen» را بزنید. اگر دکمه‌ی نصب بالا فعال نبود، چند ثانیه بعد از باز شدن صفحه دوباره امتحان کنید.';
+if(PLAT.mac&&PLAT.safari)return 'در Safari از منوی File گزینه‌ی «Add to Dock» را بزنید؛ والز مثل یک برنامه‌ی مک در Dock و Launchpad می‌آید.';
+if(PLAT.ff)return 'Firefox روی کامپیوتر نصب برنامه‌ی وب را پشتیبانی نمی‌کند. با Chrome یا Edge'+(PLAT.mac?' (یا Safari)':'')+' باز کنید و آیکون نصب نوار آدرس را بزنید.';
+if(PLAT.edge)return 'در Edge آیکون نصب (مانیتور با علامت +) را در نوار آدرس بزنید، یا منوی ⋯ ← «Apps» ← «Install this site as an app». والز در پنجره‌ی جداگانه باز می‌شود.';
+if(PLAT.chrome&&PLAT.mac)return 'در Chrome آیکون نصب (مانیتور با فلش) را در سمت راست نوار آدرس بزنید، یا منوی ⋮ ← «Save and share» ← «Install page as app». والز در پنجره‌ی جداگانه باز می‌شود و در Dock و Launchpad می‌آید.';
+return 'آیکون نصب (مانیتور با فلش) در سمت راست نوار آدرس یا منوی ⋮ ← «Install والز» را بزنید؛ برنامه در پنجره‌ی جداگانه و بدون نوار مرورگر باز می‌شود.'}
+
 /* ---- toast: swipe sideways or down to dismiss ---- */
 (()=>{const t=document.getElementById('toast');let x0,y0,dx=0,dy=0,on=0,mv=0;
 const set=()=>{t.style.transform='translate(calc(-50% + '+dx+'px),'+dy+'px)';t.style.opacity=Math.max(.2,1-Math.max(Math.abs(dx)/260,Math.abs(dy)/120))};
@@ -1136,16 +1166,13 @@ document.addEventListener('visibilitychange',()=>de.classList.toggle('paused',do
 const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('off',!e.isIntersecting)),{rootMargin:'120px'}):null;
 if(io){let tm;const scan=()=>document.querySelectorAll('.card:not([data-o]),.wide:not([data-o]),.tall:not([data-o])').forEach(el=>{el.dataset.o=1;io.observe(el)});
 new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,80)}).observe(document.getElementById('view'),{childList:true,subtree:true});scan()}})();
-/* Wallpaper export/hand-off is deferred until the user explicitly requests it. */
-let WZSEARCH=null,WZSEARCHP=null,WZSEARCH_CONTROLLER=null;
-let WZREC=null,WZRECP=null,WZREC_ENGINE=null;
-function lzRecommend(){if(WZREC)return Promise.resolve(WZREC);return WZRECP||(WZRECP=import('./chunks/recommend.js?v='+APP_VER).then(m=>{WZREC=m;WZREC_ENGINE=m.createRecommendationEngine();return m}).catch(e=>{WZRECP=null;throw e}))}
-function recommendGate(){if(WZREC||ui.tab!=='for-you'||ui.sub)return false;const V=$('#view');if(V&&!V.querySelector('.sk'))V.innerHTML=SK();lzRecommend().then(()=>render(1),()=>{const W=$('#view');if(W)W.innerHTML=LANG==='en'?emp('wifi','Recommendations could not load','Check your connection and try again.',['Try again','retry'],1):emp('wifi','پیشنهادها بارگذاری نشد','اتصال را بررسی کنید و دوباره تلاش کنید.',['تلاش دوباره','retry'],1)});return true}
-function lzSearch(){if(WZSEARCH)return Promise.resolve(WZSEARCH);return WZSEARCHP||(WZSEARCHP=import('./chunks/search.js?v='+APP_VER).then(m=>(WZSEARCH=m,WZSEARCH)).catch(e=>{WZSEARCHP=null;throw e}))}
-function getSearchController(){return lzSearch().then(m=>WZSEARCH_CONTROLLER||(WZSEARCH_CONTROLLER=m.createSearchController({ui,DB,getCloudMeta:()=>CLOUD_META,isPreview:()=>PREVIEW,getWalls:()=>walls,appendPage:appendCatalogPage,byId,ensureAllCatalog,getCategories:()=>CATS,getCategorySlugs:wcats,translate:tl,recentValue:w=>Date.parse(w.date||w.added||'')||wdate(w),getLocaleKey:()=>LANG,isOnline:()=>navigator.onLine,render}))) }
-let WZWP=null,WZWPP=null;
-function lzWallpaperTools(){if(WZWP)return Promise.resolve(WZWP);return WZWPP||(WZWPP=import('./chunks/wallpaper-tools.js?v='+APP_VER).then(m=>(WZWP=m.createWallpaperTools({PLAT,fullUrl,dl,toast,wzEv}),WZWP)).catch(e=>{WZWPP=null;throw e}))}
-async function setWall(w,where){try{const tools=await lzWallpaperTools();return await tools.setWall(w,where)}catch(e){await dl(w,'تصویر ذخیره شد');if(PLAT.android&&!PLAT.ff)toast('حالا تنظیم والپیپر را باز کنید و همین تصویر را انتخاب کنید','باز کردن','openwp');else toast('از گالری آن را '+where+' تنظیم کنید')}}
+/* ---- set wallpaper: best the web allows ---- */
+async function wallFile(w){const im=new Image();im.crossOrigin='anonymous';im.src=fullUrl(w);await im.decode();const c=document.createElement('canvas');c.width=1080;c.height=1920;c.getContext('2d').drawImage(im,0,0,1080,1920);const b=await new Promise(r=>c.toBlob(r,'image/png'));return b&&new File([b],'wallzz-'+w.id+'.png',{type:'image/png'})}
+async function setWall(w,where){wzEv('set_wall');
+if(PLAT.ios&&navigator.share){try{const f=await wallFile(w);if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});toast('«Save Image» را بزنید؛ بعد در Photos ← اشتراک ← Use as Wallpaper '+where);return}}catch(e){if(e&&e.name==='AbortError')return}}
+await dl(w,'تصویر ذخیره شد');
+if(PLAT.android&&!PLAT.ff)toast('حالا تنظیم والپیپر را باز کنید و همین تصویر را انتخاب کنید','باز کردن','openwp');
+else toast('از گالری آن را '+where+' تنظیم کنید')}
 
 /* no right-click menu and no text selection, except inside text fields */
 (function(){const ok=n=>{const el=n&&n.nodeType===3?n.parentElement:n;return !!(el&&el.closest&&el.closest('input,textarea'))};
@@ -1153,49 +1180,29 @@ document.addEventListener('contextmenu',e=>{if(!ok(e.target))e.preventDefault()}
 document.addEventListener('selectstart',e=>{if(!ok(e.target))e.preventDefault()},true);
 document.addEventListener('dragstart',e=>{if(!ok(e.target))e.preventDefault()},true)})();
 
+/* install diagnostics (shown in the install sheet) */
+async function instDiag(){const el=$('#idg');if(!el)return;
+const ok=(b,x)=>`<div class="dgr ${b?'y':'n'}"><i>${b?'✓':'✕'}</i><span>${x}</span></div>`;let h='';
+const sec=!!window.isSecureContext;h+=ok(sec,sec?'اتصال امن (HTTPS) است':'اتصال امن نیست؛ نصب فقط روی HTTPS یا localhost کار می‌کند');
+let mf=false,mi=false;try{const l=document.querySelector('link[rel=manifest]'),r=await fetch(l.href,{cache:'no-store'});if(r.ok){const j=await r.json(),ic2=j.icons||[];mf=!!(j.name&&j.start_url&&/standalone|fullscreen|minimal-ui/.test(j.display||''));mi=ic2.some(i=>/192/.test(i.sizes||''))&&ic2.some(i=>/512/.test(i.sizes||''))}}catch(e){}
+h+=ok(mf,mf?'فایل manifest درست خوانده شد':'فایل manifest پیدا یا خوانده نشد');h+=ok(mi,mi?'آیکن‌های ۱۹۲ و ۵۱۲ تعریف شده‌اند':'آیکن ۱۹۲ یا ۵۱۲ در manifest نیست');
+let sw=false;try{const r=await navigator.serviceWorker.getRegistration();sw=!!(r&&(r.active||r.waiting||r.installing))}catch(e){}
+h+=ok(sw,sw?'Service Worker فعال است':'Service Worker فعال نیست'+(SWERR?' ('+esc(SWERR)+')':''));
+const inst=isStandalone();h+=ok(!inst,inst?'همین حالا به‌صورت برنامه‌ی نصب‌شده باز است':'در حالت برنامه‌ی نصب‌شده نیست');
+h+=ok(!!PW,PW?'مرورگر پیشنهاد نصب را فرستاده است':'مرورگر هنوز پیشنهاد نصب نفرستاده');
+if(sec&&mf&&mi&&sw&&!PW&&!inst)h+='<p class="sub">همه‌ی شرط‌ها درست است. وقتی Chrome پیشنهاد نمی‌دهد معمولاً علتش یکی از این‌هاست: همین برنامه قبلاً (حتی با نسخه‌ی قدیمی) نصب شده، حالت ناشناس، یا پیشنهاد را چند بار رد کرده‌اید. از منوی ⋮ گزینه‌ی «Install app» را بزنید، یا داده‌ی سایت را از تنظیمات Chrome پاک کنید و دوباره باز کنید.</p>';
+const e2=$('#idg');if(e2)e2.innerHTML=h}
+
 /* ===== data layer: static catalog now, online database later =====
    Shape of the catalog (data/catalog.json) is the contract between the app and any backend:
    { categories:[{slug,name,h1,h2}], authors:[{slug,name,verified}], collections:[{title,emoji,color,author,categories[]}],
      wallpapers:[{id,title,type,category,author,added,likes:{week,month,all},media:{main,thumb,video,poster,day,night,lock,home}}] }
    Step 2 (online): set DB.provider='supabase' and fill DB.cloud; data/schema.sql has the tables and the catalog_json() function. */
-const DB={provider:'static',cloud:window.WALLS_CLOUD||{url:'',anonKey:''},paged:null,pageSize:48,cloudOn(){return !!(window.SB&&SB.on())},
+const DB={provider:'static',cloud:window.WALLS_CLOUD||{url:'',anonKey:''},cloudOn(){return !!(window.SB&&SB.on())},
 async load(){return this.provider==='supabase'&&this.cloud.url?this.fromSupabase():this.fromStatic()},
 async fromStatic(){const r=await fetch('data/catalog.json',{cache:'no-cache'});if(!r.ok)throw new Error('catalog '+r.status);return r.json()},
-async rpc(fn,args){const c=this.cloud,r=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:c.anonKey,'Content-Type':'application/json'},/^eyJ/.test(c.anonKey)?{Authorization:'Bearer '+c.anonKey}:{}),body:JSON.stringify(args||{})});if(!r.ok)throw new Error('cloud '+r.status+' ('+fn+')');return r.json()},
-async searchPage(query,filters,offset){return this.rpc('wallpaper_search',{p_query:query,p_type:filters.type||'all',p_category:filters.category&&filters.category!=='all'?filters.category:null,p_author:filters.author&&filters.author!=='all'?filters.author:null,p_sort:filters.sort||'relevance',p_limit:48,p_offset:Math.max(0,+offset||0)})},
-async fromSupabase(){
- this.paged=null;
- try{
-  const meta=await this.rpc('catalog_meta_json');
-  if(!meta||!Array.isArray(meta.categories))throw new Error('catalog metadata shape invalid');
-  const first=await this.rpc('wallpaper_page',{p_category:null,p_limit:this.pageSize,p_offset:0});
-  if(!Array.isArray(first))throw new Error('wallpaper page shape invalid');
-  const total=Math.max(0,+meta.wallpaperCount||0),rows=first.slice();
-  if(total>0&&!rows.length)throw new Error('metadata reports wallpapers but the first page is empty');
-  this.paged={meta,rows,offset:rows.length,total,pageSize:this.pageSize,hasMore:rows.length>0&&rows.length<total,loading:null};cloudMoreAvailable=this.paged.hasMore;
-  const c=Object.assign({},meta,{wallpapers:rows,_cloud:1,_paged:1,_paging:{offset:rows.length,total,pageSize:this.pageSize,hasMore:this.paged.hasMore}});
-  this.cache(c);return c;
- }catch(pagedError){
-  /* Older deployments may not have migration 015 yet. Keep them working until it is applied. */
-  try{const j=await this.rpc('catalog_json');j._cloud=1;this.paged=null;cloudMoreAvailable=false;this.cache(j);return j}
-  catch(fullError){fullError.message=(fullError.message||'cloud catalog failed')+'; paged catalog: '+(pagedError.message||'unavailable');throw fullError}
- }
-},
-hasMore(){return !!(this.paged&&this.paged.hasMore)},
-async nextPage(){
- const st=this.paged;if(!st||!st.hasMore)return [];
- if(st.loading)return st.loading;
- st.loading=(async()=>{
-  const rows=await this.rpc('wallpaper_page',{p_category:null,p_limit:st.pageSize,p_offset:st.offset});
-  if(!Array.isArray(rows))throw new Error('wallpaper page shape invalid');
-  const known=new Set(st.rows.map(w=>String(w.id||w.slug||''))),fresh=[];
-  rows.forEach(w=>{const id=String(w&&(w.id||w.slug)||'');if(id&&!known.has(id)){known.add(id);fresh.push(w)}});
-  st.offset+=rows.length;st.rows.push(...fresh);st.hasMore=rows.length>0&&st.offset<st.total;cloudMoreAvailable=st.hasMore;
-  this.cache(Object.assign({},st.meta,{wallpapers:st.rows,_cloud:1,_paged:1,_paging:{offset:st.offset,total:st.total,pageSize:st.pageSize,hasMore:st.hasMore}}));
-  return fresh;
- })().finally(()=>{st.loading=null});
- return st.loading;
-},
+async rpc(fn){const c=this.cloud,r=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:c.anonKey,'Content-Type':'application/json'},/^eyJ/.test(c.anonKey)?{Authorization:'Bearer '+c.anonKey}:{}),body:'{}'});if(!r.ok)throw new Error('cloud '+r.status);return r.json()},
+async fromSupabase(){const j=await this.rpc('catalog_json');j._cloud=1;return j},
 /* last good cloud catalog, used when the network is down */
 cache(c){try{localStorage.setItem('walls:cat',JSON.stringify(c))}catch(e){}},
 cached(){try{const c=JSON.parse(localStorage.getItem('walls:cat')||'null');if(c)c._cloud=1;return c}catch(e){return null}},
@@ -1230,49 +1237,29 @@ if(ADS.refresh)ADS.refresh()}
 const san=s=>s==null?s:String(s).replace(/[<>]/g,'').replace(/"/g,'\u201d');
 function sanCat(c){const o=Object.assign({},c),cp=(a,f)=>(Array.isArray(a)?a:[]).map(x=>{const y=Object.assign({},x);f.forEach(k=>{if(y[k]!=null)y[k]=san(y[k])});return y});
 o.categories=cp(c.categories,['name','nameEn']);o.authors=cp(c.authors,['name']);o.wallpapers=cp(c.wallpapers,['title']);o.collections=cp(c.collections,['title','emoji']);return o}
-let CLOUD_META=null;const CLOUD_IDS=new Set();
-function mapCatalogWall(x,i,c,au,aN,cm,OTH){
- const xl=(Array.isArray(x.categories)&&x.categories.length?x.categories:[x.category]).filter(s=>cm[s]);let ct=cm[x.category]||cm[xl[0]]||cm[OTH];if(!ct){ct=cm[OTH]||(cm[OTH]={slug:OTH,name:'سایر',h1:200,h2:260});if(!CATS.some(v=>v[0]===OTH))CATS.push([OTH,'سایر',200,260])}
- const cl=[...new Set([ct.slug,...xl])],m=x.media||{},a=aN[x.author]||(au.find(z=>z.name==='Wallzz')||{slug:'_walls',name:'Wallzz',verified:true}),id=String(x.id||x.slug||'w'+(i+1)),ty=['img','video','24h','dual','battery'].includes(x.type)?x.type:'img',L=x.likes||{};
- const t={id,cat:ct.slug,cats:cl,type:ty,author:a.name,ver:!!a.verified,title:x.title||ct.name+' '+fa(i+1),tags:Array.isArray(x.tags)&&x.tags.length?x.tags.map(san):[ct.name],seed:i+1,h:[ct.h1==null?200:ct.h1,ct.h2==null?260:ct.h2],likes:{week:+L.week||0,month:+L.month||0,all:+L.all||0}};
- MEDIA[id]={video:m.video||undefined,day:m.day||m.main,night:m.night||undefined,lock:m.lock||m.main,home:m.home||undefined};
- const thumb=m.thumb||m.main||m.day||m.lock||m.poster||'',full=m.main||m.day||m.lock||m.thumb||'';if(thumb)t.src=thumb;if(full)t.full=full;if(x.added)t.date=x.added;if(x.uid)t.uid=x.uid;if(c._cloud&&window.__own&&window.__own(id))t.own=1;
- return t;
-}
-function appendCatalogPage(rows){
- if(!CLOUD_META||!Array.isArray(rows)||!rows.length)return 0;
- const c=CLOUD_META,au=c.authors&&c.authors.length?c.authors:[{slug:'walls',name:'Wallzz',verified:true}],aN={};au.forEach(a=>aN[a.slug]=a);
- const cm={};c.categories.forEach(x=>cm[x.slug]=x);const OTH='_other';let added=0;
- rows.forEach((x,i)=>{const t=mapCatalogWall(x,walls.length+i,c,au,aN,cm,OTH);if(!t||CLOUD_IDS.has(t.id))return;CLOUD_IDS.add(t.id);walls.push(t);added++});
- return added;
-}
 function applyCatalog(c){
-if(!c||!Array.isArray(c.wallpapers)||!Array.isArray(c.categories)||!c.categories.length)return false;
-c=sanCat(c);const isPaged=!!c._paged;CLOUD_META=isPaged?c:null;cloudMoreAvailable=!!(isPaged&&DB.hasMore());CLOUD_IDS.clear();
+if(!c||!Array.isArray(c.wallpapers)||!c.wallpapers.length||!Array.isArray(c.categories)||!c.categories.length)return false;
+c=sanCat(c);
 const au=c.authors&&c.authors.length?c.authors:[{slug:'walls',name:'Wallzz',verified:true}],aN={};au.forEach(a=>aN[a.slug]=a);
-const cm={};c.categories.forEach(x=>cm[x.slug]=x);const OTH='_other';if(c.wallpapers.some(x=>!cm[x.category]))cm[OTH]={slug:OTH,name:'سایر',h1:200,h2:260};
+const cm={};c.categories.forEach(x=>cm[x.slug]=x);const OTH='_other',UA={slug:'_walls',name:'Wallzz',verified:true};if(c.wallpapers.some(x=>!cm[x.category]))cm[OTH]={slug:OTH,name:'سایر',h1:200,h2:260};
+const TYPES=['img','video','24h','dual','battery'];
 Object.keys(MEDIA).forEach(k=>delete MEDIA[k]);Object.keys(cache).forEach(k=>delete cache[k]);
-const W=[];c.wallpapers.forEach((x,i)=>{const t=mapCatalogWall(x,i,c,au,aN,cm,OTH);if(t){W.push(t);CLOUD_IDS.add(t.id)}});
-if(!W.length&&!isPaged)return false;
+const W=[];c.wallpapers.forEach((x,i)=>{const xl=(Array.isArray(x.categories)&&x.categories.length?x.categories:[x.category]).filter(s=>cm[s]),ct=cm[x.category]||cm[xl[0]]||cm[OTH];if(!ct)return;const cl=[...new Set([ct.slug,...xl])];const m=x.media||{},a=aN[x.author]||(au.find(z=>z.name===UA.name)||UA),id=String(x.id||x.slug||'w'+(i+1)),ty=TYPES.includes(x.type)?x.type:'img',L=x.likes||{};
+MEDIA[id]={video:m.video||undefined,day:m.day||m.main,night:m.night||undefined,lock:m.lock||m.main,home:m.home||undefined};
+const t={id,cat:ct.slug,cats:cl,type:ty,author:a.name,ver:!!a.verified,title:x.title||ct.name+' '+fa(i+1),tags:[ct.name],seed:i+1,h:[ct.h1==null?200:ct.h1,ct.h2==null?260:ct.h2],likes:{week:+L.week||0,month:+L.month||0,all:+L.all||0}};
+const s=m.thumb||m.main||m.day||m.lock||m.poster||'',f=m.main||m.day||m.lock||m.thumb||'';if(s)t.src=s;if(f)t.full=f;if(x.added)t.date=x.added;if(x.uid)t.uid=x.uid;if(c._cloud&&window.__own&&window.__own(id))t.own=1;W.push(t)});
+if(!W.length)return false;
 walls.splice(0,walls.length,...W);Object.keys(CCOV).forEach(k=>delete CCOV[k]);c.categories.forEach(x=>{if(x.cover)CCOV[x.slug]=x.cover});
-const used=isPaged?new Set(c.categories.filter(x=>+x.wallpaperCount>0).map(x=>x.slug)):new Set(W.flatMap(w=>w.cats));
-CATS.splice(0,CATS.length,...[...c.categories,...(cm[OTH]?[cm[OTH]]:[])].filter(x=>isPaged?used.has(x.slug):used.has(x.slug)).map(x=>[x.slug,x.name,x.h1==null?200:x.h1,x.h2==null?260:x.h2]));c.categories.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});
-const auUsed=(isPaged?au:(au.some(a=>a.name==='Wallzz')?au:[...au,{slug:'_walls',name:'Wallzz',verified:true}]).filter(a=>W.some(w=>w.author===a.name)));
+const used=new Set(W.flatMap(w=>w.cats));
+CATS.splice(0,CATS.length,...[...c.categories,...(cm[OTH]?[cm[OTH]]:[])].filter(x=>used.has(x.slug)).map(x=>[x.slug,x.name,x.h1==null?200:x.h1,x.h2==null?260:x.h2]));c.categories.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});
+const auUsed=(au.some(a=>a.name===UA.name)?au:[...au,UA]).filter(a=>W.some(w=>w.author===a.name));
 AU.splice(0,AU.length,...auUsed.map(a=>a.name));AUS.splice(0,AUS.length,...auUsed.map(a=>a.slug||''));AUV.length=0;auUsed.forEach((a,i)=>AUV[i]=!!a.verified);
-const cols=(c.collections||[]).map(x=>{
- const cats=(x.categories||[]).filter(s=>used.has(s));
- if(isPaged){const ids=Array.isArray(x.wallIds)?x.wallIds:[],ws=ids.map(id=>W.find(w=>w.id===id)).filter(Boolean);if(!ids.length&&!cats.length)return null;const a=aN[x.author],nm=a?a.name:(ws[0]&&ws[0].author)||'Wallzz';return {c:[x.title,cats,x.color||'#4f7cff',ids.length?ids:null],x:[x.emoji||'',nm,x.uid||'',x.slug||'']}}
- const ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.some(s=>inCat(w,s)));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'',x.slug||'']}
-}).filter(Boolean);
+const cols=(c.collections||[]).map(x=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.some(s=>inCat(w,s)));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'',x.slug||'']}}).filter(Boolean);
 COL.splice(0,COL.length,...cols.map(o=>o.c));COLX.splice(0,COLX.length,...cols.map(o=>o.x));
-if(!isPaged){const ok=id=>W.some(w=>w.id===id);S.favs=S.favs.filter(ok);S.cols.forEach(x=>x.ids=x.ids.filter(ok));S.dl=S.dl.filter(ok);S.recent=S.recent.filter(ok);S.cfav=S.cfav.filter(i=>COL[i]);S.prefs=S.prefs.filter(s=>used.has(s));if(S.auto.last&&!ok(S.auto.last))S.auto.last='';save()}
-return true}
+const ok=id=>W.some(w=>w.id===id);
+S.favs=S.favs.filter(ok);S.cols.forEach(x=>x.ids=x.ids.filter(ok));S.dl=S.dl.filter(ok);S.recent=S.recent.filter(ok);S.cfav=S.cfav.filter(i=>COL[i]);S.prefs=S.prefs.filter(s=>used.has(s));if(S.auto.last&&!ok(S.auto.last))S.auto.last='';
+save();return true}
 const DIAG={src:'',err:[]};
-let fullCatalogTask=null;
-function needsFullCatalog(){if(!cloudMoreAvailable)return false;const sub=(ui.sub||'').split(':')[0];return !!(ui.q||ui.cat||ui.htab!=='all'||hasPrefs()||ui.tab==='popular'||ui.tab==='for-you'||(ui.tab==='categories'&&ui.cat)||['cat','tcat','col','author','cpop'].includes(sub))}
-function ensureAllCatalog(){if(!DB.paged||!DB.hasMore())return Promise.resolve(0);if(fullCatalogTask)return fullCatalogTask;fullCatalogTask=(async()=>{let n=0;while(DB.hasMore()){const rows=await DB.nextPage();if(!rows.length)break;n+=appendCatalogPage(rows)}return n})().catch(e=>{DIAG.err.push('paged catalog: '+(e&&e.message||e));toast('دریافت کامل والپیپرها انجام نشد؛ اتصال اینترنت را بررسی کنید',null,null,1);return 0}).finally(()=>{fullCatalogTask=null});return fullCatalogTask}
-function ensureCatalogForView(){if(!needsFullCatalog())return;const key=(ui.sub||ui.tab);ensureAllCatalog().then(()=>{if(key===(ui.sub||ui.tab)&&!DB.hasMore())render(0)})}
-
 async function loadAll(){let ad=null,c=null;DIAG.err=[];DIAG.src='';
 if(!PREVIEW&&DB.cloudOn()){try{c=await DB.fromSupabase();DB.cache(c);DIAG.src='cloud'}catch(e){DIAG.err.push('cloud: '+(e&&e.message||e));c=DB.cached();if(c)DIAG.src='cloud (saved copy)'}
 if(c&&c.wallpapers&&c.wallpapers.length){if(!('plans'in c)||!('ads'in c))DIAG.err.push('the online catalog has no plans/ads: run supabase/schema.sql again');else if(!(c.ads&&(c.ads.b||c.ads.md||(c.ads.items&&c.ads.items.length)))&&!(c.plans&&c.plans.length))DIAG.err.push('online settings are empty: press Publish in the admin');applySettings(c);return {c,ad:c}}c=null}

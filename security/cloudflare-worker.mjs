@@ -37,8 +37,7 @@ export default {
     const res = await fetch(request);                         // the origin (GitHub Pages)
     const isHtml = /text\/html/i.test(res.headers.get('content-type') || '');
     const body = isHtml && request.method !== 'HEAD' ? await res.text() : res.body;
-    const isAdmin = /(?:^|\/)admin(?:\.html)?$/i.test(url.pathname);
-    const add = securityHeaders({ isHtml, html: typeof body === 'string' ? body : '', mode: env.CSP_MODE || 'enforce', origin: url.origin, isAdmin });
+    const add = securityHeaders({ isHtml, html: typeof body === 'string' ? body : '', mode: env.CSP_MODE || 'enforce', origin: url.origin });
     const h = new Headers(res.headers);
     for (const [k, v] of Object.entries(add)) h.set(k, v);
     return new Response(body, { status: res.status, statusText: res.statusText, headers: h });

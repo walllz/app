@@ -1,4 +1,4 @@
-/* Wallzz rum.js - Real User Monitoring: Core Web Vitals from sampled real visits (extended route reporting, v1.9.142). ES5, no library.
+/* Wallzz rum.js - Real User Monitoring: Core Web Vitals from real visits (quality step 4, v1.9.90). ES5, no library.
    Measures LCP, INP, CLS, FCP and TTFB with PerformanceObserver. Only about 1 visit in 5 is measured (SAMPLE).
    Results go out once per visit, when the page is hidden or closed, through RPC rum_track (supabase/migrations/010_rum.sql).
    Stored per metric: value, rating, route NAME, device class, connection class, day. v1.9.100 adds: app version, ads on/off, and metric ADS (ms until the ad script finished). No ids, no IP, no URL.
@@ -21,7 +21,7 @@
 
   var LIMIT = { LCP: [2500, 4000], INP: [200, 500], CLS: [0.1, 0.25], FCP: [1800, 3000], TTFB: [800, 1800], ADS: [3000, 6000] };   // ADS: ms until the ad network script finished (v1.9.100), not a web.dev metric
   var ROUTE_OF = { w: 'w', next: 'w', dl: 'w', c: 'cat', categories: 'cat', a: 'author', col: 'col', cs: 'col',
-                   popular: 'popular', me: 'me', favs: 'favs', notifs: 'notifs', n: 'notifs', today: 'today', 'for-you': 'for_you', search: 'search' };
+                   popular: 'popular', me: 'me', favs: 'favs', notifs: 'notifs', n: 'notifs', today: 'today' };
   var TREND = { IMG_LOAD: 1, IMG_DECODE: 1, IMG_CACHE: 1, IMG_PRESCROLL: 1, DOM_CARDS: 1 };
   var val = {}, inter = {}, cls = 0, sent = false;
   var imgLoad = [], imgDecode = [], cacheHit = 0, cacheKnown = 0, preScroll = 0, scrolled = false;
@@ -33,7 +33,7 @@
     } catch (e) {}
   }
   function rate(m, v) { var t = LIMIT[m]; return v <= t[0] ? 'good' : (v <= t[1] ? 'needs-improvement' : 'poor'); }
-  function route() { var known = { home: 1, w: 1, cat: 1, author: 1, col: 1, popular: 1, me: 1, favs: 1, notifs: 1, today: 1, plan: 1, other: 1, search: 1, settings: 1, for_you: 1 }; if (known[W.WZ_ROUTE]) return W.WZ_ROUTE; var h = L.hash.replace(/^#/, ''); return h ? (ROUTE_OF[h] || ROUTE_OF[h.split('-')[0]] || 'home') : 'home'; }
+  function route() { var h = L.hash.replace(/^#/, ''); return h ? (ROUTE_OF[h.split('-')[0]] || 'home') : 'home'; }
   function device() { var w = W.innerWidth || 0; return w < 768 ? 'phone' : (w < 1024 ? 'tablet' : 'desktop'); }
   function os() {
     var ua = String(navigator.userAgent || ''), tp = navigator.maxTouchPoints || 0;

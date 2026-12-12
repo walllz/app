@@ -30,10 +30,7 @@ Favorites, personal collections, saved collections and downloads sync automatica
 ## Notes
 - Without `cloud-config.js` values the app behaves exactly as before (content.js / data/catalog.json).
 - Offline: the last good cloud catalog is cached in localStorage.
-- App version is 1.9.141 (`APP_VER` in index.html and `VER` in sw.js).
-- Apply `migrations/015_paged_catalog.sql` to enable metadata-first loading and 48-wallpaper pages. Until then, the app falls back to `catalog_json()` so older deployments continue to work. The last fetched pages are cached locally for offline fallback.
-- Apply `migrations/016_advanced_search.sql` to enable server-side Persian/Arabic-normalized search and bounded search pages. Older deployments fall back to local search over the catalog already available on the device.
-- The personalized For You feed in app v1.9.141 uses existing local/account signals and needs no additional schema migration.
+- App version is 1.9.136 (`APP_VER` in index.html and `VER` in sw.js).
 - Also synced per account (table user_settings): content preferences, auto-change options (not the on/off switch), theme, language, search history, recent wallpapers (10 max; written at most once per 45 s and when the app goes to background), read notifications. Category suggestions go to category_suggestions. Subscription state is NOT synced (needs real payment verification).
 - Profile photo is stored in profiles.avatar_url (small data URL); reports are inserted into the reports table. Not yet wired: subscriptions/purchases, server-sent push.
 

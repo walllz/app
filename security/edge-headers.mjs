@@ -34,13 +34,8 @@ export const STATIC_HEADERS = {
  * html: the page text (only for HTML answers); mode: 'enforce' (default) or 'report-only'.
  * Non-HTML files (sw.js, json, images) get no CSP: a CSP on a worker script would also govern the worker itself.
  */
-export function securityHeaders({ isHtml = false, html = '', mode = 'enforce', origin = '', isAdmin = false } = {}) {
+export function securityHeaders({ isHtml = false, html = '', mode = 'enforce', origin = '' } = {}) {
   const h = { ...STATIC_HEADERS };
-  if (isAdmin) {
-    h['Cache-Control'] = 'no-store, private, max-age=0';
-    h.Pragma = 'no-cache';
-    h['X-Robots-Tag'] = 'noindex, nofollow, noarchive';
-  }
   if (!isHtml) return h;
   const pol = headerPolicy(extractMetaCsp(html));
   if (pol) {

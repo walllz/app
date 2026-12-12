@@ -6,16 +6,15 @@
 - **Hash-only routing.** Screens are chosen in JavaScript from `location.hash` (`#w-<id>`, `#col-<n>-<title>`, `#popular`, `#me`). A search engine sees one URL, one title and one description. Every wallpaper, category and author is invisible to crawlers.
 - **Sitemap and canonical.** `sitemap.xml` lists only `/`. The canonical tag is `/` on every view.
 - **No content links.** Apart from the Terms and Privacy pages, there are no `<a href>` links to content, so crawlers have nothing to follow.
-- **Paged catalog reads (v1.9.137).** The app starts with `catalog_meta_json()` plus the first `wallpaper_page()` of up to 48 wallpapers; later pages are fetched as needed. `catalog_json()` remains as a compatibility / offline fallback for older deployments. Search uses the separate `wallpaper_search()` RPC from v1.9.140 when migration 016 is installed.
+- **Monolithic data read.** `catalog_json()` returns the entire catalog (every wallpaper, collection, notification, ad and plan) in one RPC. Every cold start downloads all of it, and the cost grows with the library.
 - **Heavy grid images.** The grid uses `m.thumb || m.main`. When a thumbnail is missing, the full-resolution image is loaded into the grid. Since v1.9.101 the admin creates three WebP sizes (360/720/1080) and the app uses `srcset`; wallpapers published before that keep their single `.jpg` thumbnail until the next publish converts them.
 - **Render-blocking third parties.** Ad scripts from another origin load on the same page. (Vazirmatn is now self-hosted from `fonts/`, v1.9.73.)
-- **Startup feature splitting (v1.9.139).** `app.js` remains the application entry point, but low-frequency interactions are now loaded through versioned dynamic imports: sharing, profile-avatar processing, install help/diagnostics, wallpaper hand-off, and the Wallzz+ celebration. The existing `chunks/me.js` split remains in place. Optional chunks are precached best-effort by the Service Worker (not part of the critical install shell) and use the same release version in their URLs. The split is incremental: the main `app.js` is smaller, but it is not yet below the 150 KB raw-size budget.
 
 ## 2. Target: one source of truth, several views
 
 ```
         Supabase (Postgres + Storage)  ← single source; RLS; writes only from admin
-          │  tables · wallpaper_page() · wallpaper_search() · wallpaper_by_slug() · sitemap_entries() · catalog_json()
+          │  tables · wallpaper_page() · wallpaper_by_slug() · sitemap_entries() · catalog_json()
           │
           ├─► Build (tools/build-pages.py, stdlib only)  → static HTML, no JS
           │      /w/<id>/  /c/<slug>/[page/n/]  /a/<slug>/  /collection/<slug>/
@@ -63,25 +62,13 @@
 - Sitemaps are limited to 50,000 URLs. The builder warns when the limit is exceeded, and a sitemap index should then be added.
 - Next step: add `<link rel="prev|next">` to paginated pages and render the category list into `index.html` as a `<noscript>` block so crawlers can reach categories without running JavaScript.
 
-## 5. Search (v1.9.140)
+## 5. Search
 
-- The search UI and index are loaded on first search through `chunks/search.js`; they are not part of the critical startup path.
-- Search normalizes Persian / Arabic Yeh and Kaf, Alef variants, diacritics, ZWNJ and Persian / Arabic digits. It searches title, all tags, category names and creator names, then ranks exact / prefix title matches ahead of tag, category and creator matches.
-- Search results can be filtered by wallpaper type, category and creator, and sorted by relevance, popularity or newest-first.
-- With Supabase migration `016_advanced_search.sql`, the app calls `wallpaper_search()` and fetches bounded pages of up to 48 results. A GIN index covers the title-and-tag search vector; creator and category fields are also included in the query document.
-- Static deployments, offline catalogs and older Supabase projects without migration 016 use the local search engine. If a cloud search RPC is unavailable, the app falls back to the catalog already available on the device and indicates when that catalog may be partial.
-- **Not implemented yet:** dominant-color filtering. The current media metadata does not contain a reliable dominant-color field; it must be added to the upload / ingestion path before a color filter can be accurate.
+- Search should not need a server round-trip. `search/index.json` is only downloaded when the user opens search. It is roughly 60 bytes per wallpaper, so 5,000 wallpapers come to about 300 KB uncompressed and much less with gzip.
+- Persian text needs normalization before matching: Arabic `ي`/`ك` to Persian `ی`/`ک`, remove ZWNJ (U+200C), and fold digits (`۰`–`۹` and `٠`–`٩`) to ASCII. Apply the same normalization to the query and the index.
+- For large libraries, switch to Postgres full-text search with a Persian configuration and a `search_wallpapers()` RPC. Keep the JSON index as the offline fallback.
 
-## 6. Recommendations (v1.9.141)
-
-- The `For You` navigation tab uses `chunks/recommend.js`, loaded only when the user opens that tab. It is an optional Service Worker asset, not a critical-shell dependency.
-- The engine consumes existing signals: `S.prefs`, `S.pcustom`, `S.favs`, `S.dl` and `S.recent`. It does not create a new tracking API, database table, or external AI dependency.
-- Candidate ranking combines selected-category affinity, favorite/download/recent item metadata, creator and type affinity, shared categories/tags, existing likes and publish freshness. A greedy category-balancing pass reduces repetitive runs of one category.
-- Favorites and downloads are excluded from the result set; recently viewed items remain eligible with a novelty penalty. New users receive a popularity-based cold start. Labels are localized for Persian and English.
-- Similarity is currently metadata-based. Visual embeddings, dominant-color matching and cross-user collaborative filtering are not part of this release.
-- The current `For You` view completes the paged catalog when necessary to rank a broad candidate pool. This trades additional catalog requests on large libraries for better coverage; a later iteration can replace it with a bounded server-side candidate RPC or progressive feed pagination.
-
-## 7. Loading and performance targets (budgets, not measurements yet)
+## 6. Loading and performance targets (budgets, not measurements yet)
 
 Targets for a mid-range Android phone on a 4G connection:
 
@@ -98,7 +85,7 @@ Rules for weak devices, applied to the generated pages:
 - No autoplay video, no `backdrop-filter`, no web fonts. The page uses the system font stack.
 - Each listing is capped at 48 cards per page.
 
-## 8. Phases
+## 7. Phases
 
 **Phase 1 (done):** static pages, sitemap, paged SQL reads, and the deploy workflow. The app is unchanged.
 
@@ -107,12 +94,6 @@ Rules for weak devices, applied to the generated pages:
 2. Replace `catalog_json()` in the app with `wallpaper_page()` for the lists and `wallpaper_by_slug()` for detail. Keep `catalog_json()` as the offline fallback.
 3. ~~Self-host Vazirmatn as a subset with `font-display: swap`.~~ Done in v1.9.73 (`fonts/`, Arabic and Latin subsets for weights 400/600/700, `unicode-range`, preloaded Arabic 400).
 4. Load ad scripts after the first interaction.
-
-**Phase 2b (app modularization, v1.9.139–1.9.141):**
-1. ~~Split infrequent sharing, avatar, install, wallpaper hand-off, and celebration features into versioned ES modules.~~ Done in v1.9.139; the modules load on first use and are optional Service Worker assets.
-2. Continue splitting high-traffic UI domains only with browser regression coverage; keep the startup bundle under an explicit, measured budget. The 150 KB raw `app.js` target is not yet met.
-3. ~~Add a lazy-loaded advanced search engine and paged Supabase search with Persian / Arabic normalization.~~ Done in v1.9.140; `chunks/search.js` is optional and `wallpaper_search()` is supplied by migration 016.
-4. ~~Add a lazy-loaded personalized For You feed using existing preference, favorite, download and recent-view signals.~~ Done in v1.9.141; `chunks/recommend.js` is optional and no schema migration is required.
 
 **Phase 3 (media):**
 1. ~~The admin generates three sizes per upload.~~ Done in v1.9.101: WebP at 360, 720 and 1080 px wide next to the full image (kept for download and for setting the wallpaper).
@@ -125,7 +106,7 @@ Addresses: the primary address is `https://wallzz.ir` (the builder runs with `--
 
 Setup needed once: in the repository settings, set Pages source to "GitHub Actions" and the custom domain to `wallzz.ir`, then enable HTTPS. Supabase must allow public reads of the catalog RPCs, which the current schema already does. In Supabase → Authentication → URL Configuration, set Site URL to `https://wallzz.ir` and add `https://wallzz.ir/**` to Redirect URLs, or Google sign-in will fail on the new domain. Keep the old address there too while the transition runs.
 
-## 9. Risks and open questions
+## 8. Risks and open questions
 
 - **GitHub Pages is static.** Pages can only be pre-rendered, so content freshness depends on how often the build runs. The hourly schedule above sets the maximum delay.
 - **Two sources of truth during the transition.** `data/catalog.json`, `content.js` and Supabase can disagree. The builder should read Supabase once it is the live source.
