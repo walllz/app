@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.143 - 2026-12-12
+
+### App: bottom navigation (calm / luxury / minimal / flat)
+- One shared easing curve (`--nve`, cubic-bezier(.22,.61,.36,1), no overshoot) for the whole bar. The selection pill now glides in 0.6 s (was 0.45 s with a slight spring), fades in 0.35 s.
+- The selected icon/avatar no longer bounces (`bnc`: lift + 1.18 scale); it settles in with a short fade from 0.88 scale (`nvi`). The selected label fades in with a 3 px rise after a 0.1 s delay (`nvl`).
+- Press feedback is quieter: scale .97 + opacity .72 (was scale .95).
+- Colour, border and shadow changes (e.g. theme switch) ease over 0.45 s.
+- Flat look: the heavy floating shadow (0 10px 30px / .35) is replaced by a whisper-light one (0 8px 24px / .07 light, .28 dark); the selection pill is a flat tint (6.5 % black light, 8.5 % white dark).
+- Unchanged: icon/label contrast (1.9.4), bold labels (1.9.10), sizes and spacing (1.9.139 / 1.9.142), glass blur.
+- `prefers-reduced-motion`: all nav transitions/animations are off except a short pill fade.
+- Version 1.9.143 (sw.js `VER`, `APP_VER`, `?v=` tags, splash, README files, What's New).
+
 ## 1.9.142 - 2026-12-12
 
 ### App: bottom navigation

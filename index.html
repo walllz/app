@@ -1070,10 +1070,27 @@ main{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}}
 /* v1.9.142: bottom navigation (mobile) - the selected tab is narrower (flex 1.7, was 2.1) so the other items get more room and sit further apart. */
 @media(max-width:859px){nav button.on{flex:1.7 1 0;padding:6px 8px}}
 @media(max-width:360px){nav button.on{padding:6px 4px}}
+/* v1.9.143: bottom navigation - calm, luxury, minimal, flat. One easing curve (no overshoot) for everything; slower, softer timings; a thin flat selection pill; a whisper-light shadow instead of a heavy one; icon/label settle in with a fade instead of a bounce. Contrast and weight rules from 1.9.4 / 1.9.10 are unchanged. */
+:root{--nve:cubic-bezier(.22,.61,.36,1)}
+nav{transition:background-color .45s var(--nve),border-color .45s var(--nve),box-shadow .45s var(--nve)}
+@media(max-width:859px){nav{box-shadow:0 8px 24px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);border-color:var(--gl-bd)}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) nav{box-shadow:0 8px 26px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.2)}}
+:root[data-theme="dark"] nav{box-shadow:0 8px 26px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.2)}
+nav .npill{background:rgba(0,0,0,.065);transition:transform .6s var(--nve),width .6s var(--nve),height .6s var(--nve),opacity .35s var(--nve)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) nav .npill{background:rgba(255,255,255,.085)}}
+:root[data-theme="dark"] nav .npill{background:rgba(255,255,255,.085)}
+nav button{transition:color .4s var(--nve),opacity .35s var(--nve),transform .4s var(--nve);-webkit-tap-highlight-color:transparent}
+nav button:active:not(:disabled){transform:scale(.97);opacity:.72}
+nav button .i{transition:transform .5s var(--nve),opacity .4s var(--nve)}
+nav button.on .i,nav button.on .nav-av{animation:nvi .55s var(--nve) both}
+nav button.on .nl{animation:nvl .5s var(--nve) .1s both}
+@keyframes nvi{from{opacity:.5;transform:scale(.88)}to{opacity:1;transform:none}}
+@keyframes nvl{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){nav,nav button,nav button .i{transition:none}nav .npill{transition:opacity .2s}nav button.on .i,nav button.on .nav-av,nav button.on .nl{animation:none}nav button:active:not(:disabled){transform:none}}
 </style>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="wpg" gradientUnits="userSpaceOnUse" x1="2" y1="3" x2="22" y2="21"><stop offset="0" stop-color="#ffb347"/><stop offset=".28" stop-color="#ff5fa2"/><stop offset=".52" stop-color="#b388ff"/><stop offset=".76" stop-color="#4cc9f0"/><stop offset="1" stop-color="#7dffb2"/></linearGradient></defs></svg>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><div class="sp-w">Wallzz</div><div class="sp-pg" aria-hidden="true"><i></i></div><div class="sp-v">v1.9.142</div><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.142"</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><div class="sp-w">Wallzz</div><div class="sp-pg" aria-hidden="true"><i></i></div><div class="sp-v">v1.9.143</div><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.143"</script>
 <noscript><div style="padding:24px;font:16px/1.9 Vazirmatn,Tahoma,sans-serif;max-width:720px;margin:0 auto"><h1>Wallzz — والپیپر موبایل</h1><p>دانلود رایگان والپیپر موبایل HD: ثابت، ۲۴ ساعته، ویدیویی و دوتایی در دسته‌های طبیعت، ماشین، فوتبال، بازی و انتزاعی. نصب به‌صورت اپ.</p><h2>دسته‌بندی‌ها</h2><ul><li>طبیعت</li><li>دخترانه</li><li>پسرانه</li><li>سه‌بعدی</li><li>زنده</li><li>دوتایی</li><li>ماشین</li><li>فوتبال</li><li>مسی</li><li>رونالدو</li><li>بازی</li><li>جی‌تی‌ای</li><li>انتزاعی</li><li>فضا</li><li>مینیمال</li><li>نئون</li><li>غروب</li></ul><p>برای دیدن و دانلود والپیپرها، جاوااسکریپت مرورگر را فعال کنید.</p></div></noscript>
 <main id="view" aria-busy="true"><div aria-hidden="true"><div class="sk" style="height:48px;border-radius:10px;margin:10px 0"></div><div class="sk" style="height:22px;width:40%;margin:18px 0 10px"></div><div class="grid"><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div></div></div></main>
 <nav id="nav"></nav>
@@ -1141,4 +1158,4 @@ window.__i18nLeft=function(){var out=[],w=document.createTreeWalker(document.bod
 })();
 /*I18N-END*/
 </script>
-<script defer src="errlog.js?v=1.9.142"></script><script defer src="analytics.js?v=1.9.142"></script><script defer src="rum.js?v=1.9.142"></script><script defer src="app.js?v=1.9.142"></script></body></html>
+<script defer src="errlog.js?v=1.9.143"></script><script defer src="analytics.js?v=1.9.143"></script><script defer src="rum.js?v=1.9.143"></script><script defer src="app.js?v=1.9.143"></script></body></html>

@@ -538,7 +538,8 @@ const WHATS={
  '1.9.139':["نوار پایین بلندتر و عریض‌تر شد."],
  '1.9.140':["کارت اشتراک جمع‌وجورتر شد و کارت «رو به پایان» دکمه‌ی تمدید دارد."],
  '1.9.141':["فهرست تغییرات از جدیدترین نسخه شروع می‌شود و توضیحات خلاصه‌تر شد."],
- '1.9.142':["تب انتخاب‌شده‌ی نوار پایین باریک‌تر شد و فاصله‌ی بقیه‌ی آیتم‌ها بیشتر شد."]
+ '1.9.142':["تب انتخاب‌شده‌ی نوار پایین باریک‌تر شد و فاصله‌ی بقیه‌ی آیتم‌ها بیشتر شد."],
+ '1.9.143':["نوار پایین با انیمیشن‌های نرم‌تر و آرام‌تر و ظاهری مینیمال و فلت."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
