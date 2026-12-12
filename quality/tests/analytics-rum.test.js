@@ -95,7 +95,7 @@ test('rum: sends one batch per visit with rating, route name, device and connect
   assert.strictEqual(s.posted[0].url, 'https://abc.supabase.co/rest/v1/rpc/rum_track');
   const rows = s.posted[0].body.p_rows;
   const by = {}; rows.forEach(r => (by[r.metric] = r));
-  assert.deepStrictEqual(by.LCP, { metric: 'LCP', value: 3100, rating: 'needs-improvement', route: 'popular', device: 'phone', conn: '4g', ads: 'off' });
+  assert.deepStrictEqual(by.LCP, { metric: 'LCP', value: 3100, rating: 'needs-improvement', route: 'popular', device: 'phone', conn: '4g', ads: 'off', os: 'other', tier: 'unknown' });
   assert.strictEqual(by.CLS.value, 0.05); assert.strictEqual(by.CLS.rating, 'good');
   assert.strictEqual(by.FCP.rating, 'good');
   rows.forEach(r => assert(!('id' in r) && !('url' in r)));
@@ -136,7 +136,7 @@ test('rum: v1.9.100 reports ads on/off, the app version and the ADS metric', () 
   feed(s, 'paint', [{ name: 'first-contentful-paint', startTime: 1500 }]);
   hide(s);
   const rows = s.posted[0].body.p_rows, by = {}; rows.forEach(r => (by[r.metric] = r));
-  assert.deepStrictEqual(by.ADS, { metric: 'ADS', value: 4200, rating: 'needs-improvement', route: 'home', device: 'phone', conn: 'unknown', ads: 'on', ver: '1.9.100' });
+  assert.deepStrictEqual(by.ADS, { metric: 'ADS', value: 4200, rating: 'needs-improvement', route: 'home', device: 'phone', conn: 'unknown', ads: 'on', ver: '1.9.100', os: 'other', tier: 'unknown' });
   assert.strictEqual(by.FCP.ads, 'on'); assert.strictEqual(by.FCP.ver, '1.9.100');
 });
 

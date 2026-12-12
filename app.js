@@ -131,7 +131,7 @@ const fmt=x=>x>=1000?fa(+(x/1000).toFixed(1))+' هزار':fa(x);
 const RANGES=[['week','هفتگی'],['month','ماهانه'],['all','همیشه']];
 const SUB={week:'محبوب‌ترین‌های ۷ روز گذشته',month:'محبوب‌ترین‌های ۳۰ روز گذشته',all:'محبوب‌ترین‌های تمام دوران'};
 const PLANS=[['ماهانه','','۲۹٬۰۰۰ تومان / ماه'],['سالانه','','۱۴۹٬۰۰۰ تومان / سال'],['همیشگی','🔥 یک‌بار پرداخت، برای همیشه','۲۴۹٬۰۰۰ تومان']];
-const NAV=[['home','والپیپرها','image'],['popular','محبوب‌ها','popular'],['categories','دسته‌ها','categories'],['favs','علاقه‌ها','favorites'],['me','من','user']];
+const NAV=[['home','خانه','home'],['popular','محبوب‌ها','popular'],['categories','دسته‌ها','categories'],['favs','علاقه‌ها','favorites'],['me','من','user']];
 const catsOrdered=()=>[...CATS].sort((a,b)=>S.prefs.includes(b[0])-S.prefs.includes(a[0]));
 const emp=(i,t,d,b,er)=>`<div class="emp ${er?'er':''}"><div class="ei">${ic(i)}</div><b>${t}</b><p>${d}</p>${b?`<button class="btn ${er?'':'o'}" data-act="${b[1]}">${b[0]}</button>`:''}</div>`;
 const SK=()=>`<div class="sk" style="height:48px;border-radius:10px;margin:10px 0"></div><div class="sk" style="height:22px;width:40%;margin:18px 0 10px"></div><div class="grid">${'<div class="card sk"></div>'.repeat(9)}</div>`;
@@ -192,7 +192,7 @@ function hapToast(tn,m){if(tn==='info')return;if(/اینترنت وصل شد|و�
 function wzEv(e){try{window.WZAN&&WZAN.track(e)}catch(x){}}
 function likeFx(){wzEv('like');hap('tap');const b=$('#dt [data-act=like]');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;b.classList.remove('lkb');void b.offsetWidth;b.classList.add('lkb');const n=7;for(let i=0;i<n;i++){const d=document.createElement('i');d.className='lkd';const a=i/n*Math.PI*2+.4;d.style.setProperty('--dx',Math.round(Math.cos(a)*22)+'px');d.style.setProperty('--dy',Math.round(Math.sin(a)*22)+'px');d.style.setProperty('--dl',(i%3)*30+'ms');b.appendChild(d)}setTimeout(()=>{b.classList.remove('lkb');b.querySelectorAll('.lkd').forEach(x=>x.remove())},750);}
 function heart(){const c=$('#dt .car');if(!c)return;const h=document.createElement('div');h.className='bh';h.innerHTML=ic('favorites');c.appendChild(h);setTimeout(()=>h.remove(),800)}
-function net(){const o=$('#off'),x=!navigator.onLine;if(!x)o.classList.remove('dis');o.innerHTML=x?ic('wifi')+'اینترنت وصل نیست؛ بعضی بخش‌ها کار نمی‌کنند':'';o.classList.toggle('on',x)}
+/* v1.9.133: the red offline banner stays only a normal time (OFFMS) after the connection is lost, then slides away by itself; it comes back the next time the connection drops. Swiping it away still works. */ const OFFMS=4000; function net(){const o=$('#off'),x=!navigator.onLine;if(!x){o.classList.remove('dis');clearTimeout(net.t)}else if(!net.s){clearTimeout(net.t);net.t=setTimeout(()=>o.classList.add('dis'),OFFMS)}net.s=x;o.innerHTML=x?ic('wifi')+'اینترنت وصل نیست؛ بعضی بخش‌ها کار نمی‌کنند':'';o.classList.toggle('on',x)}
 function bad(m){const i=$('#cn');i.classList.remove('shk');void i.offsetWidth;i.classList.add('shk','bad');let e=$('#ce');if(!e){e=document.createElement('small');e.id='ce';e.className='fe';i.parentNode.appendChild(e)}e.textContent=m;i.focus()}
 
 /* v1.9.30: full-screen celebration when a Wallzz+ plan becomes active (replaces the old toast). Closes with: X, "start" button, tap outside, swipe down/up, Esc, system Back. */
@@ -427,19 +427,19 @@ function mosRows(){
  return {rows:[take(0),take(sh)],cnt,stride}}
 /* v1.6.6: one persistent frame (.npill) slides under the selected nav tab (light theme: black, dark theme: white, 25% opacity) */
 function navPill(na){const N=document.getElementById('nav');if(!N||!N.querySelector('[data-tab]'))return;let P=N.querySelector('.npill');
- if(!P){P=document.createElement('i');P.className='npill nt';N.prepend(P);if(window.ResizeObserver)new ResizeObserver(()=>navPill(1)).observe(N);addEventListener('resize',()=>navPill(1));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>navPill(1))}
- const b=N.querySelector('button.on');if(!b||!b.offsetWidth){P.classList.add('nt');P.style.opacity='0';return}
+ if(!P){P=document.createElement('i');P.className='npill npt';N.prepend(P);if(window.ResizeObserver)new ResizeObserver(()=>navPill(1)).observe(N);addEventListener('resize',()=>navPill(1));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>navPill(1))}
+ const b=N.querySelector('button.on');if(!b||!b.offsetWidth){P.classList.add('npt');P.style.opacity='0';return}
  const k=document.documentElement.dir+'|'+N.offsetWidth+'|'+N.offsetHeight;if(P.style.opacity!=='1'||P.dataset.k!==k)na=1;P.dataset.k=k;
- if(na)P.classList.add('nt');
+ if(na)P.classList.add('npt');
  P.style.width=b.offsetWidth+'px';P.style.height=b.offsetHeight+'px';P.style.transform='translate('+b.offsetLeft+'px,'+b.offsetTop+'px)';P.style.borderRadius=getComputedStyle(b).borderRadius;P.style.opacity='1';
- if(na){void P.offsetWidth;requestAnimationFrame(()=>P.classList.remove('nt'))}}
+ if(na){void P.offsetWidth;requestAnimationFrame(()=>P.classList.remove('npt'))}}
 /* v1.6.10: compact header - once the real home header (search + tabs) has scrolled away, a slim fixed bar keeps its icons at the top */
 function miniHdr(){let M=document.getElementById('mh');if(!M){M=document.createElement('div');M.id='mh';M.setAttribute('role','toolbar');document.body.appendChild(M);addEventListener('scroll',miniPos,{passive:true});addEventListener('resize',miniPos)}
  if(!($('.tabs')&&$('#hb'))){M._h='';M.innerHTML='';M.classList.remove('on');return}
  const h=`<div class="mhi"><button class="mb" data-act="opensearch" aria-label="${tl('جستجو در والز')}">${ic('search')}</button><div class="mts">${HT.map(t=>`<button class="mt ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" aria-label="${t[1]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span></button>`).join('')}</div>${prem()?NT.bell():`<button class="mb vp" data-go="premium" aria-label="${tl('والز+')}">${ic('crown')}</button>`}</div>`;
  if(M._h!==h){M._h=h;M.innerHTML=h}miniPos()}
 function miniPos(){if(miniPos.r)return;miniPos.r=requestAnimationFrame(()=>{miniPos.r=0;const M=document.getElementById('mh'),T=$('.tabs');if(!M)return;if(!T||!M.firstChild){M.classList.remove('on');return}M.classList.toggle('on',T.getBoundingClientRect().bottom<M.offsetHeight*.6)})}
-function render(nv){IMGP.reset();adRot={};const N=$('#nav');if(!N.querySelector('button'))N.innerHTML=NAV.map(k=>`<button data-tab="${k[0]}">${ic(k[2])}${k[1]}</button>`).join('');[...N.children].forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));navMe();navPill();
+function render(nv){IMGP.reset();adRot={};const N=$('#nav');if(!N.querySelector('button'))N.innerHTML=NAV.map(k=>`<button data-tab="${k[0]}" aria-label="${k[1]}">${ic(k[2])}<span class="nl">${k[1]}</span></button>`).join('');[...N.children].forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));navMe();navPill();
 document.body.classList.toggle('nonav',/^(premium|login|search|sres|prefs|profile)$/.test(ui.sub||''));document.body.classList.toggle('pfp',ui.sub==='profile');
 if(meGate())return;const V=$('#view');clearTimeout(render.t);V.removeAttribute('aria-busy');if(ui.sk){ui.sk=0;V.classList.remove('enter');V.innerHTML=SK();render.t=setTimeout(()=>render(1),180);return}
 const sp=(ui.sub||'').split(':'),s=sp[0],a=sp.slice(1).join(':'),pg=s||ui.tab;
@@ -1435,7 +1435,7 @@ const SEEN=(()=>{const K='wz-seen-img';let s=new Set(),t=0;try{const a=JSON.pars
  const save=()=>{t=0;try{localStorage.setItem(K,JSON.stringify([...s].slice(-2000)))}catch(e){}};
  return{has:u=>!!u&&s.has(h(u)),add:u=>{if(!u||/^data:/.test(u))return;const k=h(u);if(s.has(k))return;s.add(k);if(s.size>2200)s=new Set([...s].slice(-2000));if(!t)t=setTimeout(save,1500)}}})();
 const IMG_OK=new Set();
-function imgDone(im,nt){if(nt)im.classList.add('nt');im.classList.add('ld')}
+function imgDone(im,nt){if(nt)im.classList.add('nti');im.classList.add('ld')}
 function imgMark(im){if(!im||im.tagName!=='IMG'||im.classList.contains('ld')||im.hasAttribute('data-src'))return;const u=im.currentSrc||im.src;if(im.complete){IMG_OK.add(u);SEEN.add(u);return imgDone(im,1)}if(IMG_OK.has(u))return imgDone(im,1);im._t0=performance.now();if(SEEN.has(u))im._nt=1}
 /* v1.9.118: deferred images (data-src / data-poster). Inside the first screen +- one screen they are filled in: those on screen at once, the next-scroll ones
    at most IMGP.MAX at a time, nearest first. Further away nothing is requested. */
@@ -1450,9 +1450,10 @@ function imgMark(im){if(!im||im.tagName!=='IMG'||im.classList.contains('ld')||im
  IMGP.watch=n=>{if(!n||n.nodeType!==1)return;if(!io){if(n.matches&&n.matches(sel))up(n);n.querySelectorAll&&n.querySelectorAll(sel).forEach(up);return}
   if(n.matches&&n.matches(sel))io.observe(n);n.querySelectorAll&&n.querySelectorAll(sel).forEach(e=>io.observe(e))};
  IMGP.watch(document.body)})();
+/* v1.9.134: the class that means "show without a transition" is now nti (it was nt, which is also the night-layer class of the day/night cards: its star background, absolute position and 11 s pulse hit every already-seen image). The nav pill uses npt for the same reason. */
 /* v1.9.115: a loaded image is decoded off the main thread before it is shown, so it sharpens in as a whole picture instead of painting in strips */
-const imgShow=im=>{const nt=im.classList.contains('nt'),p=im.decode?im.decode():null;p?p.then(()=>imgDone(im,nt),()=>imgDone(im,nt)):imgDone(im,nt)};
-document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'){const u=im.currentSrc||im.src;if(im._nt||IMG_OK.has(u)||SEEN.has(u)||(im._t0!=null&&performance.now()-im._t0<90))im.classList.add('nt');if(IMG_OK.size>800)IMG_OK.clear();IMG_OK.add(u);SEEN.add(u);imgShow(im)}},true);
+const imgShow=im=>{const nt=im.classList.contains('nti'),p=im.decode?im.decode():null;p?p.then(()=>imgDone(im,nt),()=>imgDone(im,nt)):imgDone(im,nt)};
+document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'){const u=im.currentSrc||im.src;if(im._nt||IMG_OK.has(u)||SEEN.has(u)||(im._t0!=null&&performance.now()-im._t0<90))im.classList.add('nti');if(IMG_OK.size>800)IMG_OK.clear();IMG_OK.add(u);SEEN.add(u);imgShow(im)}},true);
 document.addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG')imgDone(im,1)},true);
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;IMGP.watch(n);if(n.tagName==='IMG')imgMark(n);else if(n.querySelectorAll)n.querySelectorAll('img').forEach(imgMark)}}).observe(document.documentElement,{childList:true,subtree:true});
 document.querySelectorAll('img').forEach(imgMark);
@@ -1477,5 +1478,12 @@ let arrQ=0;const schedArr=()=>{if(!arrQ)arrQ=requestAnimationFrame(()=>{arrQ=0;t
 new MutationObserver(schedArr).observe(document.body,{childList:true,subtree:true});
 addEventListener('resize',schedArr);schedArr();
 
-/* v1.9.121: header glass only after the page has been scrolled (class hs on <html>; CSS fades it in) */
-(function(){const r=document.documentElement;let on=-1;const f=()=>{const v=(window.scrollY||r.scrollTop||0)>6?1:0;if(v!==on){on=v;r.classList.toggle('hs',!!v)}};addEventListener('scroll',f,{passive:true});addEventListener('pageshow',f);addEventListener('resize',f);f()})();
+/* v1.9.130: header glass fades in with the scroll. --hs on <html> goes from 0 (top) to 1 (40px down); CSS draws the glass under every .ph/.cph/.srb with that opacity. It is re-read after every page change too, so a header drawn on a page that is already at the top never keeps the previous page's value. */
+(function(){const r=document.documentElement;let on=-1,q=0;const f=()=>{const y=window.scrollY||r.scrollTop||0,v=Math.round(Math.min(1,Math.max(0,y/40))*100)/100;if(v!==on){on=v;r.style.setProperty('--hs',v);r.classList.toggle('hs',v>0)}};addEventListener('scroll',f,{passive:true});addEventListener('pageshow',f);addEventListener('resize',f);try{new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;f()})}).observe(document.body,{childList:true,subtree:true})}catch(e){}f()})();
+
+/* v1.9.132: touch and hold the like (heart) button in the viewer to open "Add to collection" (the same action as the sheet's button: it likes the wallpaper if needed and opens the collection picker). The tap that ends the hold is swallowed so it does not toggle the like. A move of more than 10px or an early release cancels the hold. */
+(function(){const HOLD=450,MOVE=10;let tm=0,sx=0,sy=0,fired=0;const clr=()=>{clearTimeout(tm);tm=0},isLike=t=>t&&t.closest&&t.closest('[data-act="like"]');
+document.addEventListener('pointerdown',e=>{if(!isLike(e.target)||(e.pointerType==='mouse'&&e.button))return;clr();sx=e.clientX;sy=e.clientY;tm=setTimeout(()=>{tm=0;if(ui.d==null||!cur[ui.d])return;fired=Date.now();try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}const b=document.createElement('button');b.dataset.act='addcol';b.hidden=true;document.body.appendChild(b);b.click();b.remove()},HOLD)},true);
+document.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>MOVE||Math.abs(e.clientY-sy)>MOVE))clr()},true);
+['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,clr,true));
+document.addEventListener('click',e=>{if(fired&&Date.now()-fired<1200){fired=0;e.stopImmediatePropagation();e.preventDefault()}},true)})();
