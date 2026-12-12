@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.9.128 - 2026-12-12
+
+### Release fix
+- The `?v=` tags in index.html (app.js, errlog.js, analytics.js, rum.js) still pointed to 1.9.118 in earlier builds, so the page loaded a version tag the service worker did not precache. They now match VER and APP_VER.
+
+## 1.9.127 - 2026-12-12
+
+### Service worker: byte-based image cache
+- Images are limited by bytes, not by file count. Each stored image has a row (bytes, class, last use) in an index in walls-known.
+- Classes: thumbnails (-w360) are kept longest; -w720 previews next; -w1080 previews are dropped first. Inside a class the least recently used goes first (LRU).
+- Budget: 20% of the origin quota, between 40 and 300 MB; cut to 30% of free space when free space is under 300 MB (navigator.storage.estimate()).
+- Full-size single files (download / wallpaper source) above 4 MB are no longer stored; they are fetched from the network.
+- Entries not used for 45 days are removed on activate.
+
+## 1.9.126 - 2026-12-12
+
+### App: adaptive prefetch in the viewer
+- The device is put in one of three tiers once, from `navigator.deviceMemory`, `hardwareConcurrency`, `connection.saveData` and `connection.effectiveType` (`PF` in app.js).
+- strong: as before (two neighbours each way, all day/night/lock/home variants, decoded ahead).
+- medium: only the next wallpaper, main file only.
+- weak, Save-Data or 2G/3G: nothing ahead; the current image loads on demand, and at most 4 prefetched images are kept (decode is skipped).
+
 ## 1.9.125 - 2026-12-12
 
 ### App: navigation bar

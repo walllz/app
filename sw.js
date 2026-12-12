@@ -4,7 +4,7 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
    Caches:  walls-<VER>   app shell (precache, replaced on every release)
             walls-pages   generated SEO pages opened by the user (max PAGES_MAX, oldest dropped)
             walls-data    data/*.json + content.js (kept across releases so the catalog is there offline right after an update)
-            walls-img     wallpaper images (Supabase Storage + local images), max IMG_MAX, files over IMG_BYTES skipped
+            walls-img     wallpaper images, byte budget with LRU (see imgPut / imgEvict; index /__imgidx in walls-known)
                           (v1.9.101: each wallpaper has three WebP sizes, so the limit went from 250 to 400 files)
             walls-known   notification bookkeeping (see below)
    Strategies: shell navigation = network first (2.5 s), then cached index.html, then offline.html
@@ -14,7 +14,7 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
                everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
                Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
    Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
-const VER='1.9.125',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const VER='1.9.128',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
 const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
@@ -30,6 +30,7 @@ self.addEventListener('install',e=>{e.waitUntil((async()=>{
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   try{await self.registration.navigationPreload.enable()}catch(x){} /* the browser starts the page request while this worker boots */
   for(const k of await caches.keys())if(!KEEP.includes(k))await caches.delete(k);
+  try{await imgPrune()}catch(x){}
   await self.clients.claim()})())});
 
 /* ---- helpers ---- */
@@ -55,11 +56,35 @@ async function swr(e,req,name,max){
   const net=fetch(req).then(x=>{if(x&&x.ok)e.waitUntil(put(name,req,x.clone(),max));return x}).catch(()=>null);
   if(hit){e.waitUntil(net);return hit}
   return net}
+/* ---- v1.9.127: byte-based image cache ----
+   Every stored image has a row in an index ({b: bytes, c: class, t: last use}), kept in walls-known as /__imgidx.
+   Classes: 2 = thumbnail (-w360), 1 = preview (-w720, or an older single file under IMG_BYTES), 0 = large preview (-w1080).
+   Full-size files (large single images, the download/wallpaper source) are not stored; they come from the network.
+   The budget is in bytes: 20% of the origin quota, between 40 and 300 MB, halved when free space is short.
+   Over budget, the cache drops class 0 first, then 1, and thumbnails last; inside a class, least recently used first. */
+const IMG_IDX='/__imgidx',IMGB={idx:null,bud:0,bt:0},IDXQ={on:0};
+function imgClass(u){if(/-w360\.webp(\?|$)/.test(u))return 2;if(/-w720\.webp(\?|$)/.test(u))return 1;if(/-w1080\.webp(\?|$)/.test(u))return 0;return -1}
+async function imgIdx(){if(IMGB.idx)return IMGB.idx;try{const c=await caches.open(KNOWN),r=await c.match(IMG_IDX);IMGB.idx=r?await r.json():{}}catch(e){IMGB.idx={}}return IMGB.idx}
+async function imgIdxSave(){try{const c=await caches.open(KNOWN);await c.put(IMG_IDX,new Response(JSON.stringify(IMGB.idx||{})))}catch(e){}}
+async function imgBudget(){if(IMGB.bud&&Date.now()-IMGB.bt<6e5)return IMGB.bud;let q=0,u=0;try{const e=await navigator.storage.estimate();q=e.quota||0;u=e.usage||0}catch(x){}
+  let b=q?Math.min(300e6,Math.max(40e6,q*0.2)):100e6;const free=q-u;if(q&&free<300e6)b=Math.min(b,Math.max(20e6,free*0.3));IMGB.bud=b;IMGB.bt=Date.now();return b}
+async function imgEvict(c){const I=await imgIdx(),bud=await imgBudget();let tot=0;for(const k in I)tot+=I[k].b;if(tot<=bud)return;
+  const order=Object.keys(I).sort((a,b)=>I[a].c-I[b].c||I[a].t-I[b].t);
+  for(const u of order){if(tot<=bud)break;try{await c.delete(u)}catch(e){}tot-=I[u].b;delete I[u]}}
+async function imgPut(c,url,res){const k=imgClass(url);let b=+(res.headers.get('content-length')||0);if(!b)b=(await res.clone().blob()).size;
+  if(k<0&&b>=IMG_BYTES)return;const cls=k<0?1:k;await c.put(url,res);const I=await imgIdx();I[url]={b:b,c:cls,t:Date.now()};await imgEvict(c);await imgIdxSave()}
+function imgTouch(e,url){const I=IMGB.idx;if(!I||!I[url])return;I[url].t=Date.now();if(!IDXQ.on){IDXQ.on=1;e.waitUntil(new Promise(r=>setTimeout(r,2000)).then(()=>{IDXQ.on=0;return imgIdxSave()}))}}
 async function imgRoute(e,r){
-  const c=await caches.open(IMG),hit=await c.match(r.url);if(hit)return hit;
+  const c=await caches.open(IMG),hit=await c.match(r.url);if(hit){await imgIdx();imgTouch(e,r.url);return hit}
   try{const x=await fetch(new Request(r.url,{mode:'cors',credentials:'omit'}));
-    if(x&&x.ok&&+(x.headers.get('content-length')||0)<IMG_BYTES)e.waitUntil(put(IMG,r.url,x.clone(),IMG_MAX));
+    if(x&&x.ok)e.waitUntil(imgPut(c,r.url,x.clone()).catch(()=>{}));
     return x}catch(err){return fetch(r)}}
+async function swrImg(e,r){const c=await caches.open(IMG),hit=await c.match(r.url);
+  const net=fetch(r).then(x=>{if(x&&x.ok)e.waitUntil(imgPut(c,r.url,x.clone()).catch(()=>{}));return x}).catch(()=>null);
+  if(hit){await imgIdx();imgTouch(e,r.url);e.waitUntil(net);return hit}return net}
+async function imgPrune(){const c=await caches.open(IMG);let has=false;try{const k=await caches.open(KNOWN);has=!!(await k.match(IMG_IDX))}catch(e){}
+  if(!has){for(const u of await c.keys())await c.delete(u);IMGB.idx={};await imgIdxSave();return} /* first run with the byte index: images cached by older versions have no row, so they are dropped once */
+  const I=await imgIdx(),old=Date.now()-45*864e5;for(const u in I)if(I[u].t<old){try{await c.delete(u)}catch(e){}delete I[u]}await imgIdxSave()}
 const DLK={w:'w-',c:'c-',a:'a-',collection:'cs-'};
 function dlHash(p){const base=new URL(SCOPE).pathname;if(p.indexOf(base)===0)p=p.slice(base.length);const m=/^(w|c|a|collection)\/([^/]+)/.exec(p.replace(/^\/+/,''));return m?'#'+DLK[m[1]]+m[2]:''}
 async function navRoute(e,r,u){
@@ -83,7 +108,7 @@ self.addEventListener('fetch',e=>{
   if(/\/(data\/[^/]+\.json|content\.js)$/.test(p))h=netFirst(e,r,{name:DATA,ms:DATA_MS});
   else if(/\/cloud-config\.js$/.test(p))h=netFirst(e,r,{name:V,ms:DATA_MS});
   else if(/\/(fonts|icons)\//.test(p)||(/\/(app|errlog)\.js$/.test(p)&&u.search)||(/\/chunks\/[^/]+\.js$/.test(p)&&u.search))h=cacheFirst(e,r,V);
-  else if(r.destination==='image')h=swr(e,r,IMG,IMG_MAX);
+  else if(r.destination==='image')h=swrImg(e,r);
   else h=swr(e,r,V);
   e.respondWith(h.then(x=>x||Response.error()).catch(()=>Response.error()))});
 self.addEventListener('message',e=>{if(e.data&&e.data.t==='version'&&e.source)e.source.postMessage({t:'ver',v:VER})});
