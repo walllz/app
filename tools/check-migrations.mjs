@@ -27,7 +27,7 @@ if (legacyCount > 0) {
     if (!byVersion.has(key)) errors.push(`missing legacy migration ${key}`);
   }
   for (const version of byVersion.keys()) {
-    if (/^\d{3}$/.test(version) && (Number(version) < 2 || Number(version) > 14)) errors.push(`unexpected legacy migration version ${version}`);
+    if (/^\d{3}$/.test(version) && (Number(version) < 2 || Number(version) > 17)) errors.push(`unexpected legacy migration version ${version}`);
   }
 }
 if (files.length === 0) errors.push('no migration SQL files found');

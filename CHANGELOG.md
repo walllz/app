@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.9.164 - 2026-12-13 (admin 2.24.0)
+
+### Images: AVIF first, WebP as the fallback, the original file for download and saving
+- **AVIF for browsers that can decode it.** A wallpaper whose thumbnail is named `...-av-w360.webp` also has `-w360 / -w720 / -w1080.avif` files next to its WebP sizes. The app (`services/image-loader.js`) asks the browser once whether it can decode AVIF (a 16 px test image; the answer is kept in `wz-avif`) and then builds every grid, strip, tile and viewer address (`src`, `srcset`, `warm()`, the blurred placeholder) with `.avif`; all other browsers keep getting the same `.webp` addresses as before.
+- **WebP is the fallback, in three places.** (1) A browser without AVIF support, or before the first answer, uses WebP. (2) A wallpaper without the `-av-` marker (everything published before this release) never gets an AVIF address. (3) An AVIF that fails to load (missing file, broken file) is swapped for its WebP twin once, before the retry button appears; three such failures switch AVIF off for the session.
+- **Download and "set wallpaper" save the original.** `dl()` now fetches the file the admin uploaded (`media.main` / `full`) and saves it byte for byte with its own extension (jpg, png, webp, avif). Before, the picture was re-drawn onto a 1080x1920 canvas and re-encoded to PNG. On iOS the share-sheet file is the original too; a WebP/AVIF original is converted to PNG at its own size (at most 16 MP) because Photos only takes JPEG/PNG for sure. A failed request shows the existing retry toast instead of saving a thumbnail. Sharing a link/preview is unchanged (720x1280 JPEG).
+- **Admin 2.24.0 writes AVIF.** Browsers cannot write AVIF from a canvas, so `vendor/avif/` holds a single-thread WebAssembly encoder (libavif via @jsquash/avif 2.1.1, Apache-2.0), loaded on demand from the same origin. Per wallpaper: AVIF 360/720/1080 are uploaded first, then WebP 720/1080, and the `-av-w360.webp` marker last, so a failed upload never leaves a marker without its files. The AVIF set is all-or-nothing; if the encoder cannot load (no WebAssembly, blocked) the admin behaves exactly as before (WebP only, no marker). Old siblings, AVIF included, are removed with the old thumbnail. The static export (`Save to folder` / `.zip`) writes the AVIF files as well.
+- **Existing wallpapers:** a new button in Cloud, *Add AVIF to existing wallpapers (N)*, queues them; press *Publish changes* and each one gets new thumbnails (WebP + AVIF). Nothing is regenerated unless you press it.
+- **Supabase:** run `supabase/migrations/017_avif_mime.sql` once (adds `image/avif` to the allowed types of the `wallpapers` bucket; `schema.sql` is updated for new projects). Without it AVIF uploads are refused by Storage and the admin reports the error.
+- **CSP:** `tools/csp-build.mjs` adds `'wasm-unsafe-eval'` to `script-src` of `admin.html` only (the public pages keep the strict policy; no `unsafe-eval`).
+- **Service worker:** AVIF files share the size classes of the WebP ones in the byte-budget image cache.
+- `tools/check-migrations.mjs` now accepts the already existing migrations 015-017 (it failed on 015 and 016 before).
+- New test `quality/tests/avif-delivery.test.js` (32 checks, including a real AVIF encode); `image-variants.test.js` updated for the new download code.
+- Version stamps bumped to 1.9.164 (`index.html`, `sw.js`, Android build metadata); admin to 2.24.0.
+
 ## 1.9.163 - 2026-12-12
 
 ### Scroll-to-top button

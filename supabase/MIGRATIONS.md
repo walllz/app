@@ -42,6 +42,7 @@ Before enabling automated migration deploy on an existing database:
 | 014 | `014_rl_peek.sql` | Service-role rate-limit peek helper; uses 006 and is intentionally numbered 014 because 012 is already assigned. |
 | 015 | `015_catalog_speed.sql` | Faster `catalog_json()` (same output) with joins instead of per-row sub-selects, plus indexes for the catalog and the likes view. Safe to re-run. |
 | 016 | `016_catalog_paged.sql` | `catalog_light()` (startup catalog without wallpapers) and `wallpaper_feed(offset, limit)` (wallpapers page by page, newest first). `catalog_json()` is unchanged. Run after 015. |
+| 017 | `017_avif_mime.sql` | Adds `image/avif` to the allowed MIME types of the `wallpapers` storage bucket (AVIF thumbnail sizes and originals). Safe to re-run. Run after 016. |
 
 ## Notes
 
