@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.9.104 - 2026-12-12
+
+### SEO (checklist SEO, step 1)
+- `tools/build-pages.py` reads the admin export directly: `--from-content` (default `content.js`). The app's own mapping (`adminToCatalog`) is ported as `admin_to_catalog()`, so a static build no longer needs Supabase or the placeholder `data/catalog.json`.
+- Safety: a build with no wallpapers stops with exit code 1 before anything is deleted (`--allow-empty` overrides). The deploy workflow therefore fails instead of publishing an empty sitemap.
+- Sitemap: above `--sitemap-max` URLs (default 45,000, below the 50,000 protocol limit) `sitemap.xml` becomes a sitemap index with `sitemap-N.xml` parts. Stale parts are removed on the next build. Image entries are unchanged.
+- `--patch-index`: the `<noscript>` fallback of the deployed `index.html` lists only the category and collection pages that were actually built, with links. Crawlers and readers without JavaScript can reach every listing page from the home page. The deploy workflow passes this flag.
+- Domain: `https://wallzz.ir` is used everywhere (canonical, sitemap, robots, JSON-LD, builder default). No other domain remains in shipped files; a test checks the sitemap.
+- Tests: `quality/tests/seo-pages.test.js` (5 checks) runs the real builder against `quality/tests/fixtures/content-sample.js`.
+- Search Console and Bing: account steps only; see `docs/SEO-WEBMASTER.md`.
+- Version bumped in `index.html` and `sw.js`. No app behaviour change.
+
+## 1.9.103 - 2026-12-12
+
+### Architecture (checklist 8.10, code splitting and dynamic imports)
+- New `chunks/me.js` (ES module, about 10 KB, about 4 KB gzipped). It holds the Me settings page, the FAQ, the auto-change sheet and the device name. It loads with `import()` the first time one of those is opened, and the URL carries the release number (`chunks/me.js?v=1.9.103`).
+- `app.js` no longer defines those functions. Its callers use `WZME.*`. `render()` (`meGate()`) and `sheet()` show the skeleton while the chunk loads, then draw again. A failed load shows a retry screen (`retry` action). The chunk is precached in `sw.js` and served cache first, so it works offline after the first visit.
+- Measured: `app.js` drops from 242.6 KB to 234.2 KB (about 3.4%). The rendered Me page, FAQ and auto sheet are byte-identical to 1.9.102 except for the version number.
+- Not split yet: the wallpaper viewer (gesture state, kept in `app.js` on purpose), Wallzz+ celebration and purchase flow, notifications. The admin is a separate page already (`admin.html`).
+- `.github/workflows/pages.yml`: `dist/chunks/*.js` are checked as ES modules (copied to `.mjs` for `node --check`), the other files as before.
+- Tests: `quality/tests/code-split.test.js` (7 checks). Existing suites unchanged and passing (182 root tests, all quality tests).
+- Version bumped in `index.html` (APP_VER, `?v=` tags) and `sw.js` (VER, precache, cache-first rule). No database change, no migration.
+
 ## 1.9.102 - 2026-12-12
 
 ### Security

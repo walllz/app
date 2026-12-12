@@ -15,7 +15,7 @@ This package holds the architecture, API, CI and tooling. It does **not** hold t
 | 5 | CDN for images and static files | Partly | site is on GitHub Pages; API answers carry `s-maxage` (step 3); `check-delivery` reports CDN headers per URL, but headers alone cannot prove a CDN |
 | 6 | Minified CSS and JS | JS: **Done in 8.6** (whitespace and comments removed in `dist/`). CSS: not done (inline in `index.html`) | `tools/minify-dist.mjs`, step in `pages.yml`; identifiers are not renamed |
 | 7 | Remove unused code | Not done | 8.2 only flags files over a size limit; real coverage is step 8.8 |
-| 8 | Code splitting, dynamic imports | Not done | `src/` is ES modules (step 1), but the running app is not built from it yet |
+| 8 | Code splitting, dynamic imports | **Started in 1.9.103**: Me page, FAQ and auto-change sheet load from `chunks/me.js` with `import()` (about 3.4% less JS on first load). Viewer, Wallzz+ and notifications still in `app.js` | `src/` is still not the running app; the split is done inside the classic `app.js` with one chunk |
 | 9 | Preload of critical resources | Detector ready (8.2); result unknown | fix is step 8.5 |
 | 10 | Font optimization | Detector ready (8.2); result unknown | checks `font-display`; fix is step 8.5 |
 | 11 | Cache-Control and immutable assets | API: done. Static files: **not done**; checker ready (8.3) | GitHub Pages sets its own short cache and cannot send `immutable`; needs hashed file names or a CDN in front (step 8.7) |
@@ -36,7 +36,7 @@ This package holds the architecture, API, CI and tooling. It does **not** hold t
 | 8.7 | Cache: hashed file names and the CDN rules for `immutable` | yes |
 | 8.8 | Unused code removal | yes |
 | 8.9 | **Done in app v1.9.101** (WebP pipeline and `srcset`; AVIF not done) | yes |
-| 8.10 | Code splitting and dynamic imports | yes |
+| 8.10 | Code splitting and dynamic imports | **Phase 1 done in 1.9.103** (`chunks/me.js`). Next chunks, largest gain first: viewer (only if its gesture state moves with it), Wallzz+ celebration (about 6 KB raw), notifications. Needs a browser run on a phone before each one |
 
 ## 8.1 How to use
 

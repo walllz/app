@@ -9,11 +9,16 @@ the app; every static page links into it with /#w-<id>.
 Input:
   default          data/catalog.json (static mode)
   --from-supabase  public catalog_json() RPC; URL and publishable key come from cloud-config.js
+  --from-content   content.js exported by the admin (window.WALLS_CONTENT); the app's own mapping is ported in admin_to_catalog()
 
 Usage:
   python3 tools/build-pages.py                        # writes into the project root
   python3 tools/build-pages.py --out dist             # writes into dist/ (CI deploy)
   python3 tools/build-pages.py --from-supabase --out dist
+  python3 tools/build-pages.py --from-content --out dist --patch-index
+
+Safety: a build with zero wallpapers stops with exit code 1 before anything is deleted (use --allow-empty to override).
+Over --sitemap-max URLs the sitemap is split: sitemap.xml becomes a sitemap index that points to sitemap-1.xml, sitemap-2.xml, ...
 """
 
 import argparse
@@ -30,6 +35,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE_SIZE = 48            # cards per listing page: keeps HTML small on weak devices
 COLLECTION_MAX = 96       # a collection page lists at most this many wallpapers
 SITEMAP_MAX_URLS = 50000  # protocol limit per sitemap file
+SITEMAP_CHUNK = 45000     # where a sitemap is split: leaves room under the protocol limit (50,000 URLs, 50 MB)
 GENERATED_DIRS = ('c', 'w', 'a', 'collection', 'search')  # only these are wiped and regenerated
 SITE_NAME = 'Wallzz'
 # v1.9.84: a page opened over plain http goes to https (never on localhost / .local), same line as in index.html
@@ -64,7 +70,58 @@ CSS = (
 
 # ---------- input ----------
 
-def load_catalog(from_supabase):
+def admin_to_catalog(c):
+    """Port of adminToCatalog() in app.js: the admin's content.js shape -> the catalog shape used here."""
+    def hue(s):
+        h = 0
+        for ch in str(s):
+            h = (h * 31 + ord(ch)) & 0xFFFFFFFF
+        return h % 360
+    cats = [{'slug': x.get('slug'), 'name': x.get('name'), 'cover': x.get('cover') or ''} for x in c.get('categories') or []]
+    authors = [{'slug': a.get('id'), 'name': a.get('name'), 'verified': bool(a.get('verified'))} for a in c.get('authors') or []]
+    walls = []
+    for w in c.get('walls') or []:
+        f = w.get('files') or {}
+        pop = max(0, int(w.get('pop') or 0))
+        m = {}
+        t = w.get('type')
+        if t == 'video':
+            m['video'], m['poster'] = f.get('video'), f.get('cover')
+        elif t == '24h':
+            m['day'], m['night'] = f.get('day'), f.get('night')
+        elif t == 'dual':
+            m['lock'], m['home'] = f.get('lock'), f.get('home')
+        else:
+            m['main'] = f.get('cover')
+        if w.get('thumb'):
+            m['thumb'] = w['thumb']
+        added = None
+        try:  # the admin puts the creation time (base 36, milliseconds) in the id
+            ms = int(str(w.get('id', ''))[1:9], 36)
+            if 1.6e12 < ms < 4.1e12:
+                added = datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat()
+        except ValueError:
+            pass
+        walls.append({'id': w.get('id'), 'title': w.get('title') or '', 'type': t, 'category': w.get('cat'),
+                      'categories': w.get('cats'), 'author': w.get('author'), 'added': added,
+                      'likes': {'week': pop, 'month': pop, 'all': pop}, 'media': {k: v for k, v in m.items() if v}})
+    ids = {w['id'] for w in walls}
+    collections = [{'title': x.get('name'), 'emoji': x.get('emoji') or '', 'author': x.get('author'),
+                    'wallIds': [i for i in (x.get('walls') or []) if i in ids]} for x in c.get('collections') or []]
+    return {'categories': cats, 'authors': authors, 'collections': collections, 'wallpapers': walls}
+
+
+def load_content(path):
+    with open(path, encoding='utf-8') as f:
+        text = f.read()
+    start = text.index('{')
+    end = text.rindex('}') + 1
+    return admin_to_catalog(json.loads(text[start:end]))
+
+
+def load_catalog(from_supabase, from_content=None):
+    if from_content:
+        return load_content(from_content)
     if from_supabase:
         src = open(os.path.join(ROOT, 'cloud-config.js'), encoding='utf-8').read()
         url = re.search(r"url:\s*'([^']+)'", src).group(1).rstrip('/')
@@ -239,7 +296,7 @@ def seo_clip(text, limit):
     return cut.rstrip(' ،,؛;:-—|') + '…'
 
 
-def build(cat, out, base):
+def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
     global PREFIX
     PREFIX = urlsplit(base).path.rstrip('/')
     cats, authors, walls = norm(cat, base)
@@ -255,6 +312,7 @@ def build(cat, out, base):
                {'loc': '/terms.html', 'lastmod': day(None), 'images': []},
                {'loc': '/privacy.html', 'lastmod': day(None), 'images': []}]
     home = ('Wallzz', '/')   # (name, path), same order as every other crumb
+    nav_links = []          # (name, path) of the listing pages that exist: used by the <noscript> fallback of index.html
 
     def emit(path, title, desc, body, crumbs, lastmod, image=None, ld=None, images=None):
         # SEO step 2: search engines cut titles near 60 characters and descriptions near 155
@@ -306,6 +364,7 @@ def build(cat, out, base):
         members = by_cat.get(slug, [])
         if not members:
             continue  # thin pages are not published
+        nav_links.append((c['name'], '/c/%s/' % slug))
         total = (len(members) + PAGE_SIZE - 1) // PAGE_SIZE
         for n in range(1, total + 1):
             chunk = members[(n - 1) * PAGE_SIZE:n * PAGE_SIZE]
@@ -351,6 +410,7 @@ def build(cat, out, base):
         title = '%s %s' % (col.get('emoji') or '', col.get('title') or '')
         title = title.strip()
         path = '/collection/%s/' % slug
+        nav_links.append((title, path))
         body = '<h1>%s</h1><p class="lead">%d والپیپر در این مجموعه</p>%s' % (
             esc(title), len(members), grid([card(w, cats) for w in members]))
         emit(path, '%s | مجموعه والپیپر | %s' % (title, SITE_NAME),
@@ -364,19 +424,32 @@ def build(cat, out, base):
             authors[w['author']]['name'] if w['author'] in authors else ''] for w in walls]
     write(out, 'search/index.json', json.dumps(idx, ensure_ascii=False, separators=(',', ':')))
 
-    # 6) sitemap (with image entries). Over the protocol limit it must be split: warn loudly.
-    if len(entries) > SITEMAP_MAX_URLS:
-        print('WARNING: %d URLs exceed the %d-URL sitemap limit; split into a sitemap index.'
-              % (len(entries), SITEMAP_MAX_URLS))
-    rows = []
-    for e in entries:
+    # 6) sitemap (with image entries). Over the cap it is split: sitemap.xml becomes an index of sitemap-N.xml files.
+    def url_row(e):
         imgs = ''.join('<image:image><image:loc>%s</image:loc><image:title>%s</image:title></image:image>'
-                       % (esc(i['loc']), esc(i['title'])) for i in e['images'][:1000])
-        rows.append('<url><loc>%s</loc><lastmod>%s</lastmod>%s</url>' % (esc(base + e['loc']), e['lastmod'], imgs))
-    write(out, 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-          'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + '\n'.join(rows) + '\n</urlset>\n')
-    return len(entries), len(walls)
+                       % (esc(i['loc']), esc(i['title'])) for i in e['images'][:1000])   # protocol: at most 1000 images per URL
+        return '<url><loc>%s</loc><lastmod>%s</lastmod>%s</url>' % (esc(base + e['loc']), e['lastmod'], imgs)
+    head = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n')
+    for old in os.listdir(out):   # stale parts from an earlier, larger build
+        if re.match(r'^sitemap-\d+\.xml$', old):
+            os.remove(os.path.join(out, old))
+    cap = max(1, int(sitemap_max))   # the default (45,000) keeps every file under the protocol limit
+    if len(entries) <= cap:
+        write(out, 'sitemap.xml', head + '\n'.join(url_row(e) for e in entries) + '\n</urlset>\n')
+    else:
+        parts = []
+        for i in range(0, len(entries), cap):
+            part = entries[i:i + cap]
+            fn = 'sitemap-%d.xml' % (i // cap + 1)
+            write(out, fn, head + '\n'.join(url_row(e) for e in part) + '\n</urlset>\n')
+            parts.append((fn, max(e['lastmod'] for e in part)))
+        index = ''.join('<sitemap><loc>%s</loc><lastmod>%s</lastmod></sitemap>\n' % (esc(base + '/' + fn), lm)
+                        for fn, lm in parts)
+        write(out, 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'
+              '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + index + '</sitemapindex>\n')
+        print('sitemap split: %d URLs in %d files, index sitemap.xml' % (len(entries), len(parts)))
+    return len(entries), len(walls), nav_links
 
 
 
@@ -460,20 +533,64 @@ def report_duplicates(out):
                 print('WARNING duplicate %s %r on %d pages: %s' % (kind, key[:70], len(files), ', '.join(sorted(files)[:4])))
 
 
+NOSCRIPT_RE = re.compile(r'<noscript>.*?</noscript>', re.S)
+
+
+def patch_index(out, base, nav_links):
+    """Replace the <noscript> fallback of index.html with links to the category and collection pages that were really built.
+    Without JavaScript a crawler (or a reader) can then reach every listing page from the home page."""
+    path = os.path.join(out, 'index.html')
+    if not os.path.exists(path):
+        print('patch-index: no index.html in %s, skipped' % out)
+        return
+    seen, items = set(), []
+    for name, p in nav_links:
+        if p in seen:
+            continue
+        seen.add(p)
+        items.append('<li><a href="%s">%s</a></li>' % (esc(p), esc(name)))
+    cats = [i for i in items if '/c/' in i]
+    cols = [i for i in items if '/collection/' in i]
+    block = ('<noscript><div style="padding:24px;font:16px/1.9 Vazirmatn,Tahoma,sans-serif;max-width:720px;margin:0 auto">'
+             '<h1>Wallzz — والپیپر موبایل</h1>'
+             '<p>دانلود رایگان والپیپر موبایل HD: ثابت، ۲۴ ساعته، ویدیویی و دوتایی در دسته‌های طبیعت، ماشین، فوتبال، بازی و انتزاعی. نصب به‌صورت اپ.</p>'
+             + ('<h2>دسته‌بندی‌ها</h2><ul>' + ''.join(cats) + '</ul>' if cats else '')
+             + ('<h2>مجموعه‌ها</h2><ul>' + ''.join(cols) + '</ul>' if cols else '')
+             + '<p>برای دیدن و دانلود والپیپرها، جاوااسکریپت مرورگر را فعال کنید. <a href="/terms.html">شرایط استفاده</a> · <a href="/privacy.html">حریم خصوصی</a></p>'
+             '</div></noscript>')
+    text = open(path, encoding='utf-8').read()
+    new, n = NOSCRIPT_RE.subn(lambda _m: block, text, count=1)
+    if n != 1:
+        print('patch-index: no <noscript> block found, skipped')
+        return
+    write(out, 'index.html', new)
+    print('patch-index: %d category and %d collection links in the noscript fallback' % (len(cats), len(cols)))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--out', default=ROOT, help='output folder (default: project root)')
     ap.add_argument('--base', default='https://wallzz.ir', help='public address, e.g. https://wallzz.ir or https://walllz.github.io/app')
     ap.add_argument('--cname', default='', help='write a CNAME file for a GitHub Pages custom domain, e.g. wallzz.ir')
     ap.add_argument('--from-supabase', action='store_true', help='read the public catalog_json() RPC')
+    ap.add_argument('--from-content', nargs='?', const=os.path.join(ROOT, 'content.js'), default=None, metavar='PATH', help='read the admin export (default path: content.js)')
+    ap.add_argument('--patch-index', action='store_true', help='write category and collection links into the noscript fallback of out/index.html')
+    ap.add_argument('--allow-empty', action='store_true', help='build even when the catalog has no wallpapers')
+    ap.add_argument('--sitemap-max', type=int, default=SITEMAP_CHUNK, help='URLs per sitemap file before splitting (default %d)' % SITEMAP_CHUNK)
     a = ap.parse_args()
 
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
-    cat = load_catalog(a.from_supabase)
+    cat = load_catalog(a.from_supabase, a.from_content)
+    base = a.base.rstrip('/')
+    if not norm(cat, base)[2] and not a.allow_empty:
+        # checked before anything is removed: an empty catalog must not replace the live pages with nothing
+        raise SystemExit('ERROR: the catalog has no wallpapers with files; nothing was changed (use --allow-empty to build anyway)')
     for d in GENERATED_DIRS:  # remove stale generated pages, never anything else
         shutil.rmtree(os.path.join(out, d), ignore_errors=True)
-    urls, walls = build(cat, out, a.base.rstrip('/'))
+    urls, walls, nav_links = build(cat, out, base, a.sitemap_max)
+    if a.patch_index:
+        patch_index(out, base, nav_links)
     pairs = load_redirects(out)
     write_redirects(out, pairs, a.base.rstrip('/'))
     report_duplicates(out)

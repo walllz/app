@@ -10,15 +10,15 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
    Strategies: shell navigation = network first (2.5 s), then cached index.html, then offline.html
                SEO pages, terms, privacy = network first, own cached copy, then offline.html
                data / content.js / cloud-config.js = network first (3-3.5 s), then cached copy
-               fonts, icons, app.js?v= = cache first (their URL or the release changes when they do)
+               fonts, icons, app.js?v=, chunks/*.js?v= = cache first (their URL or the release changes when they do)
                everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
                Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
    Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
-const VER='1.9.102',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const VER='1.9.104',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
 const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
-const CORE=['index.html','app.js?v='+VER,'errlog.js?v='+VER,'analytics.js?v='+VER,'rum.js?v='+VER,'offline.html','manifest.webmanifest','cloud-config.js','supabase-lite.js'];
+const CORE=['index.html','app.js?v='+VER,'chunks/me.js?v='+VER,'errlog.js?v='+VER,'analytics.js?v='+VER,'rum.js?v='+VER,'offline.html','manifest.webmanifest','cloud-config.js','supabase-lite.js'];
 const MORE=['icons/icon-192.png','icons/icon-512.png','icons/icon-144.png','icons/icon.svg','icons/maskable-512.png','icons/monochrome-512.png','icons/apple-touch-icon.png','fonts/vazirmatn-arabic-400.woff2','fonts/vazirmatn-latin-400.woff2','fonts/vazirmatn-arabic-600.woff2','fonts/vazirmatn-latin-600.woff2','fonts/vazirmatn-arabic-700.woff2','fonts/vazirmatn-latin-700.woff2','terms.html','privacy.html'];
 const SBH=(()=>{try{return new URL(self.WALLS_CLOUD.url).hostname}catch(e){return''}})();
 
@@ -82,7 +82,7 @@ self.addEventListener('fetch',e=>{
   let h;
   if(/\/(data\/[^/]+\.json|content\.js)$/.test(p))h=netFirst(e,r,{name:DATA,ms:DATA_MS});
   else if(/\/cloud-config\.js$/.test(p))h=netFirst(e,r,{name:V,ms:DATA_MS});
-  else if(/\/(fonts|icons)\//.test(p)||(/\/(app|errlog)\.js$/.test(p)&&u.search))h=cacheFirst(e,r,V);
+  else if(/\/(fonts|icons)\//.test(p)||(/\/(app|errlog)\.js$/.test(p)&&u.search)||(/\/chunks\/[^/]+\.js$/.test(p)&&u.search))h=cacheFirst(e,r,V);
   else if(r.destination==='image')h=swr(e,r,IMG,IMG_MAX);
   else h=swr(e,r,V);
   e.respondWith(h.then(x=>x||Response.error()).catch(()=>Response.error()))});
