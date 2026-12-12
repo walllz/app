@@ -14,11 +14,11 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
                everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
                Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
    Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
-const VER='1.9.150',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const VER='1.9.152',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
 const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
-const CORE=['index.html','app.js?v='+VER,'chunks/me.js?v='+VER,'errlog.js?v='+VER,'analytics.js?v='+VER,'rum.js?v='+VER,'styles.css?v='+VER,'offline.html','manifest.webmanifest','cloud-config.js','supabase-lite.js'];
+const CORE=['index.html','app.js?v='+VER,'chunks/me.js?v='+VER,'errlog.js?v='+VER,'analytics.js?v='+VER,'rum.js?v='+VER,'styles.css?v='+VER,'offline.html','manifest.webmanifest','cloud-config.js','supabase-lite.js','data/catalog.json'];
 const MORE=['icons/icon-192.png','icons/icon-512.png','icons/icon-144.png','icons/icon.svg','icons/maskable-512.png','icons/monochrome-512.png','icons/apple-touch-icon.png','fonts/vazirmatn-arabic-400.woff2','fonts/vazirmatn-latin-400.woff2','fonts/vazirmatn-arabic-600.woff2','fonts/vazirmatn-latin-600.woff2','fonts/vazirmatn-arabic-700.woff2','fonts/vazirmatn-latin-700.woff2','terms.html','privacy.html'];
 const SBH=(()=>{try{return new URL(self.WALLS_CLOUD.url).hostname}catch(e){return''}})();
 
@@ -26,6 +26,9 @@ self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(V),rq=p=>new Request(U(p),{cache:'reload'}); /* 'reload' = never fill the new cache from a stale HTTP cache */
   await c.addAll(CORE.map(rq));
   await Promise.allSettled(MORE.map(p=>c.add(rq(p))));
+  // data/catalog.json is also stored in the dedicated data cache because data requests use net-first there.
+  const seed=await c.match(U('data/catalog.json'));
+  if(seed){await put(DATA,U('data/catalog.json'),seed.clone());await warmOfflineImages(seed.clone())}
   await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   try{await self.registration.navigationPreload.enable()}catch(x){} /* the browser starts the page request while this worker boots */
@@ -85,6 +88,34 @@ async function swrImg(e,r){const c=await caches.open(IMG),hit=await c.match(r.ur
 async function imgPrune(){const c=await caches.open(IMG);let has=false;try{const k=await caches.open(KNOWN);has=!!(await k.match(IMG_IDX))}catch(e){}
   if(!has){for(const u of await c.keys())await c.delete(u);IMGB.idx={};await imgIdxSave();return} /* first run with the byte index: images cached by older versions have no row, so they are dropped once */
   const I=await imgIdx(),old=Date.now()-45*864e5;for(const u in I)if(I[u].t<old){try{await c.delete(u)}catch(e){}delete I[u]}await imgIdxSave()}
+/* Best-effort first-run offline seed: four small, non-video thumbnails from the public catalog.
+   The metadata is required for install; image failures never block the service-worker install. */
+const OFFLINE_IMAGE_SEED=4,OFFLINE_IMAGE_MAX_BYTES=450000;
+async function warmOfflineImages(response){
+  try{
+    const catalog=await response.json(),walls=Array.isArray(catalog.wallpapers)?catalog.wallpapers:[],urls=[];
+    for(const w of walls){
+      if(!w||/video|movie/i.test(String(w.type||'')))continue;
+      const m=w.media||{},raw=m.thumb||m.poster||m.main||m.day||m.lock||m.home;
+      if(!raw)continue;
+      try{const u=new URL(raw,SCOPE);if(u.protocol!=='https:'||(u.origin!==location.origin&&(!SBH||u.hostname!==SBH))||urls.includes(u.href))continue;urls.push(u.href)}catch(e){}
+      if(urls.length>=OFFLINE_IMAGE_SEED)break;
+    }
+    const c=await caches.open(IMG);
+    const fetched=await Promise.all(urls.map(async url=>{
+      const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),3000);
+      try{
+        const r=await fetch(new Request(url,{mode:'cors',credentials:'omit',signal:ctl.signal}));
+        if(!r.ok||r.type==='opaque'||!String(r.headers.get('content-type')||'').toLowerCase().startsWith('image/'))return null;
+        const blob=await r.clone().blob();
+        if(!blob.size||blob.size>OFFLINE_IMAGE_MAX_BYTES)return null;
+        return {url,response:r.clone()};
+      }catch(e){return null}finally{clearTimeout(timer)}
+    }));
+    // Cache writes are serial so the byte/LRU index remains consistent.
+    for(const item of fetched)if(item)await imgPut(c,item.url,item.response).catch(()=>{});
+  }catch(e){/* Offline metadata is still cached; thumbnails are an optional enhancement. */}
+}
 const DLK={w:'w-',c:'c-',a:'a-',collection:'cs-'};
 function dlHash(p){const base=new URL(SCOPE).pathname;if(p.indexOf(base)===0)p=p.slice(base.length);const m=/^(w|c|a|collection)\/([^/]+)/.exec(p.replace(/^\/+/,''));return m?'#'+DLK[m[1]]+m[2]:''}
 async function navRoute(e,r,u){

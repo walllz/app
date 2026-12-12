@@ -8,7 +8,7 @@ the app; every static page links into it with /#w-<id>.
 
 Input:
   default          data/catalog.json (static mode)
-  --from-supabase  public catalog_json() RPC; URL and publishable key come from cloud-config.js
+  --from-supabase  public catalog_json() RPC; URL and publishable key come from WALLZZ_SUPABASE_URL / WALLZZ_SUPABASE_PUBLISHABLE_KEY (cloud-config.js is a local fallback)
   --from-content   content.js exported by the admin (window.WALLS_CONTENT); the app's own mapping is ported in admin_to_catalog()
 
 Usage:
@@ -34,6 +34,8 @@ from urllib.parse import urlsplit
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE_SIZE = 48            # cards per listing page: keeps HTML small on weak devices
 COLLECTION_MAX = 96       # a collection page lists at most this many wallpapers
+OFFLINE_MAX_WALLPAPERS = 60  # cap the first-install offline catalog for small devices
+OFFLINE_MAX_BYTES = 512 * 1024  # do not let the Service Worker precache a large metadata payload
 SITEMAP_MAX_URLS = 50000  # protocol limit per sitemap file
 SITEMAP_CHUNK = 45000     # where a sitemap is split: leaves room under the protocol limit (50,000 URLs, 50 MB)
 GENERATED_DIRS = ('c', 'w', 'a', 'collection', 'search')  # only these are wiped and regenerated
@@ -123,17 +125,70 @@ def load_catalog(from_supabase, from_content=None):
     if from_content:
         return load_content(from_content)
     if from_supabase:
-        src = open(os.path.join(ROOT, 'cloud-config.js'), encoding='utf-8').read()
-        url = re.search(r"url:\s*'([^']+)'", src).group(1).rstrip('/')
-        key = re.search(r"anonKey:\s*'([^']+)'", src).group(1)
+        # CI passes the same values used to generate dist/cloud-config.js. This avoids
+        # accidentally querying the placeholder/stale credentials committed in the source tree.
+        url = (os.environ.get('WALLZZ_SUPABASE_URL') or '').strip()
+        key = (os.environ.get('WALLZZ_SUPABASE_PUBLISHABLE_KEY') or '').strip()
+        if not url or not key:
+            # Local backwards-compatible fallback only; production CI must use environment values.
+            config_path = os.path.join(ROOT, 'cloud-config.js')
+            if os.path.exists(config_path):
+                src = open(config_path, encoding='utf-8').read()
+                um = re.search(r"url:\s*['\"]([^'\"]+)['\"]", src)
+                km = re.search(r"anonKey:\s*['\"]([^'\"]+)['\"]", src)
+                url = url or (um.group(1).strip() if um else '')
+                key = key or (km.group(1).strip() if km else '')
+        parsed = urlsplit(url)
+        if parsed.scheme != 'https' or not parsed.netloc:
+            raise SystemExit('ERROR: set WALLZZ_SUPABASE_URL to the production HTTPS Supabase project URL')
+        if not key:
+            raise SystemExit('ERROR: set WALLZZ_SUPABASE_PUBLISHABLE_KEY for the catalog export')
         headers = {'apikey': key, 'Content-Type': 'application/json'}
         if key.startswith('eyJ'):  # legacy JWT keys also go in Authorization; sb_publishable_ keys do not
             headers['Authorization'] = 'Bearer ' + key
-        req = urllib.request.Request(url + '/rest/v1/rpc/catalog_json', data=b'{}', method='POST', headers=headers)
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return json.load(r)
+        req = urllib.request.Request(url.rstrip('/') + '/rest/v1/rpc/catalog_json', data=b'{}', method='POST', headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r)
+        except Exception as exc:
+            raise SystemExit('ERROR: could not read public Supabase catalog_json(): %s' % exc)
     with open(os.path.join(ROOT, 'data', 'catalog.json'), encoding='utf-8') as f:
         return json.load(f)
+
+
+def export_offline_catalog(out, catalog):
+    """Write the public catalogue fetched for this deploy into the offline-first PWA payload."""
+    if not isinstance(catalog, dict) or not isinstance(catalog.get('wallpapers'), list):
+        raise SystemExit('ERROR: catalog_json() returned an unexpected catalog shape')
+    target = os.path.join(out, 'data', 'catalog.json')
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    # Keep this a bounded starter pack, not a second copy of the complete catalogue:
+    # build_pages() below still receives the full catalog for SEO pages and sitemap.
+    # catalog_json() is already ordered newest-first; retain that order for the offline starter.
+    walls = list(catalog.get('wallpapers') or [])[:OFFLINE_MAX_WALLPAPERS]
+    ids = {str(w.get('id')) for w in walls if isinstance(w, dict) and w.get('id') is not None}
+    used_authors = {str(w.get('author')) for w in walls if isinstance(w, dict) and w.get('author')}
+    public_catalog = {k: v for k, v in catalog.items() if not str(k).startswith('_')}
+    public_catalog['wallpapers'] = walls
+    public_catalog['authors'] = [a for a in (catalog.get('authors') or []) if str(a.get('slug') or a.get('id') or '') in used_authors]
+    public_catalog['collections'] = []
+    for collection in catalog.get('collections') or []:
+        item = dict(collection)
+        refs = item.get('wallIds') or item.get('walls') or []
+        refs = [str(x) for x in refs if str(x) in ids]
+        if refs:
+            if 'wallIds' in item: item['wallIds'] = refs
+            else: item['walls'] = refs
+            public_catalog['collections'].append(item)
+    # Notifications are fetched from notifications_json() separately, so do not bake stale notices into the starter pack.
+    public_catalog['notifications'] = []
+    payload = json.dumps(public_catalog, ensure_ascii=False, separators=(',', ':')) + '\n'
+    encoded = payload.encode('utf-8')
+    if len(encoded) > OFFLINE_MAX_BYTES:
+        raise SystemExit('ERROR: offline catalog seed exceeds %d bytes (%d); reduce metadata or the offline wallpaper cap' % (OFFLINE_MAX_BYTES, len(encoded)))
+    with open(target, 'wb') as f:
+        f.write(encoded)
+    print('offline catalog written: %s (%d wallpapers, %d bytes)' % (target, len(walls), len(encoded)))
 
 
 def norm(cat, base):
@@ -586,6 +641,8 @@ def main():
     if not norm(cat, base)[2] and not a.allow_empty:
         # checked before anything is removed: an empty catalog must not replace the live pages with nothing
         raise SystemExit('ERROR: the catalog has no wallpapers with files; nothing was changed (use --allow-empty to build anyway)')
+    if a.from_supabase or a.from_content:
+        export_offline_catalog(out, cat)
     for d in GENERATED_DIRS:  # remove stale generated pages, never anything else
         shutil.rmtree(os.path.join(out, d), ignore_errors=True)
     urls, walls, nav_links = build(cat, out, base, a.sitemap_max)

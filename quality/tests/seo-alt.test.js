@@ -9,15 +9,16 @@ const root = path.join(__dirname, '..', '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const T = []; const test = (n, f) => T.push([n, f]);
 
-test('app.js: wallpaper images have alt text from the title (4 places)', () => {
+test('app.js: every image declares alt; wallpaper imagery uses the wallpaper title', () => {
   const s = read('app.js');
-  const titled = s.split('alt="${esc(tl(w.title)||\'Wallzz\')}"').length - 1;
-  assert.strictEqual(titled, 4, 'expected 4 wallpaper images with alt, found ' + titled);
-});
-test('app.js: decorative images keep alt="" (mockups, mosaics, previews of settings)', () => {
-  const s = read('app.js');
-  const empty = s.split('alt=""').length - 1;
-  assert.strictEqual(empty, 18, 'decorative alt="" count changed to ' + empty + ': review the new image before accepting');
+  const tags = [...s.matchAll(/<img\b[^>]*>/g)].map(m => m[0]);
+  assert(tags.length >= 20, 'expected the app image templates to be present');
+  const missing = tags.filter(tag => !/\salt\s*=/.test(tag));
+  assert.deepStrictEqual(missing, [], 'images without an alt attribute: ' + missing.join(' | '));
+  const titled = tags.filter(tag => /alt="\$\{esc\(tl\(w\.title\)\|\|'Wallzz'\)\}"/.test(tag)).length;
+  assert(titled >= 4, 'expected at least 4 wallpaper image templates using the wallpaper title, found ' + titled);
+  const decorative = tags.filter(tag => /\salt=""/.test(tag)).length;
+  assert(decorative > 0, 'decorative imagery should explicitly use empty alt text');
 });
 
 test('build-pages.py on the sample catalog: every generated <img> has a non-empty, escaped alt', () => {

@@ -1,0 +1,50 @@
+# Wallzz database bootstrap and migration order
+
+This file is the canonical migration guide for Wallzz. Keep it in sync with the SQL files in `supabase/migrations/`; CI runs `node tools/check-migrations.mjs` to detect missing, duplicate, or undocumented versions.
+
+## New Supabase project (clean bootstrap)
+
+1. Create the Supabase project and configure `SUPABASE_PROJECT_REF` plus the GitHub Environment secrets documented in `supabase/README.md`.
+2. In the Supabase SQL Editor, run `supabase/schema.sql` once. This is the baseline schema/bootstrap file and is intentionally kept separate from the numbered migrations.
+3. **Do not run `db push` until the legacy filename check is complete.** The current repository files use three-digit prefixes, while Supabase documents timestamped migration names. First link the project and run `supabase migration list --remote` with the pinned CLI. Confirm that it parses the local 002–014 files and that the remote ledger is empty or matches the intended state. If it does not, stop and plan a one-time migration-history transition; do not rename or repair versions blindly. Only after this review, set `WALLZZ_MIGRATION_HISTORY_VERIFIED=true` in the matching GitHub Environment and let the workflow apply pending SQL. The `schema.sql` baseline must exist before migration 002. If you apply SQL files manually in SQL Editor, separately reconcile the remote migration history before enabling automated `db push`.
+4. Create the admin user and add its `auth.users.id` to `public.admins` as described in `supabase/README.md`.
+5. Deploy the Edge Functions. `supabase/config.toml` declares the `api` and `send-push` functions and their JWT verification policy; the deployed handlers perform their own authorization checks.
+
+## Existing project / production deploy
+
+The release workflow is forward-only. It runs `supabase migration list --remote` for visibility, then `supabase db push --yes --remote` only when the matching GitHub Environment variable `WALLZZ_MIGRATION_HISTORY_VERIFIED=true` is set. It does not roll migrations back.
+
+Before enabling automated migration deploy on an existing database:
+
+- Confirm that `schema.sql` has already been applied.
+- Compare the remote migration history with the local files using `supabase migration list --remote`.
+- If a migration was previously pasted into SQL Editor and run manually but is missing from the remote history, **do not blindly push or repair the history**. Review the exact SQL and remote schema first, then reconcile the migration history deliberately.
+- Set the GitHub Environment secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` for the matching environment. The workflow fails with an explicit message if either is missing.
+- After verifying the remote list against the local inventory, set the GitHub Environment variable `WALLZZ_MIGRATION_HISTORY_VERIFIED=true`. Keep it unset/false until that review is complete.
+
+## Ordered migration inventory
+
+| Version | File | Purpose / dependency |
+|---:|---|---|
+| Baseline | `schema.sql` | Base tables, policies and `catalog_json()` contract; run before 002 on a new project. |
+| 002 | `002_seo_and_paging.sql` | Paged catalog reads and static-page RPCs; follows the baseline. |
+| 003 | `003_push.sql` | Push subscriptions and notification delivery records; follows 002. |
+| 004 | `004_rbac_hardening.sql` | Role/grant hardening; follows 003. |
+| 005 | `005_audit_log.sql` | Audit log and catalog/admin triggers; follows 004. |
+| 006 | `006_rate_limit.sql` | Database rate-limit helpers; follows 004 and 005. |
+| 007 | `007_input_validation.sql` | Database-side value and URL constraints; follows 004–006. |
+| 008 | `008_error_tracking.sql` | Client error table and admin summary; requires 006 rate-limit helpers. |
+| 009 | `009_analytics.sql` | Anonymous usage analytics; requires 006 and 008. |
+| 010 | `010_rum.sql` | Real-user performance metrics; requires 006. |
+| 011 | `011_rum_ads.sql` | Ad-network RUM fields; follows 010. |
+| 012 | `012_perf_dashboard.sql` | Performance dashboard segments/metrics; follows 011. |
+| 013 | `013_category_name_en.sql` | English category names and catalog output. |
+| 014 | `014_rl_peek.sql` | Service-role rate-limit peek helper; uses 006 and is intentionally numbered 014 because 012 is already assigned. |
+
+## Notes
+
+- The numbered migration series intentionally starts at 002 because the initial schema is `schema.sql`, not `001_*.sql`.
+- **Important compatibility warning:** [Supabase CLI migration docs](https://supabase.com/docs/reference/cli/supabase-migration-new) specify timestamped filenames. The existing files use three-digit prefixes (`002_...` through `014_...`). Supabase documentation specifies timestamped filenames (`YYYYMMDDHHmmss_name.sql`). These legacy filenames may not be accepted/compared consistently by all CLI versions. They are intentionally frozen here because renaming them changes migration version identifiers and could cause already-applied production SQL to be replayed. Before enabling the CI push gate, run `supabase migration list --remote` with the pinned CLI and confirm every expected local version matches the remote history. If the CLI does not parse the legacy names or the history differs, stop and plan a one-time migration-history transition; do not rename files or run `migration repair` blindly.
+- New migrations must use the documented 14-digit UTC timestamp format and be added after this controlled legacy transition (do not create another three-digit version).
+- `schema.sql` is a bootstrap snapshot. After initial setup, use forward numbered migrations for changes; do not treat re-running the bootstrap as the normal upgrade path.
+- `supabase/functions/api/index.ts` is the canonical Supabase entry wrapper and imports the implementation from `api/edge/index.ts`.

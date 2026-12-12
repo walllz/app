@@ -16,6 +16,7 @@
     "logs:report": "node tools/log-report.mjs",
     "perf:vitals": "node tools/check-vitals.mjs",
     "perf:audit": "node tools/audit-assets.mjs",
-    "perf:delivery": "node tools/check-delivery.mjs"
+    "perf:delivery": "node tools/check-delivery.mjs",
+    "check:migrations": "node tools/check-migrations.mjs"
   }
 }

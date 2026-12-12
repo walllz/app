@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.9.152 - 2026-12-12
+
+### Phase 2 hardening
+- Pages reusable workflow now receives only the publishable Supabase key from its callers (least-privilege secret passing); the production smoke job now has access to the production Environment URL.
+- Added strict VAPID public-key validation (65-byte uncompressed P-256 point on the P-256 curve) to Pages, release and staging pipelines. Empty keys remain an explicit push-disabled mode.
+- Bounded the offline starter catalog to the newest 60 wallpapers and 512 KiB of metadata; the full catalog still feeds SEO pages. First-run image warm-up considers `media.main` and caps each of four thumbnails at 450 KB.
+- Added a mandatory `WALLZZ_MIGRATION_HISTORY_VERIFIED=true` operator gate before `db push`, because the existing three-digit migration filenames are legacy and differ from Supabase's documented timestamp naming convention. Existing files were not renamed without inspecting the live remote migration ledger.
+- The login screen no longer fabricates a Google identity when cloud auth is unavailable; continuing without an account is a clearly identified local guest session.
+- Added regression checks for VAPID key shape, reusable workflow secrets, production smoke environment access and demo-auth prevention.
+- Remote migration verification, actual Supabase deploy, VAPID provisioning and live-catalog export still require owner credentials and a reachable hosted project.
+
+## 1.9.151 - 2026-12-12
+
+### Release readiness step 2: VAPID, migrations, API deploy and offline first-run content
+- Pages CI now passes the exact production Supabase URL and publishable key to the catalog exporter; `build-pages.py` no longer relies on a stale checked-in `cloud-config.js` during the production export.
+- The current public catalog is exported as `dist/data/catalog.json`. The build stops if the live catalog has no published wallpapers, preventing a blank catalog from replacing the deployed site.
+- Service Worker precaches the offline catalog and copies it into the data cache. After installation it best-effort caches up to four small non-video thumbnails (with size and time limits); thumbnail network failures do not fail app installation.
+- `content.js` and `admin-backup.json` no longer ship the two demo notifications (the "تست" and malformed Digikaalaa sample). Their notification arrays are empty; no real user content was fabricated.
+- `WALLZZ_VAPID_PUBLIC_KEY` is now wired through Pages, production release and staging. Release workflows sync the public key to Supabase as `VAPID_PUBLIC_KEY`; the private key and `PUSH_SECRET` remain Supabase-only. Missing public key leaves Push disabled with a visible CI warning; malformed values fail the workflow.
+- Updated Supabase workflows to `supabase/setup-cli@v3`, added explicit remote migration history checks and remote `db push --yes`, and require the matching `SUPABASE_DB_PASSWORD` Environment Secret.
+- Added `supabase/config.toml` with explicit `api` and `send-push` function settings, verified the API wrapper/implementation path, and updated the release, staging and rollback function-deploy commands.
+- Added the canonical `supabase/MIGRATIONS.md` inventory for baseline `schema.sql` and migrations 002–014, with dependencies and remote-history cautions. CI now runs `tools/check-migrations.mjs`.
+- Replaced the brittle fixed decorative `alt=""` count with a semantic image-alt test; all app image templates must declare `alt`, while decorative images may remain intentionally empty.
+- Added offline-first build tests and removed demo notifications from checked-in backups. Version 1.9.151 (`sw.js` VER, `index.html` APP_VER and versioned assets).
+- Remote Supabase migration execution, Pages deployment, VAPID secret provisioning and real-device offline verification still require the account credentials and a deployed environment; they are not claimed as executed by this source-only update.
+
 ## 1.9.150 - 2026-12-12
 
 ### Android / release readiness fixes

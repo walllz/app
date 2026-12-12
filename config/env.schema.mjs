@@ -21,6 +21,18 @@ export const VARS = [
     used: ['.github/workflows/deploy-staging.yml', '.github/workflows/release.yml', '.github/workflows/rollback.yml'],
   },
   {
+    name: 'SUPABASE_DB_PASSWORD',
+    kind: 'secret',
+    description: 'Database password used by Supabase CLI for remote migrations; set as an Environment Secret, never in the repository.',
+    used: ['.github/workflows/deploy-staging.yml', '.github/workflows/release.yml'],
+  },
+  {
+    name: 'WALLZZ_MIGRATION_HISTORY_VERIFIED',
+    kind: 'ci',
+    description: 'Operator attestation: supabase migration list --remote was reviewed and the legacy 3-digit migration history was verified before CI db push.',
+    used: ['.github/workflows/deploy-staging.yml', '.github/workflows/release.yml'],
+  },
+  {
     name: 'WALLZZ_ENV',
     kind: 'build',
     enum: ENVIRONMENTS,
@@ -34,7 +46,7 @@ export const VARS = [
     required: { development: false, staging: true, production: true },
     format: 'https-url',
     description: 'Supabase project URL. Public: the browser calls it.',
-    used: ['tools/build-config.mjs', 'quality/synthetic/api-latency.mjs', 'quality/load/k6-reads.js', '.github/workflows/load.yml'],
+    used: ['tools/build-config.mjs', 'tools/build-pages.py', 'quality/synthetic/api-latency.mjs', 'quality/load/k6-reads.js', '.github/workflows/load.yml'],
     legacy: ['SUPABASE_URL'],
   },
   {
@@ -43,7 +55,7 @@ export const VARS = [
     required: { development: false, staging: true, production: true },
     format: 'publishable-key',
     description: 'Publishable key (sb_publishable_...). Public by design; RLS protects the data.',
-    used: ['tools/build-config.mjs', 'quality/synthetic/api-latency.mjs', 'quality/load/k6-reads.js'],
+    used: ['tools/build-config.mjs', 'tools/build-pages.py', 'quality/synthetic/api-latency.mjs', 'quality/load/k6-reads.js'],
     legacy: ['SUPABASE_KEY'],
   },
   {
@@ -52,7 +64,7 @@ export const VARS = [
     required: { development: false, staging: false, production: false },
     format: 'base64url',
     description: 'Web Push public VAPID key. Empty turns push off in the app.',
-    used: ['config/env.mjs'],
+    used: ['config/env.mjs', 'tools/check-vapid-public-key.mjs', '.github/workflows/pages.yml', '.github/workflows/release.yml', '.github/workflows/deploy-staging.yml'],
   },
   {
     name: 'WALLZZ_APP_URL',

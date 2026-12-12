@@ -1,4 +1,4 @@
-Wallzz v1.9.150 — Android build preparation
+Wallzz v1.9.152 — Android build preparation
 
 Prepared in this environment:
 - Pinned Bubblewrap CLI version 1.27.0 in the build script.

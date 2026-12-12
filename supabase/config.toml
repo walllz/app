@@ -1,0 +1,11 @@
+# Wallzz Supabase project configuration.
+# project_id is a local CLI label; CI links the real remote ref from GitHub Environment variables.
+project_id = "wallzz"
+
+[functions.api]
+enabled = true
+verify_jwt = false
+
+[functions.send-push]
+enabled = true
+verify_jwt = false
