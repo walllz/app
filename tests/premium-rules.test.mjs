@@ -91,11 +91,12 @@ test('status card markup matches subCard (both languages for the date)', () => {
   assert.deepEqual(PLAN_NAMES, orig({ sub: null }).PN);
 });
 
-test('active and ending-soon cards place the plan row inside the manage button', () => {
+test('active and ending-soon cards show only the round manage button (the plan row moved to the sheet)', () => {
   for (const plan of [0, 1, 2]) for (const days of [25, 4]) {
     const sub = { plan, start: NOW - 5 * DAY, end: plan === 2 ? null : NOW + days * DAY, auto: plan !== 2 };
     const html = subCardHtml({ premium: true, sub }, deps(NOW));
-    assert.match(html, new RegExp(`<button class=\"ib2 sub-plan-btn\"[^>]*>${icForTest('layers')}<span>طرح ${PLAN_NAMES[plan]}</span>${icForTest('settings')}</button>`));
+    assert.match(html, new RegExp(`<button class=\"ib2 sub-plan-btn\"[^>]*>${icForTest('settings')}</button>`));
+    assert.doesNotMatch(html, /<span>طرح /);
     assert.doesNotMatch(html, /class=\"rows\"/);
     assert.match(html, /data-act=\"subm\"/);
   }

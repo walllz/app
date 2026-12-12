@@ -105,6 +105,8 @@ const IMGP={n:0,hero:0,K:8,MAX:6,Q:[],busy:0,
  flat(){return this.main()||' loading="lazy" decoding="async"'},
  take(big){if(big)return{d:0,a:' loading="lazy"'};const m=this.main(),i=this.n++;if(m)return{d:0,a:m};return{d:i>=this.K,a:' loading="lazy" decoding="async"'}}};
 function imgAttrs(w,big,def){const u=art(w),S=def?' data-src="':' src="',SS=def?' data-srcset="':' srcset="';if(!hasVar(u))return S+esc(u)+'"';const a=big?[720,1080]:[360,720];return S+esc(vUrl(u,a[0]))+'"'+SS+a.map(n=>esc(vUrl(u,n))+' '+n+'w').join(', ')+'" sizes="'+(big?'92vw':'(min-width:720px) 25vw, 46vw')+'"'}
+/* v1.9.155: strips and category tiles (.wide / .tall) are drawn 150-240 CSS px wide, so the 360 thumbnail alone is too small on 2x/3x screens: give them the 720 sibling too */
+function ftAttrs(u){return hasVar(u)?' srcset="'+esc(vUrl(u,360))+' 360w, '+esc(vUrl(u,720))+' 720w" sizes="(min-width:720px) 240px, 46vw"':''}
 /* the size the viewer will ask for on this screen, so warm() preloads the same file the browser picks */
 function bigUrl(w){const u=art(w);if(!hasVar(u))return u;const px=Math.min(1080,(window.innerWidth||360)*.92*(window.devicePixelRatio||1));return vUrl(u,px>720?1080:720)}
 /* the full image (for sharing, saving and the wallpaper itself): never the thumbnail */
@@ -184,7 +186,7 @@ const dstr=t=>new Date(t).toLocaleDateString(LANG==='en'?'en-US':'fa-IR',{year:'
 function subCard(){const u=S.sub;if(!u)return '';
 if(u.end&&u.end<=Date.now())return `<div class="subc ex" data-act="simcycle"><div class="sh1">${ic('crown')}<b>اشتراک والز+ منقضی شد</b></div><p>اشتراک ${PN[u.plan]}‌تان در ${dstr(u.end)} تمام شد. تمدید کنید تا دوباره بدون تبلیغ باشید و با کیفیت اصلی دانلود کنید.</p><button class="btn big" data-go="premium">تمدید اشتراک</button></div>`;
 const L=u.end?left(u):0,soon=u.end&&L<=7,tot=u.plan===0?30:365,p=u.end?Math.min(100,Math.max(4,L/tot*100)):100;
-return `<div class="subc ${soon?'soon':''}" data-act="simcycle"><div class="sh1">${ic('crown')}<b>والز+</b><span class="stt"><i></i>${soon?'رو به پایان':'فعال'}</span><span class="sc2"><button class="ib2 sub-plan-btn" data-act="subm" aria-label="مدیریت اشتراک؛ طرح ${PN[u.plan]}">${ic('layers')}<span>طرح ${PN[u.plan]}</span>${ic('settings')}</button></span></div>${u.end?`<div class="pbar"><i style="--p:${p}%"></i></div><small>${soon?'فقط '+fa(L)+' روز تا پایان اشتراک مانده است':fa(L)+' روز از اشتراکتان مانده است'}</small>${soon?'<button class="btn big" data-go="premium">تمدید اشتراک</button>':''}`:'<small>بدون محدودیت زمانی؛ نیازی به تمدید نیست</small>'}</div>`}
+return `<div class="subc ${soon?'soon':''}" data-act="simcycle"><div class="sh1">${ic('crown')}<b>والز+</b><span class="stt"><i></i>${soon?'رو به پایان':'فعال'}</span><span class="sc2"><button class="ib2 sub-plan-btn" data-act="subm" aria-label="مدیریت اشتراک؛ طرح ${PN[u.plan]}">${ic('settings')}</button></span></div>${u.end?`<div class="pbar"><i style="--p:${p}%"></i></div><small>${soon?'فقط '+fa(L)+' روز تا پایان اشتراک مانده است':fa(L)+' روز از اشتراکتان مانده است'}</small>${soon?'<button class="btn big" data-go="premium">تمدید اشتراک</button>':''}`:'<small>بدون محدودیت زمانی؛ نیازی به تمدید نیست</small>'}</div>`}
 const SIMB=`<b>شبیه‌سازی وضعیت اشتراک (نمایشی)</b><div class="chips" style="flex-wrap:wrap;margin-bottom:12px"><button class="chip" data-act="simsub" data-v="active">فعال</button><button class="chip" data-act="simsub" data-v="soon">رو به پایان</button><button class="chip" data-act="simsub" data-v="expired">منقضی</button><button class="chip" data-act="simsub" data-v="none">بدون اشتراک</button></div>`;
 /* v1.9.24: haptics - one short pulse (same as liking) at the important moments; Me > App > Vibration switches it off. Browsers without the Vibration API (iOS Safari) stay silent. */
 var HAP={t:0};function hap(k){try{if(!navigator.vibrate)return;const n=Date.now();if(n-HAP.t<40)return;HAP.t=n;navigator.vibrate(k==='err'?[14,50,14]:k==='soft'?8:12)}catch(e){}}
@@ -271,10 +273,10 @@ const adAt=i=>{const{a,e}=adCfg(),n=i+1;return n===a||(n>a&&(n-a)%e===0)};
 function cardH(w,i,rank,pl){return `<button class="card t-${w.type} ${rank?'rkd':''}" style="--i:${i%12}" data-open="${i}" aria-label="${esc(w.title)}"><div class="fc">${face(w,1)}</div>${w.type==='dual'&&BP[w.type]?bps(BP[w.type]):''}${w.type!=='img'&&!rank?`<span class="vb">${ic('play')}</span>`:''}${w.type==='dual'&&!rank?`<span class="ls" style="--d:${-(w.seed%8)}s"><i>صفحه‌ی قفل</i><i>صفحه‌ی اصلی</i></span>`:''}${rank&&i<3?`<span class="rk r${i+1}">${RTL?fa(i+1)+'#':'#'+(i+1)}</span>`:''}</button>`+(adAt(i)?AD(0,pl):'')}
 function grid(list,rank,noEnd,pl){return '<div class="grid">'+list.map((w,i)=>cardH(w,i,rank,pl)).join('')+(!noEnd&&list.length>=6&&list.length<adCfg().a?AD(0,pl):'')+'</div>'}
 const sh=(t,g)=>`<button class="sh" data-go="${g}"><h3>${t}</h3>${ic('arl')}</button>`;
-const wide=c=>`<button class="wide" data-pick="${c[0]}"><img alt=""${IMGP.flat()} src="${esc(art(catCover(c[0])))}"><div><b>${c[1]}</b></div>${c[0]==='live'?bps(['image','video']):''}</button>`;
+const wide=c=>`<button class="wide" data-pick="${c[0]}"><img alt=""${IMGP.flat()} src="${esc(art(catCover(c[0])))}"${ftAttrs(art(catCover(c[0])))}><div><b>${c[1]}</b></div>${c[0]==='live'?bps(['image','video']):''}</button>`;
 /* v1.9.44: one collection row (thumbnail, name, counts, creator) shared by every collections list */
 const cli=i=>{const l=colWalls(i),nv=l.filter(w=>w.type==='video').length;return `<button class="cli" style="${cc(i)}" data-col="${i}"><span class="ct"><img alt=""${IMGP.flat()} src="${esc(art(l[0]))}"></span><span class="cm"><b>${COL[i][0]} ${COLX[i][0]}</b><span class="cn"><span>${ic('image')}${fa(l.length-nv)}</span>${nv?`<span>${ic('video')}${fa(nv)}</span>`:''}</span><small>توسط ${COLX[i][1]}</small></span>${ic('arl')}</button>`};
-const tall=i=>{const l=colWalls(i);return `<button class="tall" style="${cc(i)}" data-col="${i}"><img alt=""${IMGP.flat()} src="${esc(art(l[0]))}"><div><b>${COL[i][0]}</b><em>${COLX[i][0]}</em></div>${l.some(w=>w.type==='video')?bps(['image','video']):''}</button>`};
+const tall=i=>{const l=colWalls(i);return `<button class="tall" style="${cc(i)}" data-col="${i}"><img alt=""${IMGP.flat()} src="${esc(art(l[0]))}"${ftAttrs(art(l[0]))}><div><b>${COL[i][0]}</b><em>${COLX[i][0]}</em></div>${l.some(w=>w.type==='video')?bps(['image','video']):''}</button>`};
 const chips=(a,k)=>`<div class="chips"><button class="chip ${a?'':'on'}" data-${k}="">همه</button>`+CATS.map(c=>`<button class="chip ${a===c[0]?'on':''}" data-${k}="${c[0]}">${c[1]}</button>`).join('')+'</div>';
 const hdr=(t,x='')=>`<div class="ph"><button class="ib2" data-act="back" aria-label="بازگشت">${ic('back')}</button><h1>${t}</h1>${x}</div>`;
 const nb=n=>`<span class="nb">${fa(n)}</span>`;
@@ -566,7 +568,7 @@ if(!sheet.skip&&!o.hidden&&o.firstElementChild&&!matchMedia('(prefers-reduced-mo
 sheet.skip=0;clearTimeout(sheet.t);o.classList.remove('out');o.hidden=true;o.innerHTML='';return}
 clearTimeout(sheet.t);document.body.classList.toggle('shopen',!!s);const was=!o.hidden&&!o.classList.contains('out');o.classList.remove('out');o.hidden=false;o.classList.toggle('in',!was);let b='';
 if(s.type==='new'||s.type==='name'){const nm=s.type==='name';b=`<b>${nm?'ویرایش نام':'مجموعه‌ی جدید'}</b><div style="padding:4px 16px 12px"><input id="cn" class="inp" maxlength="24" value="${nm&&S.user?esc(S.user.name):''}" placeholder="${nm?'نام شما':'نام مجموعه، مثلاً «شاهکارها»'}"></div><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="${nm?'setname':'mkcol'}" style="flex:1">${nm?'ذخیره':'ساخت'}</button></div>`}
-else if(s.type==='sub'){const u=S.sub,ex=!!(u&&u.end&&u.end<=Date.now()),SL=t=>`<b style="font-size:12px;color:var(--mu);padding-top:14px">${t}</b>`;b=`<b>مدیریت حساب</b>`+(u?`<p class="sub" style="padding:0 16px">اشتراک والز+ · طرح ${PN[u.plan]}</p><div class="rows" style="padding:0 16px;margin:2px 0 6px"><div>${ic('calendar')}<span>شروع اشتراک</span><b>${dstr(u.start)}</b></div><div>${ic('clock')}<span>${u.end?(!ex&&u.auto?'تمدید بعدی':'پایان اشتراک'):'مدت'}</span><b>${u.end?dstr(u.end):'همیشگی'}</b></div></div>`:`<p class="sub" style="padding:0 16px">اشتراک فعالی ندارید.</p>`)+(u&&u.end&&!ex?`<button data-act="autotoggle"><span style="flex:1">تمدید خودکار<small style="display:block;color:var(--mu)">${u.auto?'در پایان دوره خودکار تمدید می‌شود':'بعد از پایان دوره تمدید نمی‌شود'}</small></span><span class="sw ${u.auto?'on':''}"><i></i></span></button>`:'')+(u&&u.end?`<button data-act="subplan">${ic('layers')}تغییر یا تمدید طرح</button>`:`<button data-act="subplan">${ic('crown')}${u?'والز+':'دیدن پیشنهاد والز+'}</button>`)}
+else if(s.type==='sub'){const u=S.sub,ex=!!(u&&u.end&&u.end<=Date.now()),SL=t=>`<b style="font-size:12px;color:var(--mu);padding-top:14px">${t}</b>`;b=`<b>مدیریت حساب</b>`+(u?`<p class="sub" style="padding:0 16px">اشتراک والز+</p><div class="rows" style="padding:0 16px;margin:2px 0 6px"><div>${ic('layers')}<span>طرح اشتراک</span><b>${PN[u.plan]}</b></div><div>${ic('calendar')}<span>شروع اشتراک</span><b>${dstr(u.start)}</b></div><div>${ic('clock')}<span>${u.end?(!ex&&u.auto?'تمدید بعدی':'پایان اشتراک'):'مدت'}</span><b>${u.end?dstr(u.end):'همیشگی'}</b></div></div>`:`<p class="sub" style="padding:0 16px">اشتراک فعالی ندارید.</p>`)+(u&&u.end&&!ex?`<div class="subsep"></div><button data-act="autotoggle"><span style="flex:1">تمدید خودکار<small style="display:block;color:var(--mu)">${u.auto?'در پایان دوره خودکار تمدید می‌شود':'بعد از پایان دوره تمدید نمی‌شود'}</small></span><span class="sw ${u.auto?'on':''}"><i></i></span></button>`:'')+(u&&u.end?`<button data-act="subplan">${ic('layers')}تغییر یا تمدید طرح</button>`:`<button data-act="subplan">${ic('crown')}${u?'والز+':'دیدن پیشنهاد والز+'}</button>`)}
 
 else if(s.type==='inst')b=`<b>نصب والز روی دستگاه</b><p class="sub" style="padding:0 16px 8px">${instHelp()}</p><div id="idg" style="padding:4px 0 12px"></div><div style="padding:0 16px"><button class="btn" data-act="shx2" style="width:100%">متوجه شدم</button></div>`;
 else if(s.type==='setwp')b=`<b>تنظیم والپیپر</b><button data-act="setwp1">${ic('phone')}صفحه‌ی اصلی</button><button data-act="setwp2">${ic('lock')}صفحه‌ی قفل</button><button data-act="setwp3">${ic('layers')}هر دو صفحه</button>${ADP('setwp')}`;
@@ -1215,8 +1217,9 @@ const e2=$('#idg');if(e2)e2.innerHTML=h}
 const DB={provider:'static',cloud:window.WALLS_CLOUD||{url:'',anonKey:''},cloudOn(){return !!(window.SB&&SB.on())},
 async load(f){return this.provider==='supabase'&&this.cloud.url?this.fromSupabase():this.fromStatic(f)},
 async fromStatic(f){const r=await fetch('data/catalog.json'+(f?'?r='+Date.now():''),{cache:'no-cache'});if(!r.ok)throw new Error('catalog '+r.status);return r.json()},
-async rpc(fn){const c=this.cloud,r=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:c.anonKey,'Content-Type':'application/json'},/^eyJ/.test(c.anonKey)?{Authorization:'Bearer '+c.anonKey}:{}),body:'{}'});if(!r.ok)throw new Error('cloud '+r.status);return r.json()},
-async fromSupabase(){const j=await this.rpc('catalog_json');j._cloud=1;return j},
+async rpc(fn,args){const c=this.cloud,r=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:c.anonKey,'Content-Type':'application/json'},/^eyJ/.test(c.anonKey)?{Authorization:'Bearer '+c.anonKey}:{}),body:JSON.stringify(args||{})});if(!r.ok)throw new Error('cloud '+r.status);return r.json()},
+/* v1.9.156: startup = light catalog (no wallpapers) + the first 24 wallpapers. The rest arrives page by page (BOOT.more). */
+async fromSupabase(){const light=await this.rpc('catalog_light');light._cloud=1;const total=+light.wallCount||0,first=total?await this.rpc('wallpaper_feed',{p_offset:0,p_limit:24}):[];light.wallpapers=first;light._total=total;light._next=first.length;light._partial=first.length<total;return light},
 /* last good cloud catalog, used when the network is down */
 cache(c){try{localStorage.setItem('walls:cat',JSON.stringify(c))}catch(e){}},
 cached(){try{const c=JSON.parse(localStorage.getItem('walls:cat')||'null');if(c)c._cloud=1;return c}catch(e){return null}},
@@ -1281,7 +1284,7 @@ const DIAG={src:'',err:[]};
 const timed=(p,ms)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),ms);p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})});
 async function loadAll(f,fresh){let ad=null,c=null;DIAG.err=[];DIAG.src='';
 const adP=PREVIEW?null:DB.fromContent(f).then(v=>({v}),e=>({e}));
-if(!PREVIEW&&DB.cloudOn()){const net=DB.fromSupabase().then(j=>{DB.cache(j);return j}),saved=!f&&!fresh?DB.cached():null,hasSaved=!!(saved&&saved.wallpapers&&saved.wallpapers.length);
+if(!PREVIEW&&DB.cloudOn()){const net=DB.fromSupabase().then(j=>{if(!j._partial)DB.cache(j);return j}),saved=!f&&!fresh?DB.cached():null,hasSaved=!!(saved&&saved.wallpapers&&saved.wallpapers.length);
  try{if(hasSaved){net.catch(()=>{});c=saved;DIAG.src='cloud (saved copy, refreshing)'}else{c=await timed(net,f||fresh?12000:3000);DIAG.src='cloud'}}
  catch(e){DIAG.err.push('cloud: '+(e&&e.message||e));c=DB.cached();if(c)DIAG.src='cloud (saved copy)'}
  if(c&&c.wallpapers&&c.wallpapers.length){if(!('plans'in c)||!('ads'in c))DIAG.err.push('the online catalog has no plans/ads: run supabase/schema.sql again');else if(!(c.ads&&(c.ads.b||c.ads.md||(c.ads.items&&c.ads.items.length)))&&!(c.plans&&c.plans.length))DIAG.err.push('online settings are empty: press Publish in the admin');applySettings(c);return {c,ad:c}}
@@ -1291,8 +1294,16 @@ if(r.e)DIAG.err.push((PREVIEW?'admin preview: ':'content.js: ')+(r.e&&r.e.messag
 if(ad)applySettings(ad);
 if(ad&&ad.walls&&ad.walls.length)c=adminToCatalog(ad);else if(!PREVIEW){try{c=await DB.load(f);DIAG.src=(ad?'content.js (no wallpapers) + ':'')+'data/catalog.json'}catch(e){DIAG.err.push('catalog.json: '+(e&&e.message||e))}}
 return {c,ad}}
+/* v1.9.156: the rest of the wallpapers, 60 per request, in the background. Only the first page blocks the start. Deduplicated: a second caller gets the running job. Saves the full catalog when it is complete. */
+window.BOOT.more=function(c){if(!c||!c._partial)return Promise.resolve();if(window.BOOT.moreP)return window.BOOT.moreP;
+ const run=async()=>{let off=c._next||0,fails=0;while(c._partial&&off<(c._total||0)){let part;try{part=await DB.rpc('wallpaper_feed',{p_offset:off,p_limit:60})}catch(e){if(++fails>2)break;await new Promise(r=>setTimeout(r,1500));continue}
+   if(!part.length)break;c.wallpapers=c.wallpapers.concat(part);off+=part.length;c._next=off;if(off>=(c._total||0))c._partial=false;
+   if(applyCatalog(c)){ui.pk=null;ui.mos=null}
+   if(ui.d==null&&!ui.sh&&!(typeof T!=='undefined'&&T))render();}
+ if(!c._partial){DB.cache(c)}};
+ window.BOOT.moreP=run().catch(()=>{}).finally(()=>{window.BOOT.moreP=null});return window.BOOT.moreP};
 /* background refresh: fetch the cloud catalog without blocking anything; re-render only when it really changed and the screen is idle */
-window.BOOT.bg=async()=>{try{const L=await loadAll(false,true);if(DIAG.src!=='cloud')return;const sg=sigOf(L);if(sg===window.BOOT.sig)return;window.BOOT.sig=sg;if(applyCatalog(L.c)){ui.pk=null;ui.mos=null}NT.set(L.ad&&L.ad.notifications);if(ui.d==null&&!ui.sh&&!(typeof T!=='undefined'&&T))render()}catch(e){}};
+window.BOOT.bg=async()=>{try{const L=await loadAll(false,true);if(DIAG.src!=='cloud')return;if(L.c&&L.c._partial)await window.BOOT.more(L.c);if(L.c&&L.c._partial)return;const sg=sigOf(L);if(sg===window.BOOT.sig)return;window.BOOT.sig=sg;if(applyCatalog(L.c)){ui.pk=null;ui.mos=null}NT.set(L.ad&&L.ad.notifications);if(ui.d==null&&!ui.sh&&!(typeof T!=='undefined'&&T))render()}catch(e){}};
 /* diagnostics: open index.html?diag=1 to see where the settings came from */
 function showDiag(){let o=document.getElementById('dgx');if(!o){o=document.createElement('div');o.id='dgx';o.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;max-height:60vh;overflow:auto;z-index:99999;background:#111;color:#eee;font:12px/1.6 monospace;padding:10px;border-radius:12px;direction:ltr;white-space:pre-wrap;user-select:text';o.onclick=()=>showDiag();document.body.append(o)}
 const sl=[...document.querySelectorAll('.ad[data-k]')].map(e=>{const b=e.querySelector('.ab');return e.dataset.k+' '+(e.dataset.size||'-')+' '+(!b?'?':b.querySelector('.adph')?'placeholder (no snippet reached the app)':b.classList.contains('on')?'snippet inserted ('+b.innerHTML.length+' chars)':'empty')});
@@ -1302,7 +1313,7 @@ try{if(!PREVIEW){const z=JSON.parse(localStorage.getItem('walls:set')||'null');i
 function sigOf(L){try{const c=L.c||{},d=L.ad||{},s=JSON.stringify([c.wallpapers,c.categories,c.collections,c.authors,d.ads,d.plans,d.notifications]);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h^s.charCodeAt(i))|0;return s.length+':'+h}catch(e){return ''}}
 BOOT.np=(async()=>{const L=await loadAll(),ad=L.ad,c=L.c;BOOT.sig=sigOf(L);BOOT.at=Date.now();
 const ok=applyCatalog(c);if(ok){ui.pk=null;ui.mos=null}
-NT.set(ad&&ad.notifications);if((ok||ad)&&ui.d==null)render();SP.set(40,['کاتالوگ آماده شد','Catalog ready']);homeWait();if(DB.cloudOn()&&DIAG.src!=='cloud')window.BOOT.bg();
+NT.set(ad&&ad.notifications);if((ok||ad)&&ui.d==null)render();SP.set(40,['کاتالوگ آماده شد','Catalog ready']);homeWait();if(DB.cloudOn()&&DIAG.src!=='cloud')window.BOOT.bg();if(c&&c._partial)window.BOOT.more(c);
 if(PREVIEW)document.body.insertAdjacentHTML('beforeend','<div class="prvb">پیش‌نمایش پنل مدیریت</div>');
 if(/[?&]diag=1(&|$)/.test(location.search))setTimeout(showDiag,1200);
 if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='nopen'){if(e.data.go==='next'||e.data.go==='dl')autoOpen(e.data.go,e.data.wid);else NT.open(e.data.id)}});if(window.Notification&&Notification.permission==='granted'&&S.nr.sys!==false)NT.periodic()}
@@ -1312,7 +1323,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)NT.poll()}
 BOOT.np2=async(f,q)=>{
  if(q&&(ui.d!=null||ui.sh||(typeof T!=='undefined'&&T)||document.documentElement.classList.contains('lock')))return {changed:0,fail:0,busy:1};
  BOOT.at=Date.now();
- const L=await loadAll(f,true),ad=L.ad,c=L.c,sg=sigOf(L),fail=!c||/saved copy/.test(DIAG.src),changed=!fail&&sg!==BOOT.sig;
+ const L=await loadAll(f,true);if(L.c&&L.c._partial)await window.BOOT.more(L.c);const ad=L.ad,c=L.c,sg=sigOf(L),fail=!c||/saved copy/.test(DIAG.src),changed=!fail&&sg!==BOOT.sig;
  if(!(q&&(fail||!changed))){if(applyCatalog(c)){ui.pk=null;ui.mos=null}NT.set(ad&&ad.notifications);if(!fail)BOOT.sig=sg;if(q&&changed&&ui.d==null)render()}
  try{await NT.poll()}catch(e){}try{SYNC.start()}catch(e){}
  return {changed:changed?1:0,fail:fail?1:0}};

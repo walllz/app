@@ -61,7 +61,7 @@ export function subCardHtml(S, { now, ic, fa, dstr }) {
   const soon = u.end && L <= 7;
   const tot = u.plan === 0 ? 30 : 365;
   const p = u.end ? Math.min(100, Math.max(4, (L / tot) * 100)) : 100;
-  return `<div class="subc ${soon ? 'soon' : ''}" data-act="simcycle"><div class="sh1">${ic('crown')}<b>والز+</b><span class="stt"><i></i>${soon ? 'رو به پایان' : 'فعال'}</span><span class="sc2"><button class="ib2 sub-plan-btn" data-act="subm" aria-label="مدیریت اشتراک؛ طرح ${PLAN_NAMES[u.plan]}">${ic('layers')}<span>طرح ${PLAN_NAMES[u.plan]}</span>${ic('settings')}</button></span></div>${u.end ? `<div class="pbar"><i style="--p:${p}%"></i></div><small>${soon ? 'فقط ' + fa(L) + ' روز تا پایان اشتراک مانده است' : fa(L) + ' روز از اشتراکتان مانده است'}</small>${soon ? '<button class="btn big" data-go="premium">تمدید اشتراک</button>' : ''}` : '<small>بدون محدودیت زمانی؛ نیازی به تمدید نیست</small>'}</div>`;
+  return `<div class="subc ${soon ? 'soon' : ''}" data-act="simcycle"><div class="sh1">${ic('crown')}<b>والز+</b><span class="stt"><i></i>${soon ? 'رو به پایان' : 'فعال'}</span><span class="sc2"><button class="ib2 sub-plan-btn" data-act="subm" aria-label="مدیریت اشتراک؛ طرح ${PLAN_NAMES[u.plan]}">${ic('settings')}</button></span></div>${u.end ? `<div class="pbar"><i style="--p:${p}%"></i></div><small>${soon ? 'فقط ' + fa(L) + ' روز تا پایان اشتراک مانده است' : fa(L) + ' روز از اشتراکتان مانده است'}</small>${soon ? '<button class="btn big" data-go="premium">تمدید اشتراک</button>' : ''}` : '<small>بدون محدودیت زمانی؛ نیازی به تمدید نیست</small>'}</div>`;
 }
 
 /** The birthday-gift info card. `birth` empty = ask for the date. Mirrors giftCard. */
