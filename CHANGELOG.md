@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.140 - 2026-12-12
+
+### App: Wallzz+ status card
+- The card no longer has a fixed 212 px height: the active and lifetime cards have no empty space (the lifetime card has no progress bar).
+- The ending-soon card now shows a "Renew subscription" button (opens the plans page, like the expired card).
+
+## 1.9.139 - 2026-12-12
+
+### App: bottom navigation
+- On mobile the bar has a standard height: items are at least 56 px tall (52 px on very narrow screens) and the bar is about 72 px (it was about 46 px).
+- It is wider: screen width minus 10 px per side, up to 520 px (was minus 20 px, up to 410 px). Page bottom padding raised so content is never hidden behind it.
+
 ## 1.9.138 - 2026-12-12
 
 ### App: header glass
