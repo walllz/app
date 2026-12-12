@@ -184,7 +184,7 @@ const dstr=t=>new Date(t).toLocaleDateString(LANG==='en'?'en-US':'fa-IR',{year:'
 function subCard(){const u=S.sub;if(!u)return '';
 if(u.end&&u.end<=Date.now())return `<div class="subc ex" data-act="simcycle"><div class="sh1">${ic('crown')}<b>اشتراک والز+ منقضی شد</b></div><p>اشتراک ${PN[u.plan]}‌تان در ${dstr(u.end)} تمام شد. تمدید کنید تا دوباره بدون تبلیغ باشید و با کیفیت اصلی دانلود کنید.</p><button class="btn big" data-go="premium">تمدید اشتراک</button></div>`;
 const L=u.end?left(u):0,soon=u.end&&L<=7,tot=u.plan===0?30:365,p=u.end?Math.min(100,Math.max(4,L/tot*100)):100;
-return `<div class="subc ${soon?'soon':''}" data-act="simcycle"><div class="sh1">${ic('crown')}<b>والز+</b><span class="stt"><i></i>${soon?'رو به پایان':'فعال'}</span><span class="sc2"><button class="ib2" data-act="subm" aria-label="مدیریت اشتراک">${ic('settings')}</button></span></div><div class="rows"><div>${ic('layers')}<span>طرح</span><b>${PN[u.plan]}</b></div></div>${u.end?`<div class="pbar"><i style="--p:${p}%"></i></div><small>${soon?'فقط '+fa(L)+' روز تا پایان اشتراک مانده است':fa(L)+' روز از اشتراکتان مانده است'}</small>${soon?'<button class="btn big" data-go="premium">تمدید اشتراک</button>':''}`:'<small>بدون محدودیت زمانی؛ نیازی به تمدید نیست</small>'}</div>`}
+return `<div class="subc ${soon?'soon':''}" data-act="simcycle"><div class="sh1">${ic('crown')}<b>والز+</b><span class="stt"><i></i>${soon?'رو به پایان':'فعال'}</span><span class="sc2"><button class="ib2 sub-plan-btn" data-act="subm" aria-label="مدیریت اشتراک؛ طرح ${PN[u.plan]}">${ic('layers')}<span>طرح ${PN[u.plan]}</span>${ic('settings')}</button></span></div>${u.end?`<div class="pbar"><i style="--p:${p}%"></i></div><small>${soon?'فقط '+fa(L)+' روز تا پایان اشتراک مانده است':fa(L)+' روز از اشتراکتان مانده است'}</small>${soon?'<button class="btn big" data-go="premium">تمدید اشتراک</button>':''}`:'<small>بدون محدودیت زمانی؛ نیازی به تمدید نیست</small>'}</div>`}
 const SIMB=`<b>شبیه‌سازی وضعیت اشتراک (نمایشی)</b><div class="chips" style="flex-wrap:wrap;margin-bottom:12px"><button class="chip" data-act="simsub" data-v="active">فعال</button><button class="chip" data-act="simsub" data-v="soon">رو به پایان</button><button class="chip" data-act="simsub" data-v="expired">منقضی</button><button class="chip" data-act="simsub" data-v="none">بدون اشتراک</button></div>`;
 /* v1.9.24: haptics - one short pulse (same as liking) at the important moments; Me > App > Vibration switches it off. Browsers without the Vibration API (iOS Safari) stay silent. */
 var HAP={t:0};function hap(k){try{if(!navigator.vibrate)return;const n=Date.now();if(n-HAP.t<40)return;HAP.t=n;navigator.vibrate(k==='err'?[14,50,14]:k==='soft'?8:12)}catch(e){}}
@@ -550,7 +550,8 @@ const WHATS={
  '1.9.148':["حجم فایل‌های برنامه کم‌تر شد."],
  '1.9.149':["ساختار داخلی برنامه مرتب‌تر و پایدارتر شد."],
  '1.9.150':["آماده‌سازی نسخه‌ی اندروید و بهبود پایداری انتشار."],
- '1.9.152':["ورود نمایشی حذف شد و ادامه‌ی بدون حساب شفاف‌تر شد."]
+ '1.9.152':["ورود نمایشی حذف شد و ادامه‌ی بدون حساب شفاف‌تر شد."],
+ '1.9.153':["طرح اشتراک در صفحه‌ی من داخل دکمه‌ی مدیریت نمایش داده می‌شود."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -1493,7 +1494,7 @@ function imgMark(im){if(!im||im.tagName!=='IMG'||im.classList.contains('ld')||im
   const ss=el.getAttribute('data-srcset'),sr=el.getAttribute('data-src');if(!sr)return;
   el._t0=performance.now();if(ss){el.setAttribute('srcset',ss);el.removeAttribute('data-srcset')}el.setAttribute('src',sr);el.removeAttribute('data-src')};
  const pump=()=>{while(IMGP.busy<IMGP.MAX&&IMGP.Q.length){const el=IMGP.Q.shift();if(!el.isConnected||!el.hasAttribute('data-src')&&!el.hasAttribute('data-poster'))continue;
-  if(el.tagName==='IMG'){IMGP.busy++;const done=()=>{IMGP.busy=Math.max(0,IMGP.busy-1);pump()};el.addEventListener('load',done,{once:true});el.addEventListener('error',done,{once:true})}up(el)}};
+  if(el.tagName==='IMG'){if(!el.getAttribute('data-src'))continue;IMGP.busy++;let f=0,t=0;const done=()=>{if(f)return;f=1;clearTimeout(t);IMGP.busy=Math.max(0,IMGP.busy-1);pump()};el.addEventListener('load',done,{once:true});el.addEventListener('error',done,{once:true});t=setTimeout(done,15000)}up(el)}};
  if('IntersectionObserver'in window)io=new IntersectionObserver(es=>{es.forEach(e=>{const el=e.target;if(e.isIntersecting){const r=e.boundingClientRect;if(r.top<innerHeight&&r.bottom>0&&r.right>0&&r.left<innerWidth)up(el);else{el._t=r.top;if(IMGP.Q.indexOf(el)<0)IMGP.Q.push(el)}}else{const k=IMGP.Q.indexOf(el);if(k>=0)IMGP.Q.splice(k,1)}});IMGP.Q.sort((a,b)=>(a._t||0)-(b._t||0));pump()},{rootMargin:'100% 0px'});
  IMGP.watch=n=>{if(!n||n.nodeType!==1)return;if(!io){if(n.matches&&n.matches(sel))up(n);n.querySelectorAll&&n.querySelectorAll(sel).forEach(up);return}
   if(n.matches&&n.matches(sel))io.observe(n);n.querySelectorAll&&n.querySelectorAll(sel).forEach(e=>io.observe(e))};

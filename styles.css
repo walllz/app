@@ -1090,3 +1090,8 @@ nav button.on .nl{animation:nvl .5s var(--nve) .1s both}
 #mh.on,:root:not([data-theme="light"]) #mh.on,:root[data-theme="dark"] #mh.on{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:transparent;isolation:isolate}
 body.dtopen #mh::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 @media(prefers-reduced-motion:reduce){.ph::before,.cph::before,.srb::before{transition:none}}
+/* v1.9.153: the plan label lives inside the subscription-management button on active and ending-soon cards. */
+.sh1 .sub-plan-btn{width:auto;min-width:0;height:36px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:18px;white-space:nowrap;font-size:12px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);flex:none}
+.sh1 .sub-plan-btn>span{display:block;min-width:0;line-height:1.2}
+.sh1 .sub-plan-btn .i{width:14px;height:14px;flex:none;stroke:#fff;fill:none}
+@media(max-width:380px){.sh1 .sub-plan-btn{padding:0 6px;gap:4px;font-size:11px}.sh1 .sub-plan-btn .i{width:13px;height:13px}}

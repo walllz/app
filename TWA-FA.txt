@@ -5,7 +5,7 @@
 Web Manifest: https://wallzz.ir/manifest.webmanifest
 Package ID: ir.wallzz.twa
 روش بسته‌بندی: Trusted Web Activity (TWA)
-نسخه برنامه: 1.9.152
+نسخه برنامه: 1.9.153
 Target SDK برای ارسال جدید به Google Play در تاریخ این راهنما: API 36 یا بالاتر
 
 ۱) مسیر پیشنهادی ساخت
@@ -57,8 +57,8 @@ Fingerprint موجود در فایل فعلی:
 ۴) خروجی‌ها
 ------------
 پس از build موفق، این دو فایل در android-release/ قرار می‌گیرند:
-- Wallzz-1.9.152-signed.apk برای نصب و تست مستقیم
-- Wallzz-1.9.152-play.aab برای ارسال به Google Play
+- Wallzz-1.9.153-signed.apk برای نصب و تست مستقیم
+- Wallzz-1.9.153-play.aab برای ارسال به Google Play
 - SHA256SUMS.txt برای کنترل یکپارچگی فایل‌ها
 
 ۵) محدودیت‌های اعتبارسنجی

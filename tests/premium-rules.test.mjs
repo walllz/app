@@ -91,6 +91,18 @@ test('status card markup matches subCard (both languages for the date)', () => {
   assert.deepEqual(PLAN_NAMES, orig({ sub: null }).PN);
 });
 
+test('active and ending-soon cards place the plan row inside the manage button', () => {
+  for (const plan of [0, 1, 2]) for (const days of [25, 4]) {
+    const sub = { plan, start: NOW - 5 * DAY, end: plan === 2 ? null : NOW + days * DAY, auto: plan !== 2 };
+    const html = subCardHtml({ premium: true, sub }, deps(NOW));
+    assert.match(html, new RegExp(`<button class=\"ib2 sub-plan-btn\"[^>]*>${icForTest('layers')}<span>طرح ${PLAN_NAMES[plan]}</span>${icForTest('settings')}</button>`));
+    assert.doesNotMatch(html, /class=\"rows\"/);
+    assert.match(html, /data-act=\"subm\"/);
+  }
+});
+
+function icForTest(name) { return `<svg data-i=\"${name}\"\/>`; }
+
 test('birthdayIn matches bdNext, including year wrap, leap day and today', () => {
   const todays = [NOW, new Date(2026, 11, 31, 23, 59).getTime(), new Date(2027, 0, 1, 0, 1).getTime(), new Date(2027, 1, 28, 12).getTime(), new Date(2028, 1, 29, 12).getTime()];
   const births = ['1990-12-12', '1990-12-11', '1990-12-13', '2000-01-01', '1999-12-31', '2000-02-29', '1985-03-01', '1970-06-15'];

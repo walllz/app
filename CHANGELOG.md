@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.153 - 2026-12-12
+
+### Subscription card layout
+- Moved the plan label from its own row into the subscription-management button for active and ending-soon Wallzz+ cards.
+- Kept the management action, renewal button, status indicator and progress bar behavior unchanged.
+- Added compact button styling for narrow mobile screens and regression tests for monthly, yearly and lifetime plans.
+- Updated `index.html`, `sw.js` and Android build metadata to version 1.9.153.
+
 ## 1.9.152 - 2026-12-12
 
 ### Phase 2 hardening
