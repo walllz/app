@@ -1,33 +1,71 @@
-حذف نوار آدرس (walllz.github.io) در APK ساخته‌شده با PWABuilder
-=================================================================
-آن نوار بالا زمانی دیده می‌شود که اندروید نتواند «مالکیت» سایت را تأیید کند (Digital Asset Links). برای حذفش:
+آماده‌سازی Android APK / AAB با TWA و Bubblewrap
+================================================
 
-1) در PWABuilder > Android > Options:
-   - Package ID را یادداشت کنید (مثلاً io.github.walllz.twa)
-   - Signing key: "Create new" بزنید و بعد از ساخت، فایل zip را باز کنید. داخلش
-     signing.keystore و assetlinks.json و فایل signing-key-info.txt هست.
-     مقدار «SHA-256 fingerprint» را از آنجا بردارید.
-   - keystore و رمزش را حتماً نگه دارید (برای بروزرسانی لازم است).
+دامنه: https://wallzz.ir
+Web Manifest: https://wallzz.ir/manifest.webmanifest
+Package ID: ir.wallzz.twa
+روش بسته‌بندی: Trusted Web Activity (TWA)
+نسخه برنامه: 1.9.150
+Target SDK برای ارسال جدید به Google Play در تاریخ این راهنما: API 36 یا بالاتر
 
-2) فایل .well-known/assetlinks.json همین پکیج را باز کنید و دو مقدار را جایگزین کنید:
-   - package_name  = همان Package ID
-   - sha256_cert_fingerprints = همان SHA-256 (با دو‌نقطه، حروف بزرگ)
-   اگر برنامه را در Google Play منتشر می‌کنید، Play Console > App integrity >
-   App signing > "App signing key certificate" را هم به‌عنوان یک fingerprint دوم اضافه کنید
-   (یا فقط همان را بگذارید؛ ولی برای نصب مستقیم APK، fingerprint خودتان لازم است).
-   اگر اصلاً Play ندارید، خط دوم را پاک کنید.
+۱) مسیر پیشنهادی ساخت
+---------------------
+راهنمای اجرایی کامل در android-build/README-fa.md قرار دارد.
+از ریشه پروژه اجرا کنید:
 
-3) کل پوشه را روی ریشه‌ی سایت آپلود کنید، طوری که این آدرس‌ها باز شوند:
-   https://wallzz.ir/.well-known/assetlinks.json
-   (فایل .nojekyll هم باید کنار index.html باشد؛ وگرنه GitHub Pages پوشه‌ی
-   نقطه‌دار .well-known را منتشر نمی‌کند.)
-   ⚠️ این‌ها فقط وقتی کار می‌کنند که سایت در ریشه‌ی دامنه باشد
-   (دامنه‌ی اصلی اکنون wallzz.ir است؛ فایل را در ریشه‌ی همین دامنه بگذارید.)
+  ./android-build/build-twa.sh
 
-4) برنامه را حذف و APK را دوباره نصب کنید (کروم نتیجه‌ی تأیید را کش می‌کند)،
-   یا Chrome > تنظیمات > Apps > داده‌ی Chrome را پاک کنید.
+این اسکریپت Bubblewrap CLI نسخه 1.27.0 را استفاده می‌کند، سایت و Web Manifest را بررسی می‌کند، assetlinks منتشرشده را از نظر ساختار و Package ID کنترل می‌کند، پروژه TWA را ایجاد/به‌روزرسانی می‌کند و پیش از build وجود targetSdk=36 را در Gradle بررسی می‌کند.
 
-5) عیب‌یابی: در اندروید به chrome://inspect بروید یا در PWABuilder از
-   "Test" استفاده کنید؛ یا در
-   https://developers.google.com/digital-asset-links/tools/generator
-   پکیج و سایت را تست کنید. باید «Success» بدهد.
+پیش‌نیازها:
+- Node.js 18 یا بالاتر
+- JDK 17
+- Android SDK Platform 36، Build Tools 36.0.0 و Command-line Tools
+- دسترسی شبکه به wallzz.ir و npm registry
+
+۲) Signing Key و امنیت
+----------------------
+در اولین اجرای Bubblewrap، اطلاعات کلید امضا را وارد کنید. برای اپ جدید، یک keystore جدید بسازید و آن را خارج از مخزن Git نگه دارید؛ مسیر پیشنهادی:
+
+  ~/.android/wallzz-release.keystore
+
+رمزها را در Password Manager نگه دارید و از keystore نسخه پشتیبان رمزگذاری‌شده تهیه کنید. این کلید برای به‌روزرسانی‌های بعدی همین اپ حیاتی است. هرگز keystore یا رمز آن را داخل ZIP عمومی یا Git commit نکنید.
+
+۳) Digital Asset Links
+----------------------
+فایل استاندارد در مخزن:
+
+  .well-known/assetlinks.json
+
+Package ID فعلی:
+  ir.wallzz.twa
+
+Fingerprint موجود در فایل فعلی:
+  B1:00:FD:27:BE:5A:DA:CA:F9:04:E9:30:8B:3E:E8:E6:92:4D:B9:19:60:95:33:89:16:E7:83:68:7B:34:1C:3C
+
+این fingerprint از نسخه‌ی آماده‌سازی قبلی به ارث رسیده و در محیط ساخت حاضر با keystore واقعی تطبیق داده نشده است؛ آن را تأییدشده فرض نکنید.
+پس از ساخت، fingerprint را از keystore واقعی بگیرید:
+
+  keytool -list -v -keystore ~/.android/wallzz-release.keystore -alias wallzz
+
+مقدار SHA-256 باید دقیقاً با یکی از مقادیر منتشرشده در این URL برابر باشد:
+
+  https://wallzz.ir/.well-known/assetlinks.json
+
+این URL باید بدون redirect و با HTTP 200 فایل JSON معتبر برگرداند. برای Google Play App Signing، fingerprint گواهی App signing key را هم از Play Console به آرایه اضافه کنید؛ Upload key جایگزین آن نیست.
+
+۴) خروجی‌ها
+------------
+پس از build موفق، این دو فایل در android-release/ قرار می‌گیرند:
+- Wallzz-1.9.150-signed.apk برای نصب و تست مستقیم
+- Wallzz-1.9.150-play.aab برای ارسال به Google Play
+- SHA256SUMS.txt برای کنترل یکپارچگی فایل‌ها
+
+۵) محدودیت‌های اعتبارسنجی
+------------------------
+ساخت باینری و تست دستگاه واقعی باید روی سیستم دارای JDK 17 و Android SDK انجام شود. صرفاً ساخته‌شدن APK اثبات‌کننده عملکرد تمام‌صفحه نیست؛ پس از انتشار assetlinks، تأیید Digital Asset Links و تست روی گوشی واقعی الزامی است.
+
+منابع رسمی:
+- Bubblewrap CLI: https://github.com/GoogleChromeLabs/bubblewrap
+- PWABuilder Android: https://github.com/pwa-builder/PWABuilder/blob/main/docs/builder/android.md
+- Google Play Target API: https://support.google.com/googleplay/android-developer/answer/11926878

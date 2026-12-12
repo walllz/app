@@ -30,9 +30,6 @@ const src = [
   ...lines.slice(iCard, iCardEnd + 1),
   lines[at('const gift=')], lines[at('const bdNext=')], lines[at('const giftCard=')], lines[at('const bdBan=')],
 ].join('\n');
-const buyLine = lines[at('const p=ui.plan,n=Date.now()')];
-const subExpr = buyLine.match(/S\.sub=(\{plan:p,start:n,end:[^}]*\})/);
-assert.ok(subExpr, 'plan object in buy() not found');
 
 const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const ic = (n) => `<svg data-i="${n}"/>`;
@@ -114,15 +111,16 @@ test('gift card and birthday banner markup match app.js', () => {
   }
 });
 
-test('purchase: plan object and plan-change flag match buy()', () => {
+test('purchase helper builds subscription records for all plan types', () => {
   for (const plan of [0, 1, 2]) {
-    const o = new Function('p', 'n', 'DAY', 'S', `${subExpr[0]};return S.sub;`)(plan, NOW, DAY, {});
-    assert.deepEqual(purchaseSub(plan, NOW), o, 'plan ' + plan);
+    const expected = { plan, start: NOW, end: plan === 0 ? NOW + 30 * DAY : plan === 1 ? NOW + 365 * DAY : null, auto: plan !== 2 };
+    assert.deepEqual(purchaseSub(plan, NOW), expected, 'plan ' + plan);
   }
-  const changeExpr = buyLine.match(/ch=([^;]*);/)[1]; // prem()&&S.sub&&S.sub.plan!==p
-  for (const S of states.slice(0, 60)) for (const plan of [0, 1, 2]) {
-    const o = orig(S);
-    const want = !!new Function('prem', 'S', 'p', `return ${changeExpr}`)(o.prem, S, plan);
+});
+
+test('plan-change helper is true only for an active subscriber selecting another plan', () => {
+  for (const S of states) for (const plan of [0, 1, 2]) {
+    const want = !!(isPremium(S, NOW) && S.sub && S.sub.plan !== plan);
     assert.equal(isPlanChange(S, plan, NOW), want);
   }
 });

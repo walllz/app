@@ -1,0 +1,13 @@
+Wallzz v1.9.150 — Android build preparation
+
+Prepared in this environment:
+- Pinned Bubblewrap CLI version 1.27.0 in the build script.
+- Added a reproducible TWA build script.
+- Added preflight checks for Node, JDK 17, Android SDK API 36, Web Manifest, and published assetlinks.json.
+- Added a targetSdk 36 gate before packaging.
+- Added secure-keystore handling guidance and APK/AAB output paths.
+
+Not built in this environment:
+- APK and AAB binaries were not generated because Android SDK is not installed, the environment only has JDK 21, and outbound network/DNS access to wallzz.ir and npm registry is unavailable.
+- The published assetlinks.json and its signing-certificate fingerprint could not be verified from this environment.
+- Physical-device installation and runtime tests have not been performed.

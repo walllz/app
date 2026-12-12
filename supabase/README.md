@@ -2,8 +2,8 @@
 
 ## 1. Create the project (skip if you already have one)
 1. supabase.com → New project. Pick the region closest to your users; set a strong DB password.
-2. Project Settings → API: copy **Project URL** and the **anon / publishable key**.
-3. Paste both into `cloud-config.js`. (Never put the `service_role` key anywhere in this folder.)
+2. Project Settings → API: copy **Project URL** and the **publishable key**.
+3. For local development, set `WALLZZ_SUPABASE_URL` and `WALLZZ_SUPABASE_PUBLISHABLE_KEY` in an ignored `.env.<environment>` file and generate `cloud-config.js` with `node tools/build-config.mjs --out cloud-config.js`. The Pages workflow builds the public config from GitHub Actions variables/secrets. Never put the `service_role` or `sb_secret_` key in this folder.
 
 ## 2. Database
 SQL Editor → New query → paste `supabase/schema.sql` → Run. It is safe to re-run.
@@ -30,23 +30,23 @@ Favorites, personal collections, saved collections and downloads sync automatica
 ## Notes
 - Without `cloud-config.js` values the app behaves exactly as before (content.js / data/catalog.json).
 - Offline: the last good cloud catalog is cached in localStorage.
-- App version is 1.9.149 (`APP_VER` in index.html and `VER` in sw.js).
+- App version is 1.9.150 (`APP_VER` in index.html and `VER` in sw.js).
 - Also synced per account (table user_settings): content preferences, auto-change options (not the on/off switch), theme, language, search history, recent wallpapers (10 max; written at most once per 45 s and when the app goes to background), read notifications. Category suggestions go to category_suggestions. Subscription state is NOT synced (needs real payment verification).
-- Profile photo is stored in profiles.avatar_url (small data URL); reports are inserted into the reports table. Not yet wired: subscriptions/purchases, server-sent push.
+- Profile photo is stored in profiles.avatar_url (small data URL); reports are inserted into the reports table. Not yet wired: subscriptions/purchases with server-side payment verification. Web Push is implemented, but requires the VAPID setup below.
 
 ## v2.10.0 (admin) / v1.9.29 (app)
 Run `schema.sql` once more: it adds `wallpaper_categories` (extra categories of a wallpaper) and `categories.cover_wallpaper_id` (cover of a category), and `catalog_json()` now returns `categories` per wallpaper and `cover` per category. Publishing several categories or covers needs it; everything else works without.
 
 
 ## Web Push (v1.9.82) — notifications that arrive even when the app is closed
-Needs about 15 minutes, once. Until `vapidKey` is filled in, push stays off and nothing else changes.
+Until the matching client and server VAPID keys and Supabase secrets are configured, push stays off and nothing else changes.
 
 1. **Keys.** On any computer with Node: `npx web-push generate-vapid-keys`. You get a Public and a Private key.
-2. **App.** Paste the **Public** key into `cloud-config.js` → `vapidKey`. (The Private key must never go into this folder.)
+2. **App build.** Add the **Public** key as the GitHub Actions repository/environment variable `WALLZZ_VAPID_PUBLIC_KEY`. The `pages.yml` workflow passes it to `tools/build-config.mjs`, which writes it to the generated `cloud-config.js` as `vapidKey`. For a local build, set `WALLZZ_VAPID_PUBLIC_KEY` in your ignored `.env.<environment>` file. Never put the Private key in the repository or browser config.
 3. **Database.** SQL Editor → run `supabase/migrations/003_push.sql`. Existing notifications are marked as already pushed, so nothing old is re-sent.
 4. **Function.** With the Supabase CLI (`supabase login`, `supabase link --project-ref <ref>`):
    ```
-   supabase secrets set VAPID_PUBLIC_KEY=<public> VAPID_PRIVATE_KEY=<private> VAPID_SUBJECT=mailto:you@your-domain PUSH_SECRET=<any long random string>
+   supabase secrets set VAPID_PUBLIC_KEY=<same-public-key> VAPID_PRIVATE_KEY=<private> VAPID_SUBJECT=mailto:admin@wallzz.ir PUSH_SECRET=<any-long-random-string>
    supabase functions deploy send-push --no-verify-jwt
    ```
    (`--no-verify-jwt` is intended: the function checks the caller itself — the cron secret or a signed-in admin.)

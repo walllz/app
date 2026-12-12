@@ -236,8 +236,10 @@ function celebrate(p,ch){
    cx.restore()}
   st.raf=requestAnimationFrame(tick)};
  st.raf=requestAnimationFrame(tick)}
-function buy(b){b.classList.add('ld');b.disabled=true;setTimeout(()=>{if(!navigator.onLine){toast('پرداخت انجام نشد؛ اینترنت قطع شد','تلاش دوباره','retrybuy',1);render();return}
-const p=ui.plan,n=Date.now(),ch=prem()&&S.sub&&S.sub.plan!==p;S.premium=true;S.sub={plan:p,start:n,end:p===0?n+30*DAY:p===1?n+365*DAY:null,auto:p!==2};save();ui.sub=null;ui.hist=[];ui.tab='me';render(1);scrollTo(0,0);celebrate(p,ch)},700)}
+function buy(b){/* Real payment is not connected yet. Never unlock premium from a client-side tap. */
+if(b){b.classList.remove('ld');b.disabled=false}
+toast('خرید آنلاین والز+ هنوز فعال نشده است')}
+
 
 
 /* Real content hook: MEDIA[wallpaperId] = {video:'x.mp4', day:'d.jpg', night:'n.jpg', lock:'l.jpg', home:'h.jpg'}
@@ -546,7 +548,8 @@ const WHATS={
  '1.9.146':["مصرف حافظه‌ی نمایش والپیپر در دستگاه‌های ضعیف و متوسط کم‌تر شد."],
  '1.9.147':["بارگذاری ظاهر برنامه سریع‌تر و بهینه‌تر شد."],
  '1.9.148':["حجم فایل‌های برنامه کم‌تر شد."],
- '1.9.149':["ساختار داخلی برنامه مرتب‌تر و پایدارتر شد."]
+ '1.9.149':["ساختار داخلی برنامه مرتب‌تر و پایدارتر شد."],
+ '1.9.150':["آماده‌سازی نسخه‌ی اندروید و بهبود پایداری انتشار."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -610,7 +613,7 @@ function collLink(c){const sl=COLX[c]&&COLX[c][3];return sl?siteRoot()+'collecti
 async function share(w){wzEv('share');const url=wallLink(w.id),base={title:tl(w.title)+' · '+'Wallzz',text:tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url};if(!(PLAT.ios||PLAT.android)){shareAny(base);return}prepShare(w);let f=SHF[w.id];if(!f&&!PLAT.ios){await Promise.race([prepShare(w),new Promise(r=>setTimeout(r,900))]);f=SHF[w.id]}shareAny({title:tl(w.title)+' · '+'Wallzz',text:tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url:wallLink(w.id),file:f||undefined})}
 const push=()=>ui.hist.push(ui.sub);
 /* v1.9.20: the Wallzz+ button label is shared by the page template and the in-place plan switch */
-function planCta(){return prem()&&S.sub&&ui.plan!==S.sub.plan?'تغییر طرح':active()?'عضو والز+ هستید':(S.sub&&ui.plan!==2?'تمدید اشتراک':'ادامه')}
+function planCta(){return active()&&S.sub&&ui.plan===S.sub.plan?'عضو والز+ هستید':'خرید به‌زودی'}
 function go(g){if(g==='notifs')ui.ntab='all';if(g==='premium'){ui.mos=null;ui.plan=2}if(g==='prefs'){ui.pd=[...S.prefs];ui.pc=[...(S.pcustom||[])]}if(g==='profile'&&S.user)ui.pf={name:S.user.name,birth:S.user.birth||'',news:S.user.news!==false,email:S.user.email||'',phone:S.user.phone||'',av:S.user.avatar||''};if(['home','popular','categories','favs','me'].includes(g)){ui.tab=g;ui.sub=null;ui.hist=[];if(g==='popular')ui.range='month'}else{push();ui.sub=g}}
 
 const SEL='[data-tab],[data-cat],[data-pcat],[data-range],[data-open],[data-act],[data-plan],[data-plansel],[data-pick],[data-theme-set],[data-lang-set],[data-fcol],[data-ntab],[data-fc],[data-go],[data-col],[data-htab],[data-pref],[data-tpick],[data-sq],[data-sfill],[data-rt],[data-nopen],[data-ndel]';
@@ -722,7 +725,7 @@ else if('pref'in D){ui.pd=ui.pd||[...S.prefs];ui.pd=ui.pd.includes(D.pref)?ui.pd
 else if('plansel'in D){/* v1.9.20: choosing a plan only moves the highlight + button label; the page (backdrop, animations) is not rebuilt */ui.plan=+D.plansel;hap('soft');document.querySelectorAll('.pm .pl[data-plansel]').forEach(b=>b.classList.toggle('on',+b.dataset.plansel===ui.plan));const cb=document.querySelector('.pm .btn.big[data-plan]');if(cb)cb.textContent=planCta();return}
 else if('langSet'in D){if(D.langSet!==LANG){S.lang=D.langSet;save();location.reload()}return}
 else if('themeSet'in D){const f=()=>{S.theme=D.themeSet;save();applyTheme();render()};document.startViewTransition?document.startViewTransition(f):f();return}
-else if('plan'in D){if(active()&&S.sub&&ui.plan===S.sub.plan)toast('شما همین حالا عضو والز+ هستید');else if(!navigator.onLine)toast('پرداخت انجام نشد؛ اینترنت وصل نیست','تلاش دوباره','retrybuy',1);else if(!S.user){try{sessionStorage.setItem('walls:buy',String(Date.now()))}catch(e){}toast('برای خرید اشتراک ابتدا وارد حساب شوید');setTimeout(()=>{if(!S.user&&ui.sub==='premium'){go('login');render(1);scrollTo(0,0)}},1100)}else{buy(t);return}}
+else if('plan'in D){if(active()&&S.sub&&ui.plan===S.sub.plan)toast('شما همین حالا عضو والز+ هستید');else{buy(t);return}}
 render(sc);if(sc)scrollTo(0,0)});
 document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;e.target.closest('.sr').classList.toggle('has',!!ui.q);$('#hb').innerHTML=homeBody();keepScroll($('#hb'));watchMore()}if(e.target.id==='pn'&&ui.pf)ui.pf.name=e.target.value;if(e.target.id==='pe'&&ui.pf)ui.pf.email=e.target.value;if(e.target.id==='pt'&&ui.pf)ui.pf.phone=e.target.value;if(e.target.id==='pb'&&ui.pf){ui.pf.birth=e.target.value;const g=$('#gc');if(g)g.innerHTML=giftCard(ui.pf.birth);const h=$('#pbh');if(h)h.textContent=ui.pf.birth?dstr(ui.pf.birth):'اختیاری'}if(e.target.id==='cn'){e.target.classList.remove('bad');const x=$('#ce');x&&x.remove()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='pcin'&&e.key==='Enter'){e.preventDefault();pcAdd();return}if(e.target.id==='cn'&&e.key==='Enter'){ui.sh.type==='name'?setName():ui.sh.type==='rncol'?rnCol():mk();return}if(ui.d==null||ui.sh)return;if(e.key===(RTL?'ArrowLeft':'ArrowRight'))slide(1);else if(e.key===(RTL?'ArrowRight':'ArrowLeft'))slide(-1);else if(e.key==='Escape'){ui.d=null;ui.pv='';detail();render();if(ui.ab){ui.ab=0;ui.sh={type:'auto'};sheet()}}});

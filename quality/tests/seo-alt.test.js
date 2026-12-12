@@ -17,7 +17,7 @@ test('app.js: wallpaper images have alt text from the title (4 places)', () => {
 test('app.js: decorative images keep alt="" (mockups, mosaics, previews of settings)', () => {
   const s = read('app.js');
   const empty = s.split('alt=""').length - 1;
-  assert.strictEqual(empty, 17, 'decorative alt="" count changed to ' + empty + ': review the new image before accepting');
+  assert.strictEqual(empty, 18, 'decorative alt="" count changed to ' + empty + ': review the new image before accepting');
 });
 
 test('build-pages.py on the sample catalog: every generated <img> has a non-empty, escaped alt', () => {

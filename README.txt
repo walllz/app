@@ -1,4 +1,4 @@
-Wallzz - راهنمای نگهداری و انتشار (نسخه‌ی 1.9.149)
+Wallzz - راهنمای نگهداری و انتشار (نسخه‌ی 1.9.150)
 ==================================================
 
 Wallzz یک برنامه‌ی وب (PWA) برای والپیپر موبایل است. کاربر آن را در مرورگر باز می‌کند و می‌تواند آن را مثل یک برنامه نصب کند.
@@ -25,7 +25,7 @@ manifest.webmanifest  مشخصات نصب PWA
 icons/ splash/ fonts/ screenshots/   تصاویر و فونت‌ها
 rum.js errlog.js analytics.js        آمار واقعی کاربر، گزارش خطا و رویدادها
 styles.css                           همه‌ی CSS برنامه (نسخه‌دار با ?v=؛ از 1.9.147 بیرون از index.html)
-supabase/             schema.sql، migrations (002 تا 013)، Edge Function ارسال پوش (send-push) و کوئری‌های بررسی
+supabase/             schema.sql، migrations (002 تا 014)، Edge Functions (api و send-push) و کوئری‌های بررسی
 tools/                اسکریپت‌های ساخت صفحات، بررسی‌های انتشار، نقشه‌ی سایت و گزارش‌ها
 quality/              تست‌های کیفیت، Lighthouse، تست بار، تست‌های E2E و synthetic
 tests/                تست‌های Node (npm test)
@@ -44,6 +44,10 @@ privacy.html terms.html   صفحات حریم خصوصی و شرایط استف�
   4. data/catalog.json
   5. داده‌ی نمایشی داخل برنامه
 
+نکته‌ی این آرشیو: `data/catalog.json` دارای صفر والپیپر است و `admin-backup.json` نیز تصویر/والپیپر واقعی ندارد؛
+پس این فایل‌ها به‌تنهایی seed آفلاین قابل‌استفاده‌ای برای کاربر تازه‌نصب‌شده نیستند. پیش از انتشار، باید وجود محتوای
+واقعی در کاتالوگ Supabase بررسی شود؛ ساخت صفحات ایستا در `pages.yml` نیز در صورت خالی بودن کاتالوگ متوقف می‌شود.
+
 cloud-config.js فقط آدرس پروژه و کلید publishable (عمومی) را دارد. هرگز کلید service_role یا secret را در این پوشه یا در مرورگر قرار ندهید.
 
 
@@ -53,7 +57,7 @@ cloud-config.js فقط آدرس پروژه و کلید publishable (عمومی) 
 2. محتوای supabase/schema.sql را در SQL Editor اجرا کنید (امن برای اجرای دوباره است).
 3. کاربر ادمین بسازید (Authentication ← Users، Auto Confirm) و سپس:
      insert into admins (user_id) select id from auth.users where email = 'EMAIL';
-4. فایل‌های supabase/migrations را به ترتیب شماره اجرا کنید (تا 013).
+4. فایل‌های supabase/migrations را به ترتیب شماره اجرا کنید (تا 014).
 5. Edge Function ارسال پوش را در صورت نیاز deploy کنید: supabase/functions/send-push (کلیدهای VAPID و secret ها فقط در Supabase ذخیره می‌شوند).
 جزئیات کامل در supabase/README.md است.
 
@@ -150,7 +154,7 @@ ci.yml روی هر pull request و push به main اجرا می‌شود. deploy
 - Safari (iOS): از دکمه‌ی اشتراک‌گذاری، «Add to Home Screen». iPhone لرزش (Vibration) ندارد.
 - Safari مک: File ← Add to Dock. Firefox دسکتاپ نصب برنامه‌ی وب را پشتیبانی نمی‌کند.
 - مرورگر اجازه‌ی عوض‌کردن والپیپر گوشی را نمی‌دهد: تصویر دانلود می‌شود و کاربر خودش آن را تنظیم می‌کند.
-- TWA / PWABuilder: فایل .well-known/assetlinks.json را با نام بسته و اثرانگشت SHA-256 پر کنید (راهنما: TWA-FA.txt).
+- TWA / PWABuilder: Package ID پروژه ir.wallzz.twa است و فایل استاندارد .well-known/assetlinks.json تنظیم شده؛ اثرانگشت آن باید پس از امضای بسته با گواهی واقعی تطبیق داده شود و برای Google Play، fingerprint گواهی App signing نیز افزوده شود (راهنما: TWA-FA.txt).
 - برای بررسی نصب: «من ← نصب والز روی دستگاه» چک‌لیست را نشان می‌دهد.
 
 
@@ -198,3 +202,9 @@ ci.yml روی هر pull request و push به main اجرا می‌شود. deploy
 - هیچ کلید مخفی در مرورگر یا مخزن عمومی نگذارید.
 - کاربر می‌تواند از «من ← ویرایش مشخصات» خبرنامه را خاموش کند و ایمیل خود را ببیند.
 - سیاست‌ها: privacy.html و terms.html
+
+۱۱) ساخت نسخه Android (TWA)
+--------------------------
+برای ساخت APK آزمایشی و AAB انتشار، راهنمای `android-build/README-fa.md` را ببینید.
+اسکریپت `android-build/build-twa.sh` از Bubblewrap نسخه 1.27.0 استفاده می‌کند و پیش از build، دامنه، Web Manifest، assetlinks و Target SDK 36 را بررسی می‌کند.
+Keystore و رمز آن را هرگز داخل مخزن Git قرار ندهید. خروجی‌ها در `android-release/` ذخیره می‌شوند.

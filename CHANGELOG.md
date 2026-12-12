@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.9.150 - 2026-12-12
+
+### Android / release readiness fixes
+- Added `android-build/build-twa.sh` and a Persian TWA build guide. The script pins Bubblewrap 1.27.0, checks the published manifest and assetlinks, requires JDK 17 + Android API 36, and blocks builds unless the generated Gradle project targets API 36.
+- Added local Android build-output and signing-key ignores; keystores must stay outside the Git repository.
+- Main Node suite: 223 passed, 3 skipped, 0 failed. Quality suite: 30 passed, 0 failed.
+- Made `.well-known/assetlinks.json` the single canonical Digital Asset Links file and aligned it with the project's `ir.wallzz.twa` package and the fingerprint supplied in the ready file. The fingerprint still must be verified against the actual signing certificate after PWABuilder creates the signed package; Play App Signing needs its own fingerprint.
+- Added the Supabase CLI entry point at `supabase/functions/api/index.ts`, delegating to the maintained `api/edge/index.ts` implementation so the existing deploy workflows can find the `api` function.
+- Passed the public `WALLZZ_VAPID_PUBLIC_KEY` GitHub Actions variable into the Pages build so `cloud-config.js` can enable web push when configured. The matching server public/private keys and push secret still need to be configured in Supabase.
+- Corrected the decorative-image accessibility test to expect the 18 existing decorative `alt=""` images.
+- Updated setup documentation to include migration 014.
+- Disabled the client-side simulated Wallzz+ purchase. Until a real payment provider and server-side purchase verification are connected, tapping a plan now reports that online payment is not available and never unlocks premium locally.
+- Version 1.9.150 (`sw.js` VER, `index.html` APP_VER and versioned assets).
+
 ## Unreleased
 
 ### Architecture step 3, slice 4: Wallzz+ and birthday-gift rules (not wired in)

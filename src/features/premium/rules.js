@@ -1,7 +1,7 @@
 /**
  * Wallzz+ and birthday-gift rules (step 3, slice 4). Mirrors in app.js:
  * `prem`, `left`, `active`, `gift`, `adfree`, `bdNext`, `subCard`, `giftCard`,
- * `bdBan` and the plan object written by `buy`. Nothing reads globals or the
+ * `bdBan`; `purchaseSub` describes the record to write only after a payment is verified. Nothing reads globals or the
  * clock: `now` (ms) and the saved state are passed in, and the markup helpers
  * (`ic`, `fa`, `esc`, `dstr`) are injected.
  *
@@ -40,7 +40,7 @@ export const birthdayIn = (birth, now) => {
   return Math.round((x - t0) / DAY);
 };
 
-/** The subscription written when a plan is bought. */
+/** The subscription record shape to create after server-side payment verification. */
 export const purchaseSub = (plan, now) => ({
   plan,
   start: now,
