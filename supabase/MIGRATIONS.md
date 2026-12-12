@@ -40,6 +40,7 @@ Before enabling automated migration deploy on an existing database:
 | 012 | `012_perf_dashboard.sql` | Performance dashboard segments/metrics; follows 011. |
 | 013 | `013_category_name_en.sql` | English category names and catalog output. |
 | 014 | `014_rl_peek.sql` | Service-role rate-limit peek helper; uses 006 and is intentionally numbered 014 because 012 is already assigned. |
+| 015 | `015_catalog_speed.sql` | Faster `catalog_json()` (same output) with joins instead of per-row sub-selects, plus indexes for the catalog and the likes view. Safe to re-run. |
 
 ## Notes
 

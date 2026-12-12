@@ -1274,13 +1274,25 @@ const ok=id=>W.some(w=>w.id===id);
 S.favs=S.favs.filter(ok);S.cols.forEach(x=>x.ids=x.ids.filter(ok));S.dl=S.dl.filter(ok);S.recent=S.recent.filter(ok);S.cfav=S.cfav.filter(i=>COL[i]);S.prefs=S.prefs.filter(s=>used.has(s));if(S.auto.last&&!ok(S.auto.last))S.auto.last='';
 save();return true}
 const DIAG={src:'',err:[]};
-async function loadAll(f){let ad=null,c=null;DIAG.err=[];DIAG.src='';
-if(!PREVIEW&&DB.cloudOn()){try{c=await DB.fromSupabase();DB.cache(c);DIAG.src='cloud'}catch(e){DIAG.err.push('cloud: '+(e&&e.message||e));c=DB.cached();if(c)DIAG.src='cloud (saved copy)'}
-if(c&&c.wallpapers&&c.wallpapers.length){if(!('plans'in c)||!('ads'in c))DIAG.err.push('the online catalog has no plans/ads: run supabase/schema.sql again');else if(!(c.ads&&(c.ads.b||c.ads.md||(c.ads.items&&c.ads.items.length)))&&!(c.plans&&c.plans.length))DIAG.err.push('online settings are empty: press Publish in the admin');applySettings(c);return {c,ad:c}}c=null}
-try{ad=PREVIEW?await DB.fromAdmin():await DB.fromContent(f);DIAG.src=PREVIEW?'admin preview':'content.js'}catch(e){DIAG.err.push('content.js: '+(e&&e.message||e))}
+/* v1.9.154 speed: the catalog never blocks the first paint for longer than needed.
+   - a saved copy (walls:cat) is shown at once on normal starts, and the cloud is refreshed in the background (BOOT.bg);
+   - on a first start the cloud gets 3 s; after that the content.js / data copy is shown and the cloud keeps loading (BOOT.bg picks it up);
+   - content.js is requested in parallel with the cloud, not after it fails. */
+const timed=(p,ms)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),ms);p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})});
+async function loadAll(f,fresh){let ad=null,c=null;DIAG.err=[];DIAG.src='';
+const adP=PREVIEW?null:DB.fromContent(f).then(v=>({v}),e=>({e}));
+if(!PREVIEW&&DB.cloudOn()){const net=DB.fromSupabase().then(j=>{DB.cache(j);return j}),saved=!f&&!fresh?DB.cached():null,hasSaved=!!(saved&&saved.wallpapers&&saved.wallpapers.length);
+ try{if(hasSaved){net.catch(()=>{});c=saved;DIAG.src='cloud (saved copy, refreshing)'}else{c=await timed(net,f||fresh?12000:3000);DIAG.src='cloud'}}
+ catch(e){DIAG.err.push('cloud: '+(e&&e.message||e));c=DB.cached();if(c)DIAG.src='cloud (saved copy)'}
+ if(c&&c.wallpapers&&c.wallpapers.length){if(!('plans'in c)||!('ads'in c))DIAG.err.push('the online catalog has no plans/ads: run supabase/schema.sql again');else if(!(c.ads&&(c.ads.b||c.ads.md||(c.ads.items&&c.ads.items.length)))&&!(c.plans&&c.plans.length))DIAG.err.push('online settings are empty: press Publish in the admin');applySettings(c);return {c,ad:c}}
+ c=null}
+let r;if(PREVIEW){try{r={v:await DB.fromAdmin()}}catch(e){r={e}}}else r=await adP;
+if(r.e)DIAG.err.push((PREVIEW?'admin preview: ':'content.js: ')+(r.e&&r.e.message||r.e));else{ad=r.v;DIAG.src=PREVIEW?'admin preview':'content.js'}
 if(ad)applySettings(ad);
 if(ad&&ad.walls&&ad.walls.length)c=adminToCatalog(ad);else if(!PREVIEW){try{c=await DB.load(f);DIAG.src=(ad?'content.js (no wallpapers) + ':'')+'data/catalog.json'}catch(e){DIAG.err.push('catalog.json: '+(e&&e.message||e))}}
 return {c,ad}}
+/* background refresh: fetch the cloud catalog without blocking anything; re-render only when it really changed and the screen is idle */
+window.BOOT.bg=async()=>{try{const L=await loadAll(false,true);if(DIAG.src!=='cloud')return;const sg=sigOf(L);if(sg===window.BOOT.sig)return;window.BOOT.sig=sg;if(applyCatalog(L.c)){ui.pk=null;ui.mos=null}NT.set(L.ad&&L.ad.notifications);if(ui.d==null&&!ui.sh&&!(typeof T!=='undefined'&&T))render()}catch(e){}};
 /* diagnostics: open index.html?diag=1 to see where the settings came from */
 function showDiag(){let o=document.getElementById('dgx');if(!o){o=document.createElement('div');o.id='dgx';o.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;max-height:60vh;overflow:auto;z-index:99999;background:#111;color:#eee;font:12px/1.6 monospace;padding:10px;border-radius:12px;direction:ltr;white-space:pre-wrap;user-select:text';o.onclick=()=>showDiag();document.body.append(o)}
 const sl=[...document.querySelectorAll('.ad[data-k]')].map(e=>{const b=e.querySelector('.ab');return e.dataset.k+' '+(e.dataset.size||'-')+' '+(!b?'?':b.querySelector('.adph')?'placeholder (no snippet reached the app)':b.classList.contains('on')?'snippet inserted ('+b.innerHTML.length+' chars)':'empty')});
@@ -1290,7 +1302,7 @@ try{if(!PREVIEW){const z=JSON.parse(localStorage.getItem('walls:set')||'null');i
 function sigOf(L){try{const c=L.c||{},d=L.ad||{},s=JSON.stringify([c.wallpapers,c.categories,c.collections,c.authors,d.ads,d.plans,d.notifications]);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h^s.charCodeAt(i))|0;return s.length+':'+h}catch(e){return ''}}
 BOOT.np=(async()=>{const L=await loadAll(),ad=L.ad,c=L.c;BOOT.sig=sigOf(L);BOOT.at=Date.now();
 const ok=applyCatalog(c);if(ok){ui.pk=null;ui.mos=null}
-NT.set(ad&&ad.notifications);if((ok||ad)&&ui.d==null)render();SP.set(40,['کاتالوگ آماده شد','Catalog ready']);homeWait();
+NT.set(ad&&ad.notifications);if((ok||ad)&&ui.d==null)render();SP.set(40,['کاتالوگ آماده شد','Catalog ready']);homeWait();if(DB.cloudOn()&&DIAG.src!=='cloud')window.BOOT.bg();
 if(PREVIEW)document.body.insertAdjacentHTML('beforeend','<div class="prvb">پیش‌نمایش پنل مدیریت</div>');
 if(/[?&]diag=1(&|$)/.test(location.search))setTimeout(showDiag,1200);
 if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='nopen'){if(e.data.go==='next'||e.data.go==='dl')autoOpen(e.data.go,e.data.wid);else NT.open(e.data.id)}});if(window.Notification&&Notification.permission==='granted'&&S.nr.sys!==false)NT.periodic()}
@@ -1300,7 +1312,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)NT.poll()}
 BOOT.np2=async(f,q)=>{
  if(q&&(ui.d!=null||ui.sh||(typeof T!=='undefined'&&T)||document.documentElement.classList.contains('lock')))return {changed:0,fail:0,busy:1};
  BOOT.at=Date.now();
- const L=await loadAll(f),ad=L.ad,c=L.c,sg=sigOf(L),fail=!c||/saved copy/.test(DIAG.src),changed=!fail&&sg!==BOOT.sig;
+ const L=await loadAll(f,true),ad=L.ad,c=L.c,sg=sigOf(L),fail=!c||/saved copy/.test(DIAG.src),changed=!fail&&sg!==BOOT.sig;
  if(!(q&&(fail||!changed))){if(applyCatalog(c)){ui.pk=null;ui.mos=null}NT.set(ad&&ad.notifications);if(!fail)BOOT.sig=sg;if(q&&changed&&ui.d==null)render()}
  try{await NT.poll()}catch(e){}try{SYNC.start()}catch(e){}
  return {changed:changed?1:0,fail:fail?1:0}};

@@ -65,9 +65,10 @@ test('checked-in content backups contain no demo/test notifications', () => {
   const marker = 'window.WALLS_CONTENT=';
   const obj = JSON.parse(content.slice(content.indexOf(marker) + marker.length).trim().replace(/;\s*$/, ''));
   const backup = JSON.parse(read('admin-backup.json'));
-  assert.deepStrictEqual(obj.notifications || [], [], 'content.js still contains notifications');
-  assert.deepStrictEqual(backup.notifications || [], [], 'admin-backup.json still contains notifications');
+  // The admin exports real notifications into content.js on purpose (offline fallback), so only demo/test
+  // entries and malformed entries are rejected here. Real messages such as the welcome notice are allowed.
   for (const n of [...(obj.notifications || []), ...(backup.notifications || [])]) {
+    assert(n && n.id && (n.title || n.body), 'notification without id or text');
     assert(!/تست|digikaalaa/i.test(`${n.title || ''} ${n.body || ''}`), 'demo notification survived cleanup');
   }
 });
