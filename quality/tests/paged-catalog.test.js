@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const root = path.join(__dirname, '..', '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const app = read('app.js'), mig = read('supabase/migrations/016_catalog_paged.sql');
+const app = ['services/catalog-source.js','services/image-loader.js','app.js'].map(read).join('\n'), mig = read('supabase/migrations/016_catalog_paged.sql');
 const T = [];
 T.push(['migration 016 defines catalog_light and wallpaper_feed', () => {
   assert(/create or replace function catalog_light\(\)/.test(mig));

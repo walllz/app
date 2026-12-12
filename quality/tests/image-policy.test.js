@@ -5,11 +5,11 @@
    4 next scroll           -> limited preload (IMGP.MAX at a time)
    5 far away              -> never requested */
 const fs = require('fs'), path = require('path'), assert = require('assert');
-const app = fs.readFileSync(path.join(__dirname, '..', '..', 'app.js'), 'utf8');
+const app = (['services/catalog-source.js','services/image-loader.js','app.js'].map(f=>fs.readFileSync(path.join(__dirname,'..','..',f),'utf8')).join('\n'));
 const T = [];
 const test = (n, f) => T.push([n, f]);
 
-const a = app.indexOf('const IMGP={'), b = app.indexOf('function imgAttrs(');
+const a = app.indexOf('const IMGP={'), b = app.indexOf('/* ===== v1.9.99: image placeholders');  /* IMGP ends where the placeholder code (DOM access) starts */
 assert(a > 0 && b > a, 'IMGP block not found');
 const mk = () => new Function(app.slice(a, b) + '; globalThis.window={innerWidth:' + (mk.w || 390) + '}; return IMGP;')();
 

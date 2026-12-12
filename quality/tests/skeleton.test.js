@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const root = path.join(__dirname, '..', '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const html = read('index.html'), app = read('app.js'), css = read('styles.css'); /* v1.9.147: the CSS lives in styles.css */
+const html = read('index.html'), app = ['services/catalog-source.js','services/image-loader.js','app.js'].map(read).join('\n'), css = read('styles.css'); /* v1.9.147: the CSS lives in styles.css */
 const T = [];
 const test = (n, f) => T.push([n, f]);
 

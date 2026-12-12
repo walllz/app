@@ -3,13 +3,16 @@
    grid and viewer cards, warm(), and that sharing / saving read the full image and not the 360 px thumbnail. */
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const root = path.join(__dirname, '..', '..');
-const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const app = (['services/catalog-source.js','services/image-loader.js','app.js','chunks/share.js'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n'));
 const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
 const T = []; const test = (n, f) => T.push([n, f]);
 
 const a = app.indexOf('const VAR_RE='), b = app.indexOf('const fullUrl=');
 assert(a > 0 && b > a, 'helper block not found in app.js');
-const code = app.slice(a, app.indexOf('\n', b)) + '\n;({imgAttrs,bigUrl,vUrl,hasVar,fullUrl})';
+/* the helpers are split: VAR_RE/hasVar/vUrl and IMGP live in services/image-loader.js (IMGP is followed by DOM code, so it is skipped),
+   imgAttrs..fullUrl stay in app.js */
+const imgpAt = app.indexOf('const IMGP={'), attrsAt = app.indexOf('function imgAttrs('), fullAt = app.indexOf('\n', b);
+const code = app.slice(a, imgpAt) + app.slice(attrsAt, fullAt) + '\n;({imgAttrs,bigUrl,vUrl,hasVar,fullUrl})';
 function box(src, o) {
   o = o || {};
   const sb = { window: { innerWidth: o.w || 390, devicePixelRatio: o.dpr || 3 }, esc: s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), art: () => src };

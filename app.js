@@ -89,7 +89,7 @@ for(let i=0;i<4;i++)s+=`<circle cx='${r()*360}' cy='${r()*640}' r='${40+r()*110}
 s+=`<path d='M0 ${420+r()*100} Q 90 ${360+r()*120} 180 ${440+r()*80} T 360 ${400+r()*100} V640 H0Z' fill='rgba(0,0,0,.28)'/></svg>`;
 return cache[w.id]='data:image/svg+xml,'+encodeURIComponent(s)}
 /* v1.9.101: image sizes. The admin stores a wallpaper's thumbnail as <name>-w360.webp and two bigger siblings, -w720.webp and -w1080.webp, in the same folder (same stamp). The thumbnail address is the marker: only an address that ends in -w360.webp has siblings. Older thumbnails (.jpg), the full image used as a thumbnail and the built-in art are used exactly as before. */
-const VAR_RE=/-w360\.webp(\?.*)?$/,hasVar=u=>typeof u==='string'&&VAR_RE.test(u),vUrl=(u,n)=>u.replace(/-w360\.webp/,'-w'+n+'.webp');
+/* VAR_RE/hasVar/vUrl moved to services/image-loader.js */
 /* big=0: grid card (360 / 720 wide, about half the screen). big=1: viewer card (720 / 1080 wide, about 92% of the screen) */
 /* v1.9.118: IMAGE LOADING POLICY
    1 main image (the first image drawn on a page)   -> loading=eager + fetchpriority=high
@@ -99,11 +99,7 @@ const VAR_RE=/-w360\.webp(\?.*)?$/,hasVar=u=>typeof u==='string'&&VAR_RE.test(u)
    5 everything further away                         -> no request at all
    Horizontal strips and small thumbnails (flat) are lazy + async and keep their src; the browser's own lazy loading handles them.
    The viewer (big) keeps its own preloading (warm()). */
-const IMGP={n:0,hero:0,K:8,MAX:6,Q:[],busy:0,
- reset(){this.n=0;this.hero=0;const w=window.innerWidth||360;this.K=(w>=1100?5:w>=720?4:2)*4},
- main(){if(this.hero)return'';this.hero=1;return' loading="eager" fetchpriority="high" decoding="async"'},
- flat(){return this.main()||' loading="lazy" decoding="async"'},
- take(big){if(big)return{d:0,a:' loading="lazy"'};const m=this.main(),i=this.n++;if(m)return{d:0,a:m};return{d:i>=this.K,a:' loading="lazy" decoding="async"'}}};
+/* IMGP moved to services/image-loader.js */
 function imgAttrs(w,big,def){const u=art(w),S=def?' data-src="':' src="',SS=def?' data-srcset="':' srcset="';if(!hasVar(u))return S+esc(u)+'"';const a=big?[720,1080]:[360,720];return S+esc(vUrl(u,a[0]))+'"'+SS+a.map(n=>esc(vUrl(u,n))+' '+n+'w').join(', ')+'" sizes="'+(big?'92vw':'(min-width:720px) 25vw, 46vw')+'"'}
 /* v1.9.155: strips and category tiles (.wide / .tall) are drawn 150-240 CSS px wide, so the 360 thumbnail alone is too small on 2x/3x screens: give them the 720 sibling too */
 function ftAttrs(u){return hasVar(u)?' srcset="'+esc(vUrl(u,360))+' 360w, '+esc(vUrl(u,720))+' 720w" sizes="(min-width:720px) 240px, 46vw"':''}
@@ -200,44 +196,7 @@ function bad(m){const i=$('#cn');i.classList.remove('shk');void i.offsetWidth;i.
 /* v1.9.30: full-screen celebration when a Wallzz+ plan becomes active (replaces the old toast). Closes with: X, "start" button, tap outside, swipe down/up, Esc, system Back. */
 var CEL=null;
 function celEnd(q){const e=CEL;if(!e)return;CEL=null;cancelAnimationFrame(e.raf);removeEventListener('resize',e.rs);e.el.classList.add('out');const gone=()=>{e.el.remove()};q?gone():setTimeout(gone,260);hap('soft')}
-function celebrate(p,ch){
- if(CEL)celEnd(1);
- const el=document.createElement('div');el.id='cel';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
- const B=[['wpg','بدون تبلیغات'],['#ff4fa3','مجموعه‌های نامحدود'],['#2ecc71','دانلود با کیفیت اصلی'],['#8b7bff','علاقه‌مندی‌هایتان روی همه‌ی دستگاه‌ها'],['#fff','مرور سریع‌تر']];
- const mos=(()=>{try{const M=mosRows();return M.rows.map((l,r)=>{const im=l.map(w=>`<img alt="" src="${esc(art(w))}">`).join(''),sp=r===1?25:30,du=Math.round(M.cnt*M.stride/sp);return `<div class="mrow ${r===1?'':'r'}"><div class="trk" style="animation-duration:${du}s">${im+im}</div></div>`}).join('')}catch(e){return ''}})();
- const T=ch?'اشتراک شما بروز شد':'تبریک! والز+ فعال شد';
- el.setAttribute('aria-label',T);
- el.innerHTML=`<div class="mos">${mos}</div><div class="ce_ov"></div><canvas></canvas><button class="ce_cx" data-cel="x" aria-label="بستن">${ic('x')}</button><div class="ce_cm"><div class="ce_cc"><i></i><i></i><i></i><div class="ce_cb">${ic('crown')}</div></div><h2>${T}</h2><p class="ce_cs">${ch?'تغییرات تازه‌تان از همین حالا فعال است.':'از همین حالا بدون تبلیغ و با همه‌ی امکانات لذت ببرید.'}</p><span class="ce_cp">${ic('crown')}طرح ${PN[p]}</span><ul>${B.map((x,i)=>`<li style="--n:${i}"><i ${x[0]==='wpg'?'class="wg"':`style="color:${x[0]}"`}>+</i>${x[1]}</li>`).join('')}</ul></div><button class="ce_cn" data-cel="x">شروع لذت بردن</button>`;
- document.body.appendChild(el);
- const st={el,raf:0,rs:0};CEL=st;
- /* close: tap outside the content, buttons, swipe */
- let y0=null,dy=0;
- el.addEventListener('click',e=>{if(e.target.closest('[data-cel]')||!e.target.closest('.ce_cm'))celEnd()});
- el.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0});
- el.addEventListener('pointermove',e=>{if(y0==null)return;dy=e.clientY-y0;if(Math.abs(dy)>8){el.style.animation='none';el.style.transform='translateY('+dy*.7+'px)';el.style.opacity=Math.max(.35,1-Math.abs(dy)/380)}});
- const up=()=>{if(y0==null)return;y0=null;if(Math.abs(dy)>90){el.style.transition='transform .25s,opacity .25s';el.style.transform='translateY('+(dy>0?'110%':'-110%')+')';el.style.opacity='0';const e2=CEL;CEL=null;if(e2){cancelAnimationFrame(e2.raf);removeEventListener('resize',e2.rs)}setTimeout(()=>el.remove(),260);return}el.style.transition='transform .25s,opacity .25s';el.style.transform='';el.style.opacity='';setTimeout(()=>{el.style.transition=''},260)};
- el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
- hap('ok');const f=el.querySelector('.ce_cn');if(f)try{f.focus({preventScroll:true})}catch(e){}
- if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- /* confetti: two bursts from the crown + a light rain */
- const cv=el.querySelector('canvas'),cx=cv.getContext('2d');let W=0,H=0,dp=Math.min(devicePixelRatio||1,2);
- const fit=()=>{W=innerWidth;H=innerHeight;cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0)};fit();st.rs=fit;addEventListener('resize',fit);
- const COL=['#ffd36b','#ffb02e','#2ecc71','#8b7bff','#ff4fa3','#5ad7ff','#ffffff'],P=[];
- const burst=(n,ox,oy)=>{for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.25,v=7+Math.random()*10;P.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.2+Math.random()*.1,w:5+Math.random()*7,h:3+Math.random()*5,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,c:COL[i%COL.length],k:Math.random()<.28?1:0,f:Math.random()*6.28,l:0})}};
- const rain=n=>{for(let i=0;i<n;i++)P.push({x:Math.random()*W,y:-20-Math.random()*H*.35,vx:(Math.random()-.5)*1.4,vy:1.6+Math.random()*2.4,g:.012,w:5+Math.random()*6,h:3+Math.random()*5,r:Math.random()*6.28,vr:(Math.random()-.5)*.2,c:COL[(Math.random()*COL.length)|0],k:Math.random()<.3?1:0,f:Math.random()*6.28,l:0})};
- const o=()=>({x:W/2,y:Math.min(H*.3,H/2-110)+0});
- setTimeout(()=>{if(CEL===st){const q=o();burst(70,q.x,q.y)}},260);
- setTimeout(()=>{if(CEL===st){const q=o();burst(45,q.x,q.y);rain(40)}},900);
- setTimeout(()=>{if(CEL===st)rain(34)},1900);
- let last=performance.now();
- const tick=t=>{if(CEL!==st)return;const k=Math.min((t-last)/16.67,2.5);last=t;cx.clearRect(0,0,W,H);
-  for(let i=P.length-1;i>=0;i--){const q=P[i];q.vx*=Math.pow(.992,k);q.vy+=q.g*k;if(q.vy>5.5&&q.g>.1)q.vy*=Math.pow(.96,k);q.x+=q.vx*k+Math.sin(q.f+=.07*k)*.6;q.y+=q.vy*k;q.r+=q.vr*k;q.l+=k;
-   if(q.y>H+30){P.splice(i,1);continue}
-   cx.save();cx.translate(q.x,q.y);cx.rotate(q.r);cx.fillStyle=q.c;cx.globalAlpha=Math.min(1,q.l/6);
-   if(q.k){cx.beginPath();cx.arc(0,0,q.w/2.2,0,6.283);cx.fill()}else{cx.scale(1,Math.cos(q.r*2.2)*.8+.2);cx.fillRect(-q.w/2,-q.h/2,q.w,q.h)}
-   cx.restore()}
-  st.raf=requestAnimationFrame(tick)};
- st.raf=requestAnimationFrame(tick)}
+function celebrate(p,ch){return lzCel().then(m=>m.celebrate(p,ch),()=>{})} /* body moved to chunks/celebrate.js */
 function buy(b){/* Real payment is not connected yet. Never unlock premium from a client-side tap. */
 if(b){b.classList.remove('ld');b.disabled=false}
 toast('خرید آنلاین والز+ هنوز فعال نشده است')}
@@ -447,7 +406,7 @@ function render(nv){IMGP.reset();adRot={};const N=$('#nav');if(!N.querySelector(
 document.body.classList.toggle('nonav',/^(premium|login|search|sres|prefs|profile)$/.test(ui.sub||''));document.body.classList.toggle('pfp',ui.sub==='profile');
 if(meGate())return;const V=$('#view');clearTimeout(render.t);V.removeAttribute('aria-busy');if(ui.sk){ui.sk=0;V.classList.remove('enter');V.innerHTML=SK();render.t=setTimeout(()=>render(1),180);return}
 const sp=(ui.sub||'').split(':'),s=sp[0],a=sp.slice(1).join(':'),pg=s||ui.tab;
-const sy=scrollY,same=render.k===(ui.sub||ui.tab);render.k=ui.sub||ui.tab;const ts0=$('.tabs'),tl0=ts0?ts0.scrollLeft:0;const HTML=(!navigator.onLine&&/^(home|popular|categories)$/.test(pg))?emp('wifi','اینترنت وصل نیست','برای دیدن والپیپرها به اینترنت وصل شوید و دوباره تلاش کنید.',['تلاش دوباره','retry'],1):(PG[pg]||PG.home)(a);
+const sy=scrollY,same=render.k===(ui.sub||ui.tab);render.k=ui.sub||ui.tab;const ts0=$('.tabs'),tl0=ts0?ts0.scrollLeft:0;const HTML=(!navigator.onLine&&!walls.length&&/^(home|popular|categories)$/.test(pg))?emp('wifi','اینترنت وصل نیست','برای دیدن والپیپرها به اینترنت وصل شوید و دوباره تلاش کنید.',['تلاش دوباره','retry'],1):(PG[pg]||PG.home)(a);
 /* v1.4.1: on the home page keep the existing tab strip (icons, glow, green line) and swap only the search bar + content, so the tabs never re-create/flash */
 let kept=false;if(pg==='home'&&same&&ts0&&ts0.isConnected&&ts0.parentNode===V){const tm=document.createElement('div');tm.innerHTML=HTML;const nt0=tm.querySelector('.tabs'),oldTabs=[...ts0.querySelectorAll('.tab')],newTabs=nt0?[...nt0.querySelectorAll('.tab')]:[];if(nt0&&oldTabs.length&&oldTabs.length===newTabs.length&&oldTabs.every((b,i)=>b.dataset.htab===newTabs[i].dataset.htab)&&V.querySelector('#hb')&&tm.querySelector('#hb')){oldTabs.forEach((b,i)=>b.classList.toggle('on',newTabs[i].classList.contains('on')));const bt=V.querySelector('.bar-top'),nb0=tm.querySelector('.bar-top');if(bt&&nb0&&bt.innerHTML!==nb0.innerHTML)bt.replaceWith(nb0);V.querySelector('#hb').replaceWith(tm.querySelector('#hb'));kept=true}}
 if(!kept)V.innerHTML=HTML;
@@ -468,7 +427,7 @@ const WK=[],WS=new Set();function warm(w,k){const M=MEDIA[w.id]||{};const list=P
 /* v1.9.69: the viewer banner used to stay the same while swiping. Now it is reloaded after 5 new wallpapers AND at least 30 s since it was last loaded (never while the page is hidden or for Wallzz+ / gift users). */
 let advW=null,advN=0,advT=0;
 function advTick(){if(ui.d==null){advW=null;return}const w=cur&&cur[ui.d];if(!w)return;if(advW===null){advW=w.id;advN=0;advT=Date.now();return}if(w.id===advW)return;advW=w.id;advN++;if(advN>=5&&Date.now()-advT>=3e4&&!document.hidden&&!adfree()){advN=0;advT=Date.now();try{const el=document.querySelector('#dt .dad .ad');el&&ADS.reload&&ADS.reload(el)}catch(e){}}}
-function detail(){advTick();document.body.classList.toggle('dtopen',ui.d!=null);detail0();{const o=$('#dt');if(ui.d==null){if(fx)fxAbort();ui.fs=0;ui.fh=0;if(o)o.classList.remove('fdrag','fsx-in','fsx-out')}if(o){o.classList.toggle('fs',!!ui.fs);o.classList.toggle('fh',!!ui.fh)}}if(ui.d!=null&&cur.length>1)PF.offsets().forEach(k=>{const x=cur[(ui.d+k+cur.length)%cur.length];if(x)warm(x,k)});const c=$('#dt .car');if(c){c.classList.add('ntr');lay(0);/* v1.4.1: a recycled neighbour fades in at the edge instead of popping */const rc=[...c.querySelectorAll('[data-rc]')];rc.forEach(p=>{p.style.opacity=0;delete p.dataset.rc});requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.remove('ntr');if(rc.length)lay(0)}))}}
+function detail(){if(ui.d!=null)lzShare().catch(()=>{});advTick();document.body.classList.toggle('dtopen',ui.d!=null);detail0();{const o=$('#dt');if(ui.d==null){if(fx)fxAbort();ui.fs=0;ui.fh=0;if(o)o.classList.remove('fdrag','fsx-in','fsx-out')}if(o){o.classList.toggle('fs',!!ui.fs);o.classList.toggle('fh',!!ui.fh)}}if(ui.d!=null&&cur.length>1)PF.offsets().forEach(k=>{const x=cur[(ui.d+k+cur.length)%cur.length];if(x)warm(x,k)});const c=$('#dt .car');if(c){c.classList.add('ntr');lay(0);/* v1.4.1: a recycled neighbour fades in at the edge instead of popping */const rc=[...c.querySelectorAll('[data-rc]')];rc.forEach(p=>{p.style.opacity=0;delete p.dataset.rc});requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.remove('ntr');if(rc.length)lay(0)}))}}
 function srcLbl(){
  if(ui.src==='@today'){const v=cur&&cur[ui.d];return v&&v.id===TODAY_ID?'والپیپر روز':'برای شما'}
  if(ui.src)return ui.src;
@@ -614,7 +573,13 @@ if(B)B.classList.remove('busy')}
 function siteRoot(){try{return new URL('./',baseUrl()).href.split('#')[0].split('?')[0]}catch(e){return 'https://wallzz.ir/'}}
 function wallLink(id){return siteRoot()+'w/'+encodeURIComponent(String(id))+'/'}
 function collLink(c){const sl=COLX[c]&&COLX[c][3];return sl?siteRoot()+'collection/'+encodeURIComponent(sl)+'/':siteRoot()+'#col-'+c+'-'+encodeURIComponent(COL[c][0])}
-async function share(w){wzEv('share');const url=wallLink(w.id),base={title:tl(w.title)+' · '+'Wallzz',text:tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url};if(!(PLAT.ios||PLAT.android)){shareAny(base);return}prepShare(w);let f=SHF[w.id];if(!f&&!PLAT.ios){await Promise.race([prepShare(w),new Promise(r=>setTimeout(r,900))]);f=SHF[w.id]}shareAny({title:tl(w.title)+' · '+'Wallzz',text:tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url:wallLink(w.id),file:f||undefined})}
+function share(w){wzEv('share');withShare(SH=>shareWith(SH,w))}
+async function shareWith(SH,w){const url=wallLink(w.id),base={title:tl(w.title)+' · '+'Wallzz',text:tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url};if(!(PLAT.ios||PLAT.android)){SH.shareAny(base);return}SH.prepShare(w);let f=SH.SHF[w.id];if(!f&&!PLAT.ios){await Promise.race([SH.prepShare(w),new Promise(r=>setTimeout(r,900))]);f=SH.SHF[w.id]}SH.shareAny({title:tl(w.title)+' · '+'Wallzz',text:tl('یک والپیپر زیبا در والز:')+' '+tl(w.title),url:wallLink(w.id),file:f||undefined})}
+/* v1.9.159: the share code is a chunk. withShare() runs at once when it is loaded (keeps the tap's user activation for navigator.share), otherwise loads it first. */
+let WZSHM=null,WZSHP=null,WZCM=null,WZCP=null;
+function lzShare(){if(WZSHM)return Promise.resolve(WZSHM);return WZSHP||(WZSHP=import('./chunks/share.js?v='+APP_VER).then(m=>(WZSHM=m,m)).catch(e=>{WZSHP=null;throw e}))}
+function lzCel(){if(WZCM)return Promise.resolve(WZCM);return WZCP||(WZCP=import('./chunks/celebrate.js?v='+APP_VER).then(m=>(WZCM=m,m)).catch(e=>{WZCP=null;throw e}))}
+function withShare(fn){if(WZSHM)return fn(WZSHM);return lzShare().then(fn,()=>toast('بارگذاری نشد؛ دوباره تلاش کنید',null,null,1))}
 const push=()=>ui.hist.push(ui.sub);
 /* v1.9.20: the Wallzz+ button label is shared by the page template and the in-place plan switch */
 function planCta(){return active()&&S.sub&&ui.plan===S.sub.plan?'عضو والز+ هستید':'خرید به‌زودی'}
@@ -642,7 +607,7 @@ else if(a==='cauthor'){push();ui.sub='author:'+D.k;render(1);scrollTo(0,0);retur
 else if(a==='cfav'){const k=+D.c,on=S.cfav.includes(k);S.cfav=on?S.cfav.filter(x=>x!==k):[...S.cfav,k];save();toast(on?'مجموعه از ذخیره‌شده‌ها حذف شد':'مجموعه ذخیره شد');/* v1.9.20: only the heart changes - no page rebuild */t.classList.toggle('on',!on);return}
 else if(a==='giftclaim'){S.gift={y:new Date().getFullYear(),until:Date.now()+864e5};save();toast('تولدت مبارک! ۲۴ ساعت بدون تبلیغ');render()}
 else if(a==='cmenu'){ui.sh={type:'cmenu',c:+D.c};sheet()}
-else if(a==='cshare'){const c=ui.sh&&ui.sh.c;ui.sh=null;sheet();if(c==null||!COL[c]){shareAny({title:tl('مجموعه')+' · '+'Wallzz',url:baseUrl()});return}const nm=COL[c][0]+(COLX[c]&&COLX[c][0]?' '+COLX[c][0]:'');shareAny({title:nm+' · '+'Wallzz',text:tl('مجموعه‌ی')+' '+nm+' '+tl('در والز:'),url:collLink(c)})}
+else if(a==='cshare'){const c=ui.sh&&ui.sh.c;ui.sh=null;sheet();withShare(SH=>{if(c==null||!COL[c]){SH.shareAny({title:tl('مجموعه')+' · '+'Wallzz',url:baseUrl()});return}const nm=COL[c][0]+(COLX[c]&&COLX[c][0]?' '+COLX[c][0]:'');SH.shareAny({title:nm+' · '+'Wallzz',text:tl('مجموعه‌ی')+' '+nm+' '+tl('در والز:'),url:collLink(c)})})}
 else if(a==='report'){const c=ui.sh&&ui.sh.type==='cmenu';ui.sh={type:'report',what:c?'col':'wall',ref:c?ui.sh.c:(w?w.id:null),sel:[]};sheet()}
 else if(a==='rptsel'){const k=+D.k;ui.sh.sel=(ui.sh.sel||[]).includes(k)?[]:[k];sheet()}
 else if(a==='rptok'){const r=ui.sh||{};S.reports=S.reports||[];S.reports.push({kind:r.what,ref:r.ref,reasons:(r.sel||[]).map(i=>RPT[r.what==='col'?'col':'wall'][i]),at:Date.now()});save();try{if(DB.cloudOn()){const c=r.what==='col',row={user_id:(S.user&&S.user.sbid)||null,kind:c?'collection':'wallpaper',ref:String(c?(COLX[r.ref]&&COLX[r.ref][2])||r.ref:r.ref),reason:(r.sel||[]).map(i=>RPT[c?'col':'wall'][i]).join(', ')||null},later=()=>BGS.q('reports',row);/* v1.9.79: offline or failed -> kept in the outbox and sent by Background Sync */if(navigator.onLine)SB.rest.post('reports',[row]).catch(later);else later()}}catch(e){}/* TODO(backend): POST /api/reports {kind, ref} */ui.sh=null;sheet();toast('گزارش برای بررسی ارسال شد؛ سپاس از کمکتان')}
@@ -844,7 +809,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='sq'&&e.key==='Enter'){
 document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&a.id==='q'&&!e.target.closest('.sr'))a.blur()});
 document.addEventListener('keydown',e=>{if(e.target.id==='q'&&e.key==='Enter')e.target.blur()});
 /* open a wallpaper / shortcut links */
-function openWall(l,i,src){wzEv('view');cur=l;ui.d=i;ui.src=src||'';const v=l[i];S.recent=[v.id,...S.recent.filter(x=>x!==v.id)].slice(0,10);S.seen[v.id]=art(v).length;save();detail()}
+function openWall(l,i,src){wzEv('view');lzShare().catch(()=>{});cur=l;ui.d=i;ui.src=src||'';const v=l[i];S.recent=[v.id,...S.recent.filter(x=>x!==v.id)].slice(0,10);S.seen[v.id]=art(v).length;save();detail()}
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='pav'||!ui.pf)return;const f=t.files&&t.files[0];t.value='';if(!f)return;avProc(f).then(d=>{if(ui.pf){ui.pf.av=d;render()}}).catch(er=>toast(er==='big'?'حجم عکس زیاد است؛ عکس کوچک‌تری انتخاب کنید':er==='type'?'فقط فایل تصویر قابل انتخاب است':'این تصویر باز نشد؛ عکس دیگری انتخاب کنید',null,null,1))});
 /* v1.4.4: auto wallpaper change is announced as a system notification; after install we ask for the notification permission */
 const AUTOMS={h6:216e5,day:864e5,week:6048e5};
@@ -1140,19 +1105,7 @@ addEventListener('pageshow',e=>{if(e.persisted)loginReset()});
 function authMsg(e){const m=String(e||'');return /access_denied/i.test(m)?'ورود با گوگل لغو شد':/provider is not enabled|unsupported provider/i.test(m)?'ورود با گوگل در سرور فعال نیست':/redirect_uri_mismatch|invalid_client|exchange external code|oauth secret/i.test(m)?'کلید گوگل در سرور درست تنظیم نشده':/saving new user/i.test(m)?'ساخت حساب در سرور انجام نشد':'ورود با گوگل انجام نشد'}
 function baseUrl(){if(APP_URL)return APP_URL.split('#')[0].replace(/^http:\/\/(?!localhost|127\.)/i,'https://');let u=location.href.split('#')[0];if(!/^https?:/.test(u)){try{u=top.location.href.split('#')[0]}catch(e){}}if(!/^https?:/.test(u)&&document.referrer)u=document.referrer.split('#')[0];return u}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}}
-const SHF={};
-async function prepShare(w){if(SHF[w.id]!==undefined)return;SHF[w.id]=null;try{const im=new Image();im.crossOrigin='anonymous';im.src=fullUrl(w);await im.decode();const c=document.createElement('canvas');c.width=720;c.height=1280;c.getContext('2d').drawImage(im,0,0,720,1280);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(b)SHF[w.id]=new File([b],'wallzz-'+w.id+'.jpg',{type:'image/jpeg'})}catch(e){}}
-const canNative=()=>{try{if(typeof navigator.share!=='function')return false;if(window.isSecureContext===false)return false;return true}catch(e){return false}};
-async function shareAny(o){const text=(o.text||o.title)+'\n'+o.url,http=/^https?:/i.test(o.url),mobile=PLAT.ios||PLAT.android;
-if(canNative()){const d={title:o.title,text:http?(o.text||o.title):text};if(http)d.url=o.url;
-try{if(mobile&&o.file&&navigator.canShare&&navigator.canShare({files:[o.file]})){await navigator.share({files:[o.file],title:o.title,text});return}
-if(!navigator.canShare||navigator.canShare(d)){await navigator.share(d);return}}catch(e){if(e&&e.name==='AbortError')return}}
-shareSheet(o,text)}
-function shareSheet(o,text){const q=encodeURIComponent,u=q(o.url),t=q(text),old=$('#shs');old&&old.remove();
-const L=[['t','تلگرام','#2aa3df','https://t.me/share/url?url='+u+'&text='+q(o.text||o.title)],['w','واتس‌اپ','#25b866','https://wa.me/?text='+t],['x','X','#111','https://x.com/intent/post?text='+q(o.text||o.title)+'&url='+u],['@','ایمیل','#6b7280','mailto:?subject='+q(o.title)+'&body='+t],[PLAT.mac||PLAT.ios?'💬':'✉',PLAT.mac||PLAT.ios?'پیام‌ها (iMessage)':'پیامک','#16a34a','sms:'+(PLAT.ios||PLAT.mac?'&':'?')+'body='+t]];
-const el=document.createElement('div');el.id='shs';el.className='sheet';el.style.cssText='position:fixed;inset:0;z-index:200';
-el.innerHTML='<div><i class="gb"></i><b>اشتراک‌گذاری'+(PLAT.win?' (ویندوز)':PLAT.mac?' (مک)':'')+'</b><button data-c="1">'+ic('share')+'کپی پیوند</button>'+L.map(x=>'<a class="shl" '+(/^https/.test(x[3])?'target="_blank" rel="noopener noreferrer" ':'')+'href="'+x[3]+'"><span class="dot" style="background:'+x[2]+'">'+x[0]+'</span>'+x[1]+'</a>').join('')+(canNative()||PLAT.ios||PLAT.android?'':'<p class="sub" style="padding:6px 16px 0">'+(PLAT.mac&&PLAT.chrome?'برای اشتراک‌گذاری مستقیم با AirDrop و برنامه‌های مک، والز را در Safari باز کنید؛ در Chrome از منوی ⋮ ← «Save and share» هم می‌توانید پیوند را بفرستید.':PLAT.mac?'برای AirDrop از دکمه‌ی اشتراک‌گذاری Safari استفاده کنید.':'مرورگر شما اشتراک‌گذاری سیستم را ندارد؛ پیوند را کپی کنید یا از یکی از برنامه‌های بالا بفرستید.')+'</p>')+'</div>';
-el.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(b){const ok=await copyText(o.url);el.remove();toast(ok?'پیوند کپی شد':'کپی ممکن نشد',null,null,!ok);return}if(e.target===el||e.target.closest('a.shl'))el.remove()});document.body.append(el)}
+/* share helpers (SHF, prepShare, canNative, shareAny, shareSheet) moved to chunks/share.js: loaded by lzShare() */
 /* ---- install help per browser/OS ---- */
 function instHelp(){let framed=false;try{framed=top!==self}catch(e){framed=true}
 if(framed)return 'این صفحه داخل یک قاب باز شده؛ آدرس سایت را در تب خود مرورگر باز کنید، بعد دوباره «نصب» را بزنید.';
@@ -1214,24 +1167,7 @@ const e2=$('#idg');if(e2)e2.innerHTML=h}
    { categories:[{slug,name,h1,h2}], authors:[{slug,name,verified}], collections:[{title,emoji,color,author,categories[]}],
      wallpapers:[{id,title,type,category,author,added,likes:{week,month,all},media:{main,thumb,video,poster,day,night,lock,home}}] }
    Step 2 (online): set DB.provider='supabase' and fill DB.cloud; data/schema.sql has the tables and the catalog_json() function. */
-const DB={provider:'static',cloud:window.WALLS_CLOUD||{url:'',anonKey:''},cloudOn(){return !!(window.SB&&SB.on())},
-async load(f){return this.provider==='supabase'&&this.cloud.url?this.fromSupabase():this.fromStatic(f)},
-async fromStatic(f){const r=await fetch('data/catalog.json'+(f?'?r='+Date.now():''),{cache:'no-cache'});if(!r.ok)throw new Error('catalog '+r.status);return r.json()},
-async rpc(fn,args){const c=this.cloud,r=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:c.anonKey,'Content-Type':'application/json'},/^eyJ/.test(c.anonKey)?{Authorization:'Bearer '+c.anonKey}:{}),body:JSON.stringify(args||{})});if(!r.ok)throw new Error('cloud '+r.status);return r.json()},
-/* v1.9.156: startup = light catalog (no wallpapers) + the first 24 wallpapers. The rest arrives page by page (BOOT.more). */
-async fromSupabase(){const light=await this.rpc('catalog_light');light._cloud=1;const total=+light.wallCount||0,first=total?await this.rpc('wallpaper_feed',{p_offset:0,p_limit:24}):[];light.wallpapers=first;light._total=total;light._next=first.length;light._partial=first.length<total;return light},
-/* last good cloud catalog, used when the network is down */
-cache(c){try{localStorage.setItem('walls:cat',JSON.stringify(c))}catch(e){}},
-cached(){try{const c=JSON.parse(localStorage.getItem('walls:cat')||'null');if(c)c._cloud=1;return c}catch(e){return null}},
-async notifSrc(){return this.cloudOn()?{notifications:await this.rpc('notifications_json')}:this.fromContent()},
-/* Wallzz Admin export: content.js (window.WALLS_CONTENT = {...}) + media/ folder next to index.html */
-async fromContent(f){const r=await fetch('content.js'+(f?'?r='+Date.now():''),{cache:'no-cache'});if(!r.ok)throw new Error('content '+r.status);const txt=await r.text(),k='window.WALLS_CONTENT=',i=txt.indexOf(k);if(i<0)throw new Error('content format');const data=JSON.parse(txt.slice(i+k.length).trim().replace(/;\s*$/,''));if(!data)throw new Error('content empty');return data},
-/* Preview: when index.html?preview=1 is opened on the same site as admin.html, read the admin's local data directly (nothing is saved or published) */
-async fromAdmin(){const db=await new Promise((res,rej)=>{const q=indexedDB.open('walls-admin',1);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onupgradeneeded=()=>{q.transaction.abort();rej(new Error('no admin data'))}});
-const get=(st,k)=>new Promise((res,rej)=>{const q=db.transaction(st).objectStore(st).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
-const C=await get('kv','content');if(!C)throw new Error('no admin data');const R={img:['cover'],video:['video','cover'],'24h':['day','night'],dual:['lock','home'],battery:['cover']},walls=[];
-for(const w of C.walls||[]){const f={};let miss=0;for(const k of R[w.type]||['cover']){const b=await get('blobs',w.id+'/'+k);if(b)f[k]=URL.createObjectURL(b);else miss=1}if(!miss)walls.push({id:w.id,type:w.type,cat:w.cat,cats:w.cats,author:w.author,title:w.title,pop:w.pop,files:f})}
-db.close();return Object.assign({},C,{walls,notifications:C.notifications||[]})}};
+/* DB (catalog sources) moved to services/catalog-source.js */
 /* admin content -> the catalog shape applyCatalog() understands */
 function adminToCatalog(c){const hue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h%360},COLORS=['#e8893a','#4f7cff','#b44cff','#ff4c5c','#2ecc71','#8aa0b8','#ff6fa5','#f5b800'];
 const cats=(c.categories||[]).map(x=>({slug:x.slug,name:x.name,nameEn:x.nameEn||'',cover:x.cover||'',h1:hue(x.slug),h2:(hue(x.slug)+45)%360})),authors=(c.authors||[]).map(a=>({slug:a.id,name:a.name,verified:!!a.verified}));
@@ -1487,48 +1423,7 @@ if('launchQueue'in window&&!PREVIEW)launchQueue.setConsumer(p=>{const u=p&&p.tar
  if(!DL.first){DL.first=1;if(u===LAUNCH0)return} /* the very first launch with this address was already routed at start-up */
  DL.go(u)});
 
-/* ===== v1.9.99: image placeholders =====
-   The shimmer comes from CSS (.fc/.wide/.rc without .imok). This marks a box .imok as soon as one of its images/videos has loaded (or failed),
-   which stops the animation. A MutationObserver covers boxes added later (render, loadMore, viewer); boxes with no media are marked at once,
-   so nothing shimmers forever. No timers, no polling. */
-(function(){const Q='.fc:not(.imok),.wide:not(.imok),.rc:not(.imok)';let raf=0;
-const box=t=>t&&t.closest&&(t.tagName==='IMG'||t.tagName==='VIDEO')?t.closest('.fc,.wide,.rc'):null;
-['load','loadeddata','error'].forEach(n=>document.addEventListener(n,e=>{const c=box(e.target);if(c)c.classList.add('imok')},true));
-const sweep=()=>{raf=0;document.querySelectorAll(Q).forEach(c=>{const m=c.querySelectorAll('img,video');
- if(!m.length||[...m].some(x=>x.tagName==='VIDEO'?x.readyState>=2:(x.complete&&!x.hasAttribute('data-src'))))c.classList.add('imok')})};
-const ask=()=>{if(!raf)raf=requestAnimationFrame(sweep)};
-new MutationObserver(ask).observe(document.body,{childList:true,subtree:true});ask()})();
-
-/* v1.9.110: images appear at once when they are already here (memory, browser or service-worker cache); newly arriving images fade in when they load. A broken image is shown too, so nothing stays hidden. */
-/* v1.9.120: the blur-up is only for an image that really has to be downloaded. Every address that has loaded once is remembered (also across launches, SEEN);
-   such an image, and any image that arrives within ~90 ms (cache), is shown at once and sharp (class nt = no transition) - never blurred again. */
-const SEEN=(()=>{const K='wz-seen-img';let s=new Set(),t=0;try{const a=JSON.parse(localStorage.getItem(K)||'[]');if(Array.isArray(a))s=new Set(a)}catch(e){}
- const h=u=>{let x=5381;for(let i=0;i<u.length;i++)x=(x*33^u.charCodeAt(i))>>>0;return x.toString(36)+u.length.toString(36)};
- const save=()=>{t=0;try{localStorage.setItem(K,JSON.stringify([...s].slice(-2000)))}catch(e){}};
- return{has:u=>!!u&&s.has(h(u)),add:u=>{if(!u||/^data:/.test(u))return;const k=h(u);if(s.has(k))return;s.add(k);if(s.size>2200)s=new Set([...s].slice(-2000));if(!t)t=setTimeout(save,1500)}}})();
-const IMG_OK=new Set();
-function imgDone(im,nt){if(nt)im.classList.add('nti');im.classList.add('ld')}
-function imgMark(im){if(!im||im.tagName!=='IMG'||im.classList.contains('ld')||im.hasAttribute('data-src'))return;const u=im.currentSrc||im.src;if(im.complete){IMG_OK.add(u);SEEN.add(u);return imgDone(im,1)}if(IMG_OK.has(u))return imgDone(im,1);im._t0=performance.now();if(SEEN.has(u))im._nt=1}
-/* v1.9.118: deferred images (data-src / data-poster). Inside the first screen +- one screen they are filled in: those on screen at once, the next-scroll ones
-   at most IMGP.MAX at a time, nearest first. Further away nothing is requested. */
-(function(){const sel='[data-src],[data-poster]';let io=null;
- const up=el=>{if(io)io.unobserve(el);const k=IMGP.Q.indexOf(el);if(k>=0)IMGP.Q.splice(k,1);
-  if(el.tagName==='VIDEO'){const p=el.getAttribute('data-poster');el.removeAttribute('data-poster');if(p)el.poster=p;return}
-  const ss=el.getAttribute('data-srcset'),sr=el.getAttribute('data-src');if(!sr)return;
-  el._t0=performance.now();if(ss){el.setAttribute('srcset',ss);el.removeAttribute('data-srcset')}el.setAttribute('src',sr);el.removeAttribute('data-src')};
- const pump=()=>{while(IMGP.busy<IMGP.MAX&&IMGP.Q.length){const el=IMGP.Q.shift();if(!el.isConnected||!el.hasAttribute('data-src')&&!el.hasAttribute('data-poster'))continue;
-  if(el.tagName==='IMG'){if(!el.getAttribute('data-src'))continue;IMGP.busy++;let f=0,t=0;const done=()=>{if(f)return;f=1;clearTimeout(t);IMGP.busy=Math.max(0,IMGP.busy-1);pump()};el.addEventListener('load',done,{once:true});el.addEventListener('error',done,{once:true});t=setTimeout(done,15000)}up(el)}};
- if('IntersectionObserver'in window)io=new IntersectionObserver(es=>{es.forEach(e=>{const el=e.target;if(e.isIntersecting){const r=e.boundingClientRect;if(r.top<innerHeight&&r.bottom>0&&r.right>0&&r.left<innerWidth)up(el);else{el._t=r.top;if(IMGP.Q.indexOf(el)<0)IMGP.Q.push(el)}}else{const k=IMGP.Q.indexOf(el);if(k>=0)IMGP.Q.splice(k,1)}});IMGP.Q.sort((a,b)=>(a._t||0)-(b._t||0));pump()},{rootMargin:'100% 0px'});
- IMGP.watch=n=>{if(!n||n.nodeType!==1)return;if(!io){if(n.matches&&n.matches(sel))up(n);n.querySelectorAll&&n.querySelectorAll(sel).forEach(up);return}
-  if(n.matches&&n.matches(sel))io.observe(n);n.querySelectorAll&&n.querySelectorAll(sel).forEach(e=>io.observe(e))};
- IMGP.watch(document.body)})();
-/* v1.9.134: the class that means "show without a transition" is now nti (it was nt, which is also the night-layer class of the day/night cards: its star background, absolute position and 11 s pulse hit every already-seen image). The nav pill uses npt for the same reason. */
-/* v1.9.115: a loaded image is decoded off the main thread before it is shown, so it sharpens in as a whole picture instead of painting in strips */
-const imgShow=im=>{const nt=im.classList.contains('nti'),p=im.decode?im.decode():null;p?p.then(()=>imgDone(im,nt),()=>imgDone(im,nt)):imgDone(im,nt)};
-document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'){const u=im.currentSrc||im.src;if(im._nt||IMG_OK.has(u)||SEEN.has(u)||(im._t0!=null&&performance.now()-im._t0<90))im.classList.add('nti');if(IMG_OK.size>800)IMG_OK.clear();IMG_OK.add(u);SEEN.add(u);imgShow(im)}},true);
-document.addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG')imgDone(im,1)},true);
-new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;IMGP.watch(n);if(n.tagName==='IMG')imgMark(n);else if(n.querySelectorAll)n.querySelectorAll('img').forEach(imgMark)}}).observe(document.documentElement,{childList:true,subtree:true});
-document.querySelectorAll('img').forEach(imgMark);
+/* image placeholders and lazy-load logic moved to services/image-loader.js */
 
 /* v1.9.111: a full-width ad inside a card grid always comes right after a complete row of cards, and the cards continue below it. planAds() decides the position (tested in tests/grid-ads.test.mjs); arrangeGrids() applies it after each render and on resize. */
 function planAds(counts,total,cols){const out=[];let P=0;
