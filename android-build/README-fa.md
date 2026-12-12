@@ -7,7 +7,7 @@
 - آدرس سایت: `https://wallzz.ir`
 - Web Manifest: `https://wallzz.ir/manifest.webmanifest`
 - Package ID: `ir.wallzz.twa`
-- نسخه فعلی وب: `1.9.153`
+- نسخه فعلی وب: `1.9.160`
 - Target SDK موردنیاز Google Play در تاریخ این راهنما: API 36 (Android 16)
 - Bubblewrap CLI: `1.27.0` (نسخه pin شده برای build تکرارپذیر)
 
@@ -52,7 +52,7 @@ sdkmanager --licenses
 
 - Package ID: `ir.wallzz.twa`
 - App name: `Wallzz`
-- Version name: `1.9.153`
+- Version name: `1.9.160`
 - Display mode: مقدار پیش‌فرض مبتنی بر PWA را حفظ کنید؛ مگر اینکه عمداً بخواهید status/navigation bars پنهان شوند.
 - Signing key: برای اپ جدید، یک keystore جدید بسازید.
 
@@ -66,8 +66,8 @@ sdkmanager --licenses
 
 در پایان، دو فایل در مسیر `android-release/` تولید می‌شود:
 
-- `Wallzz-1.9.153-signed.apk` برای نصب و تست مستقیم
-- `Wallzz-1.9.153-play.aab` برای Google Play
+- `Wallzz-1.9.160-signed.apk` برای نصب و تست مستقیم
+- `Wallzz-1.9.160-play.aab` برای Google Play
 
 ## تأیید امضای Digital Asset Links
 

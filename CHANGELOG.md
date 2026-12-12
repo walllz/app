@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.160 - 2026-12-12
+
+### Version stamp fix (updates were not detected)
+- The code already contained the 1.9.154-1.9.160 work (paged catalog, offline mode, share chunk), but `index.html` and `sw.js` still said 1.9.153. The browser saw the same service worker and the same `?v=1.9.153` URLs, so "Check for updates" answered "up to date" and old cached files kept being served.
+- Bumped `APP_VER`, every `?v=` tag in `index.html`, `VER` in `sw.js` (cache name `walls-1.9.160` and the CORE list) and the Android build metadata to 1.9.160.
+
 ## 1.9.153 - 2026-12-12
 
 ### Subscription card layout
