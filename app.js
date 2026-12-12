@@ -539,7 +539,9 @@ const WHATS={
  '1.9.140':["کارت اشتراک جمع‌وجورتر شد و کارت «رو به پایان» دکمه‌ی تمدید دارد."],
  '1.9.141':["فهرست تغییرات از جدیدترین نسخه شروع می‌شود و توضیحات خلاصه‌تر شد."],
  '1.9.142':["تب انتخاب‌شده‌ی نوار پایین باریک‌تر شد و فاصله‌ی بقیه‌ی آیتم‌ها بیشتر شد."],
- '1.9.143':["نوار پایین با انیمیشن‌های نرم‌تر و آرام‌تر و ظاهری مینیمال و فلت."]
+ '1.9.143':["نوار پایین با انیمیشن‌های نرم‌تر و آرام‌تر و ظاهری مینیمال و فلت."],
+ '1.9.144':["نگه‌داشتن دکمه‌ی پسند در نمایش والپیپر، «افزودن به مجموعه» را باز می‌کند."],
+ '1.9.145':["پس‌زمینه‌ی سربرگ‌ها هم‌رنگ صفحه شد و محو شدنش بیشتر و نرم‌تر است."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -1516,11 +1518,13 @@ new MutationObserver(schedArr).observe(document.body,{childList:true,subtree:tru
 addEventListener('resize',schedArr);schedArr();
 
 /* v1.9.130: header glass fades in with the scroll. --hs on <html> goes from 0 (top) to 1 (40px down); CSS draws the glass under every .ph/.cph/.srb with that opacity. It is re-read after every page change too, so a header drawn on a page that is already at the top never keeps the previous page's value. */
-(function(){const r=document.documentElement;let on=-1,q=0;const f=()=>{const y=window.scrollY||r.scrollTop||0,v=Math.round(Math.min(1,Math.max(0,y/40))*100)/100;if(v!==on){on=v;r.style.setProperty('--hs',v);r.classList.toggle('hs',v>0)}};addEventListener('scroll',f,{passive:true});addEventListener('pageshow',f);addEventListener('resize',f);try{new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;f()})}).observe(document.body,{childList:true,subtree:true})}catch(e){}f()})();
+(function(){const r=document.documentElement;let on=-1,q=0;const f=()=>{const y=window.scrollY||r.scrollTop||0,v=Math.round(Math.min(1,Math.max(0,y/56))*100)/100;if(v!==on){on=v;r.style.setProperty('--hs',v);r.classList.toggle('hs',v>0)}};addEventListener('scroll',f,{passive:true});addEventListener('pageshow',f);addEventListener('resize',f);try{new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;f()})}).observe(document.body,{childList:true,subtree:true})}catch(e){}f()})();
 
-/* v1.9.132: touch and hold the like (heart) button in the viewer to open "Add to collection" (the same action as the sheet's button: it likes the wallpaper if needed and opens the collection picker). The tap that ends the hold is swallowed so it does not toggle the like. A move of more than 10px or an early release cancels the hold. */
-(function(){const HOLD=450,MOVE=10;let tm=0,sx=0,sy=0,fired=0;const clr=()=>{clearTimeout(tm);tm=0},isLike=t=>t&&t.closest&&t.closest('[data-act="like"]');
-document.addEventListener('pointerdown',e=>{if(!isLike(e.target)||(e.pointerType==='mouse'&&e.button))return;clr();sx=e.clientX;sy=e.clientY;tm=setTimeout(()=>{tm=0;if(ui.d==null||!cur[ui.d])return;fired=Date.now();try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}const b=document.createElement('button');b.dataset.act='addcol';b.hidden=true;document.body.appendChild(b);b.click();b.remove()},HOLD)},true);
+/* v1.9.132 / v1.9.144: touch and hold the like (heart) button in the viewer to open "Add to collection" (the same action as the sheet's button: it likes the wallpaper if needed and opens the collection picker).
+   v1.9.144 fix: since 1.9.132 the hold never worked - the click that triggers the action was itself swallowed by the "swallow the ending tap" listener (fired was set before the click). Now the action runs first and the flag is set after it; the flag swallows only the next click (up to 5 s, cleared by the next press), so a long hold still never toggles the like on release. While holding, the heart shrinks softly (class lkh) as feedback. A move of more than 10px or an early release cancels the hold; pointerleave no longer cancels it. */
+(function(){const HOLD=450,MOVE=10;let tm=0,sx=0,sy=0,fired=0,bt=null;const isLike=t=>t&&t.closest&&t.closest('[data-act="like"]');
+const clr=()=>{clearTimeout(tm);tm=0;if(bt){bt.classList.remove('lkh');bt=null}};
+document.addEventListener('pointerdown',e=>{fired=0;if(!isLike(e.target)||(e.pointerType==='mouse'&&e.button)||e.isPrimary===false)return;clr();sx=e.clientX;sy=e.clientY;bt=isLike(e.target);bt.classList.add('lkh');tm=setTimeout(()=>{const b0=bt;tm=0;if(b0)b0.classList.remove('lkh');bt=null;if(ui.d==null||!cur[ui.d]||ui.sh)return;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}const b=document.createElement('button');b.dataset.act='addcol';b.hidden=true;document.body.appendChild(b);b.click();b.remove();fired=Date.now()},HOLD)},true);
 document.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>MOVE||Math.abs(e.clientY-sy)>MOVE))clr()},true);
-['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,clr,true));
-document.addEventListener('click',e=>{if(fired&&Date.now()-fired<1200){fired=0;e.stopImmediatePropagation();e.preventDefault()}},true)})();
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,clr,true));
+document.addEventListener('click',e=>{if(fired&&Date.now()-fired<5000){fired=0;e.stopImmediatePropagation();e.preventDefault()}},true)})();

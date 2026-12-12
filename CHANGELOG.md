@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.9.145 - 2026-12-12
+
+### App: header glass (softer, page-coloured)
+- The header glass (`.ph`, `.cph`, `.srb`) is tinted with the page background (`--bg`, 88 % light / 82 % dark) instead of the grey-blue glass tint shared with the nav bar, which looked darker than the page. Blur is 14 px with no saturation boost. The navigation bar keeps its own glass.
+- The layer now extends 56 px below the header (was 26 px) and fades out along a smoothstep curve over 76 px (it was a ~47 px stepped gradient), so there is no visible edge.
+- It fades in over 56 px of scroll (was 40 px, `--hs` in app.js) and its opacity eases over .28 s (was .18 s).
+- The compact header (`#mh`) uses the same page-coloured, fading layer instead of a flat bar with a hard bottom border.
+- Version 1.9.145 (sw.js `VER`, `APP_VER`, `?v=` tags, splash, README files, What's New).
+
+## 1.9.144 - 2026-12-12
+
+### App: hold the like button to add to a collection (fix)
+- The hold gesture added in 1.9.132 never actually worked: the synthetic click that runs "Add to collection" was swallowed by the listener meant to swallow the click that ends the hold, because the flag was set before the action ran. The action now runs first and the flag is set after it.
+- The "swallow" flag now eats only the next click (within 5 s, and it is cleared by the next press), so a long hold no longer lets the release toggle the like.
+- The hold is no longer cancelled by `pointerleave` (it fired when a mouse crossed the icon's inner elements); a move of more than 10 px, an early release or `pointercancel` still cancels it. The hold is ignored while a sheet is already open.
+- Feedback while holding: the heart shrinks softly to .8 (`.lkh`, off under reduced motion). Haptic tick when the picker opens (unchanged).
+- Behaviour of the action is unchanged: it likes the wallpaper if needed (1.9.22) and opens the collection picker.
+- Version 1.9.144 (sw.js `VER`, `APP_VER`, `?v=` tags, splash, README files, What's New).
+
 ## 1.9.143 - 2026-12-12
 
 ### App: bottom navigation (calm / luxury / minimal / flat)
