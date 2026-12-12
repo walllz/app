@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.9.107 - 2026-12-12
+
+### Admin 2.20.0 - wallpaper list
+- Mouse selection: drag a rectangle over empty space in the wallpaper grid to select every card it touches (Ctrl/Shift adds to the selection). Dragging over the grid in Select mode works anywhere. The selection bar then appears as before.
+- Reorder by drag and drop: drag a card onto the left or right half of another card. The new order is kept in the admin (and in the exported `content.js` order). Reordering is off while Select mode is on.
+- Drop files on the list to add them. One file opens the full new-wallpaper form with the file already attached (video gets its poster from the first frame). Several files open a review form with a title, category and author per file; nothing is added until you confirm.
+
+### Content
+- No content changes: `content.js`, `admin-backup.json` and `data/` are unchanged.
+
+## 1.9.106 - 2026-12-12
+
+### Me page (app)
+- The "Vibration" (لرزش) setting is removed from Me > App. Haptic pulses are always on where the browser supports the Vibration API.
+- "Live preview" (پیش‌نمایش زنده) is shown only when the catalog has wallpapers other than regular ones (video, 24-hour, dual or battery).
+
+### Content
+- No content changes: `content.js`, `admin-backup.json` and `data/` are byte-identical to 1.9.104, so content updated in the admin keeps working with the existing images.
+
+## 1.9.105 - 2026-12-12
+
+### Home and cards (app)
+- Wallpaper cards: the object icons (image / video / 24-hour / battery badges) and the "wallpaper / lock screen" text labels are shown only on dual (lock + home) cards. Other cards show just the thumbnail (and the play mark on videos, and the rank on Popular).
+- Wallpapers tab: the "Popular collections" heading and its row are hidden when there are no collections.
+
+### Categories (admin 2.19.0 + app)
+- Every category has an English name next to its Persian one. Both are edited in the admin, exported in `content.js` (`nameEn`) and read by the app: in English mode the app shows the English name.
+- Cloud: `categories.name_en` (migration `supabase/migrations/013_category_name_en.sql`, also in `schema.sql`); `catalog_json()` returns `nameEn`. Run the migration once before publishing English names; publishing without it stops with a message and changes nothing else.
+- Deleting a category asks first, with a checkbox "Also delete the wallpapers of this category and their images":
+  - not ticked: the category is removed; its wallpapers stay in their other categories, and a wallpaper with no category left goes to Unassigned;
+  - ticked: those wallpapers and their files are deleted completely.
+- The old "Move or delete its wallpapers first" block is gone.
+
 ## 1.9.104 - 2026-12-12
 
 ### SEO (checklist SEO, step 1)

@@ -85,6 +85,7 @@ create table if not exists wallpaper_categories (   -- all categories of a wallp
 );
 create index if not exists wallpaper_categories_cat_idx on wallpaper_categories (category_id);
 alter table categories add column if not exists cover_wallpaper_id uuid references wallpapers(id) on delete set null;
+alter table categories add column if not exists name_en text not null default '';  -- v1.9.105: English category name (admin)
 
 create table if not exists collection_wallpapers (
   collection_id uuid references collections(id) on delete cascade,
@@ -230,7 +231,7 @@ language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'version', 2,
     'updated', now(),
-    'categories', coalesce((select jsonb_agg(jsonb_build_object('slug',slug,'name',name,'h1',h1,'h2',h2,'cover',(select w2.slug from wallpapers w2 where w2.id = categories.cover_wallpaper_id and w2.status = 'published')) order by sort, name) from categories), '[]'::jsonb),
+    'categories', coalesce((select jsonb_agg(jsonb_build_object('slug',slug,'name',name,'nameEn',name_en,'h1',h1,'h2',h2,'cover',(select w2.slug from wallpapers w2 where w2.id = categories.cover_wallpaper_id and w2.status = 'published')) order by sort, name) from categories), '[]'::jsonb),
     'authors',    coalesce((select jsonb_agg(jsonb_build_object('slug',slug,'name',name,'verified',verified,'avatar',avatar_url) order by name) from authors), '[]'::jsonb),
     'collections', coalesce((
       select jsonb_agg(jsonb_build_object(

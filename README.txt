@@ -335,3 +335,9 @@ v1.9.102: CSP as a header + Edge Function rate limits (checklist Security, step 
 v1.9.103 (code splitting, checklist 8.10): the Me page, FAQ and auto-change sheet moved out of app.js into chunks/me.js and load on first use (import() with the release number). Nothing to do on the server. Upload everything as usual; the service worker precaches the chunk. The viewer and Wallzz+ code are not split yet (see CHANGELOG.md).
 
 v1.9.104 (SEO step 1): tools/build-pages.py can read content.js (--from-content), refuses to publish an empty catalog, splits the sitemap into an index above 45,000 URLs, and (--patch-index) fills the noscript fallback with real category and collection links. Search Console / Bing steps: docs/SEO-WEBMASTER.md.
+
+v1.9.105: wallpaper cards show badges and labels only on dual wallpapers; the Popular collections heading is hidden when empty. Admin 2.19.0: English category names (exported as nameEn; cloud needs supabase/migrations/013_category_name_en.sql once); deleting a category asks whether to delete its wallpapers too.
+
+v1.9.106: Me page - vibration setting removed (haptics always on); live preview row shown only when there are video, 24-hour, dual or battery wallpapers. Content files unchanged.
+
+v1.9.107: Admin 2.20.0 - drag a rectangle to select wallpapers, drag cards to reorder, drop files on the list to add them (one file opens the form, several open a review form). Content files unchanged.

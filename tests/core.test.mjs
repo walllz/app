@@ -56,11 +56,14 @@ test('wall card: ranked top-3 gets rank badge and no play badge', () => {
   assert.doesNotMatch(html, /<span class="vb">/);
 });
 
-test('wall card: img tile gets split label; index wraps for --i', () => {
+test('wall card: only dual tiles get badges and split label; index wraps for --i', () => {
   const card = createWallCard(deps());
-  const html = card.html({ wall: { id: 'c', title: 'x', type: 'img', seed: 9 }, index: 14 });
-  assert.match(html, /style="--i:2"/);
-  assert.match(html, /<span class="ls"[^>]*><i>والپیپر<\/i><i>صفحه‌ی اصلی<\/i>/);
+  const img = card.html({ wall: { id: 'c', title: 'x', type: 'img', seed: 9 }, index: 14 });
+  assert.match(img, /style="--i:2"/);
+  assert.doesNotMatch(img, /<span class="ls"/);
+  assert.doesNotMatch(img, /<span class="bd"/);
+  const dual = card.html({ wall: { id: 'e', title: 'x', type: 'dual', seed: 9 }, index: 1 });
+  assert.match(dual, /<span class="ls"[^>]*><i>صفحه‌ی قفل<\/i><i>صفحه‌ی اصلی<\/i>/);
 });
 
 test('wall card: ad slot appended only when asked', () => {

@@ -17,11 +17,11 @@ export function createWallCard(deps) {
 
   const render = ({ wall, index, rank = false, placement = '', showAd = false }) => {
     const i = index;
-    const badges = typeBadges(wall.type);
+    const badges = wall.type === 'dual' ? typeBadges(wall.type) : '';
     const playBadge =
       wall.type !== 'img' && !rank ? `<span class="vb">${icon('play')}</span>` : '';
     const splitLabel =
-      (wall.type === 'dual' || wall.type === 'img') && !rank
+      wall.type === 'dual' && !rank
         ? `<span class="ls" style="--d:${seedDelay(wall)}s"><i>${LABEL[wall.type]}</i><i>${SUB}</i></span>`
         : '';
     const rankBadge =

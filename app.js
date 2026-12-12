@@ -173,7 +173,7 @@ const L=u.end?left(u):0,soon=u.end&&L<=7,tot=u.plan===0?30:365,p=u.end?Math.min(
 return `<div class="subc ${soon?'soon':''}" data-act="simcycle"><div class="sh1">${ic('crown')}<b>والز+</b><span class="stt"><i></i>${soon?'رو به پایان':'فعال'}</span><span class="sc2"><button class="ib2" data-act="subm" aria-label="مدیریت اشتراک">${ic('settings')}</button></span></div><div class="rows"><div>${ic('layers')}<span>طرح</span><b>${PN[u.plan]}</b></div><div>${ic('calendar')}<span>شروع اشتراک</span><b>${dstr(u.start)}</b></div><div>${ic('clock')}<span>${u.end?(u.auto?'تمدید بعدی':'پایان اشتراک'):'مدت'}</span><b>${u.end?dstr(u.end):'همیشگی'}</b></div></div>${u.end?`<div class="pbar"><i style="--p:${p}%"></i></div><small>${soon?'فقط '+fa(L)+' روز تا پایان اشتراک مانده است':fa(L)+' روز از اشتراکتان مانده است'}</small>`:'<small>بدون محدودیت زمانی؛ نیازی به تمدید نیست</small>'}</div>`}
 const SIMB=`<b>شبیه‌سازی وضعیت اشتراک (نمایشی)</b><div class="chips" style="flex-wrap:wrap;margin-bottom:12px"><button class="chip" data-act="simsub" data-v="active">فعال</button><button class="chip" data-act="simsub" data-v="soon">رو به پایان</button><button class="chip" data-act="simsub" data-v="expired">منقضی</button><button class="chip" data-act="simsub" data-v="none">بدون اشتراک</button></div>`;
 /* v1.9.24: haptics - one short pulse (same as liking) at the important moments; Me > App > Vibration switches it off. Browsers without the Vibration API (iOS Safari) stay silent. */
-var HAP={t:0};function hap(k){try{if(S.hap===false||!navigator.vibrate)return;const n=Date.now();if(n-HAP.t<40)return;HAP.t=n;navigator.vibrate(k==='err'?[14,50,14]:k==='soft'?8:12)}catch(e){}}
+var HAP={t:0};function hap(k){try{if(!navigator.vibrate)return;const n=Date.now();if(n-HAP.t<40)return;HAP.t=n;navigator.vibrate(k==='err'?[14,50,14]:k==='soft'?8:12)}catch(e){}}
 function hapToast(tn,m){if(tn==='info')return;if(/اینترنت وصل شد|والپیپر جدید|والز نصب شد|به\u200cروز/.test(m))return;hap(tn==='er'?'err':tn==='mu'?'soft':'tap')}
 function wzEv(e){try{window.WZAN&&WZAN.track(e)}catch(x){}}
 function likeFx(){wzEv('like');hap('tap');const b=$('#dt [data-act=like]');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;b.classList.remove('lkb');void b.offsetWidth;b.classList.add('lkb');const n=7;for(let i=0;i<n;i++){const d=document.createElement('i');d.className='lkd';const a=i/n*Math.PI*2+.4;d.style.setProperty('--dx',Math.round(Math.cos(a)*22)+'px');d.style.setProperty('--dy',Math.round(Math.sin(a)*22)+'px');d.style.setProperty('--dl',(i%3)*30+'ms');b.appendChild(d)}setTimeout(()=>{b.classList.remove('lkb');b.querySelectorAll('.lkd').forEach(x=>x.remove())},750);}
@@ -252,7 +252,7 @@ const ADP=pl=>{try{const d=adDev();if(adfree()||!(ADS.items||[]).some(i=>i.place
 /* v1.9.69: feed ads - the first one after `first` cards, then every `every` cards (defaults 9 / 15, set in the admin); a grid can name its own place (dl / author) so that place's banners are used there */
 const adCfg=()=>{let f={};try{f=ADS.feed||{}}catch(e){}return{a:Math.min(60,Math.max(4,+f.first||9)),e:Math.min(60,Math.max(6,+f.every||15))}};
 const adAt=i=>{const{a,e}=adCfg(),n=i+1;return n===a||(n>a&&(n-a)%e===0)};
-function cardH(w,i,rank,pl){return `<button class="card t-${w.type} ${rank?'rkd':''}" style="--i:${i%12}" data-open="${i}" aria-label="${esc(w.title)}"><div class="fc">${face(w,1)}</div>${BP[w.type]?bps(BP[w.type]):''}${w.type!=='img'&&!rank?`<span class="vb">${ic('play')}</span>`:''}${(w.type==='dual'||w.type==='img')&&!rank?`<span class="ls" style="--d:${-(w.seed%(w.type==='dual'?8:11))}s"><i>${w.type==='dual'?'صفحه‌ی قفل':'والپیپر'}</i><i>صفحه‌ی اصلی</i></span>`:''}${rank&&i<3?`<span class="rk r${i+1}">${RTL?fa(i+1)+'#':'#'+(i+1)}</span>`:''}</button>`+(adAt(i)?AD(0,pl):'')}
+function cardH(w,i,rank,pl){return `<button class="card t-${w.type} ${rank?'rkd':''}" style="--i:${i%12}" data-open="${i}" aria-label="${esc(w.title)}"><div class="fc">${face(w,1)}</div>${w.type==='dual'&&BP[w.type]?bps(BP[w.type]):''}${w.type!=='img'&&!rank?`<span class="vb">${ic('play')}</span>`:''}${w.type==='dual'&&!rank?`<span class="ls" style="--d:${-(w.seed%8)}s"><i>صفحه‌ی قفل</i><i>صفحه‌ی اصلی</i></span>`:''}${rank&&i<3?`<span class="rk r${i+1}">${RTL?fa(i+1)+'#':'#'+(i+1)}</span>`:''}</button>`+(adAt(i)?AD(0,pl):'')}
 function grid(list,rank,noEnd,pl){return '<div class="grid">'+list.map((w,i)=>cardH(w,i,rank,pl)).join('')+(!noEnd&&list.length>=6&&list.length<adCfg().a?AD(0,pl):'')+'</div>'}
 const sh=(t,g)=>`<button class="sh" data-go="${g}"><h3>${t}</h3>${ic('arl')}</button>`;
 const wide=c=>`<button class="wide" data-pick="${c[0]}"><img alt="" src="${esc(art(catCover(c[0])))}"><div><b>${c[1]}</b></div>${c[0]==='live'?bps(['image','video']):''}</button>`;
@@ -268,7 +268,7 @@ const li=(i,l,g,s)=>`<button class="li" data-go="${g}">${ic(i)}<span><b>${l}</b>
 const EMT={video:'هنوز والپیپر ویدیویی اضافه نشده','24h':'هنوز والپیپر ۲۴ ساعته اضافه نشده',dual:'هنوز والپیپر دوتایی اضافه نشده',battery:'هنوز والپیپر باتری اضافه نشده'};
 function homeBody(){const q=ui.q.trim(),ty=ui.htab,T=w=>ty==='all'||w.type===ty;let h='';
 if(q){ui.pl=null;cur=walls.filter(w=>T(w)&&(w.title.includes(q)||w.tags[0].includes(q)||w.author.includes(q)||tl(w.title).toLowerCase().includes(q.toLowerCase())||tl(w.tags[0]).toLowerCase().includes(q.toLowerCase())||tl(w.author).toLowerCase().includes(q.toLowerCase())));cur=byPref(cur);return cur.length?grid(cur):emp('search','نتیجه‌ای برای «'+esc(q)+'» پیدا نشد','چیز دیگری جستجو کنید یا نوع والپیپر را عوض کنید.',['پاک کردن جستجو','clearq'])}
-if(ty==='all')h+=bdBan()+`<div class="hrow zr">${catsOrdered().map(wide).join('')}</div>`+sh('مجموعه‌های محبوب','cpop')+`<div class="hrow">${colOrder().map(i=>tall(i)).join('')}</div>`+AD(1)+`<div class="sh"><h3>${hasPrefs()?'برای شما':'محبوب'}</h3></div>`;
+if(ty==='all')h+=bdBan()+`<div class="hrow zr">${catsOrdered().map(wide).join('')}</div>`+(COL.length?sh('مجموعه‌های محبوب','cpop')+`<div class="hrow">${colOrder().map(i=>tall(i)).join('')}</div>`:'')+AD(1)+`<div class="sh"><h3>${hasPrefs()?'برای شما':'محبوب'}</h3></div>`;
 else h+=typeHead(ty);
 cur=personalize(walls.filter(w=>T(w)&&(ty==='all'||!ui.cat||inCat(w,ui.cat))).sort((a,b)=>b.likes.week-a.likes.week));const k=ty+'|'+(ui.cat||'');if(ui.pk!==k){ui.pk=k;ui.n=18}ui.pl=cur;cur=cur.slice(0,ui.n);
 return h+(cur.length?grid(cur)+(ui.pl.length>cur.length?'<div id="more" class="mr"></div>':''):ty!=='all'&&!walls.some(w=>w.type===ty)?emp(TIC[ty]||'image',EMT[ty],'به‌زودی والپیپرهای تازه اضافه می‌شود.'):emp('image','هنوز موردی در این دسته نیست','به‌زودی والپیپرهای تازه اضافه می‌شود.',['نمایش همه','clearcat']))}
@@ -605,7 +605,7 @@ else if(a==='prefok'){S.prefs=(ui.pd||[]).slice();const pc=(ui.pc||[]).slice(),s
 else if(a==='prefno'){ui.pd=null;ui.pc=null;goBack();return}
 else if(a==='clrask'){ui.sh={type:'clr',what:D.w};sheet();return}
 else if(a==='clrok'){clr(D.w);ui.sh=null;sheet();render();toast('پاک شد');return}
-else if(a==='hapset'){S.hap=S.hap===false;save();render();hap('tap')}else if(a==='liveset'){S.live=S.live===false;save();document.body.classList.toggle('nolive',S.live===false);render()}
+else if(a==='liveset'){S.live=S.live===false;save();document.body.classList.toggle('nolive',S.live===false);render()}
 else if(a==='autoset'){const A=ui.ad;if(!A)return;if(D.v==='t')A[D.k]=!A[D.k];else A[D.k]=D.v;if(ui.sh&&ui.sh.type==='auto')sheet()}
 else if(a==='autosave'){const N=ui.ad;if(!N)return;const O=S.auto,onCh=!!N.on!==!!O.on,evCh=N.every!==O.every;['on','every','src','col','wifi','lock'].forEach(k=>O[k]=N[k]);O.wv=1;O.lv=1;save();if(O.on&&(onCh||evCh))AUTON.arm();else AUTON.toSW();ui.ad=null;ui.sh=null;sheet();if(ui.d==null)render();toast(onCh?(O.on?'تغییر خودکار والپیپر فعال شد':'تغییر خودکار والپیپر خاموش شد'):'تنظیمات تغییر خودکار ذخیره شد');if(onCh&&O.on)AUTON.ask();return}
 else if(a==='autonext'){$('#toast').classList.remove('on');nextWall();return}
@@ -1147,7 +1147,7 @@ for(const w of C.walls||[]){const f={};let miss=0;for(const k of R[w.type]||['co
 db.close();return Object.assign({},C,{walls,notifications:C.notifications||[]})}};
 /* admin content -> the catalog shape applyCatalog() understands */
 function adminToCatalog(c){const hue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h%360},COLORS=['#e8893a','#4f7cff','#b44cff','#ff4c5c','#2ecc71','#8aa0b8','#ff6fa5','#f5b800'];
-const cats=(c.categories||[]).map(x=>({slug:x.slug,name:x.name,cover:x.cover||'',h1:hue(x.slug),h2:(hue(x.slug)+45)%360})),authors=(c.authors||[]).map(a=>({slug:a.id,name:a.name,verified:!!a.verified}));
+const cats=(c.categories||[]).map(x=>({slug:x.slug,name:x.name,nameEn:x.nameEn||'',cover:x.cover||'',h1:hue(x.slug),h2:(hue(x.slug)+45)%360})),authors=(c.authors||[]).map(a=>({slug:a.id,name:a.name,verified:!!a.verified}));
 const wallpapers=(c.walls||[]).map(w=>{const f=w.files||{},p=Math.max(0,+w.pop||0),m={};
 if(w.type==='video'){m.video=f.video;m.poster=f.cover}else if(w.type==='24h'){m.day=f.day;m.night=f.night}else if(w.type==='dual'){m.lock=f.lock;m.home=f.home}else m.main=f.cover;
 if(w.thumb)m.thumb=w.thumb;
@@ -1166,7 +1166,7 @@ if(ADS.refresh)ADS.refresh()}
 /* catalog text comes from the admin / database and is rendered into HTML: drop < > and turn " into ” once, here, so every template below is safe without escaping each use */
 const san=s=>s==null?s:String(s).replace(/[<>]/g,'').replace(/"/g,'\u201d');
 function sanCat(c){const o=Object.assign({},c),cp=(a,f)=>(Array.isArray(a)?a:[]).map(x=>{const y=Object.assign({},x);f.forEach(k=>{if(y[k]!=null)y[k]=san(y[k])});return y});
-o.categories=cp(c.categories,['name']);o.authors=cp(c.authors,['name']);o.wallpapers=cp(c.wallpapers,['title']);o.collections=cp(c.collections,['title','emoji']);return o}
+o.categories=cp(c.categories,['name','nameEn']);o.authors=cp(c.authors,['name']);o.wallpapers=cp(c.wallpapers,['title']);o.collections=cp(c.collections,['title','emoji']);return o}
 function applyCatalog(c){
 if(!c||!Array.isArray(c.wallpapers)||!c.wallpapers.length||!Array.isArray(c.categories)||!c.categories.length)return false;
 c=sanCat(c);
@@ -1181,7 +1181,7 @@ const s=m.thumb||m.main||m.day||m.lock||m.poster||'',f=m.main||m.day||m.lock||m.
 if(!W.length)return false;
 walls.splice(0,walls.length,...W);Object.keys(CCOV).forEach(k=>delete CCOV[k]);c.categories.forEach(x=>{if(x.cover)CCOV[x.slug]=x.cover});
 const used=new Set(W.flatMap(w=>w.cats));
-CATS.splice(0,CATS.length,...[...c.categories,...(cm[OTH]?[cm[OTH]]:[])].filter(x=>used.has(x.slug)).map(x=>[x.slug,x.name,x.h1==null?200:x.h1,x.h2==null?260:x.h2]));
+CATS.splice(0,CATS.length,...[...c.categories,...(cm[OTH]?[cm[OTH]]:[])].filter(x=>used.has(x.slug)).map(x=>[x.slug,x.name,x.h1==null?200:x.h1,x.h2==null?260:x.h2]));c.categories.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});
 const auUsed=(au.some(a=>a.name===UA.name)?au:[...au,UA]).filter(a=>W.some(w=>w.author===a.name));
 AU.splice(0,AU.length,...auUsed.map(a=>a.name));AUS.splice(0,AUS.length,...auUsed.map(a=>a.slug||''));AUV.length=0;auUsed.forEach((a,i)=>AUV[i]=!!a.verified);
 const cols=(c.collections||[]).map(x=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.some(s=>inCat(w,s)));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'',x.slug||'']}}).filter(Boolean);
