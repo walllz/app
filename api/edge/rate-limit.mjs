@@ -1,4 +1,4 @@
-// Rate limiting for Edge Functions, on the same counters as the database triggers (table rate_counters, migration 006 + 012).
+// Rate limiting for Edge Functions, on the same counters as the database triggers (table rate_counters, migration 006 + 014).
 // Pure: the caller gives it `call(fn, args) -> { status, data }`, so it runs in Deno, in Node tests, with fetch or supabase-js.
 //
 // Two ways to count:

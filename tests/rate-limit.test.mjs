@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { clientIp, createLimiter, restCaller, problem429 } from '../api/edge/rate-limit.mjs';
 
-// an in-memory stand-in for rate_counters with the same rules as rl_hit / rl_peek (migrations 006, 012)
+// an in-memory stand-in for rate_counters with the same rules as rl_hit / rl_peek (migrations 006, 014)
 function fakeDb() {
   const n = {};
   return async (fn, a) => {
@@ -65,14 +65,29 @@ test('problem429 is a problem+json with Retry-After', () => {
   assert.equal(p.status, 429); assert.equal(p.headers['Retry-After'], '600'); assert.equal(p.body.status, 429);
 });
 
-test('both Edge Functions are wired to the limiter; migration 012 is service-role only', () => {
+test('both Edge Functions are wired to the limiter; migration 014 is service-role only', () => {
   const push = readFileSync(new URL('../supabase/functions/send-push/index.ts', import.meta.url), 'utf8');
   const api = readFileSync(new URL('../api/edge/index.ts', import.meta.url), 'utf8');
   assert.ok(push.includes('limiter.peek(AUTH_FAIL.name') && push.includes('limiter.hit(AUTH_FAIL.name'));
   assert.ok(push.indexOf('limiter.peek(') < push.indexOf('await who(req)'), 'looked at BEFORE the secret is compared');
   assert.ok(api.includes('limiter.hit(write ? "api-w" : "api-r"'));
   assert.ok(api.indexOf('limiter.hit(') < api.indexOf('createRouter({'), 'limited before any work is done');
-  const sql = readFileSync(new URL('../supabase/migrations/012_rl_peek.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/migrations/014_rl_peek.sql', import.meta.url), 'utf8');
   assert.match(sql, /revoke execute on function rl_peek\(text, text, int, int\) from public, anon, authenticated/);
   assert.match(sql, /grant\s+execute on function rl_peek\(text, text, int, int\) to service_role/);
+});
+
+test('SQL migration version prefixes are unique', () => {
+  const dir = new URL('../supabase/migrations/', import.meta.url);
+  const files = readdirSync(dir).filter((name) => name.endsWith('.sql'));
+  const versions = files.map((name) => {
+    const m = /^(\d+)_.*\.sql$/.exec(name);
+    assert.ok(m, `invalid migration filename: ${name}`);
+    return [m[1], name];
+  });
+  const seen = new Map();
+  for (const [version, name] of versions) {
+    assert.ok(!seen.has(version), `migration version ${version} is duplicated by ${seen.get(version)} and ${name}`);
+    seen.set(version, name);
+  }
 });

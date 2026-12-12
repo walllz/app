@@ -30,7 +30,7 @@ Favorites, personal collections, saved collections and downloads sync automatica
 ## Notes
 - Without `cloud-config.js` values the app behaves exactly as before (content.js / data/catalog.json).
 - Offline: the last good cloud catalog is cached in localStorage.
-- Version is 1.8.8 (`APP_VER` in index.html and `VER` in sw.js).
+- App version is 1.9.136 (`APP_VER` in index.html and `VER` in sw.js).
 - Also synced per account (table user_settings): content preferences, auto-change options (not the on/off switch), theme, language, search history, recent wallpapers (10 max; written at most once per 45 s and when the app goes to background), read notifications. Category suggestions go to category_suggestions. Subscription state is NOT synced (needs real payment verification).
 - Profile photo is stored in profiles.avatar_url (small data URL); reports are inserted into the reports table. Not yet wired: subscriptions/purchases, server-sent push.
 
@@ -77,3 +77,9 @@ How it works / limits
 - `migrations/007_input_validation.sql` (v1.9.87): 31 CHECK constraints (lengths, slug format, https-only urls, avatar data-url types, size caps). Audit with `checks/input-audit.sql`.
 
 - `migrations/008_error_tracking.sql` (v1.9.89, quality step 2): `client_errors` table for anonymous error reports from the app (`errlog.js`), rate-limited (needs 006), 14-day retention, readable only by admins; `error_summary()` feeds admin panel > **Errors** (admin v2.17.0). Test with `checks/error-tracking-test.sql`.
+
+## Performance dashboard and Edge Function rate-limit migrations
+- `migrations/012_perf_dashboard.sql` (v1.9.129): adds the OS/device-tier fields and performance trend metrics to RUM.
+- `migrations/013_category_name_en.sql`: adds English category names.
+- `migrations/014_rl_peek.sql` (formerly `012_rl_peek.sql`): adds the service-role-only `rl_peek()` helper used by Edge Function rate limiting. The filename was renumbered because migration version 012 is already assigned to the performance dashboard migration. The SQL uses `CREATE OR REPLACE` and explicit grants and is safe to re-run.
+- Before production `supabase db push`, compare local and remote history with `supabase migration list`. Do not repair or mark remote versions as applied without confirming which SQL has actually run.

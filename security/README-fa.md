@@ -239,7 +239,7 @@
   - هر دو «fail open» هستند: اگر شمارنده در دسترس نباشد، درخواست رد نمی‌شود و فقط لاگ می‌افتد.
 
 ### آنچه فقط شما می‌توانید انجام دهید
-1. **اول SQL:** `supabase/migrations/012_rl_peek.sql` را در SQL Editor اجرا کنید (قبل از deploy تابع‌ها).
+1. **اول SQL:** `supabase/migrations/014_rl_peek.sql` را در SQL Editor اجرا کنید (قبل از deploy تابع‌ها).
 2. **Deploy تابع‌ها** مثل قبل (`supabase functions deploy send-push --no-verify-jwt` و `api`). `SUPABASE_SERVICE_ROLE_KEY` را خود Supabase به تابع می‌دهد.
 3. **دامنه پشت Cloudflare** باشد (رکورد DNS با ابر نارنجی). بعد در `security/wrangler.toml` مقدار `SUPABASE_URL` و `SUPABASE_KEY` (فقط کلید **publishable**) را بگذارید و اجرا کنید:
    ```

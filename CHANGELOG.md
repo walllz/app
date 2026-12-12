@@ -1,5 +1,50 @@
 # Changelog
 
+## 1.9.136 - 2026-12-12
+
+### Stability and release checks
+- Renumbered `012_rl_peek.sql` to `014_rl_peek.sql`: `012_perf_dashboard.sql` already uses migration version 012, and duplicate versions can prevent Supabase CLI from resolving the migration chain. The SQL remains idempotent; current setup guidance and tests now reference 014.
+- Added a test that rejects duplicate migration version prefixes.
+- Added the What's New release notes through 1.9.136 and wired the full quality-test suite into CI, including the current-release What's New check.
+- Bumped the app and service-worker version to 1.9.136 so clients fetch the corrected release assets.
+
+### Known operational check
+- Before applying migrations to a real Supabase project, inspect `supabase migration list` and reconcile its recorded history. This source archive cannot establish which of the former version-012 SQL files, if either, has already been applied remotely.
+
+## 1.9.135 - 2026-12-12
+
+### App: navigation and headers
+- The header glass now fades in progressively while scrolling, with a soft lower mask so the header content remains clear.
+- On mobile, only the selected bottom-navigation item displays its text label; the other items retain their accessible labels.
+- The like button disables text selection and the iOS callout while it is being held.
+
+## 1.9.134 - 2026-12-12
+
+### App: image and navigation styling
+- Renamed the no-transition image class to `nti` and the navigation-pill class to `npt`, avoiding a collision with the `nt` day/night layer styling.
+
+## 1.9.133 - 2026-12-12
+
+### App: offline notice
+- The offline banner now slides away after four seconds and appears again on the next loss of connection. Users can still dismiss it manually.
+
+## 1.9.132 - 2026-12-12
+
+### App: add a favourite to a collection
+- Holding the like button in the wallpaper viewer opens the same collection picker as the add-to-collection action. Movement or an early release cancels the hold, and the ending tap is swallowed to avoid toggling the like twice.
+
+## 1.9.130 - 2026-12-12
+
+### App: scrolling headers
+- The header glass effect follows scroll position and is recalculated when pages change, preventing a header from keeping the previous page's scroll state.
+
+## 1.9.129 - 2026-12-12
+
+### Performance dashboard data
+- RUM now records operating-system category and device-performance tier.
+- Added image and page trend metrics: image load/decode time, measurable cache-hit rate, images loaded before scrolling, and visible card count. Trend metrics are stored without a web-vitals rating.
+- The RUM batch limit increased from 10 to 20 rows.
+
 ## 1.9.128 - 2026-12-12
 
 ### Release fix
@@ -234,7 +279,7 @@
 - Content-Security-Policy as a real HTTP header (checklist Security, step 9). New Cloudflare Worker `security/cloudflare-worker.mjs` (setup in `security/README-fa.md`): for every HTML page it copies the policy that `tools/csp-build.mjs` already wrote into the page (so the script hashes cannot drift) and sends it as a header with `frame-ancestors 'none'` and `report-uri` / `report-to` added, plus `X-Frame-Options: DENY`. Every answer also gets HSTS (1 year, no includeSubDomains/preload), `nosniff`, Referrer-Policy and Permissions-Policy. `sw.js`, JSON and images get no CSP.
 - Violation reports go to `POST /__csp-report` on the same Worker and are stored in `client_errors` (admin panel > Errors): no query strings, no ids, extension noise dropped, one report per violation per minute per isolate.
 - Edge Functions now use `rate_counters`. `send-push`: 10 failed secrets/tokens per address in 10 minutes, then 429 before the secret is compared; correct calls are never counted. `api`: 60 writes and 600 reads per address in 10 minutes (counted in the function, because the database only sees the function's own address). Both fail open if the counters are unreachable. Shared code: `api/edge/rate-limit.mjs`.
-- Migration `supabase/migrations/012_rl_peek.sql` (run it before deploying the functions): `rl_peek()` and an explicit service-role grant on `rl_hit()`.
+- Migration originally introduced as `supabase/migrations/012_rl_peek.sql` (now `014_rl_peek.sql`; renumbered later because version 012 was already used): `rl_peek()` and an explicit service-role grant on `rl_hit()`.
 - `tools/check-security-headers.py` also checks `frame-ancestors` and a report endpoint when a CSP header exists.
 - Tests: `tests/edge-headers.test.mjs`, `tests/rate-limit.test.mjs` (16 cases). The app itself is unchanged; the version only moves so caches refresh.
 

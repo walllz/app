@@ -1,4 +1,5 @@
--- Wallzz · migration 012: Edge Functions use the same rate counters (security step 9, v1.9.102).
+-- Wallzz · migration 014: Edge Functions use the same rate counters (security step 9, v1.9.102).
+-- Renumbered from 012_rl_peek.sql because 012_perf_dashboard.sql already owns version 012.
 -- Run once after 006 (SQL Editor). Safe to re-run.
 --
 -- rl_hit() (006) counts and refuses. Edge Functions also need to LOOK without counting: a failed-login limit has to refuse a

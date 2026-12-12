@@ -19,7 +19,7 @@ const SUPABASE_URL = env("SUPABASE_URL");
 const ANON_KEY = env("SUPABASE_ANON_KEY");
 const ALLOWED = (env("WALLZZ_API_ALLOWED_ORIGINS") || "https://wallzz.ir,https://walllz.github.io").split(",");
 
-// v1.9.102: per-address limits on rate_counters (migrations 006 + 012), counted here because the database only sees this function's address.
+// v1.9.102: per-address limits on rate_counters (migrations 006 + 014), counted here because the database only sees this function's address.
 // Writes 60 and reads 600 per 10 minutes per caller. Needs SUPABASE_SERVICE_ROLE_KEY (set by Supabase); without it the limiter is off. Fails open.
 const SERVICE_KEY = env("SUPABASE_SERVICE_ROLE_KEY");
 const limiter = SERVICE_KEY ? createLimiter(restCaller(SUPABASE_URL, SERVICE_KEY)) : null;

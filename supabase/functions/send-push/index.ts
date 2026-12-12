@@ -17,7 +17,7 @@ const env = (k: string) => Deno.env.get(k) ?? "";
 const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
 webpush.setVapidDetails(env("VAPID_SUBJECT") || "mailto:admin@wallzz.ir", env("VAPID_PUBLIC_KEY"), env("VAPID_PRIVATE_KEY"));
 
-// v1.9.102: failed attempts are counted in rate_counters (migrations 006 + 012). 10 wrong secrets / tokens per address in 10 minutes,
+// v1.9.102: failed attempts are counted in rate_counters (migrations 006 + 014). 10 wrong secrets / tokens per address in 10 minutes,
 // then 429 BEFORE the secret is compared. Correct calls (the cron job, the admin button) are never counted. Fails open if the counters are unreachable.
 const limiter = createLimiter(restCaller(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY")));
 const AUTH_FAIL = { name: "push-auth-fail", max: 10, secs: 600 };
