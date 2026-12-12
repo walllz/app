@@ -18,7 +18,7 @@ const VER='1.9.153',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='wa
 const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
-const CORE=['index.html','app.js?v='+VER,'chunks/me.js?v='+VER,'errlog.js?v='+VER,'analytics.js?v='+VER,'rum.js?v='+VER,'styles.css?v='+VER,'offline.html','manifest.webmanifest','cloud-config.js','supabase-lite.js','data/catalog.json'];
+const CORE=['index.html','app.js?v='+VER,'chunks/me.js?v='+VER,'errlog.js?v='+VER,'analytics.js?v='+VER,'rum.js?v='+VER,'styles.css?v='+VER,'i18n-en.js?v=1.9.153','offline.html','manifest.webmanifest','cloud-config.js','supabase-lite.js','data/catalog.json'];
 const MORE=['icons/icon-192.png','icons/icon-512.png','icons/icon-144.png','icons/icon.svg','icons/maskable-512.png','icons/monochrome-512.png','icons/apple-touch-icon.png','fonts/vazirmatn-arabic-400.woff2','fonts/vazirmatn-latin-400.woff2','fonts/vazirmatn-arabic-600.woff2','fonts/vazirmatn-latin-600.woff2','fonts/vazirmatn-arabic-700.woff2','fonts/vazirmatn-latin-700.woff2','terms.html','privacy.html'];
 const SBH=(()=>{try{return new URL(self.WALLS_CLOUD.url).hostname}catch(e){return''}})();
 
