@@ -212,7 +212,7 @@ function face(w,live,big){const M=MEDIA[w.id]||{},A=esc(art(w)),d='--d:'+(-(w.se
 if(w.type==='dual')return `<div class="dx" style="${d}"><div><img alt="${esc(tl(w.title)||'Wallzz')}"${Q.a}${S(M.lock||A)}>${LKUI}</div><div class="ly2"><img alt=""${Q.a}${S(M.home||A)}${M.home?'':' style="filter:hue-rotate(70deg)"'}>${HMUI}</div></div>`;
 if(w.type==='24h')return `<img alt="${esc(tl(w.title)||'Wallzz')}"${Q.a}${S(M.day||A)}>`+(M.night?`<img class="nx" alt=""${Q.a}${S(M.night)} style="${d}">`:`<span class="nt" style="${d}"></span>`);
 if(w.type==='video'&&M.video)return `<video data-lv muted loop playsinline preload="none" ${Q.d?'data-poster':'poster'}="${A}" src="${M.video}"></video>`;
-return `<img alt="${esc(tl(w.title)||'Wallzz')}"${Q.a}${imgAttrs(w,big,Q.d)}>`+(w.type==='battery'?'<span class="bt">٪۸۰</span>':'')}
+return (big&&hasVar(art(w))?`<img class="lq" alt="" aria-hidden="true" decoding="async" src="${esc(art(w))}">`:'')+`<img alt="${esc(tl(w.title)||'Wallzz')}"${Q.a}${imgAttrs(w,big,Q.d)}>`+(w.type==='battery'?'<span class="bt">٪۸۰</span>':'')}
 
 const pfa=t=>LANG==='en'?t:t.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const gift=()=>!!(S.gift&&S.gift.until>Date.now()),adfree=()=>prem()||gift();
@@ -398,8 +398,9 @@ function navPill(na){const N=document.getElementById('nav');if(!N||!N.querySelec
  if(na){void P.offsetWidth;requestAnimationFrame(()=>P.classList.remove('npt'))}}
 /* v1.6.10: compact header - once the real home header (search + tabs) has scrolled away, a slim fixed bar keeps its icons at the top */
 function miniHdr(){let M=document.getElementById('mh');if(!M){M=document.createElement('div');M.id='mh';M.setAttribute('role','toolbar');document.body.appendChild(M);addEventListener('scroll',miniPos,{passive:true});addEventListener('resize',miniPos)}
- if(!($('.tabs')&&$('#hb'))){M._h='';M.innerHTML='';M.classList.remove('on');return}
- const h=`<div class="mhi"><button class="mb" data-act="opensearch" aria-label="${tl('جستجو در والز')}">${ic('search')}</button><div class="mts">${HT.map(t=>`<button class="mt ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" aria-label="${t[1]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span></button>`).join('')}</div>${prem()?NT.bell():`<button class="mb vp" data-go="premium" aria-label="${tl('والز+')}">${ic('crown')}</button>`}</div>`;
+ if(!($('.tabs')&&$('#hb'))){M._h='';M.innerHTML='';M.classList.remove('on','nomts');return}
+ const NOMTS=!walls.some(w=>w.type==='video'||w.type==='battery'||w.type==='dual'||w.type==='24h');M.classList.toggle('nomts',NOMTS);
+ const h=`<div class="mhi"><button class="mb" data-act="opensearch" aria-label="${tl('جستجو در والز')}">${ic('search')}</button><div class="mts">${NOMTS?'':HT.map(t=>`<button class="mt ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" aria-label="${t[1]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span></button>`).join('')}</div>${prem()?NT.bell():`<button class="mb vp" data-go="premium" aria-label="${tl('والز+')}">${ic('crown')}</button>`}</div>`;
  if(M._h!==h){M._h=h;M.innerHTML=h}miniPos()}
 function miniPos(){if(miniPos.r)return;miniPos.r=requestAnimationFrame(()=>{miniPos.r=0;const M=document.getElementById('mh'),T=$('.tabs');if(!M)return;if(!T||!M.firstChild){M.classList.remove('on');return}M.classList.toggle('on',T.getBoundingClientRect().bottom<M.offsetHeight*.6)})}
 function render(nv){IMGP.reset();adRot={};const N=$('#nav');if(!N.querySelector('button'))N.innerHTML=NAV.map(k=>`<button data-tab="${k[0]}" aria-label="${k[1]}">${ic(k[2])}<span class="nl">${k[1]}</span></button>`).join('');[...N.children].forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));navMe();navPill();
@@ -512,7 +513,8 @@ const WHATS={
  '1.9.149':["ساختار داخلی برنامه مرتب‌تر و پایدارتر شد."],
  '1.9.150':["آماده‌سازی نسخه‌ی اندروید و بهبود پایداری انتشار."],
  '1.9.152':["ورود نمایشی حذف شد و ادامه‌ی بدون حساب شفاف‌تر شد."],
- '1.9.153':["طرح اشتراک در صفحه‌ی من داخل دکمه‌ی مدیریت نمایش داده می‌شود."]
+ '1.9.153':["طرح اشتراک در صفحه‌ی من داخل دکمه‌ی مدیریت نمایش داده می‌شود."],
+ '1.9.161':["نمای بزرگ تصویر با تاری نرم باز می‌شود و تصویر شفاف می‌شود؛ اگر تصویری بارگذاری نشد، با یک ضربه دوباره تلاش می‌کند."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -1456,3 +1458,9 @@ document.addEventListener('pointerdown',e=>{fired=0;if(!isLike(e.target)||(e.poi
 document.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>MOVE||Math.abs(e.clientY-sy)>MOVE))clr()},true);
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,clr,true));
 document.addEventListener('click',e=>{if(fired&&Date.now()-fired<5000){fired=0;e.stopImmediatePropagation();e.preventDefault()}},true)})();
+
+/* v1.9.163: scroll-to-top button. Once a page has been scrolled about a screen and a half, a round button fades in above the navigation (any page); a tap scrolls smoothly back to the top (instantly with reduced motion). It hides again by itself near the top, and while the viewer or a bottom sheet is open (CSS). */
+(()=>{let b=document.getElementById('tt');if(!b){b=document.createElement('button');b.id='tt';b.type='button';b.setAttribute('aria-label',window.LANG==='en'?'Back to top':'رفتن به بالای صفحه');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>';document.body.appendChild(b)}
+let on=false,raf=0;const upd=()=>{raf=0;const y=window.scrollY||document.documentElement.scrollTop||0,v=y>Math.max(700,(window.innerHeight||700)*1.5);if(v!==on){on=v;b.classList.toggle('on',v)}};
+addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);
+b.addEventListener('click',()=>{let rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}scrollTo({top:0,behavior:rm?'auto':'smooth'})});upd()})();

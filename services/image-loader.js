@@ -27,8 +27,8 @@ const SEEN=(()=>{const K='wz-seen-img';let s=new Set(),t=0;try{const a=JSON.pars
  const save=()=>{t=0;try{localStorage.setItem(K,JSON.stringify([...s].slice(-2000)))}catch(e){}};
  return{has:u=>!!u&&s.has(h(u)),add:u=>{if(!u||/^data:/.test(u))return;const k=h(u);if(s.has(k))return;s.add(k);if(s.size>2200)s=new Set([...s].slice(-2000));if(!t)t=setTimeout(save,1500)}}})();
 const IMG_OK=new Set();
-function imgDone(im,nt){if(nt)im.classList.add('nti');im.classList.add('ld')}
-function imgMark(im){if(!im||im.tagName!=='IMG'||im.classList.contains('ld')||im.hasAttribute('data-src'))return;const u=im.currentSrc||im.src;if(im.complete){IMG_OK.add(u);SEEN.add(u);return imgDone(im,1)}if(IMG_OK.has(u))return imgDone(im,1);im._t0=performance.now();if(SEEN.has(u))im._nt=1}
+function imgDone(im,nt){if(nt)im.classList.add('nti');im.classList.add('ld');const pn=im.parentNode,lq=pn&&pn.querySelector&&pn.querySelector(':scope>img.lq');if(lq&&lq!==im)setTimeout(()=>{try{lq.remove()}catch(e){}},nt?0:1000)}
+function imgMark(im){if(!im||im.tagName!=='IMG'||im.classList.contains('ld')||im.hasAttribute('data-src'))return;const u=im.currentSrc||im.src;if(im.complete){if(!im.naturalWidth&&u&&!/^data:/.test(u)&&imgFail(im))return;IMG_OK.add(u);SEEN.add(u);return imgDone(im,1)}if(IMG_OK.has(u))return imgDone(im,1);im._t0=performance.now();if(SEEN.has(u))im._nt=1}
 /* v1.9.118: deferred images (data-src / data-poster). Inside the first screen +- one screen they are filled in: those on screen at once, the next-scroll ones
    at most IMGP.MAX at a time, nearest first. Further away nothing is requested. */
 (function(){const sel='[data-src],[data-poster]';let io=null;
@@ -45,7 +45,23 @@ function imgMark(im){if(!im||im.tagName!=='IMG'||im.classList.contains('ld')||im
 /* v1.9.134: the class that means "show without a transition" is now nti (it was nt, which is also the night-layer class of the day/night cards: its star background, absolute position and 11 s pulse hit every already-seen image). The nav pill uses npt for the same reason. */
 /* v1.9.115: a loaded image is decoded off the main thread before it is shown, so it sharpens in as a whole picture instead of painting in strips */
 const imgShow=im=>{const nt=im.classList.contains('nti'),p=im.decode?im.decode():null;p?p.then(()=>imgDone(im,nt),()=>imgDone(im,nt)):imgDone(im,nt)};
-document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'){const u=im.currentSrc||im.src;if(im._nt||IMG_OK.has(u)||SEEN.has(u)||(im._t0!=null&&performance.now()-im._t0<90))im.classList.add('nti');if(IMG_OK.size>800)IMG_OK.clear();IMG_OK.add(u);SEEN.add(u);imgShow(im)}},true);
-document.addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG')imgDone(im,1)},true);
+document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'){const u=im.currentSrc||im.src;if(im.classList.contains('imerr')){im.classList.remove('imerr');const fb=im.closest&&im.closest('.imfail');if(fb){fb.classList.remove('imfail');const rr=fb.querySelector(':scope>.imretry');if(rr)rr.remove()}}if(im._nt||IMG_OK.has(u)||SEEN.has(u)||(im._t0!=null&&performance.now()-im._t0<90))im.classList.add('nti');if(IMG_OK.size>800)IMG_OK.clear();IMG_OK.add(u);SEEN.add(u);imgShow(im)}},true);
+/* v1.9.161: a picture that fails to load is no longer shown broken. The box keeps its soft placeholder (in the viewer: the blurred thumbnail) and shows a retry button;
+   a tap anywhere on the box loads the picture again (the first retry asks for the same address, later ones add ?rt= so a cached failure is skipped). */
+const IMG_BOX='.fc,.wide,.tall,.rc,.ct,.cov',RT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+function imgFail(im){if(!im||im.tagName!=='IMG')return false;if(im.classList.contains('lq')){try{im.remove()}catch(e){}return true}
+ const b=im.closest&&im.closest(IMG_BOX);if(!b)return false;
+ im.classList.add('imerr');im.classList.remove('ld');b.classList.add('imfail','imok');
+ if(!b.querySelector(':scope>.imretry')){const r=document.createElement('span'),en=document.documentElement.lang==='en',t=en?'Tap to retry':'برای تلاش مجدد ضربه بزنید';r.className='imretry';r.setAttribute('role','button');r.setAttribute('aria-label',t);r.innerHTML=RT_SVG+'<b>'+t+'</b>';b.appendChild(r)}
+ return true}
+function imgRetry(b){const L=[...b.querySelectorAll('img.imerr')];if(!L.length){b.classList.remove('imfail');return}
+ const r=b.querySelector(':scope>.imretry');if(r)r.remove();b.classList.remove('imfail','imok');
+ L.forEach(im=>{im.classList.remove('imerr','ld','nti');im._rt=(im._rt||0)+1;im._t0=performance.now();im._nt=0;
+  const cl=u=>u.replace(/([?&])rt=\d+&?/,'$1').replace(/[?&]$/,''),bust=u=>u+(u.indexOf('?')<0?'?':'&')+'rt='+Date.now();
+  let sr=im.getAttribute('src')||'',ss=im.getAttribute('srcset')||'';sr=cl(sr);ss=ss.split(',').map(x=>{x=x.trim();const k=x.search(/\s/);return k<0?cl(x):cl(x.slice(0,k))+x.slice(k)}).join(', ');
+  if(im._rt>1){if(sr)sr=bust(sr);if(ss)ss=ss.split(',').map(x=>{x=x.trim();const k=x.search(/\s/);return k<0?bust(x):bust(x.slice(0,k))+x.slice(k)}).join(', ')}
+  if(ss)im.setAttribute('srcset',ss);if(sr)im.setAttribute('src',sr)})}
+document.addEventListener('click',e=>{const t=e.target,b=t&&t.closest&&t.closest('.imfail');if(!b)return;e.preventDefault();e.stopImmediatePropagation();imgRetry(b)},true);
+document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;if(imgFail(im))return;imgDone(im,1)},true);
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;IMGP.watch(n);if(n.tagName==='IMG')imgMark(n);else if(n.querySelectorAll)n.querySelectorAll('img').forEach(imgMark)}}).observe(document.documentElement,{childList:true,subtree:true});
 document.querySelectorAll('img').forEach(imgMark);

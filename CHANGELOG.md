@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.9.163 - 2026-12-12
+
+### Scroll-to-top button
+- A round button (`#tt`, created in `app.js`) fades in above the navigation once any page has been scrolled about a screen and a half (at least 700px). A tap scrolls smoothly to the top (instantly with reduced motion), and the button fades out again near the top.
+- Hidden while the viewer or a bottom sheet is open; in the corner on desktop and on pages without navigation (premium, login, search, profile).
+- Version stamps bumped to 1.9.163 (`index.html`, `sw.js`, Android build metadata).
+
+## 1.9.162 - 2026-12-12
+
+### Header glass lighter; compact home header without tabs when only wallpapers exist
+- The page-header glass layer is lighter: tint 88% -> 76% (light) and 82% -> 70% (dark).
+- Compact home header (`#mh`): when no wallpaper has type video, battery, dual or 24h, the tab buttons are not drawn and the bar has no background, border or blur (class `nomts`); only the search button and the bell / Wallzz+ button remain, and the empty bar lets touches through to the page.
+- Version stamps bumped to 1.9.162 (`index.html`, `sw.js`, Android build metadata).
+
+## 1.9.161 - 2026-12-12
+
+### Image loading: blur placeholder in the viewer for every size, tap to retry
+- Viewer (big) cards now draw the blurred 360 thumbnail (class `lq`, already in memory from the grid) under the 720/1080 picture, so the card is never empty while the big file downloads. The sharp picture fades in over it; cached pictures still appear at once with no blur, and the placeholder is removed after the fade.
+- The same blur-up rule now covers every size and every box: 360 and 720 in grids, strips, categories, recent and collections, and 720/1080 in the viewer.
+- A picture that fails to load is no longer shown broken. Its box keeps the placeholder and shows a retry button; a tap anywhere on the box loads it again (first retry: same address; later retries add `?rt=` so a cached failure is skipped). A successful load clears the retry state.
+- Version stamps bumped to 1.9.161 (`index.html`, `sw.js`, Android build metadata) so installed apps detect the update.
+
 ## 1.9.160 - 2026-12-12
 
 ### Version stamp fix (updates were not detected)

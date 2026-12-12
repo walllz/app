@@ -1082,9 +1082,9 @@ nav button.on .nl{animation:nvl .5s var(--nve) .1s both}
 [data-act="like"].lkh .i{transform:scale(.8)}
 @media(prefers-reduced-motion:reduce){[data-act="like"] .i{transition:none}[data-act="like"].lkh .i{transform:none}}
 /* v1.9.145: header glass - softer and the colour of the page. The tint is now the page background (--bg) instead of the grey-blue glass tint (that read as darker than the page); blur only, no saturation boost, so nothing shifts colour. The layer reaches 56px below the header and fades to nothing along a smoothstep curve over 76px (it used to fade over ~47px), and it fades in over a longer scroll distance (56px, was 40px). The compact header (#mh) uses the same layer. */
-:root{--hd-bg:color-mix(in srgb,var(--bg) 88%,transparent);--hd-bf:blur(14px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--hd-bg:color-mix(in srgb,var(--bg) 82%,transparent)}}
-:root[data-theme="dark"]{--hd-bg:color-mix(in srgb,var(--bg) 82%,transparent)}
+:root{--hd-bg:color-mix(in srgb,var(--bg) 76%,transparent);--hd-bf:blur(14px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--hd-bg:color-mix(in srgb,var(--bg) 70%,transparent)}}
+:root[data-theme="dark"]{--hd-bg:color-mix(in srgb,var(--bg) 70%,transparent)}
 .ph::before,.cph::before,.srb::before,#mh::before{content:"";position:absolute;inset:0 0 -56px 0;z-index:-1;pointer-events:none;background:var(--hd-bg);-webkit-backdrop-filter:var(--hd-bf);backdrop-filter:var(--hd-bf);-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,1.000) calc(100% - 76px),rgba(0,0,0,0.972) calc(100% - 68px),rgba(0,0,0,0.896) calc(100% - 61px),rgba(0,0,0,0.784) calc(100% - 53px),rgba(0,0,0,0.648) calc(100% - 46px),rgba(0,0,0,0.500) calc(100% - 38px),rgba(0,0,0,0.352) calc(100% - 30px),rgba(0,0,0,0.216) calc(100% - 23px),rgba(0,0,0,0.104) calc(100% - 15px),rgba(0,0,0,0.028) calc(100% - 8px),rgba(0,0,0,0.000) calc(100% - 0px));mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,1.000) calc(100% - 76px),rgba(0,0,0,0.972) calc(100% - 68px),rgba(0,0,0,0.896) calc(100% - 61px),rgba(0,0,0,0.784) calc(100% - 53px),rgba(0,0,0,0.648) calc(100% - 46px),rgba(0,0,0,0.500) calc(100% - 38px),rgba(0,0,0,0.352) calc(100% - 30px),rgba(0,0,0,0.216) calc(100% - 23px),rgba(0,0,0,0.104) calc(100% - 15px),rgba(0,0,0,0.028) calc(100% - 8px),rgba(0,0,0,0.000) calc(100% - 0px))}
 .ph::before,.cph::before,.srb::before{opacity:var(--hs,0);transition:opacity .28s ease-out}
 #mh.on,:root:not([data-theme="light"]) #mh.on,:root[data-theme="dark"] #mh.on{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:transparent;isolation:isolate}
@@ -1098,3 +1098,31 @@ body.dtopen #mh::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* v1.9.157: separator line in the subscription sheet, above the auto-renew row */
 .subsep{height:1px;background:var(--ln);margin:10px 16px 6px}
+
+/* v1.9.161: viewer blur-up placeholder. The big picture (720/1080) sits over its own blurred 360 thumbnail (class lq, already in memory from the grid), so the card is never empty while the big file downloads;
+   the sharp picture fades in over it (rules above) and the placeholder is removed by image-loader.js. A picture that fails to load keeps the placeholder and shows a retry button (class imfail). */
+.fc>img.lq,.fc>img.lq.ld{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;opacity:1;filter:blur(18px);transform:scale(1.06);transition:none!important;animation:none!important;will-change:auto;pointer-events:none}
+.imfail{cursor:pointer}
+.rc.imfail,.cov.imfail,.ct.imfail{position:relative}
+img.imerr{opacity:0!important}
+.imretry{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;background:rgba(0,0,0,.26);text-align:center;-webkit-tap-highlight-color:transparent}
+.imretry svg{width:24px;height:24px;padding:9px;box-sizing:content-box;border-radius:50%;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ct .imretry svg,.rc .imretry svg,.cov .imretry svg{width:14px;height:14px;padding:5px}
+.imretry b{display:none;font-size:13px;font-weight:600;line-height:1.4;padding:0 12px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+@container (min-width:180px){.fc .imretry b{display:block}}
+@media (prefers-reduced-motion:reduce){.fc>img.lq{transition:none!important}}
+
+/* v1.9.162: compact header (#mh) when the catalog has only plain wallpapers (no video / battery / dual / 24h): no tab buttons and no background, only the search button and the bell / Wallzz+ button stay. The bar itself lets touches through. */
+#mh.nomts.on,:root:not([data-theme="light"]) #mh.nomts.on,:root[data-theme="dark"] #mh.nomts.on{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom-color:transparent!important;pointer-events:none}
+#mh.nomts::before{display:none}
+#mh.nomts .mb,#mh.nomts .bell{pointer-events:auto}
+
+/* v1.9.163: scroll-to-top button (#tt), created by app.js. Sits above the floating navigation (and in the corner on desktop / pages without navigation); fades and rises in once the page is scrolled a lot. */
+#tt{position:fixed;z-index:18;inset-inline-end:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--tx);background:color-mix(in srgb,var(--sf) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(128,128,140,.28);box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;visibility:hidden;transform:translateY(10px) scale(.92);pointer-events:none;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.3,1),visibility 0s linear .32s;-webkit-tap-highlight-color:transparent}
+#tt.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.3,1),visibility 0s}
+#tt.on:active{transform:scale(.92)}
+#tt svg{width:22px;height:22px;display:block}
+body.dtopen #tt,body.shopen #tt{display:none}
+body.nonav #tt{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+@media(min-width:860px){#tt{bottom:calc(24px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){#tt,#tt.on{transition:opacity .2s!important;transform:none!important}}
