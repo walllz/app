@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Architecture step 3, slice 4: Wallzz+ and birthday-gift rules (not wired in)
+- New `src/features/premium/rules.js`: `isPremium`, `daysLeft`, `isActive`, `hasGift`, `isAdFree`, `birthdayIn`, `purchaseSub`, `isPlanChange`, and the markup for the status card, the gift card and the birthday banner. Same rules as `prem`, `left`, `active`, `gift`, `adfree`, `bdNext`, `subCard`, `giftCard`, `bdBan` and the plan object in `buy()`; the clock and the saved state are passed in.
+- New test `tests/premium-rules.test.mjs` reads the originals from `app.js`, runs them with a frozen local-time clock and compares results over 72 saved states (free / premium, lifetime, 25 days left, exactly 7 days, just over 7, expired, ends now; gift running / ended / ending now), year-wrap, leap-day and same-day birthdays, and both date languages. Ten deliberate changes to the module were each caught.
+- `app.js` is unchanged, so there is no runtime change and no version bump; this ships with the next release.
+
+## 1.9.149 - 2026-12-12
+
+### Architecture step 3 (first three slices): pure code moved into modules, not wired in yet
+- New pure modules, each the same code as the original in `app.js` with no globals: `src/core/` (`escape`, `text`, `random`, `version`, `merge`, `query-guard`, `format`, `grid-ads`), `src/features/notifications/logic.js` (the rules of `NT`: visible list, unread count, sync plan, "time ago", card markup) and `src/features/catalog/model.js` (`sanCat`, `buildCatalogModel`, `pruneState`: what `applyCatalog` computes and writes into the globals, as a pure result).
+- `app.js` still uses its own copies, so behaviour is unchanged. The only edit in `app.js` is the What's New line for this version.
+- Three new test files (`core-pure`, `notifications-logic`, `catalog-model`) read the originals out of `app.js`, run them with stubbed globals and a frozen clock, and compare every result with the new modules. Deliberate changes to the modules (1 in core, 5 in notifications, 8 in catalog) were each caught by a test.
+- `docs/STEP3-modules.md` lists what moved, what did not, and the order of the next slices.
+- Not run in a browser or on a phone.
+- Version 1.9.149 (sw.js `VER`, `APP_VER`, `?v=` tags incl. the stylesheet, README files, What's New).
+
 ## 1.9.148 - 2026-12-12
 
 ### Performance step 2: CSS minified in the deploy build

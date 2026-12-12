@@ -545,7 +545,8 @@ const WHATS={
  '1.9.145':["پس‌زمینه‌ی سربرگ‌ها هم‌رنگ صفحه شد و محو شدنش بیشتر و نرم‌تر است."],
  '1.9.146':["مصرف حافظه‌ی نمایش والپیپر در دستگاه‌های ضعیف و متوسط کم‌تر شد."],
  '1.9.147':["بارگذاری ظاهر برنامه سریع‌تر و بهینه‌تر شد."],
- '1.9.148':["حجم فایل‌های برنامه کم‌تر شد."]
+ '1.9.148':["حجم فایل‌های برنامه کم‌تر شد."],
+ '1.9.149':["ساختار داخلی برنامه مرتب‌تر و پایدارتر شد."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */

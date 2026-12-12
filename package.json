@@ -3,7 +3,7 @@
   "version": "0.8.2",
   "private": true,
   "scripts": {
-    "test": "node --test tests/core.test.mjs tests/grid-ads.test.mjs tests/services.test.mjs tests/api.test.mjs tests/versioning.test.mjs tests/env.test.mjs tests/release.test.mjs tests/observability.test.mjs tests/error-center.test.mjs tests/vitals.test.mjs tests/audit-assets.test.mjs tests/delivery.test.mjs tests/csp.test.mjs tests/xss-guard.test.mjs tests/edge-headers.test.mjs tests/rate-limit.test.mjs tests/minify-css.test.mjs",
+    "test": "node --test tests/core.test.mjs tests/grid-ads.test.mjs tests/services.test.mjs tests/api.test.mjs tests/versioning.test.mjs tests/env.test.mjs tests/release.test.mjs tests/observability.test.mjs tests/error-center.test.mjs tests/vitals.test.mjs tests/audit-assets.test.mjs tests/delivery.test.mjs tests/csp.test.mjs tests/xss-guard.test.mjs tests/edge-headers.test.mjs tests/rate-limit.test.mjs tests/minify-css.test.mjs tests/core-pure.test.mjs tests/notifications-logic.test.mjs tests/catalog-model.test.mjs tests/premium-rules.test.mjs",
     "gen:openapi": "node tools/gen-openapi.mjs",
     "check:openapi": "node tools/gen-openapi.mjs --check",
     "check:compat": "node tools/api-compat.mjs",
