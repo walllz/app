@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.9.137 - 2026-12-12
+
+### App: refresh and admin content
+- Pull to refresh now arms after about 60 px of finger travel (it needed about 96 px before, which felt like it did nothing), the indicator changes when the pull is long enough, and it never starts while the splash is showing.
+- After a pull the app says what happened: content updated, already up to date, or the server could not be reached (only the saved copy is shown). Before, an unreachable server silently fell back to the saved copy.
+- A refresh reads the catalog with a cache-busting request, and the service worker waits up to 12 s for it instead of falling back to the cached `content.js` / `data/*.json` after 3.5 s.
+- New admin content is also loaded when the app returns to the foreground (after 2 minutes away) and every 10 minutes while it is open. This quiet refresh only changes the screen when the published content really changed and no sheet, viewer or tour is open.
+- The refresh resets the cached home layout like the first load does.
+
+### App: splash and navigation
+- The splash shows the app name (Wallzz) under the logo and the version under the progress bar. The update message ("Updating...") now uses the status line above the bar instead of replacing the version.
+- On mobile the label of the selected bottom-navigation tab sits beside its icon (row layout); the generic `.nl` list class no longer adds a top margin to navigation labels.
+
 ## 1.9.136 - 2026-12-12
 
 ### Stability and release checks

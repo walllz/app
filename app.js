@@ -537,7 +537,8 @@ const WHATS={
  '1.9.133':["بنر قطع اینترنت پس از چند ثانیه خودکار کنار می‌رود و با قطع اتصال بعدی دوباره ظاهر می‌شود."],
  '1.9.134':["یک تداخل استایلی در نمایش فوری تصاویر قبلاً دیده‌شده و نوار ناوبری اصلاح شد."],
  '1.9.135':["پس‌زمینه‌ی سربرگ نرم‌تر و تدریجی ظاهر می‌شود؛ در موبایل فقط تب انتخاب‌شده‌ی نوار پایین عنوان دارد."],
- '1.9.136':["کنترل‌های انتشار و مهاجرت دیتابیس تقویت شدند؛ تداخل شماره‌ی مهاجرت‌ها رفع شد."]
+ '1.9.136':["کنترل‌های انتشار و مهاجرت دیتابیس تقویت شدند؛ تداخل شماره‌ی مهاجرت‌ها رفع شد."],
+ '1.9.137':["کشیدن صفحه به پایین برای بازخوانی راحت‌تر شد و نتیجه‌ی آن (به‌روز شد / به‌روز است / نبود اتصال) نشان داده می‌شود.","محتوای تازه‌ی ادمین با برگشت به برنامه و هر چند دقیقه یک‌بار هم خودکار بارگذاری می‌شود.","نام و نسخه‌ی برنامه روی اسپلش نشان داده می‌شود و عنوان تب انتخاب‌شده‌ی نوار پایین کنار آیکون قرار گرفت."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, oldest first (a user who skipped releases sees all of them) */
@@ -900,7 +901,7 @@ BOOT.upd=async function(){
  try{await Promise.race([r.update(),new Promise((_,j)=>setTimeout(j,3000))])}catch(e){BOOT.upd1=0;return}
  const nw=r.installing||r.waiting;
  if(!had||!nw||BOOT.done){BOOT.upd1=0;return}
- const sv=document.querySelector('#splash .sp-v');if(sv)sv.textContent=document.documentElement.lang==='fa'?'در حال به‌روزرسانی…':'Updating…';
+ let sv=document.querySelector('#splash .sp-st');if(!sv){const si=document.querySelector('#splash .sp-in');if(si){sv=document.createElement('div');sv.className='sp-st';si.append(sv)}}if(sv)sv.textContent=document.documentElement.lang==='fa'?'در حال به‌روزرسانی…':'Updating…';
  await new Promise(res=>{if(nw.state==='activated')return res();nw.addEventListener('statechange',()=>{if(nw.state==='activated'||nw.state==='redundant')res()});setTimeout(res,3500)});
  if(BOOT.done||nw.state!=='activated'){BOOT.upd1=0;return}
  let last=0;try{last=+sessionStorage.getItem('walls:ur')||0}catch(e){}
@@ -1046,7 +1047,7 @@ const SP={p:0,set(v,label){if(v<=this.p&&!label)return;this.p=Math.max(this.p,Ma
 /* home is ready when the images the user can see have loaded or failed (lazy images below the fold are not counted). Times out, so the splash can never wait forever. */
 function homeWait(){const t0=performance.now(),isFa=document.documentElement.lang==='fa',num=n=>isFa?fa(n):String(n);return new Promise(res=>{const finish=()=>{SP.set(100,['آماده','Ready']);dispatchEvent(new Event('walls:homeready'));res()};const tick=()=>{const V=document.getElementById('view');if(!V)return finish();const el=performance.now()-t0,loading=!!V.querySelector('.sk');const vis=[...V.querySelectorAll('img')].filter(im=>!im.closest('.ad,.abi,.nx')&&!im.classList.contains('nx')&&im.getBoundingClientRect().top<innerHeight&&im.getBoundingClientRect().bottom>0);const ok=vis.filter(im=>(im.complete&&!im.hasAttribute('data-src'))||im.classList.contains('ld')).length;SP.set(40+Math.round(55*(vis.length?ok/vis.length:0)),['تصاویر صفحه‌ی اصلی '+num(ok)+' از '+num(vis.length),'Home images '+num(ok)+' of '+num(vis.length)]);const ready=!loading&&(vis.length?ok>=vis.length:el>2500);if(ready||el>6000)return finish();setTimeout(tick,120)};tick()})}
 /* splash: first load + resume after a long absence (installed app) */
-(()=>{const s=document.getElementById('splash');if(!s)return;const html=s.outerHTML;let hid=0;
+(()=>{const s=document.getElementById('splash');if(!s)return;{const vv=s.querySelector('.sp-v');if(vv)vv.textContent='v'+APP_VER}const html=s.outerHTML;let hid=0;
 const hide=(el,min,t0)=>{const w=Math.max(0,min-(performance.now()-t0));setTimeout(()=>{BOOT.done=1;el.classList.add('out');dispatchEvent(new Event('walls:splashgone'));setTimeout(()=>el.remove(),1000)},w)};
 /* v1.4.7: while the splash is up the app looks for a new version and for new notifications (BOOT.run, defined further down); the splash stays until both finished (4 s at most) */
 const checks=f=>Promise.race([Promise.resolve().then(()=>BOOT.run&&BOOT.run(f)).catch(()=>0),new Promise(r=>setTimeout(r,4000))]);
@@ -1199,8 +1200,8 @@ const e2=$('#idg');if(e2)e2.innerHTML=h}
      wallpapers:[{id,title,type,category,author,added,likes:{week,month,all},media:{main,thumb,video,poster,day,night,lock,home}}] }
    Step 2 (online): set DB.provider='supabase' and fill DB.cloud; data/schema.sql has the tables and the catalog_json() function. */
 const DB={provider:'static',cloud:window.WALLS_CLOUD||{url:'',anonKey:''},cloudOn(){return !!(window.SB&&SB.on())},
-async load(){return this.provider==='supabase'&&this.cloud.url?this.fromSupabase():this.fromStatic()},
-async fromStatic(){const r=await fetch('data/catalog.json',{cache:'no-cache'});if(!r.ok)throw new Error('catalog '+r.status);return r.json()},
+async load(f){return this.provider==='supabase'&&this.cloud.url?this.fromSupabase():this.fromStatic(f)},
+async fromStatic(f){const r=await fetch('data/catalog.json'+(f?'?r='+Date.now():''),{cache:'no-cache'});if(!r.ok)throw new Error('catalog '+r.status);return r.json()},
 async rpc(fn){const c=this.cloud,r=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:c.anonKey,'Content-Type':'application/json'},/^eyJ/.test(c.anonKey)?{Authorization:'Bearer '+c.anonKey}:{}),body:'{}'});if(!r.ok)throw new Error('cloud '+r.status);return r.json()},
 async fromSupabase(){const j=await this.rpc('catalog_json');j._cloud=1;return j},
 /* last good cloud catalog, used when the network is down */
@@ -1208,7 +1209,7 @@ cache(c){try{localStorage.setItem('walls:cat',JSON.stringify(c))}catch(e){}},
 cached(){try{const c=JSON.parse(localStorage.getItem('walls:cat')||'null');if(c)c._cloud=1;return c}catch(e){return null}},
 async notifSrc(){return this.cloudOn()?{notifications:await this.rpc('notifications_json')}:this.fromContent()},
 /* Wallzz Admin export: content.js (window.WALLS_CONTENT = {...}) + media/ folder next to index.html */
-async fromContent(){const r=await fetch('content.js',{cache:'no-cache'});if(!r.ok)throw new Error('content '+r.status);const txt=await r.text(),k='window.WALLS_CONTENT=',i=txt.indexOf(k);if(i<0)throw new Error('content format');const data=JSON.parse(txt.slice(i+k.length).trim().replace(/;\s*$/,''));if(!data)throw new Error('content empty');return data},
+async fromContent(f){const r=await fetch('content.js'+(f?'?r='+Date.now():''),{cache:'no-cache'});if(!r.ok)throw new Error('content '+r.status);const txt=await r.text(),k='window.WALLS_CONTENT=',i=txt.indexOf(k);if(i<0)throw new Error('content format');const data=JSON.parse(txt.slice(i+k.length).trim().replace(/;\s*$/,''));if(!data)throw new Error('content empty');return data},
 /* Preview: when index.html?preview=1 is opened on the same site as admin.html, read the admin's local data directly (nothing is saved or published) */
 async fromAdmin(){const db=await new Promise((res,rej)=>{const q=indexedDB.open('walls-admin',1);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onupgradeneeded=()=>{q.transaction.abort();rej(new Error('no admin data'))}});
 const get=(st,k)=>new Promise((res,rej)=>{const q=db.transaction(st).objectStore(st).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
@@ -1260,27 +1261,39 @@ const ok=id=>W.some(w=>w.id===id);
 S.favs=S.favs.filter(ok);S.cols.forEach(x=>x.ids=x.ids.filter(ok));S.dl=S.dl.filter(ok);S.recent=S.recent.filter(ok);S.cfav=S.cfav.filter(i=>COL[i]);S.prefs=S.prefs.filter(s=>used.has(s));if(S.auto.last&&!ok(S.auto.last))S.auto.last='';
 save();return true}
 const DIAG={src:'',err:[]};
-async function loadAll(){let ad=null,c=null;DIAG.err=[];DIAG.src='';
+async function loadAll(f){let ad=null,c=null;DIAG.err=[];DIAG.src='';
 if(!PREVIEW&&DB.cloudOn()){try{c=await DB.fromSupabase();DB.cache(c);DIAG.src='cloud'}catch(e){DIAG.err.push('cloud: '+(e&&e.message||e));c=DB.cached();if(c)DIAG.src='cloud (saved copy)'}
 if(c&&c.wallpapers&&c.wallpapers.length){if(!('plans'in c)||!('ads'in c))DIAG.err.push('the online catalog has no plans/ads: run supabase/schema.sql again');else if(!(c.ads&&(c.ads.b||c.ads.md||(c.ads.items&&c.ads.items.length)))&&!(c.plans&&c.plans.length))DIAG.err.push('online settings are empty: press Publish in the admin');applySettings(c);return {c,ad:c}}c=null}
-try{ad=PREVIEW?await DB.fromAdmin():await DB.fromContent();DIAG.src=PREVIEW?'admin preview':'content.js'}catch(e){DIAG.err.push('content.js: '+(e&&e.message||e))}
+try{ad=PREVIEW?await DB.fromAdmin():await DB.fromContent(f);DIAG.src=PREVIEW?'admin preview':'content.js'}catch(e){DIAG.err.push('content.js: '+(e&&e.message||e))}
 if(ad)applySettings(ad);
-if(ad&&ad.walls&&ad.walls.length)c=adminToCatalog(ad);else if(!PREVIEW){try{c=await DB.load();DIAG.src=(ad?'content.js (no wallpapers) + ':'')+'data/catalog.json'}catch(e){DIAG.err.push('catalog.json: '+(e&&e.message||e))}}
+if(ad&&ad.walls&&ad.walls.length)c=adminToCatalog(ad);else if(!PREVIEW){try{c=await DB.load(f);DIAG.src=(ad?'content.js (no wallpapers) + ':'')+'data/catalog.json'}catch(e){DIAG.err.push('catalog.json: '+(e&&e.message||e))}}
 return {c,ad}}
 /* diagnostics: open index.html?diag=1 to see where the settings came from */
 function showDiag(){let o=document.getElementById('dgx');if(!o){o=document.createElement('div');o.id='dgx';o.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;max-height:60vh;overflow:auto;z-index:99999;background:#111;color:#eee;font:12px/1.6 monospace;padding:10px;border-radius:12px;direction:ltr;white-space:pre-wrap;user-select:text';o.onclick=()=>showDiag();document.body.append(o)}
 const sl=[...document.querySelectorAll('.ad[data-k]')].map(e=>{const b=e.querySelector('.ab');return e.dataset.k+' '+(e.dataset.size||'-')+' '+(!b?'?':b.querySelector('.adph')?'placeholder (no snippet reached the app)':b.classList.contains('on')?'snippet inserted ('+b.innerHTML.length+' chars)':'empty')});
 o.textContent=['Wallzz '+APP_VER+'  (tap to refresh)','source: '+(DIAG.src||'none'),'errors: '+(DIAG.err.join(' | ')||'-'),'google sign-in: '+(DIAG.auth||'-'),'wallpapers: '+walls.length,'plans: '+PLANS.map(p=>p[0]+' / badge="'+p[1]+'" / '+p[2]).join(' ; '),'ads.b: '+(ADS.slots.b.html||'').length+' chars','ads.md: '+(ADS.slots.md.html||'').length+' chars','ads.scripts: '+ADS.scripts.length,'ad-free (Wallzz+ / gift): '+(adfree()?'YES - ads are hidden':'no'),'slots on screen: '+(sl.join(' ; ')||'none')].join('\n')}
 try{if(!PREVIEW){const z=JSON.parse(localStorage.getItem('walls:set')||'null');if(z)applySettings(z)}}catch(e){}
-BOOT.np=(async()=>{const L=await loadAll(),ad=L.ad,c=L.c;
+/* v1.9.137: a short fingerprint of what the admin published, so a refresh can tell whether anything really changed */
+function sigOf(L){try{const c=L.c||{},d=L.ad||{},s=JSON.stringify([c.wallpapers,c.categories,c.collections,c.authors,d.ads,d.plans,d.notifications]);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h^s.charCodeAt(i))|0;return s.length+':'+h}catch(e){return ''}}
+BOOT.np=(async()=>{const L=await loadAll(),ad=L.ad,c=L.c;BOOT.sig=sigOf(L);BOOT.at=Date.now();
 const ok=applyCatalog(c);if(ok){ui.pk=null;ui.mos=null}
 NT.set(ad&&ad.notifications);if((ok||ad)&&ui.d==null)render();SP.set(40,['کاتالوگ آماده شد','Catalog ready']);homeWait();
 if(PREVIEW)document.body.insertAdjacentHTML('beforeend','<div class="prvb">پیش‌نمایش پنل مدیریت</div>');
 if(/[?&]diag=1(&|$)/.test(location.search))setTimeout(showDiag,1200);
 if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='nopen'){if(e.data.go==='next'||e.data.go==='dl')autoOpen(e.data.go,e.data.wid);else NT.open(e.data.id)}});if(window.Notification&&Notification.permission==='granted'&&S.nr.sys!==false)NT.periodic()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)NT.poll()});setInterval(()=>{if(!document.hidden)NT.poll()},6e5)})();
-BOOT.np2=async()=>{const L=await loadAll(),ad=L.ad,c=L.c;
-applyCatalog(c);NT.set(ad&&ad.notifications);try{await NT.poll()}catch(e){}try{SYNC.start()}catch(e){}};
+/* v1.9.137: re-read the admin content. f = bypass every cache (pull to refresh), q = quiet (resume / timer: nothing is touched unless the content really changed and the screen is idle).
+   Returns {changed, fail}: fail = the server could not be reached (only a saved copy came back). */
+BOOT.np2=async(f,q)=>{
+ if(q&&(ui.d!=null||ui.sh||(typeof T!=='undefined'&&T)||document.documentElement.classList.contains('lock')))return {changed:0,fail:0,busy:1};
+ BOOT.at=Date.now();
+ const L=await loadAll(f),ad=L.ad,c=L.c,sg=sigOf(L),fail=!c||/saved copy/.test(DIAG.src),changed=!fail&&sg!==BOOT.sig;
+ if(!(q&&(fail||!changed))){if(applyCatalog(c)){ui.pk=null;ui.mos=null}NT.set(ad&&ad.notifications);if(!fail)BOOT.sig=sg;if(q&&changed&&ui.d==null)render()}
+ try{await NT.poll()}catch(e){}try{SYNC.start()}catch(e){}
+ return {changed:changed?1:0,fail:fail?1:0}};
+/* the app stays in memory when the user leaves it, so check for new admin content when it comes back to the foreground and every 10 minutes while it is open */
+document.addEventListener('visibilitychange',()=>{if(document.hidden||PREVIEW||!navigator.onLine||Date.now()-(BOOT.at||0)<12e4)return;BOOT.np2(1,1).catch(()=>{})});
+setInterval(()=>{if(!document.hidden&&!PREVIEW&&navigator.onLine&&Date.now()-(BOOT.at||0)>6e5)BOOT.np2(1,1).catch(()=>{})},6e4);
 /* ===== v1.7.0 cloud account: Google sign-in (Supabase Auth) + favorites / personal collections / saved collections / downloads =====
    Local state S stays the working copy (offline works). SYNC keeps a snapshot of what the server had ("base") and does a 3-way merge
    (base / local / server) on start and when the app returns to the foreground; every save() schedules a push of the local changes.
@@ -1363,18 +1376,24 @@ return {start,pull,run,logout(){clearTimeout(tm);S.favs=[];S.cols=[];S.cfav=[];S
 BOOT.np.then(()=>SYNC.start()).catch(()=>{});
 BOOT.np.then(()=>{if(BOOT.done)setTimeout(whatsNew,800);else addEventListener('walls:splashgone',()=>setTimeout(whatsNew,800),{once:true})}).catch(()=>{});
 /* v1.4.8: pull down to refresh - only the current page refreshes (data re-fetched, view re-rendered in place; tab / sub-page stay). Native browser pull-to-refresh is switched off in CSS. */
-const PTR=(()=>{const el=document.createElement('div');el.id='ptr';el.innerHTML=ic('refresh');document.body.append(el);let y0=0,x0=0,on=0,d=0,busy=0,dir=0;
-const ok=t=>!(T||ui.sh||ui.d!=null||document.documentElement.classList.contains('lock')||(t.closest&&t.closest('.sheet,#dt,#tour,.pm,.car,input,textarea,select,[data-no-ptr]')));
-const top=()=>(window.scrollY||document.documentElement.scrollTop||0)<=0;
-const pos=v=>{el.style.transform='translateY('+(v-70)+'px) rotate('+v*4+'deg)';el.style.opacity=Math.min(1,v/50)};
-const end=()=>{el.classList.add('bk');el.classList.remove('go');el.style.transform='translateY(-70px)';el.style.opacity=0;setTimeout(()=>el.classList.remove('bk'),300);busy=0};
+const PTR=(()=>{const el=document.createElement('div');el.id='ptr';el.innerHTML=ic('refresh');document.body.append(el);let y0=0,x0=0,on=0,d=0,busy=0,dir=0,rd=0;
+/* v1.9.137: easier to trigger (about 60 px of finger travel instead of ~96), shows when it is armed, never starts under the splash, and tells the user what happened */
+const TH=36;
+const ok=t=>!(document.getElementById('splash')||T||ui.sh||ui.d!=null||document.documentElement.classList.contains('lock')||(t.closest&&t.closest('.sheet,#dt,#tour,.pm,.car,input,textarea,select,[data-no-ptr]')));
+const top=()=>(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0)<=2;
+const pos=v=>{el.style.transform='translateY('+(v-70)+'px) rotate('+v*4+'deg)';el.style.opacity=Math.min(1,v/30);const r=v>=TH;if(r!==!!rd){rd=r?1:0;el.classList.toggle('rd',r);if(r)hap('soft')}};
+const end=()=>{el.classList.add('bk');el.classList.remove('go','rd');rd=0;el.style.transform='translateY(-70px)';el.style.opacity=0;setTimeout(()=>el.classList.remove('bk'),300);busy=0};
 async function run(){if(!navigator.onLine){toast('هنوز به اینترنت وصل نیستید',null,null,1);end();return}
- el.classList.add('bk','go');el.style.opacity=1;el.style.transform='translateY(18px)';
- try{await Promise.all([BOOT.np2?BOOT.np2():0,new Promise(r=>setTimeout(r,700))])}catch(e){}
- if(ui.d==null)render();end()}
+ el.classList.add('bk','go');el.classList.remove('rd');el.style.opacity=1;el.style.transform='translateY(18px)';
+ let r=null;
+ try{r=(await Promise.all([BOOT.np2?BOOT.np2(1):null,new Promise(x=>setTimeout(x,700))]))[0]}catch(e){r={fail:1}}
+ if(ui.d==null)render();end();
+ if(r&&r.fail)toast('اتصال به سرور برقرار نشد؛ نسخه‌ی ذخیره‌شده نمایش داده شد',null,null,1);
+ else if(r&&r.changed)toast('محتوا به‌روز شد');
+ else toast('همه‌چیز به‌روز است')}
 addEventListener('touchstart',e=>{on=0;dir=0;d=0;if(busy||e.touches.length!==1)return;if(!top()||!ok(e.target))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;on=1},{passive:true});
-addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],dy=t.clientY-y0,dx=t.clientX-x0;if(!dir){if(Math.abs(dy)<8&&Math.abs(dx)<8)return;dir=Math.abs(dy)>Math.abs(dx)&&dy>0?1:-1;if(dir<0){on=0;return}}if(!top()){on=0;pos(0);return}d=Math.min(90,dy*.5);el.classList.remove('bk');pos(d)},{passive:true});
-addEventListener('touchend',()=>{if(!on)return;on=0;if(d>=48){busy=1;hap('soft');run()}else{end()}d=0});
+addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],dy=t.clientY-y0,dx=t.clientX-x0;if(!dir){if(Math.abs(dy)<8&&Math.abs(dx)<8)return;dir=Math.abs(dy)>Math.abs(dx)&&dy>0?1:-1;if(dir<0){on=0;return}}if(!top()){on=0;pos(0);return}d=Math.min(84,dy*.6);el.classList.remove('bk');pos(d)},{passive:true});
+addEventListener('touchend',()=>{if(!on)return;on=0;if(d>=TH){busy=1;hap('soft');run()}else{end()}d=0});
 addEventListener('touchcancel',()=>{if(on){on=0;end()}});
 return {}})();
 

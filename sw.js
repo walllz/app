@@ -14,7 +14,7 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
                everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
                Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
    Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
-const VER='1.9.136',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const VER='1.9.137',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
 const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
@@ -105,7 +105,8 @@ self.addEventListener('fetch',e=>{
   if(/\/admin\.html$/.test(p))return; /* the admin panel is its own page: never cached, never the app shell */
   if(r.mode==='navigate'){e.respondWith(navRoute(e,r,u).catch(offline));return}
   let h;
-  if(/\/(data\/[^/]+\.json|content\.js)$/.test(p))h=netFirst(e,r,{name:DATA,ms:DATA_MS});
+  if(/\/(data\/[^/]+\.json|content\.js)$/.test(p)){const fr=u.searchParams.has('r'); /* v1.9.137: ?r= = an explicit refresh (pull down): wait longer for the network and keep one cache entry per file */
+    h=netFirst(e,r,{name:DATA,ms:fr?12000:DATA_MS,key:u.origin+u.pathname})}
   else if(/\/cloud-config\.js$/.test(p))h=netFirst(e,r,{name:V,ms:DATA_MS});
   else if(/\/(fonts|icons)\//.test(p)||(/\/(app|errlog)\.js$/.test(p)&&u.search)||(/\/chunks\/[^/]+\.js$/.test(p)&&u.search))h=cacheFirst(e,r,V);
   else if(r.destination==='image')h=swrImg(e,r);
