@@ -107,13 +107,6 @@ function ftAttrs(u){return hasVar(u)?' srcset="'+esc(vUrl(u,360))+' 360w, '+esc(
 function bigUrl(w){const u=art(w);if(!hasVar(u))return u;const px=Math.min(1080,(window.innerWidth||360)*.92*(window.devicePixelRatio||1));return vUrl(u,px>720?1080:720)}
 /* the full image (for sharing, saving and the wallpaper itself): never the thumbnail */
 const fullUrl=w=>w.full||art(w);
-/* v1.9.164: downloading and "set wallpaper" use the ORIGINAL file the admin uploaded: full resolution, original format, byte for byte.
-   It is never the AVIF/WebP thumbnail and is no longer re-drawn onto a 1080x1920 canvas (that cropped nothing but resampled everything and re-encoded to PNG). */
-const IMG_EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'};
-const origExt=(b,u)=>IMG_EXT[String(b.type||'').toLowerCase()]||(((String(u).split('?')[0].match(/\.(jpe?g|png|webp|avif)$/i)||[])[1]||'').toLowerCase().replace('jpeg','jpg'));
-async function origFile(w){const u=fullUrl(w),r=await fetch(u,{mode:'cors',credentials:'omit'});if(!r.ok)throw new Error('http '+r.status);const b=await r.blob(),x=origExt(b,u);if(!x)throw new Error('type');return{blob:b,ext:x,url:u}}
-/* iOS Photos is only sure to take JPEG and PNG from the share sheet: a WebP/AVIF original is converted to PNG at its own size (scaled down only above 16 MP, the iOS canvas limit) */
-async function pngOf(b){const im=new Image(),u=URL.createObjectURL(b);try{im.src=u;await im.decode();let k=Math.min(1,Math.sqrt(16e6/((im.naturalWidth||1)*(im.naturalHeight||1))));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/png'))}finally{URL.revokeObjectURL(u)}}
 
 const PREVIEW=/[?&]preview=1(&|$)/.test(location.search);
 let S={favs:[],cols:[],dl:[],recent:[],prefs:[],user:null,premium:false,theme:'system',seen:{},dlz:{},live:true};
@@ -233,7 +226,7 @@ function face(w,live,big){const M=MEDIA[w.id]||{},A=esc(art(w)),d='--d:'+(-(w.se
 if(w.type==='dual')return `<div class="dx" style="${d}"><div><img alt="${esc(tl(w.title)||'Wallzz')}"${Q.a}${S(M.lock||A)}>${LKUI}</div><div class="ly2"><img alt=""${Q.a}${S(M.home||A)}${M.home?'':' style="filter:hue-rotate(70deg)"'}>${HMUI}</div></div>`;
 if(w.type==='24h')return `<img alt="${esc(tl(w.title)||'Wallzz')}"${Q.a}${S(M.day||A)}>`+(M.night?`<img class="nx" alt=""${Q.a}${S(M.night)} style="${d}">`:`<span class="nt" style="${d}"></span>`);
 if(w.type==='video'&&M.video)return `<video data-lv muted loop playsinline preload="none" ${Q.d?'data-poster':'poster'}="${A}" src="${M.video}"></video>`;
-return (big&&hasVar(art(w))?`<img class="lq" alt="" aria-hidden="true" decoding="async" src="${esc(u360(art(w)))}">`:'')+`<img alt="${esc(tl(w.title)||'Wallzz')}"${Q.a}${imgAttrs(w,big,Q.d)}>`+(w.type==='battery'?'<span class="bt">٪۸۰</span>':'')}
+return (big&&hasVar(art(w))?`<img class="lq" alt="" aria-hidden="true" decoding="async" src="${esc(art(w))}">`:'')+`<img alt="${esc(tl(w.title)||'Wallzz')}"${Q.a}${imgAttrs(w,big,Q.d)}>`+(w.type==='battery'?'<span class="bt">٪۸۰</span>':'')}
 
 const pfa=t=>LANG==='en'?t:t.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const gift=()=>!!(S.gift&&S.gift.until>Date.now()),adfree=()=>prem()||gift();
@@ -543,12 +536,16 @@ const WHATS={
  '1.9.150':["آماده‌سازی نسخه‌ی اندروید و بهبود پایداری انتشار."],
  '1.9.152':["ورود نمایشی حذف شد و ادامه‌ی بدون حساب شفاف‌تر شد."],
  '1.9.153':["طرح اشتراک در صفحه‌ی من داخل دکمه‌ی مدیریت نمایش داده می‌شود."],
+<<<<<<< HEAD
  '1.9.161':["نمای بزرگ تصویر با تاری نرم باز می‌شود و تصویر شفاف می‌شود؛ اگر تصویری بارگذاری نشد، با یک ضربه دوباره تلاش می‌کند."],
  '1.9.164':["بارگذاری سریع‌تر تصاویر با فرمت سبک‌تر؛ دانلود والپیپر اکنون فایل اصلی را با کیفیت کامل ذخیره می‌کند."],
  '1.9.165':["فیلتر والپیپرها بر اساس رنگ غالب و مجموعه‌های رنگی که همیشه به‌روز می‌مانند."],
  '1.9.166':["بهبود اندازه‌گیری کیفیت برنامه؛ تغییر ظاهری ندارد."],
  '1.9.167':["بهبود اندازه‌گیری کیفیت برنامه؛ تغییر ظاهری ندارد."],
  '1.9.168':["متن حریم خصوصی درباره‌ی آمار ناشناس استفاده به‌روز شد؛ هیچ شناسه‌ی شخصی ثبت نمی‌شود."]
+=======
+ '1.9.161':["نمای بزرگ تصویر با تاری نرم باز می‌شود و تصویر شفاف می‌شود؛ اگر تصویری بارگذاری نشد، با یک ضربه دوباره تلاش می‌کند."]
+>>>>>>> parent of e771f38 (۱۶۴)
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -600,7 +597,8 @@ pc.push(t);render();pcFocus()}
 function step(d){if(ui.d==null||ui.fs)return;ui.d=(ui.d+d+cur.length)%cur.length;ui.pv='';detail()}
 async function dl(w,msg){wzEv('download');const B=$('.dlb');if(!navigator.onLine){toast('دانلود انجام نشد؛ اینترنت وصل نیست','تلاش دوباره','retrydl',1);return}
 if(B){if(B.classList.contains('busy'))return;B.classList.add('busy')}
-try{const o=await origFile(w),a=document.createElement('a');a.href=URL.createObjectURL(o.blob);a.download='wallzz-'+w.id+'.'+o.ext;S.dlz[w.id]=o.blob.size;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
+try{const im=new Image();im.crossOrigin='anonymous';im.src=fullUrl(w);await im.decode();const c=document.createElement('canvas');c.width=1080;c.height=1920;c.getContext('2d').drawImage(im,0,0,1080,1920);
+await new Promise((r,j)=>c.toBlob(b=>{if(!b)return j();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wallzz-'+w.id+'.png';S.dlz[w.id]=b.size;a.click();r()}));
 if(!S.dl.includes(w.id))S.dl.unshift(w.id);save();toast(msg||'دانلود شروع شد');if(B){B.classList.add('done');B.innerHTML=ic('check');setTimeout(()=>{B.classList.remove('done');B.innerHTML=ic('download')},1400)}}
 catch(e){toast('دانلود انجام نشد','تلاش دوباره','retrydl',1)}
 if(B)B.classList.remove('busy')}
@@ -1174,7 +1172,7 @@ const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach
 if(io){let tm;const scan=()=>document.querySelectorAll('.card:not([data-o]),.wide:not([data-o]),.tall:not([data-o])').forEach(el=>{el.dataset.o=1;io.observe(el)});
 new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,80)}).observe(document.getElementById('view'),{childList:true,subtree:true});scan()}})();
 /* ---- set wallpaper: best the web allows ---- */
-async function wallFile(w){const o=await origFile(w);let b=o.blob,x=o.ext;if(x!=='jpg'&&x!=='png'){b=await pngOf(b);x='png'}else if(!/^image\//.test(b.type))b=new Blob([b],{type:x==='png'?'image/png':'image/jpeg'});return b&&new File([b],'wallzz-'+w.id+'.'+x,{type:b.type})}
+async function wallFile(w){const im=new Image();im.crossOrigin='anonymous';im.src=fullUrl(w);await im.decode();const c=document.createElement('canvas');c.width=1080;c.height=1920;c.getContext('2d').drawImage(im,0,0,1080,1920);const b=await new Promise(r=>c.toBlob(r,'image/png'));return b&&new File([b],'wallzz-'+w.id+'.png',{type:'image/png'})}
 async function setWall(w,where){wzEv('set_wall');
 if(PLAT.ios&&navigator.share){try{const f=await wallFile(w);if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});toast('«Save Image» را بزنید؛ بعد در Photos ← اشتراک ← Use as Wallpaper '+where);return}}catch(e){if(e&&e.name==='AbortError')return}}
 await dl(w,'تصویر ذخیره شد');

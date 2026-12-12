@@ -9,7 +9,7 @@ This package holds the architecture, API, CI and tooling. It does **not** hold t
 | # | Item | Status | Basis |
 |---|---|---|---|
 | 1 | Core Web Vitals targets (LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1) | **Done in 8.1** | `config/perf-budget.mjs`, `tools/check-vitals.mjs`, 9 tests |
-| 2 | AVIF / WebP images | **Done: WebP in 8.9 (v1.9.101), AVIF + original download in v1.9.164** | admin writes WebP and, through a vendored WebAssembly encoder (`vendor/avif/`), AVIF; the app asks for AVIF only when the browser decodes it and the wallpaper has the `-av-` marker; download saves the original file |
+| 2 | AVIF / WebP images | **WebP done in 8.9 (v1.9.101)**; AVIF not done | admin writes WebP; browsers cannot write AVIF from a canvas, so AVIF needs a server-side step (see 8.9 limits) |
 | 3 | Responsive images (`srcset`) | **Done in 8.9 (v1.9.101)** for grid and viewer images | `imgAttrs()` in `app.js`; other images (category covers, rails) still use the 360 px thumbnail |
 | 4 | Lazy loading of images | Detector ready (8.2); result unknown | also flags a lazy first image (hurts LCP) |
 | 5 | CDN for images and static files | Partly | site is on GitHub Pages; API answers carry `s-maxage` (step 3); `check-delivery` reports CDN headers per URL, but headers alone cannot prove a CDN |
@@ -35,7 +35,7 @@ This package holds the architecture, API, CI and tooling. It does **not** hold t
 | 8.6 | **Done** (this delivery). JS minified in the Pages build; CSS still inline | yes |
 | 8.7 | Cache: hashed file names and the CDN rules for `immutable` | yes |
 | 8.8 | Unused code removal | yes |
-| 8.9 | **Done in app v1.9.101** (WebP pipeline and `srcset`); **AVIF added in v1.9.164** (see CHANGELOG) | yes |
+| 8.9 | **Done in app v1.9.101** (WebP pipeline and `srcset`; AVIF not done) | yes |
 | 8.10 | Code splitting and dynamic imports | **Phase 1 done in 1.9.103** (`chunks/me.js`). Next chunks, largest gain first: viewer (only if its gesture state moves with it), Wallzz+ celebration (about 6 KB raw), notifications. Needs a browser run on a phone before each one |
 
 ## 8.1 How to use
@@ -149,13 +149,7 @@ Give it one page, one script, one stylesheet, one image and one API URL: each ki
 ## 8.9 Limits
 
 1. Not run in a browser here: the WebP encoding in the admin (`canvas.toBlob('image/webp')`) is untested in a real browser. The helper code of the app and the structure of the admin code are covered by `quality/tests/image-variants.test.js`; the sizes written by `build-catalog.py` were checked with Pillow. Publish one wallpaper first and open the three addresses.
-2. AVIF: (superseded in v1.9.164, see 8.9b) not produced. Chrome, Safari and Firefox cannot encode AVIF from a canvas. Options: a build step with Pillow 11+ / sharp, or Supabase image transformation (check that the plan includes it before relying on it).
+2. AVIF: not produced. Chrome, Safari and Firefox cannot encode AVIF from a canvas. Options: a build step with Pillow 11+ / sharp, or Supabase image transformation (check that the plan includes it before relying on it).
 3. `Cache-Control: immutable`: the upload sends `max-age=31536000`. Whether Supabase Storage adds `immutable` was not verified; run `npm run perf:delivery -- <image address>` on a published file. The hashed-name rule is met because the name carries the stamp.
 4. The site's own files (`app.js?v=`, fonts) are still served by GitHub Pages with its short cache (step 8.7, not done).
 5. Not covered: 24-hour and dual wallpapers (full images in the grid), category covers, rails and mosaic (360 px thumbnail).
-
-### 8.9b AVIF, WebP and the original (v1.9.164, admin 2.24.0)
-- Files per wallpaper: `thumb-<stamp>-av-w{360,720,1080}.webp` + `.avif`, and the original (`main-<stamp>.jpg|png|webp|avif`). Wallpapers published earlier keep `thumb-<stamp>-w360.webp` (no marker) and stay WebP-only until the admin button *Add AVIF to existing wallpapers* is used.
-- Selection happens in `vUrl()` (services/image-loader.js), so `src`, `srcset`, `warm()` and the viewer placeholder always agree. No `<picture>` wrapper is used: the grid CSS and the loading code rely on `img` being a direct child of its card.
-- The earlier note that AVIF "needs a server-side step" no longer applies: the encoder runs in the admin browser (single-thread WASM; the multi-thread build needs COOP/COEP, which GitHub Pages cannot send). Encoding takes a few seconds per wallpaper (three sizes).
-- Social/Open Graph images stay JPEG/PNG/WebP; link-preview crawlers do not read AVIF.

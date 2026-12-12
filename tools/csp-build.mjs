@@ -49,9 +49,8 @@ export function inlineHandlers(html) {
   return found;
 }
 
-// opts.wasm: the admin page compiles the AVIF encoder (vendor/avif/*.wasm), which needs 'wasm-unsafe-eval'. It allows WebAssembly only, not eval() or Function().
-export function buildPolicy(scriptHashes, opts = {}) {
-  const scripts = ["'self'", ...(opts.wasm ? ["'wasm-unsafe-eval'"] : []), ...scriptHashes, ...AD_HOSTS].join(' ');
+export function buildPolicy(scriptHashes) {
+  const scripts = ["'self'", ...scriptHashes, ...AD_HOSTS].join(' ');
   return [
     "default-src 'self'",
     `script-src ${scripts}`,
@@ -76,8 +75,7 @@ export function applyCsp(html, name = 'page') {
   if (handlers.length) return { html, error: `${name}: inline handler attributes are not allowed (${[...new Set(handlers)].join(', ')})` };
   if (html.split(PLACEHOLDER).length !== 2) return { html, error: `${name}: placeholder CSP tag not found exactly once` };
   const hashes = [...new Set(inlineScripts(html).map((s) => hashOf(s.text)))];
-  const wasm = /(^|[\\/])admin\.html$/.test(name);
-  const meta = `<meta http-equiv="Content-Security-Policy" content="${buildPolicy(hashes, { wasm })}">`;
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${buildPolicy(hashes)}">`;
   return { html: html.replace(PLACEHOLDER, meta), error: null, hashes: hashes.length };
 }
 

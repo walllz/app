@@ -387,7 +387,7 @@ create policy admin_reports_r on reports for select using (is_admin());
 -- ---------- Storage: public bucket "wallpapers" (admin writes, everyone reads) ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('wallpapers', 'wallpapers', true, 52428800,
-        array['image/jpeg','image/png','image/webp','image/avif','video/mp4','video/webm'])
+        array['image/jpeg','image/png','image/webp','video/mp4','video/webm'])
 on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists wallpapers_obj_insert on storage.objects;

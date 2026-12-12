@@ -1,5 +1,6 @@
 # Changelog
 
+<<<<<<< HEAD
 ## 1.9.168 - 2026-12-13 (admin 2.30.0, analytics dashboard step 5)
 
 ### Visitors
@@ -71,6 +72,8 @@
 - New test `quality/tests/avif-delivery.test.js` (32 checks, including a real AVIF encode); `image-variants.test.js` updated for the new download code.
 - Version stamps bumped to 1.9.164 (`index.html`, `sw.js`, Android build metadata); admin to 2.24.0.
 
+=======
+>>>>>>> parent of e771f38 (۱۶۴)
 ## 1.9.163 - 2026-12-12
 
 ### Scroll-to-top button

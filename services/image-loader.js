@@ -1,19 +1,7 @@
 /* services/image-loader.js (v1.9.158, step 1 of the split).
    Image sizes, the lazy-loading policy (IMGP), deferred image filling and the placeholder logic.
    A classic script loaded before app.js: its top-level names are shared through the global scope. */
-const VAR_RE=/-w360\.webp(\?.*)?$/,AV_RE=/-av-w360\.webp(\?.*)?$/,hasVar=u=>typeof u==='string'&&VAR_RE.test(u),hasAv=u=>typeof u==='string'&&AV_RE.test(u);
-/* v1.9.164: AVIF first, WebP as the fallback. A wallpaper whose thumbnail is named ...-av-w360.webp also has ...-w360/-w720/-w1080.avif next to its WebP files
-   (written by the admin, v2.24.0). The browser is asked once whether it can decode AVIF (a 16 px test image; the answer is remembered in wz-avif so the first
-   render of the next launch already knows). AVIF.ok false (unknown, no support) = WebP URLs exactly as before; wallpapers without the -av- marker never get an AVIF URL. */
-const AVIF={ok:(()=>{try{return localStorage.getItem('wz-avif')==='1'}catch(e){return false}})(),fails:0,
- set(v){this.ok=!!v;try{localStorage.setItem('wz-avif',v?'1':'0')}catch(e){}}};
-(function(){try{const i=new Image();i.onload=()=>AVIF.set(i.naturalWidth>0);i.onerror=()=>AVIF.set(false);i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAABgAAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAABAAAAAQAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQAMAAAAABNjb2xybmNseAACAAIABoAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACBtZGF0EgAKCRgM/9ggQEDQgDIJGwAaaaaEAAbM'}catch(e){}})();
-const vUrl=(u,n)=>u.replace(/-w360\.webp/,'-w'+n+(AVIF.ok&&AV_RE.test(u)?'.avif':'.webp')),u360=u=>hasVar(u)?vUrl(u,360):u;
-/* an AVIF file that does not load (missing sibling, broken file, a browser that lied) is swapped for its WebP twin once, before any retry button is shown;
-   three such failures switch AVIF off for the rest of the session */
-function avFallback(im){if(!im||im._av)return false;const s=im.getAttribute('src')||'',ss=im.getAttribute('srcset')||'';if(!/\.avif(\?|\s|,|$)/.test(s+' '+ss))return false;
- im._av=1;if(++AVIF.fails>=3)AVIF.ok=false;const f=x=>x.replace(/(-w\d+)\.avif/g,'$1.webp');
- if(ss)im.setAttribute('srcset',f(ss));if(s)im.setAttribute('src',f(s));return true}
+const VAR_RE=/-w360\.webp(\?.*)?$/,hasVar=u=>typeof u==='string'&&VAR_RE.test(u),vUrl=(u,n)=>u.replace(/-w360\.webp/,'-w'+n+'.webp');
 const IMGP={n:0,hero:0,K:8,MAX:6,Q:[],busy:0,
  reset(){this.n=0;this.hero=0;const w=window.innerWidth||360;this.K=(w>=1100?5:w>=720?4:2)*4},
  main(){if(this.hero)return'';this.hero=1;return' loading="eager" fetchpriority="high" decoding="async"'},
@@ -40,7 +28,7 @@ const SEEN=(()=>{const K='wz-seen-img';let s=new Set(),t=0;try{const a=JSON.pars
  return{has:u=>!!u&&s.has(h(u)),add:u=>{if(!u||/^data:/.test(u))return;const k=h(u);if(s.has(k))return;s.add(k);if(s.size>2200)s=new Set([...s].slice(-2000));if(!t)t=setTimeout(save,1500)}}})();
 const IMG_OK=new Set();
 function imgDone(im,nt){if(nt)im.classList.add('nti');im.classList.add('ld');const pn=im.parentNode,lq=pn&&pn.querySelector&&pn.querySelector(':scope>img.lq');if(lq&&lq!==im)setTimeout(()=>{try{lq.remove()}catch(e){}},nt?0:1000)}
-function imgMark(im){if(!im||im.tagName!=='IMG'||im.classList.contains('ld')||im.hasAttribute('data-src'))return;const u=im.currentSrc||im.src;if(im.complete){if(!im.naturalWidth&&u&&!/^data:/.test(u)&&(avFallback(im)||imgFail(im)))return;IMG_OK.add(u);SEEN.add(u);return imgDone(im,1)}if(IMG_OK.has(u))return imgDone(im,1);im._t0=performance.now();if(SEEN.has(u))im._nt=1}
+function imgMark(im){if(!im||im.tagName!=='IMG'||im.classList.contains('ld')||im.hasAttribute('data-src'))return;const u=im.currentSrc||im.src;if(im.complete){if(!im.naturalWidth&&u&&!/^data:/.test(u)&&imgFail(im))return;IMG_OK.add(u);SEEN.add(u);return imgDone(im,1)}if(IMG_OK.has(u))return imgDone(im,1);im._t0=performance.now();if(SEEN.has(u))im._nt=1}
 /* v1.9.118: deferred images (data-src / data-poster). Inside the first screen +- one screen they are filled in: those on screen at once, the next-scroll ones
    at most IMGP.MAX at a time, nearest first. Further away nothing is requested. */
 (function(){const sel='[data-src],[data-poster]';let io=null;
@@ -74,6 +62,6 @@ function imgRetry(b){const L=[...b.querySelectorAll('img.imerr')];if(!L.length){
   if(im._rt>1){if(sr)sr=bust(sr);if(ss)ss=ss.split(',').map(x=>{x=x.trim();const k=x.search(/\s/);return k<0?bust(x):bust(x.slice(0,k))+x.slice(k)}).join(', ')}
   if(ss)im.setAttribute('srcset',ss);if(sr)im.setAttribute('src',sr)})}
 document.addEventListener('click',e=>{const t=e.target,b=t&&t.closest&&t.closest('.imfail');if(!b)return;e.preventDefault();e.stopImmediatePropagation();imgRetry(b)},true);
-document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;if(avFallback(im))return;if(imgFail(im))return;imgDone(im,1)},true);
+document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;if(imgFail(im))return;imgDone(im,1)},true);
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;IMGP.watch(n);if(n.tagName==='IMG')imgMark(n);else if(n.querySelectorAll)n.querySelectorAll('img').forEach(imgMark)}}).observe(document.documentElement,{childList:true,subtree:true});
 document.querySelectorAll('img').forEach(imgMark);
