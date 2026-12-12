@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.9.125 - 2026-12-12
+
+### App: navigation bar
+- The floating navigation bar is a little wider: 20 px from each screen side instead of 28 px, and at most 410 px wide instead of 380 px.
+
+## 1.9.124 - 2026-12-12
+
+### App: favourites
+- The pencil (edit collection) button is no longer shown on the "All" tab; it appears only when a collection is selected.
+
+## 1.9.123 - 2026-12-12
+
+### App: subscription status card
+- Every state of the card (active, ending soon, expired, lifetime) now has the same fixed height as the expired card (212 px). Content is laid out in a column inside it: header on top, the plan row + progress bar + days-left line centred, and on the expired card the text then the renew button at the bottom (text is limited to 3 lines).
+
+## 1.9.122 - 2026-12-12
+
+### App: subscription card
+- "Subscription start" and "Next renewal" (or "Subscription end") moved off the card face into the sheet the card's button opens (account management). The card keeps the plan row, the progress bar and the days-left line.
+- The sheet's one-line summary no longer repeats the end date, since the rows now show it.
+
 ## 1.9.121 - 2026-12-12
 
 ### App: headers
