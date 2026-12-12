@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.148 - 2026-12-12
+
+### Performance step 2: CSS minified in the deploy build
+- `tools/minify-dist.mjs` now also rewrites `*.css` in `dist/` (esbuild CSS loader, whitespace + syntax minify, no target so nothing is lowered). `styles.css` goes from about 124 KB to about 110 KB (-11 %) in the deployed copy; the repository source stays readable.
+- Safety: fallback declaration pairs are kept (`background:rgba(..);background:color-mix(..)`; the first value may be rewritten to the equal hex form, e.g. `#1e1e2499`), and the tool fails the build when the `@font-face` count or the set of `@keyframes` names changes. Checked on the real file: 6 `@font-face`, 89 `@keyframes`, 16 `color-mix(`, 26 `-webkit-backdrop-filter`, 62 `env(` before and after; only one `@media` was merged.
+- `pages.yml` step renamed; `docs/STEP8-performance.md` updated. New test `tests/minify-css.test.mjs` (runs when `ESBUILD_DIR` points to an esbuild install; skipped otherwise).
+- No app code change. What's New: one general line (the release test requires an entry).
+- Version 1.9.148 (sw.js `VER`, `APP_VER`, `?v=` tags incl. the stylesheet, splash, README files).
+
 ## 1.9.147 - 2026-12-12
 
 ### Performance step 1: CSS in its own versioned file

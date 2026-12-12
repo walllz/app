@@ -1,9 +1,12 @@
 #!/usr/bin/env node
-// Step 8.6 - minify the JavaScript of the built site (the dist/ folder that pages.yml uploads).
+// Step 8.6 - minify the JavaScript (and, since 1.9.148, the CSS) of the built site (the dist/ folder that pages.yml uploads).
 //
 // Scope, on purpose small:
-//   * only *.js files in the built folder are rewritten, in place;
+//   * only *.js and *.css files in the built folder are rewritten, in place;
 //   * whitespace and comments are removed and simple syntax is shortened;
+//   * CSS (1.9.148): same loader-level minify, no target (so nothing is lowered and fallback declarations such as
+//     `background:rgba(..);background:color-mix(..)` stay), plus a guard: @font-face count and the set of @keyframes names
+//     must be the same after minifying, otherwise the file counts as failed and the build stops;
 //   * identifiers are NOT renamed and nothing is bundled, so globals used
 //     across files (app.js, sw.js, rum.js, ...) keep working as before;
 //   * the source tree in the repository is never touched.
@@ -43,14 +46,14 @@ async function loadEsbuild() {
   }
 }
 
-// every .js below the folder, except already-minified *.min.js and the folder names that are never published
+// every .js and .css below the folder, except already-minified *.min.* and the folder names that are never published
 const SKIP = new Set(['.git', 'node_modules']);
 async function walk(dir, out = []) {
   for (const e of await readdir(dir, { withFileTypes: true })) {
     if (SKIP.has(e.name)) continue;
     const p = join(dir, e.name);
     if (e.isDirectory()) await walk(p, out);
-    else if (e.isFile() && e.name.endsWith('.js') && !e.name.endsWith('.min.js')) out.push(p);
+    else if (e.isFile() && /\.(js|css)$/.test(e.name) && !/\.min\.(js|css)$/.test(e.name)) out.push(p);
   }
   return out;
 }
@@ -71,15 +74,24 @@ for (const file of files) {
   const src = await readFile(file, 'utf8');
   const name = relative(root, file);
   try {
-    const r = await esbuild.transform(src, {
-      loader: 'js',
-      minifyWhitespace: true,
-      minifySyntax: true,
-      minifyIdentifiers: false,
-      legalComments: 'none',
-      target: 'es2019',
-      charset: 'utf8',
-    });
+    const isCss = file.endsWith('.css');
+    const r = isCss
+      ? await esbuild.transform(src, { loader: 'css', minifyWhitespace: true, minifySyntax: true, legalComments: 'none', charset: 'utf8' })
+      : await esbuild.transform(src, {
+          loader: 'js',
+          minifyWhitespace: true,
+          minifySyntax: true,
+          minifyIdentifiers: false,
+          legalComments: 'none',
+          target: 'es2019',
+          charset: 'utf8',
+        });
+    if (isCss) {
+      const names = (t) => [...new Set([...t.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]))].sort().join(',');
+      const faces = (t) => (t.match(/@font-face/g) || []).length;
+      if (!r.code.trim()) throw new Error('empty result');
+      if (faces(src) !== faces(r.code) || names(src) !== names(r.code)) throw new Error('@font-face count or @keyframes names changed');
+    }
     await writeFile(file, r.code, 'utf8');
     report.push({ file: name, before: Buffer.byteLength(src), after: Buffer.byteLength(r.code), ok: true });
   } catch (err) {
@@ -98,6 +110,6 @@ if (json) {
   for (const x of report) {
     console.log(x.ok ? `  ok    ${x.file}  ${x.before} -> ${x.after} B` : `  FAIL  ${x.file}  ${x.error}`);
   }
-  console.log(`minify: ${summary.files} js file(s), ${summary.bytes_before} -> ${summary.bytes_after} B (-${summary.saved_pct}%)`);
+  console.log(`minify: ${summary.files} js/css file(s), ${summary.bytes_before} -> ${summary.bytes_after} B (-${summary.saved_pct}%)`);
 }
 process.exit(failed ? 1 : 0);

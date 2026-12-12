@@ -13,7 +13,7 @@ This package holds the architecture, API, CI and tooling. It does **not** hold t
 | 3 | Responsive images (`srcset`) | **Done in 8.9 (v1.9.101)** for grid and viewer images | `imgAttrs()` in `app.js`; other images (category covers, rails) still use the 360 px thumbnail |
 | 4 | Lazy loading of images | Detector ready (8.2); result unknown | also flags a lazy first image (hurts LCP) |
 | 5 | CDN for images and static files | Partly | site is on GitHub Pages; API answers carry `s-maxage` (step 3); `check-delivery` reports CDN headers per URL, but headers alone cannot prove a CDN |
-| 6 | Minified CSS and JS | JS: **Done in 8.6** (whitespace and comments removed in `dist/`). CSS: not done (inline in `index.html`) | `tools/minify-dist.mjs`, step in `pages.yml`; identifiers are not renamed |
+| 6 | Minified CSS and JS | JS: **Done in 8.6** (whitespace and comments removed in `dist/`). CSS: **done in app v1.9.148** (`styles.css` has been a separate file since 1.9.147; `dist/` copy is minified, about 11% smaller) | `tools/minify-dist.mjs`, step in `pages.yml`; identifiers are not renamed |
 | 7 | Remove unused code | Not done | 8.2 only flags files over a size limit; real coverage is step 8.8 |
 | 8 | Code splitting, dynamic imports | **Started in 1.9.103**: Me page, FAQ and auto-change sheet load from `chunks/me.js` with `import()` (about 3.4% less JS on first load). Viewer, Wallzz+ and notifications still in `app.js` | `src/` is still not the running app; the split is done inside the classic `app.js` with one chunk |
 | 9 | Preload of critical resources | Detector ready (8.2); result unknown | fix is step 8.5 |
@@ -122,7 +122,7 @@ Give it one page, one script, one stylesheet, one image and one API URL: each ki
 ## 8.6 How it works
 
 - The Pages workflow installs esbuild 0.25.0 into a temporary folder, then runs `node tools/minify-dist.mjs dist`.
-- Only `*.js` files in `dist/` are rewritten. Whitespace and comments are removed; names are not renamed and nothing is bundled, so globals shared between `app.js`, `sw.js`, `rum.js` and the others still work.
+- Only `*.js` and (since app v1.9.148) `*.css` files in `dist/` are rewritten. Whitespace and comments are removed; names are not renamed and nothing is bundled, so globals shared between `app.js`, `sw.js`, `rum.js` and the others still work.
 - Every minified file is checked with `node --check`; a failure stops the deploy.
 - The repository source and `package.json` are unchanged.
 
