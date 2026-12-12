@@ -81,6 +81,10 @@ test('worker: adds the headers to a page, forwards reports to client_errors once
   assert.ok(res.headers.get('content-security-policy').includes("frame-ancestors 'none'"));
   assert.equal(res.headers.get('cache-control'), 'max-age=600');
   assert.equal(await res.text(), built);
+  const adminRes = await worker.fetch(new Request('https://wallzz.ir/admin.html'), env, ctx);
+  assert.equal(adminRes.headers.get('cache-control'), 'no-store, private, max-age=0');
+  assert.equal(adminRes.headers.get('pragma'), 'no-cache');
+  assert.equal(adminRes.headers.get('x-robots-tag'), 'noindex, nofollow, noarchive');
 
   const body = JSON.stringify({ 'csp-report': { 'document-uri': 'https://wallzz.ir/', 'effective-directive': 'img-src', 'blocked-uri': 'https://w.test/a.png' } });
   const post = () => worker.fetch(new Request('https://wallzz.ir' + REPORT_PATH, { method: 'POST', body, headers: { 'content-type': 'application/csp-report' } }), env, ctx);
@@ -92,4 +96,12 @@ test('worker: adds the headers to a page, forwards reports to client_errors once
   assert.equal(calls[0].init.headers.apikey, 'pk');
   assert.equal((await worker.fetch(new Request('https://wallzz.ir' + REPORT_PATH), env, ctx)).status, 405);
   assert.equal((await worker.fetch(new Request('https://wallzz.ir' + REPORT_PATH, { method: 'POST', body: 'x', headers: { 'content-length': '99999' } }), env, ctx)).status, 413);
+});
+
+
+test('admin response is never cached and remains excluded from search indexing', () => {
+  const h = securityHeaders({ isHtml: true, isAdmin: true, html: '<html></html>' });
+  assert.equal(h['Cache-Control'], 'no-store, private, max-age=0');
+  assert.equal(h.Pragma, 'no-cache');
+  assert.equal(h['X-Robots-Tag'], 'noindex, nofollow, noarchive');
 });

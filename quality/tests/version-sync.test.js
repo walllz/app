@@ -27,7 +27,7 @@ test('service worker precaches the same script versions', () => {
   assert(sw.includes("'analytics.js?v='+VER") && sw.includes("'rum.js?v='+VER"), 'analytics/rum not in CORE');
 });
 test('the files exist', () => {
-  for (const f of ['analytics.js', 'rum.js', 'errlog.js', 'app.js', 'offline.html', 'supabase/migrations/009_analytics.sql', 'supabase/migrations/010_rum.sql']) {
+  for (const f of ['analytics.js', 'rum.js', 'errlog.js', 'app.js', 'offline.html', 'supabase/migrations/009_analytics.sql', 'supabase/migrations/010_rum.sql', 'supabase/migrations/017_product_analytics.sql']) {
     assert(fs.existsSync(path.join(root, f)), f);
   }
 });

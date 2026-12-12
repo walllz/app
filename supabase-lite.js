@@ -1,11 +1,13 @@
 /* Wallzz - tiny Supabase REST client (no dependencies). Reads window.WALLS_CLOUD from cloud-config.js.
    Used by index.html (catalog, Google sign-in, user data) and admin.html (admin sign-in, publish, storage). */
 (function(){
-var cfg=window.WALLS_CLOUD||{},base=String(cfg.url||'').replace(/\/+$/,''),KEY='walls:sb',ses=null;
+var cfg=window.WALLS_CLOUD||{},base=String(cfg.url||'').replace(/\/+$/,''),ADMIN=!!window.WALLZZ_ADMIN_MODE;
+var storageFallback={getItem:function(){return null},setItem:function(){},removeItem:function(){}};
+var STORE=(function(){try{return ADMIN?window.sessionStorage:window.localStorage}catch(e){return storageFallback}})(),KEY=ADMIN?'walls:sb:admin-session':'walls:sb',ses=null;
 if(base&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)([:\/]|$))/i.test(base)){try{console.warn('[Wallzz] cloud url must start with https:// - cloud is switched off')}catch(e){}base=''}
 function on(){return !!(base&&cfg.anonKey)}
-try{ses=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-function store(s){ses=s;try{s?localStorage.setItem(KEY,JSON.stringify(s)):localStorage.removeItem(KEY)}catch(e){}}
+try{ses=JSON.parse(STORE.getItem(KEY)||'null')}catch(e){}
+function store(s){ses=s;try{s?STORE.setItem(KEY,JSON.stringify(s)):STORE.removeItem(KEY)}catch(e){}}
 function now(){return Math.floor(Date.now()/1000)}
 function hdr(tok,x){var h={apikey:cfg.anonKey};/* sb_publishable_ keys are not JWTs: send them only in apikey, never as Bearer */if(tok||/^eyJ/.test(cfg.anonKey))h.Authorization='Bearer '+(tok||cfg.anonKey);for(var k in x)h[k]=x[k];return h}
 function pack(j,old){return {access_token:j.access_token,refresh_token:j.refresh_token||(old&&old.refresh_token)||'',expires_at:j.expires_at||now()+(+j.expires_in||3600),user:j.user||(old&&old.user)||null}}

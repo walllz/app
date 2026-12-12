@@ -10,7 +10,7 @@ function sandbox(file, o) {
   const doc = { hidden: false, visibilityState: 'visible', documentElement: { lang: 'fa' },
                 addEventListener(t, f) { (docL[t] = docL[t] || []).push(f); } };
   const win = { WALLS_CLOUD: o.cloud === undefined ? { url: 'https://abc.supabase.co', anonKey: 'sb_publishable_x' } : o.cloud,
-                innerWidth: o.w || 1280, PerformanceObserver: o.noPO ? undefined : PO,
+                innerWidth: o.w || 1280, WZ_ROUTE: o.route || undefined, PerformanceObserver: o.noPO ? undefined : PO,
                 addEventListener(t, f) { (winL[t] = winL[t] || []).push(f); } };
   const loc = Object.assign({ hostname: 'wallzz.ir', search: '', hash: '', origin: 'https://wallzz.ir' }, o.loc || {});
   win.window = win; win.location = loc; win.document = doc;
@@ -50,6 +50,27 @@ test('analytics: manual events map hash prefixes to route names; tablet / phone 
   assert.deepStrictEqual(p.posted[0].body, { p_ev: 'share', p_route: 'col', p_device: 'phone' });
   const h = sandbox('analytics.js', { loc: { hash: '' } }); h.win.WZAN.track('search');
   assert.strictEqual(h.posted[0].body.p_route, 'home');
+});
+
+test('analytics: SPA route labels are preferred and recommendation events are always assigned to For You', () => {
+  const s = sandbox('analytics.js', { loc: { hash: '' }, route: 'search' });
+  s.win.WZAN.track('search');
+  s.win.WZAN.track('recommend_view');
+  s.win.WZAN.track('recommend_open');
+  assert.deepStrictEqual(s.posted.map(x => x.body.p_route), ['search', 'for_you', 'for_you']);
+  assert(s.posted.every(x => !JSON.stringify(x.body).match(/wallpaper|user|session|secret/i)));
+});
+
+test('analytics: wallpaper view events always belong to the viewer route', () => {
+  const s = sandbox('analytics.js', { loc: { hash: '' }, route: 'for_you' });
+  s.win.WZAN.track('view');
+  assert.strictEqual(s.posted[0].body.p_route, 'w');
+});
+
+test('analytics: the direct For You hash is recognized by the fallback route parser', () => {
+  const s = sandbox('analytics.js', { loc: { hash: '#for-you' } });
+  s.win.WZAN.track('open');
+  assert.strictEqual(s.posted[0].body.p_route, 'for_you');
 });
 
 test('analytics: unknown event names are never sent', () => {
@@ -99,6 +120,21 @@ test('rum: sends one batch per visit with rating, route name, device and connect
   assert.strictEqual(by.CLS.value, 0.05); assert.strictEqual(by.CLS.rating, 'good');
   assert.strictEqual(by.FCP.rating, 'good');
   rows.forEach(r => assert(!('id' in r) && !('url' in r)));
+});
+
+test('rum: the direct For You hash is recognized by the fallback route parser', () => {
+  const s = sandbox('rum.js', { rand: 0, loc: { hash: '#for-you' } });
+  feed(s, 'largest-contentful-paint', [{ startTime: 1700 }]);
+  hide(s);
+  assert.strictEqual(s.posted[0].body.p_rows.find(r => r.metric === 'LCP').route, 'for_you');
+});
+
+test('rum: SPA route labels are captured without relying on the URL hash', () => {
+  const s = sandbox('rum.js', { rand: 0, loc: { hash: '' }, route: 'for_you' });
+  feed(s, 'largest-contentful-paint', [{ startTime: 1800 }]);
+  hide(s);
+  const lcp = s.posted[0].body.p_rows.find(r => r.metric === 'LCP');
+  assert.strictEqual(lcp.route, 'for_you');
 });
 
 test('rum: INP uses the worst interaction (fewer than 50 interactions) and the route stays a name', () => {

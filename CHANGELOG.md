@@ -1,4 +1,87 @@
+## 1.9.143 - 2026-12-12
+
+### Splash & navigation polish
+- Added the **Wallzz** app name immediately below the splash logo.
+- Moved the app version below the real loading progress bar; the label follows the selected Persian / English app language.
+- On mobile, the selected bottom-navigation item's label now appears beside its icon. Unselected items remain icon-only, and desktop side navigation keeps its existing labels.
+- No database or API changes.
+
+## 1.9.141 - 2026-12-12
+
+### Personalized recommendations
+- Added a dedicated **For You / برای تو** tab with a lazy-loaded recommendation engine.
+- Recommendations use signals already available on the device/account: selected categories, custom interest phrases, favorites, downloads and recent views. No new tracking endpoint, table, or external AI service is introduced.
+- Ranking combines category affinity, creator and wallpaper-type affinity, shared tags/categories, existing popularity and freshness, then balances categories to avoid a repetitive first screen.
+- Already-favorited and downloaded wallpapers are excluded from recommendations; recently viewed wallpapers may still appear with a novelty penalty.
+- New users receive a popular-content cold start and a shortcut to choose interests. Persian and English reason labels are supported.
+- Added unit and integration coverage for personalization, cold start, diversity, privacy assumptions, lazy loading and malformed input.
+
+### Scope and limitations
+- Similarity is metadata-based (categories, tags, creator and wallpaper type); there is no image-embedding or visual-color similarity model in this release.
+- The current recommendation view uses the catalog available to the app and completes the paged catalog when required, so the first entry can involve additional catalog requests on large libraries.
+- Recommendations are deterministic and local; there is no cross-user collaborative filtering or model training.
+
+## 1.9.140 - 2026-12-12
+
+### Advanced search
+- Added Persian / Arabic normalization for Yeh, Kaf, Alef variants, diacritics, ZWNJ and Persian / Arabic digits.
+- Search now covers every wallpaper tag, title, creator and category, with relevance scoring and newest / popular sorting.
+- Added category and creator filters while preserving the existing wallpaper-type tabs; category labels follow the selected language when translations exist.
+- Added a Supabase `wallpaper_search()` RPC with bounded 48-result pages, per-type counts, and a GIN-backed title/tag search vector. Search results no longer force the app to download the entire catalog when the new migration is installed.
+- Kept a lazy-loaded local search engine for static deployments, offline catalogs and older Supabase projects without migration 016.
+- Added `supabase/migrations/016_advanced_search.sql`; apply it to Supabase to enable server-side paged search.
+
+### Search limitations
+- Dominant-color filtering is not exposed yet: current wallpaper records do not store a reliable dominant-color field. Inferring it from category artwork would be inaccurate; color metadata needs to be added to the media-ingestion/admin workflow first.
+
 # Changelog
+
+## 1.9.142 - 2026-12-12
+
+### Analytics & product health
+- Admin > Analytics: privacy-preserving product dashboard for aggregate opens, wallpaper views, downloads, search, likes, shares, installs and For You feed interactions. Counts are events, not unique visitors.
+- Added daily event trends, route/device breakdowns, whole-site Core Web Vitals percentiles, route/device RUM details, ad-on/off comparisons by app version, and grouped client-error totals.
+- Added migration `017_product_analytics.sql`: allow-listed `recommend_view` / `recommend_open` events and `for_you` route; admin-only `analytics_timeseries()` and `rum_overview()` RPCs.
+- App and RUM telemetry now recognize SPA routes including Search and For You, so analytics are not all attributed to Home after hash navigation.
+- No account ID, session ID, wallpaper ID, search term, IP address or referrer is added to analytics. Retention and unique users are deliberately not inferred from aggregate-only data.
+
+### Tests
+- Added analytics contract and privacy regression checks.
+
+## 1.9.139 - 2026-12-12
+
+- Extracted rarely used features into versioned ES modules: sharing UI/image preparation, profile-avatar processing, install guidance/diagnostics, wallpaper hand-off, and the Wallzz+ celebration.
+- Added cached best-effort Service Worker installation for optional feature chunks. These files are not part of the critical shell, so their absence cannot prevent the app shell from installing.
+- Added lazy-module regression checks and updated the release version references.
+- Preserved existing UI strings, action names, platform branches, and fallback behaviour; no database migration is required.
+
+## 1.9.138 - 2026-12-12
+
+### Admin security hardening
+- Escaped wallpaper, notification, category, author and collection identifiers when rendering them into HTML attributes.
+- Added an HTTPS / same-origin blob URL allow-list for admin media previews and uploads; unsafe schemes are ignored.
+- Kept custom ad snippets inside the existing sandboxed preview iframe; external preview scripts now require HTTPS and the frame sends no referrer.
+- Preserved the admin page's CSP build placeholder so the deployment pipeline can continue generating its per-page hashed policy; the generated policy already includes `base-uri`, `object-src` and `form-action` restrictions.
+- Separated admin Supabase sessions from public-app sessions: admin credentials are stored in tab-scoped `sessionStorage`, while the PWA keeps its existing persistent session behavior. If browser storage is blocked, the client now degrades safely to an in-memory no-storage mode rather than crashing. Admins must sign in again after this update; closing the tab ends the admin session.
+- Admin cloud Pull and Publish now require a successful `is_admin()` check before starting. This also prevents a signed-in non-admin session from pulling RLS-filtered empty data over local content; database RLS remains the actual authorization boundary.
+- The Cloudflare Worker now sends `Cache-Control: no-store`, `Pragma: no-cache` and `X-Robots-Tag: noindex` for `/admin` and `/admin.html`; the page also declares `Referrer-Policy: no-referrer` as a browser-side fallback.
+
+### Notes
+- This is targeted hardening, not a claim that the admin panel has undergone a full external penetration test. The ad-code preview intentionally executes user-provided snippets in a sandboxed opaque-origin iframe.
+
+## 1.9.137 - 2026-12-12
+
+### Performance: metadata-first, paged wallpaper catalog
+- Added `catalog_meta_json()` so the app can load category, author, collection, notification and settings metadata without transferring every wallpaper record.
+- Expanded `wallpaper_page()` to return the same wallpaper fields as the full catalog, including tags, categories, all like windows and media variants.
+- Cloud startup now loads metadata plus the first 48 wallpapers; the Home feed requests subsequent pages when the user reaches the end of the currently loaded items.
+- Search, type-filtered feeds, popular lists, and detail routes that require a complete local index fetch the remaining pages on demand.
+- Kept compatibility with existing Supabase projects: when migration 015 is not installed, the app falls back to the existing `catalog_json()` RPC.
+- Retained local offline caching of the last successfully loaded catalog pages. Static catalog and content.js deployments are unchanged.
+- Added retry handling for failed page requests and updated What's New / service-worker asset versions.
+
+### Database deployment
+- Apply `supabase/migrations/015_paged_catalog.sql` to Supabase before expecting the optimized path. Existing installations remain functional before that migration, but continue using the legacy full-catalog RPC.
 
 ## 1.9.136 - 2026-12-12
 

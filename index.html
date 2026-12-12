@@ -315,7 +315,7 @@ body.nonav #ib,body.dtopen #ib{display:none!important}
 @media (prefers-reduced-motion:reduce){.li.lm.chk svg{animation:none}}.li.lm small{display:inline;margin:0;margin-inline-start:auto;color:var(--mu)}.li.lm.sep{border-top:1px solid var(--ln);margin-top:6px;padding-top:15px}
 .dg,.dg *{color:#ff5a6e}
 button.sh{width:100%;text-align:start;padding:6px 0}.sh .i{color:var(--mu)}
-.mr{height:56px;display:grid;place-items:center}.mr::after{content:"";width:22px;height:22px;border:3px solid var(--ln);border-top-color:var(--ac);border-radius:50%;animation:spin .7s linear infinite}
+.mr{height:56px;display:grid;place-items:center}.mr::after{content:"";width:22px;height:22px;border:3px solid var(--ln);border-top-color:var(--ac);border-radius:50%;animation:spin .7s linear infinite}.mr.loading::after{display:block}.mr[data-failed="1"]::after{display:none}.mr-retry{padding:9px 14px;border:1px solid var(--ln);border-radius:999px;background:var(--sf);color:var(--tx);font:inherit;font-size:13px}
 .seg3{margin-inline-start:auto;display:flex;gap:2px;background:var(--ph);border-radius:12px;padding:3px}.seg3 button{width:38px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--mu)}.seg3 button.on{background:var(--ac);color:var(--on)}.seg3 .i{width:18px;height:18px}
 .nb{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#6c5ce7;color:#fff;font-size:12px;font-weight:700;line-height:1}.chip.on .nb{background:#fff;color:var(--on)}
 .li.lm .nb{background:none;color:var(--mu);font-size:16px;min-width:0;height:auto;padding:0;font-weight:600}
@@ -463,6 +463,10 @@ button.sh{width:100%;text-align:start;padding:6px 0}.sh .i{color:var(--mu)}
 #splash svg{position:absolute;left:50%;top:50%;width:min(210px,58vw);transform:translate(-50%,-50%)}
 .sp-w{position:absolute;left:0;right:0;display:block;text-align:center;bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 .sp-v{position:absolute;left:0;right:0;display:block;text-align:center;bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+/* v1.9.143: keep splash branding together; release version sits directly under the progress bar. */
+.sp-brand{position:absolute;left:50%;top:50%;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;transform:translate(-50%,-50%)}
+#splash .sp-brand svg{position:static;left:auto;top:auto;width:min(210px,58vw);height:auto;transform:none}
+#splash .sp-w{position:static;display:block;margin:0;text-align:center;font-size:21px;line-height:1.3;font-weight:700;letter-spacing:.8px;color:#fff;opacity:0;animation:spw .45s ease .2s forwards}
 /* v1.9.115: real loading progress and a status line (set by app.js SP) */
 .sp-pg{position:absolute;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:min(180px,52vw);height:4px;transform:translateX(-50%);border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;opacity:0;animation:spw .5s ease .5s forwards}
 .sp-pg i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);border-radius:inherit;background:var(--wpg,linear-gradient(100deg,#ffb347,#ff5fa2 28%,#b388ff 52%,#4cc9f0 76%,#7dffb2));background-size:220% 100%;animation:pgr 7s ease-in-out infinite alternate;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
@@ -1009,6 +1013,9 @@ body.dtopen .ph::before,body.dtopen .cph::before,body.dtopen .srb::before{-webki
 /* v1.9.135: bottom navigation bar - only the selected tab shows its label, the others show their icon only (the label stays as aria-label).
    The selected tab is wider so its label fits; on wide screens (side menu) every item keeps its label. */
 @media(max-width:859px){nav button:not(.on){justify-content:center;gap:0}nav button:not(.on) .nl{display:none}nav button.on{flex:1.9 1 0}}
+/* v1.9.143: the selected bottom-nav label sits beside its icon, never underneath it. */
+nav button .nl{display:block;flex:none;margin:0;gap:0;line-height:1.3}
+@media(max-width:859px){nav button.on{flex:2.5 1 0;flex-direction:row;align-items:center;justify-content:center;gap:6px}nav button.on .nl{display:block;white-space:nowrap}}
 
 /* v1.9.135: the like button is held to add to a collection - no text selection or iOS callout while holding */
 [data-act="like"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -1022,10 +1029,29 @@ body.dtopen .ph::before,body.dtopen .cph::before,body.dtopen .srb::before{-webki
 .subc .rows{margin:auto 0 8px;flex:none}
 .subc .pbar{flex:none}
 .subc small{margin-bottom:auto;flex:none}
-.grid .ad{margin-block:0}</style>
+.grid .ad{margin-block:0}
+/* v1.9.140: compact, accessible search filters; native controls work on touch and desktop. */
+.sfilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 0 12px}
+.srfilter{display:flex;flex-direction:column;gap:4px;min-width:0;color:var(--mu);font-size:11px}
+.srfilter select{width:100%;height:39px;min-width:0;border:1px solid var(--ln);border-radius:10px;padding:0 8px;background:var(--sf);color:var(--tx);font:inherit;font-size:12px;outline-offset:2px}
+.srreset{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;margin:-4px 0 10px;border-radius:9px;color:var(--ac);font-size:12px;font-weight:700}
+.srloading,.srnote{padding:18px 10px;text-align:center;color:var(--mu);font-size:13px;line-height:1.8}
+.srmore{display:block;width:100%;min-height:44px;margin:12px 0 24px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--tx);font:inherit;font-weight:700}
+.srmore:disabled{opacity:.55}
+@media(max-width:370px){.sfilters{gap:5px}.srfilter select{font-size:11px;padding-inline:5px}}
+
+/* v1.9.141: personalized For You feed */
+.fy-head{display:flex;align-items:center;gap:14px;padding:16px;margin:6px 0 18px;border:1px solid var(--ln);border-radius:18px;background:linear-gradient(125deg,color-mix(in srgb,var(--ac) 12%,var(--sf)),var(--sf) 72%)}
+.fy-icon{width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:15px;background:var(--ac);color:var(--on);box-shadow:0 6px 18px color-mix(in srgb,var(--ac) 24%,transparent)}
+.fy-icon .i{width:25px;height:25px}.fy-head h1{margin:0;font-size:19px}.fy-head p{margin:4px 0 0;color:var(--mu);font-size:12px;line-height:1.8}
+.fy-setup{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin:0 0 18px;padding:15px;border:1px dashed var(--ln);border-radius:14px;background:var(--sf)}
+.fy-setup span{font-size:13px;color:var(--mu);line-height:1.8}.fy-setup .btn{margin-top:4px;min-height:40px;padding:0 16px}
+.fy-chips{padding:0 0 10px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.fy-chips .chip{flex:none}
+.rec-grid .card{position:relative}.rec-tag{position:absolute;z-index:5;inset-inline-start:6px;bottom:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 7px;border-radius:20px;font-size:10px;font-weight:700;color:#fff;background:rgba(18,19,27,.68);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
+</style>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="wpg" gradientUnits="userSpaceOnUse" x1="2" y1="3" x2="22" y2="21"><stop offset="0" stop-color="#ffb347"/><stop offset=".28" stop-color="#ff5fa2"/><stop offset=".52" stop-color="#b388ff"/><stop offset=".76" stop-color="#4cc9f0"/><stop offset="1" stop-color="#7dffb2"/></linearGradient></defs></svg>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><div class="sp-pg" aria-hidden="true"><i></i></div><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.136"</script>
+<div id="splash" role="presentation"><div class="sp-in"><div class="sp-brand"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><div class="sp-w" data-nt>Wallzz</div></div><div class="sp-st" aria-live="polite"></div><div class="sp-pg" aria-hidden="true"><i></i></div><div class="sp-v" id="splash-version" data-nt>Version 1.9.143</div><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.143";var splashVersion=document.getElementById('splash-version');if(splashVersion)splashVersion.textContent=(document.documentElement.lang==='fa'?'نسخه ':'Version ')+window.APP_VER</script>
 <noscript><div style="padding:24px;font:16px/1.9 Vazirmatn,Tahoma,sans-serif;max-width:720px;margin:0 auto"><h1>Wallzz — والپیپر موبایل</h1><p>دانلود رایگان والپیپر موبایل HD: ثابت، ۲۴ ساعته، ویدیویی و دوتایی در دسته‌های طبیعت، ماشین، فوتبال، بازی و انتزاعی. نصب به‌صورت اپ.</p><h2>دسته‌بندی‌ها</h2><ul><li>طبیعت</li><li>دخترانه</li><li>پسرانه</li><li>سه‌بعدی</li><li>زنده</li><li>دوتایی</li><li>ماشین</li><li>فوتبال</li><li>مسی</li><li>رونالدو</li><li>بازی</li><li>جی‌تی‌ای</li><li>انتزاعی</li><li>فضا</li><li>مینیمال</li><li>نئون</li><li>غروب</li></ul><p>برای دیدن و دانلود والپیپرها، جاوااسکریپت مرورگر را فعال کنید.</p></div></noscript>
 <main id="view" aria-busy="true"><div aria-hidden="true"><div class="sk" style="height:48px;border-radius:10px;margin:10px 0"></div><div class="sk" style="height:22px;width:40%;margin:18px 0 10px"></div><div class="grid"><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div></div></div></main>
 <nav id="nav"></nav>
@@ -1093,4 +1119,4 @@ window.__i18nLeft=function(){var out=[],w=document.createTreeWalker(document.bod
 })();
 /*I18N-END*/
 </script>
-<script defer src="errlog.js?v=1.9.136"></script><script defer src="analytics.js?v=1.9.136"></script><script defer src="rum.js?v=1.9.136"></script><script defer src="app.js?v=1.9.136"></script></body></html>
+<script defer src="errlog.js?v=1.9.143"></script><script defer src="analytics.js?v=1.9.143"></script><script defer src="rum.js?v=1.9.143"></script><script defer src="app.js?v=1.9.143"></script></body></html>

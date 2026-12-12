@@ -1,4 +1,4 @@
-Wallzz - راهنمای نگهداری و انتشار (نسخه‌ی 1.9.136)
+Wallzz - راهنمای نگهداری و انتشار (نسخه‌ی 1.9.141)
 ==================================================
 
 Wallzz یک برنامه‌ی وب (PWA) برای والپیپر موبایل است. کاربر آن را در مرورگر باز می‌کند و می‌تواند آن را مثل یک برنامه نصب کند.
@@ -6,7 +6,7 @@ Wallzz یک برنامه‌ی وب (PWA) برای والپیپر موبایل ا
 - آدرس عمومی: https://wallzz.ir
 - زبان پیش‌فرض: فارسی (راست‌به‌چپ). انگلیسی از «من ← برنامه ← زبان» فعال می‌شود.
 - میزبانی: GitHub Pages (فایل‌های ایستا) + Supabase (پایگاه داده، ورود ادمین، اعلان‌ها، آمار و خطاها).
-- بخش مدیریت: admin.html (نسخه‌ی ادمین 2.23.0)
+- بخش مدیریت: admin.html (نسخه‌ی ادمین 2.25.0)
 
 این فایل فقط راهنمای امروز برنامه است. تاریخچه‌ی قدیمی در docs/README-history-v1.txt و تغییرات هر نسخه در CHANGELOG.md است.
 
@@ -17,6 +17,8 @@ index.html            صفحه‌ی اصلی برنامه: CSS، اسپلش، ت
 app.js                منطق برنامه (صفحه‌ها، والپیپر، اشتراک‌گذاری، اعلان‌ها، تبلیغ، بروزرسانی)
 sw.js                 Service Worker: کش آفلاین و دریافت نسخه‌ی جدید. VER آن نسخه‌ی کش را مشخص می‌کند
 chunks/me.js          صفحه‌ی «من» و تنظیمات (با تأخیر بارگذاری می‌شود)
+chunks/search.js      موتور جستجوی پیشرفته (فقط با اولین جستجو بارگذاری می‌شود)
+chunks/recommend.js   موتور پیشنهادهای شخصی‌سازی‌شده (فقط با ورود به «برای تو» بارگذاری می‌شود)
 admin.html            پنل ادمین (فارسی/انگلیسی)
 admin-backup.json     پشتیبان فراداده‌ی ادمین (بدون تصویر)
 content.js            داده‌ی پشتیبان (وقتی Supabase در دسترس نیست)
@@ -24,7 +26,7 @@ data/                 کاتالوگ استاتیک، meta.json و schema.sql پ
 manifest.webmanifest  مشخصات نصب PWA
 icons/ splash/ fonts/ screenshots/   تصاویر و فونت‌ها
 rum.js errlog.js analytics.js        آمار واقعی کاربر، گزارش خطا و رویدادها
-supabase/             schema.sql، migrations (002 تا 013)، Edge Function ارسال پوش (send-push) و کوئری‌های بررسی
+supabase/             schema.sql، migrations (002 تا 016)، Edge Function ارسال پوش (send-push) و کوئری‌های بررسی
 tools/                اسکریپت‌های ساخت صفحات، بررسی‌های انتشار، نقشه‌ی سایت و گزارش‌ها
 quality/              تست‌های کیفیت، Lighthouse، تست بار، تست‌های E2E و synthetic
 tests/                تست‌های Node (npm test)
@@ -37,7 +39,7 @@ privacy.html terms.html   صفحات حریم خصوصی و شرایط استف�
 2) نحوه‌ی کار داده
 -------------------
 برنامه هنگام بارگذاری کاتالوگ را به این ترتیب می‌گیرد:
-  1. Supabase (تابع catalog_json) اگر cloud-config.js تنظیم شده باشد.
+  1. Supabase: ابتدا catalog_meta_json و ۴۸ والپیپر اول؛ صفحات بعدی به‌صورت مرحله‌ای. اگر مهاجرت 015 نصب نشده باشد، catalog_json به‌عنوان مسیر سازگاری استفاده می‌شود.
   2. آخرین نسخه‌ی ذخیره‌شده‌ی ابری در مرورگر (وقتی شبکه نیست).
   3. content.js
   4. data/catalog.json
@@ -52,7 +54,7 @@ cloud-config.js فقط آدرس پروژه و کلید publishable (عمومی) 
 2. محتوای supabase/schema.sql را در SQL Editor اجرا کنید (امن برای اجرای دوباره است).
 3. کاربر ادمین بسازید (Authentication ← Users، Auto Confirm) و سپس:
      insert into admins (user_id) select id from auth.users where email = 'EMAIL';
-4. فایل‌های supabase/migrations را به ترتیب شماره اجرا کنید (تا 013).
+4. فایل‌های supabase/migrations را به ترتیب شماره اجرا کنید (تا 016؛ برای جستجوی پیشرفته لازم است).
 5. Edge Function ارسال پوش را در صورت نیاز deploy کنید: supabase/functions/send-push (کلیدهای VAPID و secret ها فقط در Supabase ذخیره می‌شوند).
 جزئیات کامل در supabase/README.md است.
 
