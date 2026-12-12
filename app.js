@@ -235,7 +235,7 @@ function face(w,live,big){const M=MEDIA[w.id]||{},A=esc(art(w)),d='--d:'+(-(w.se
 if(w.type==='dual')return `<div class="dx" style="${d}"><div><img alt="${esc(tl(w.title)||'Wallzz')}" src="${M.lock||A}">${LKUI}</div><div class="ly2"><img alt="" src="${M.home||A}"${M.home?'':' style="filter:hue-rotate(70deg)"'}>${HMUI}</div></div>`;
 if(w.type==='24h')return `<img alt="${esc(tl(w.title)||'Wallzz')}" loading="lazy" src="${M.day||A}">`+(M.night?`<img class="nx" alt="" loading="lazy" src="${M.night}" style="${d}">`:`<span class="nt" style="${d}"></span>`);
 if(w.type==='video'&&M.video)return `<video data-lv muted loop playsinline preload="none" poster="${A}" src="${M.video}"></video>`;
-return `<img alt="${esc(tl(w.title)||'Wallzz')}" loading="lazy"${imgAttrs(w,big)}>`+(w.type==='battery'?'<span class="bt">٪۸۰</span>':'')+(w.type==='img'&&live?`<div class="ly2 hmv" style="${d}">${HMUI}</div>`:'')}
+return `<img alt="${esc(tl(w.title)||'Wallzz')}" loading="lazy"${imgAttrs(w,big)}>`+(w.type==='battery'?'<span class="bt">٪۸۰</span>':'')}
 
 const pfa=t=>LANG==='en'?t:t.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const gift=()=>!!(S.gift&&S.gift.until>Date.now()),adfree=()=>prem()||gift();
@@ -487,6 +487,20 @@ function tIcon(m,er,k){if(er)return 'alert';if(k==='notifs'||k==='autonext')retu
 /* v1.6.5: toast icon colour follows what the toast means (data-tone, styled in the CSS block at the end) */
 function tTone(m,er,n){if(er)return 'er';if(/خاموش شد/.test(m))return 'mu';if(n==='favorites')return /اضافه/.test(m)?'fav':'mu';return({crown:'pro',gift:'gift',trash:'del',logout:'warn',lock:'warn',wifi:'warn',flag:'warn',alert:'er',bell:'info',info:'info',compass:'info',refresh:'info'})[n]||'ok'}
 function toast(m,a,k,er){const t=$('#toast');t.style.transform='';t.style.opacity='';t.style.width='';t.style.maxWidth='';t.style.flex='';const ni=tIcon(m,er,k);t.dataset.tone=tTone(m,er,ni);hapToast(t.dataset.tone,m);t.innerHTML=ic(ni).replace('class="i ',/اضافه شد/.test(m)&&/علاقه/.test(m)?'class="i fillh ':'class="i ')+`<span style="flex:1">${esc(m)}</span>`+(a?`<button class="tact" data-act="${k||'addcol'}">${a}</button>`:'');t.classList.toggle('er',!!er);t.classList.add('on');t.classList.toggle('act',!!a);clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),a?5000:2600)}
+/* v1.9.108: "what's new". Each release lists what the user will notice. After an update, the first start of the new version shows the list once. */
+const WHATS={
+ '1.9.105':['والپیپرهای دوتایی تنها نوعی هستند که آیکون و برچسب «صفحه‌ی قفل / صفحه‌ی اصلی» را روی کارت دارند.','مجموعه‌های محبوب وقتی مجموعه‌ای نیست، عنوانشان در والپیپرها نشان داده نمی‌شود.','نام انگلیسی دسته‌ها در حالت English نمایش داده می‌شود.'],
+ '1.9.106':['گزینه‌ی لرزش از بخش «من» حذف شد.','پیش‌نمایش زنده فقط وقتی والپیپر ویدیویی، ۲۴ ساعته، دوتایی یا باتری باشد نمایش داده می‌شود.'],
+ '1.9.108':['بعد از هر به‌روزرسانی، تغییرات نسخه‌ی جدید همین‌جا برایتان نمایش داده می‌شود.'],
+ '1.9.109':['روی کارت والپیپرهای ساده دیگر نمای زنده‌ی صفحه‌ی گوشی (شبکه‌ی آیکون و دکمه) نمایش داده نمی‌شود.'],
+ '1.9.110':['تصاویری که قبلاً دیده‌اید فوراً نمایش داده می‌شوند و تصاویر تازه با ملایمت ظاهر می‌شوند.'],
+ '1.9.111':['بنر تبلیغ بین کارت‌ها همیشه بعد از یک ردیف کامل کارت می‌آید و کارت‌های بعد از آن ادامه پیدا می‌کنند.']
+};
+function whatsHtml(v){const L=WHATS[v]||[];return `<b>نسخه‌ی جدید والز</b><p class="sub" style="padding:0 16px 8px">تغییرات نسخه‌ی <bdi dir="ltr">${pfa(v)}</bdi></p><ul class="wn" style="margin:0 16px 14px;padding:0 0 0 0;list-style:none;display:grid;gap:10px">${L.map(t=>`<li style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:7px;height:7px;border-radius:50%;background:var(--ac,#2ecc71);margin-top:9px"></span><span style="line-height:1.8">${t}</span></li>`).join('')}</ul><div style="padding:0 16px"><button class="btn" data-act="shx2" style="width:100%">متوجه شدم</button></div>`}
+/* shows the notes once, on the first start after an update. A first install only records the version. Waits while a sheet, the tour or a detail page is open. */
+function whatsNew(){if(S.seenVer===APP_VER)return;if(!S.seenVer){S.seenVer=APP_VER;save();return}
+ if(T||ui.sh||ui.d!=null){setTimeout(whatsNew,3000);return}
+ S.seenVer=APP_VER;save();if(WHATS[APP_VER]&&WHATS[APP_VER].length){ui.sh={type:'whatsnew',v:APP_VER};sheet()}}
 function sheet(){const o=$('#sh'),s=ui.sh;if(s&&s.type==='auto'&&!WZME){lzMe().then(()=>sheet(),()=>toast('بارگذاری نشد؛ دوباره تلاش کنید',null,null,1));return}if(!s){if(!ui.ab)ui.ad=null;document.body.classList.remove('shopen');
 if(!sheet.skip&&!o.hidden&&o.firstElementChild&&!matchMedia('(prefers-reduced-motion: reduce)').matches){if(!o.classList.contains('out')){o.classList.remove('in');o.classList.add('out');clearTimeout(sheet.t);sheet.t=setTimeout(()=>{if(!ui.sh){o.hidden=true;o.innerHTML='';o.classList.remove('out')}},260)}return}
 sheet.skip=0;clearTimeout(sheet.t);o.classList.remove('out');o.hidden=true;o.innerHTML='';return}
@@ -500,6 +514,7 @@ else if(s.type==='pvsel')b=`<b>پیش‌نمایش والپیپر</b><button dat
 else if(s.type==='clr'){const T={seen:['پاک‌کردن تصاویر دیده‌شده؟','تصاویر ذخیره‌شده و سابقه‌ی بازدیدها پاک می‌شود. در صورت نیاز، تصاویر دوباره بارگذاری می‌شوند.'],dl:['پاک‌کردن تصاویر دانلودشده؟','فهرست دانلودها پاک می‌شود. فایل‌هایی که در گالری گوشی‌تان ذخیره کرده‌اید پاک نمی‌شوند.'],all:['پاک‌کردن همه؟','تصاویر ذخیره‌شده، سابقه‌ی بازدیدها و فهرست دانلودها پاک می‌شود. علاقه‌مندی‌ها و مجموعه‌ها می‌مانند.']}[s.what];b=`<b>${T[0]}</b><p class="sub" style="padding:0 16px 12px">${T[1]}</p><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="clrok" data-w="${s.what}" style="flex:1">پاک‌کردن</button></div>`}
 else if(s.type==='more'){const w=byId(s.wid);b=`<div class="si"><h3 class="stl">${esc(w.title)}</h3><div class="sdl">${ic('download')}${fa(dls(w))}</div><p class="sds" style="margin-top:6px">${wdesc(w)}</p><div class="sft2" data-date="${new Date(w.date||wdate(w)).toISOString()}"><div class="stg tg2">${wtags(w).map(t=>`<span class="chip">${t}</span>`).join('')}</div><button class="chip rpb" data-act="report">${ic('flag')}گزارش</button></div><button class="btn big" data-act="addcol" style="margin-top:18px">${ic('plus')}افزودن به مجموعه</button></div>`}
 else if(s.type==='report'){const c=s.what==='col',R=RPT[c?'col':'wall'],sel=s.sel||[];b=`<b>${c?'گزارش این مجموعه؟':'گزارش این والپیپر؟'}</b><p class="sub" style="padding:0 16px 8px">پس از تأیید شما، برای بررسی به تیم والز ارسال می‌شود. اگر دوست دارید، نوع مشکل را هم انتخاب کنید (اختیاری، فقط یک گزینه).</p><div class="stg" style="padding:0 16px 14px">${R.map((t,i)=>`<button class="chip ${sel.includes(i)?'on':''}" data-act="rptsel" data-k="${i}">${t}</button>`).join('')}</div><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="rptok" style="flex:1">ارسال برای بررسی</button></div>${!c&&byId(s.ref)?`<div dir="ltr" class="uid rid">ID: ${byId(s.ref).uid||wuid(byId(s.ref))}</div>`:''}`}
+else if(s.type==='whatsnew')b=whatsHtml(s.v);
 else if(s.type==='restore')b=`<b>بازیابی خرید؟</b><p class="sub" style="padding:0 16px 12px">بازیابی خرید هنوز در این نسخه فعال نیست و درخواستی ثبت نمی‌شود.</p><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="restok" style="flex:1">تأیید</button></div>`;
 else if(s.type==='nask')b=`<b>اعلان‌ها را روشن کنید</b><p class="sub" style="padding:0 16px 12px">وقتی زمان تغییر خودکار والپیپر برسد یا خبر تازه‌ای باشد، والز با اعلان سیستم به شما خبر می‌دهد.</p><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="naskno" style="flex:1">الان نه</button><button class="btn" data-act="naskok" style="flex:1">روشن کردن</button></div>`;
 else if(s.type==='logout')b=`<b>خروج از حساب؟</b><p class="sub" style="padding:0 16px 12px">برای استفاده از امکانات حساب باید دوباره وارد شوید.</p><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="logoutok" style="flex:1;background:#e5384f;color:#fff">خروج</button></div>`;
@@ -1291,6 +1306,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(live()&
 addEventListener('online',()=>{if(live())run()});
 return {start,pull,run,logout(){clearTimeout(tm);S.favs=[];S.cols=[];S.cfav=[];S.dl=[];S.prefs=[];S.pcustom=[];S.sh=[];base=null;try{localStorage.removeItem(K)}catch(e){}CL.signOut()}}})();
 BOOT.np.then(()=>SYNC.start()).catch(()=>{});
+BOOT.np.then(()=>setTimeout(whatsNew,2500)).catch(()=>{});
 /* v1.4.8: pull down to refresh - only the current page refreshes (data re-fetched, view re-rendered in place; tab / sub-page stay). Native browser pull-to-refresh is switched off in CSS. */
 const PTR=(()=>{const el=document.createElement('div');el.id='ptr';el.innerHTML=ic('refresh');document.body.append(el);let y0=0,x0=0,on=0,d=0,busy=0,dir=0;
 const ok=t=>!(T||ui.sh||ui.d!=null||document.documentElement.classList.contains('lock')||(t.closest&&t.closest('.sheet,#dt,#tour,.pm,.car,input,textarea,select,[data-no-ptr]')));
@@ -1372,3 +1388,32 @@ const sweep=()=>{raf=0;document.querySelectorAll(Q).forEach(c=>{const m=c.queryS
  if(!m.length||[...m].some(x=>x.tagName==='VIDEO'?x.readyState>=2:x.complete))c.classList.add('imok')})};
 const ask=()=>{if(!raf)raf=requestAnimationFrame(sweep)};
 new MutationObserver(ask).observe(document.body,{childList:true,subtree:true});ask()})();
+
+/* v1.9.110: images appear at once when they are already here (memory, browser or service-worker cache); newly arriving images fade in when they load. A broken image is shown too, so nothing stays hidden. */
+const IMG_OK=new Set();
+function imgDone(im){im.classList.add('ld')}
+function imgMark(im){if(!im||im.tagName!=='IMG'||im.classList.contains('ld'))return;if(im.complete){IMG_OK.add(im.currentSrc||im.src);return imgDone(im)}if(IMG_OK.has(im.currentSrc||im.src))imgDone(im)}
+document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'){if(IMG_OK.size>800)IMG_OK.clear();IMG_OK.add(im.currentSrc||im.src);imgDone(im)}},true);
+document.addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG')imgDone(im)},true);
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.tagName==='IMG')imgMark(n);else if(n.querySelectorAll)n.querySelectorAll('img').forEach(imgMark)}}).observe(document.documentElement,{childList:true,subtree:true});
+document.querySelectorAll('img').forEach(imgMark);
+
+/* v1.9.111: a full-width ad inside a card grid always comes right after a complete row of cards, and the cards continue below it. planAds() decides the position (tested in tests/grid-ads.test.mjs); arrangeGrids() applies it after each render and on resize. */
+function planAds(counts,total,cols){const out=[];let P=0;
+ for(let c of counts){c=Math.max(c,P);const s=c-P;let d=c;
+  if(cols>1&&s%cols!==0){const up=P+Math.ceil(s/cols)*cols,down=P+Math.floor(s/cols)*cols;d=up<=total?up:(down>P?down:c)}
+  out.push(d);P=d}
+ return out}
+function arrangeGrids(){document.querySelectorAll('.grid').forEach(g=>{
+ const ads=[...g.children].filter(e=>e.classList.contains('ad'));if(!ads.length)return;
+ const cs=getComputedStyle(g);if(cs.display!=='grid')return;
+ const cols=Math.max(1,(cs.gridTemplateColumns||'').trim().split(/\s+/).filter(Boolean).length);
+ const items=[...g.children].filter(e=>!e.classList.contains('ad')&&e.id!=='more');
+ const counts=[];let n=0;for(const e of g.children){if(e.classList.contains('ad'))counts.push(n);else if(e.id!=='more')n++}
+ const want=planAds(counts,items.length,cols);
+ if(want.every((v,i)=>v===counts[i]))return;
+ ads.forEach(a=>a.remove());
+ ads.forEach((a,i)=>g.insertBefore(a,items[want[i]]||g.querySelector('#more')||null))})}
+let arrQ=0;const schedArr=()=>{if(!arrQ)arrQ=requestAnimationFrame(()=>{arrQ=0;try{arrangeGrids()}catch(e){}})};
+new MutationObserver(schedArr).observe(document.body,{childList:true,subtree:true});
+addEventListener('resize',schedArr);schedArr();

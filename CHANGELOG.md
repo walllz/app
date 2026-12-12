@@ -1,5 +1,74 @@
 # Changelog
 
+## 1.9.113 - 2026-12-12
+
+### Admin 2.23.0 - image quality check (admin only)
+- Each wallpaper's editor shows a quality box: the source file's resolution, tier (4K / QHD / FHD / HD / Low), size, a score from 0 to 100, and the overall (lowest) score.
+- Score: resolution 70 (4K) / 60 (QHD) / 52 (FHD) / 35 (HD) / up to 15 below HD; file weight 20 (penalises very strong compression, below 0.05 MB per megapixel, and very large files, above 15 MB per megapixel); phone shape 10 (portrait near 9:19.5 scores most; landscape gets 0 with a note). Videos are scored on resolution and shape.
+- The source size is recorded when a file is added (bulk, review form, single file, or replaced in the editor). Wallpapers added before this version are scored from the stored copy and marked "Not recorded".
+- The admin stores the app copy at most 1080×1920 (`fit()`), so a 4K source is shown in the app at FHD. The box shows both the source and the app copy.
+- A title containing "4K" is flagged when the source is not 4K.
+- The score is shown in the editor only. It is not published to the app or the cloud.
+
+### Content
+- No content changes: `content.js`, `admin-backup.json` and `data/` are unchanged.
+
+## 1.9.112 - 2026-12-12
+
+### Admin 2.22.0 - names of added images
+- Bulk upload: "Short automatic names" is ticked by default (the checkbox was off, so the short name was only the fallback). Untick it to use the file names as display names.
+- Review form (several dropped files): the display name is empty by default and gets the short automatic name unless you type one.
+- The original file name is stored for every wallpaper added from bulk upload, the review form or a single dropped file. Bulk uploads of a lock + home or day + night pair store both names.
+- The editor shows "Original file name" (editable). "Use as display name" copies it into the display name, without the extension.
+- The original name is kept in the admin only; it is not published to the app or the cloud.
+
+### Content
+- No content changes: `content.js`, `admin-backup.json` and `data/` are unchanged.
+
+## 1.9.111 - 2026-12-12
+
+### App: ads inside card grids
+- A full-width ad inside a card grid (home, categories, popular, search, creator and downloads lists) no longer splits a row. It is placed after a complete row of cards, and the cards continue below it.
+- `planAds()` decides the position; `arrangeGrids()` applies it after each render and on resize (a MutationObserver and a resize listener). A banner near the end of a list moves back to the last full row.
+- Inside a grid the banner has no extra vertical margin; the grid's row gap spaces it.
+- Tests: `tests/grid-ads.test.mjs` (added to `npm test`).
+
+### Content
+- No content changes: `content.js`, `admin-backup.json` and `data/` are unchanged.
+
+## 1.9.110 - 2026-12-12
+
+### App: image loading
+- Images that are already in memory or in the browser / service-worker cache appear at once, without a blank frame or fade.
+- Images that arrive from the network fade in smoothly when they load (0.45 s). Broken images are shown as well, so nothing stays hidden.
+- Reduced-motion settings disable the fade. Implemented with an `.ld` class set by a load listener and a MutationObserver in `app.js`, and CSS in `index.html`.
+
+### Content
+- No content changes: `content.js`, `admin-backup.json` and `data/` are unchanged.
+
+## 1.9.109 - 2026-12-12
+
+### App
+- Plain (image) wallpapers no longer show the live phone-screen mock-up (the 8-square icon grid and bottom bar) on their cards or in the viewer. Only dual, 24-hour, video and battery wallpapers keep their live previews.
+
+### Admin 2.21.0
+- Type can be chosen when adding and when editing: the single-wallpaper form already had it; now the multi-file review form (drop several files on the list) has a Type per file (an image can be Image, 24-hour, Dual or Battery; a video stays Video), and the Bulk upload dialog has a Type selector (Auto-detect keeps the name-based pairing).
+- A 24-hour or dual wallpaper added from a single file gets its first image; the second one is added in the editor, and the wallpaper shows the usual missing-file mark until then.
+
+### Content
+- No content changes: `content.js`, `admin-backup.json` and `data/` are unchanged.
+
+## 1.9.108 - 2026-12-12
+
+### App: what's new
+- After an update, the first start of the new version shows a "What's new" sheet with the changes listed in `WHATS` in `app.js`. It appears once per version. A first install only records the version and shows nothing.
+- The sheet waits while a tour, a sheet or a detail page is open, so it is shown on the next quiet moment.
+- English strings for the sheet are in the `RAW` dictionary of `index.html`.
+- To announce a future release, add an entry for its version to `WHATS` (one line per change, user-facing wording).
+
+### Content
+- No content changes: `content.js`, `admin-backup.json` and `data/` are unchanged.
+
 ## 1.9.107 - 2026-12-12
 
 ### Admin 2.20.0 - wallpaper list

@@ -341,3 +341,15 @@ v1.9.105: wallpaper cards show badges and labels only on dual wallpapers; the Po
 v1.9.106: Me page - vibration setting removed (haptics always on); live preview row shown only when there are video, 24-hour, dual or battery wallpapers. Content files unchanged.
 
 v1.9.107: Admin 2.20.0 - drag a rectangle to select wallpapers, drag cards to reorder, drop files on the list to add them (one file opens the form, several open a review form). Content files unchanged.
+
+v1.9.108: after an update, the new version shows its changes once ("What's new"). Notes live in WHATS in app.js; add one entry per release.
+
+v1.9.109: plain image cards no longer show the live mock-up. Admin 2.21.0: type can be set for images when adding (review form and bulk upload) and editing.
+
+v1.9.110: images already seen appear at once; new images fade in when loaded.
+
+v1.9.111: ad banners inside card grids are placed after a complete row of cards.
+
+v1.9.112: admin 2.22.0 - short automatic names are the default for bulk upload; original file names are stored and shown in the editor.
+
+v1.9.113: admin 2.23.0 - quality score per wallpaper in the editor (admin only).
