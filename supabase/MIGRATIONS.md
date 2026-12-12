@@ -43,6 +43,13 @@ Before enabling automated migration deploy on an existing database:
 | 015 | `015_catalog_speed.sql` | Faster `catalog_json()` (same output) with joins instead of per-row sub-selects, plus indexes for the catalog and the likes view. Safe to re-run. |
 | 016 | `016_catalog_paged.sql` | `catalog_light()` (startup catalog without wallpapers) and `wallpaper_feed(offset, limit)` (wallpapers page by page, newest first). `catalog_json()` is unchanged. Run after 015. |
 | 017 | `017_avif_mime.sql` | Adds `image/avif` to the allowed MIME types of the `wallpapers` storage bucket (AVIF thumbnail sizes and originals). Safe to re-run. Run after 016. |
+| 018 | `018_wallpaper_color.sql` | Adds `wallpapers.dominant_color` (`#rrggbb`, measured by the admin from each image). Re-creates `catalog_json()` and `wallpaper_feed()` with one more key, `dom`. Wallpapers without a colour yet get one on the next admin publish. Safe to re-run. Run after 017. |
+| 019 | `019_colour_switch.sql` | Admin switch for the colour filter and colour collections: `app_settings.colour` = `{"on": true|false}` (default on), returned by `catalog_light()` as `colour`. Run after 018. |
+| 020 | `020_admin_ranking.sql` | `admin_wallpaper_ranking(days, limit)`: per wallpaper, favourites (week / month / all) and signed-in downloads in the period. Admins only. Used by the admin Analytics page (admin 2.26.0). Run after 019. |
+| 021 | `021_quality_views.sql` | `rum_by_device(days)`: exact p75 and good share per metric and device class. `quality_by_version(days)`: errors per app version next to the measured visits of that version. Admins only; used by the admin Speed & errors page (admin 2.27.0). Run after 020. |
+| 022 | `022_exit_events.sql` | Adds the `exit` event (the screen where a visit ends, counted by analytics.js when the page is hidden). Re-creates `track_event()`. Admin page Where people leave (admin 2.28.0). Run after 021. |
+| 023 | `023_ads_plans_events.sql` | Adds the `ad_view` (ad on screen, once per ad per screen per visit, free users) and `plan_tap` (buy button) events, and `plan_view` is now sent. Re-creates `track_event()`. Admin page Ads & Wallzz+ (admin 2.29.0). Run after 022. |
+| 024 | `024_visitors.sql` | Anonymous visitor counts: a daily-active hash per visit (sha256 of a monthly salt, IP and browser; raw values never stored; salts of past months deleted; hashes kept 35 days). Re-creates `track_event()`. `visit_summary(days)` and `visit_month_to_date()` for the admin Visitors page (admin 2.30.0). Run after 023. |
 
 ## Notes
 

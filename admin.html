@@ -81,7 +81,7 @@ input[readonly]{opacity:.7;background:var(--bg)}
 .cov{width:100%;border-collapse:collapse;margin-top:8px}.cov th,.cov td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--ln);font-size:13px}.cov th:first-child,.cov td:first-child{text-align:start}.cov th{font-weight:600}.pos{min-width:30px;text-align:center}.btn[disabled]{opacity:.35;pointer-events:none}
 .bnc.off{opacity:.65}.bnt{display:flex;gap:4px;margin-inline-start:auto}.bnt .btn{padding:4px 9px}.bnw p{margin:4px 0;font-size:13px}.bnc .two{margin-bottom:8px}
 details.dflt{margin:20px 0}details.dflt>summary{cursor:pointer;font-weight:600;padding:8px 0}
-.qbox{margin:10px 0}.qh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.qo{color:#fff;font-weight:600;padding:2px 10px;border-radius:999px;font-size:12px}.qr{display:grid;grid-template-columns:110px 1fr auto;gap:4px 10px;font-size:12px;padding:6px 0;border-top:1px solid var(--ln)}.qr small{display:block;color:var(--mu)}.qs{font-weight:600;white-space:nowrap}.qn{font-size:12px;color:var(--mu);padding-inline-start:4px}</style></head><body>
+.qbox{margin:10px 0}.qh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.qo{color:#fff;font-weight:600;padding:2px 10px;border-radius:999px;font-size:12px}.qr{display:grid;grid-template-columns:110px 1fr auto;gap:4px 10px;font-size:12px;padding:6px 0;border-top:1px solid var(--ln)}.qr small{display:block;color:var(--mu)}.qs{font-weight:600;white-space:nowrap}.qn{font-size:12px;color:var(--mu);padding-inline-start:4px}</style><script src="services/color.js"></script></head><body>
 <aside id="nav"></aside><main id="main"></main><div id="toast"></div>
 <script src="cloud-config.js"></script><script src="supabase-lite.js"></script>
 <script>
@@ -94,10 +94,10 @@ const DB={db:null,open(){return new Promise((res,rej)=>{const r=indexedDB.open('
 const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],['boys','پسرانه'],['3d','سه‌بعدی'],['live','زنده'],['couple','دوتایی'],['car','ماشین'],['football','فوتبال'],['messi','مسی'],['ronaldo','رونالدو'],['game','بازی'],['gta','جی‌تی‌ای'],['abstract','انتزاعی'],['space','فضا'],['minimal','مینیمال'],['neon','نئون'],['sunset','غروب']].map(([slug,name])=>({slug,name})),
  authors:['آتلیه نیلوفر','هنرکده مهر','استودیو آرتا','ماهان‌طرح','کیمیا آرت','سیاوش'].map((name,i)=>({id:'a'+(i+1),name,verified:i%2===0})),
  collections:[],walls:[],plans:[{name:'Monthly',note:'',price:'۲۹٬۰۰۰ تومان / ماه'},{name:'Yearly',note:'',price:'۱۴۹٬۰۰۰ تومان / سال'},{name:'Lifetime',note:'🔥 یک‌بار پرداخت، برای همیشه',price:'۲۴۹٬۰۰۰ تومان'}],
- ads:{b:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',notifications:[]});
+ ads:{b:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.24.0';let C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.30.0';let C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>DB.set('kv','content',C),uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -112,7 +112,7 @@ async function putFile(w,role,file){const src=await mediaMeta(file);const b=awai
 async function delFile(w,role){await DB.del('blobs',w.id+'/'+role);drop(w.id+'/'+role);delete w.files[role]}
 
 /* ---------- navigation ---------- */
-const NAV=[['overview','Overview'],['walls','Wallpapers',()=>C.walls.length],['categories','Categories',()=>C.categories.length],['collections','Collections',()=>C.collections.length],['authors','Authors',()=>C.authors.length],['notifications','Notifications',()=>C.notifications.length],['plans','Wallzz+ plans'],['ads','Ads',()=>(C.ads.items||[]).length||''],['cloud','Cloud (Supabase)',()=>CL.on()&&CB?(nDiff(dif(SNAP(),CB))||''):''],['errors','Errors'],['audit','Audit log'],['publish','Publish & backup']];
+const NAV=[['overview','Overview'],['walls','Wallpapers',()=>C.walls.length],['categories','Categories',()=>C.categories.length],['collections','Collections',()=>C.collections.length],['authors','Authors',()=>C.authors.length],['notifications','Notifications',()=>C.notifications.length],['plans','Wallzz+ plans'],['ads','Ads',()=>(C.ads.items||[]).length||''],['cloud','Cloud (Supabase)',()=>CL.on()&&CB?(nDiff(dif(SNAP(),CB))||''):''],['analytics','Analytics'],['quality','Speed & errors'],['exits','Where people leave'],['adperf','Ads & Wallzz+'],['visitors','Visitors'],['errors','Errors'],['audit','Audit log'],['publish','Publish & backup']];
 /* v2.9.0: theme switch - Auto (follows the device) / Light / Dark, remembered in this browser */
 let THEME='auto';try{THEME=localStorage.getItem('walls-admin-theme')||'auto'}catch(e){}if(THEME!=='light'&&THEME!=='dark')THEME='auto';
 function themeLabel(){const fa=typeof LANG!=='undefined'&&LANG==='fa';return THEME==='light'?'☀️ '+(fa?'تم: روشن':'Theme: Light'):THEME==='dark'?'🌙 '+(fa?'تم: تیره':'Theme: Dark'):'🌓 '+(fa?'تم: خودکار':'Theme: Auto')}
@@ -193,6 +193,7 @@ async cloud(){
   <p class="sub">The app shows published content only. Edits made here stay in this browser until you press Publish; on another device press Pull first so you start from the latest online version.</p>`},
 async publish(){const n=C.walls.filter(w=>missing(w).length).length;return `<h2>Publish & backup</h2><p class="sub"><b>Save to folder</b> writes <code>content.js</code>, <code>admin-backup.json</code> and <code>media/</code> straight into your app’s folder (the one with <code>index.html</code>). Pick the folder once; it is remembered. Chrome / Edge only. Otherwise export the .zip and unzip it there.</p>${(await(async()=>{try{const h=await DB.get('kv','dir');return h&&h.name?'<p class="fdir">📁 '+esc(h.name)+'</p>':''}catch(e){return ''}})())}
  <div class="card"><div class="row"><label>App URL</label><input dir="ltr" id="appurl" placeholder="https://walls.example.com/" value="${esc(C.appUrl)}"></div></div>
+  <div class="card"><div class="row"><label>Colour filter &amp; colour collections</label><input type="checkbox" id="colouron" ${(C.colour||{}).on!==false?'checked':''}></div><p class="sub">Off hides the colour filter and colour collections in the app for everyone. Colour collections are always up to date with the wallpapers of their colour.</p></div>
  <div class="card">${n?`<p class="bad">${n} wallpaper(s) are missing files and will be left out of the export.</p>`:''}<div class="bar"><a class="btn" href="index.html?preview=1" target="_blank" rel="noopener" style="text-decoration:none">Preview in app ↗</a><button class="btn p" data-act="save">Save to folder</button><button class="btn" data-act="savedir">Change folder…</button><button class="btn" data-act="export">Export for the app (.zip)</button><button class="btn" data-act="imp">Import a previous export…</button><input id="impf" type="file" accept=".zip" hidden></div>
  <p class="sub"><b>Preview in app</b> opens the app on this same site with your unpublished changes (nothing is saved or published). The zip contains <code>content.js</code> (wallpapers, categories, collections, authors, plans, ads and notifications) and <code>media/</code>. It also works as a backup: import it here to continue editing.</p></div>
  <p class="sub">Wallzz Admin v'+ADMIN_VER+' · independent of the app version</p><div class="card"><button class="btn d" data-act="reset">Erase everything in this dashboard</button></div>`}};
@@ -222,6 +223,164 @@ after.audit=function(){
  if(t)t.onchange=e=>{Q.audit.table=e.target.value;draw()};
  if(n)n.onchange=e=>{Q.audit.n=+e.target.value;draw()};
 };
+
+/* v2.26.0: Analytics, step 1 (dashboard). Favourites and signed-in downloads per wallpaper (admin_wallpaper_ranking, migration 020)
+   and the view-to-download rate (analytics_summary, migration 009). Admins only. Every value is escaped. */
+Q.analytics=Q.analytics||{days:30};
+VIEW.analytics=async function(){
+ const H='<h2>Analytics</h2>';
+ if(!CL.on())return H+'<p class="sub">Not connected to the cloud.</p>';
+ if(!CL.session())return H+'<p class="sub">Sign in first (Cloud &gt; Sign in).</p>';
+ const days=+Q.analytics.days||30;let rank=[],sum=[],err='';
+ try{rank=await CL.rest.rpc('admin_wallpaper_ranking',{p_days:days,p_limit:300})||[];sum=await CL.rest.rpc('analytics_summary',{p_days:days})||[]}catch(e){err=e.message||'error'}
+ if(err)return H+'<p class="bad">'+esc(err)+'</p><p class="sub">Run <code>supabase/migrations/009_analytics.sql</code> and <code>020_admin_ranking.sql</code> in the Supabase SQL Editor. Only accounts in the <code>admins</code> table can read analytics.</p>';
+ const n=x=>+x||0,fmt=x=>n(x).toLocaleString();
+ const tot={view:0,download:0},dev={};
+ sum.forEach(r=>{const v=n(r.total);if(r.ev==='view'||r.ev==='download'){tot[r.ev]+=v;const d=r.device||'?';dev[d]=dev[d]||{view:0,download:0};dev[d][r.ev]+=v}});
+ const rate=(d,v)=>n(v)?(Math.round(1000*n(d)/n(v))/10)+'%':'—';
+ const short=days<=7,favOf=r=>short?n(r.likes_week):n(r.likes_month);
+ const byFav=rank.filter(r=>favOf(r)>0).sort((a,b)=>favOf(b)-favOf(a)||n(b.downloads)-n(a.downloads)).slice(0,20);
+ const byDl=rank.filter(r=>n(r.downloads)>0).sort((a,b)=>n(b.downloads)-n(a.downloads)||favOf(b)-favOf(a)).slice(0,20);
+ const head='<tr><th>#</th><th>Wallpaper</th><th>Favourites (period)</th><th>Downloads, signed-in (period)</th><th>Favourites (all time)</th></tr>';
+ const row=(r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.title||r.slug)+'<br><small dir="ltr">'+esc(r.slug)+' · '+esc(r.category||'—')+'</small></td><td>'+fmt(favOf(r))+'</td><td>'+fmt(r.downloads)+'</td><td>'+fmt(r.likes_all)+'</td></tr>';
+ const devRow=d=>'<tr><td>'+d+'</td><td>'+fmt((dev[d]||{}).view)+'</td><td>'+fmt((dev[d]||{}).download)+'</td><td>'+rate((dev[d]||{}).download,(dev[d]||{}).view)+'</td></tr>';
+ const none=!tot.view&&!tot.download&&!rank.length;
+ return H+'<p class="sub">How wallpapers do in the app. Favourites are the hearts. Per-wallpaper downloads count signed-in users only; anonymous downloads are in the totals below but cannot be split by wallpaper. Nothing identifies a visitor.</p>'
+  +'<div class="card"><div class="row"><label>Days</label><select id="an_d">'+[7,30,90].map(x=>'<option'+(x===days?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div>'
+  +(none?'<p class="sub">No data in this period yet.</p>':'')
+  +'<h3>View → download</h3><div class="card" style="overflow-x:auto"><table><tr><th></th><th>Views</th><th>Downloads</th><th>Rate</th></tr>'
+  +'<tr><td><b>All</b></td><td>'+fmt(tot.view)+'</td><td>'+fmt(tot.download)+'</td><td><b>'+rate(tot.download,tot.view)+'</b></td></tr>'
+  +['phone','tablet','desktop'].map(devRow).join('')+'</table></div>'
+  +'<h3>Most favourited</h3><div class="card" style="overflow-x:auto"><table>'+head+(byFav.map(row).join('')||'<tr><td colspan="5">—</td></tr>')+'</table></div>'
+  +'<h3>Most downloaded (signed-in users)</h3><div class="card" style="overflow-x:auto"><table>'+head+(byDl.map(row).join('')||'<tr><td colspan="5">—</td></tr>')+'</table></div>';
+};
+after.analytics=function(){const d=$('#an_d');if(d)d.onchange=e=>{Q.analytics.days=+e.target.value;draw()}};
+
+/* v2.27.0: Analytics, step 2 (speed and errors). Speed per device class (rum_by_device) and errors per app version next to
+   the measured visits of that version (quality_by_version), migration 021. Admins only. Every value is escaped. */
+Q.quality=Q.quality||{days:7};
+VIEW.quality=async function(){
+ const H='<h2>Speed &amp; errors</h2>';
+ if(!CL.on())return H+'<p class="sub">Not connected to the cloud.</p>';
+ if(!CL.session())return H+'<p class="sub">Sign in first (Cloud &gt; Sign in).</p>';
+ const days=+Q.quality.days||7;let dev=[],ver=[],err='';
+ try{dev=await CL.rest.rpc('rum_by_device',{p_days:days})||[];ver=await CL.rest.rpc('quality_by_version',{p_days:days})||[]}catch(e){err=e.message||'error'}
+ if(err)return H+'<p class="bad">'+esc(err)+'</p><p class="sub">Run <code>supabase/migrations/021_quality_views.sql</code> in the Supabase SQL Editor (after 020). Only accounts in the <code>admins</code> table can read this.</p>';
+ const n=x=>+x||0,fmt=x=>n(x).toLocaleString();
+ const M=[['LCP','Largest paint','ms',2500],['INP','Responsiveness','ms',200],['CLS','Layout shift','',0.1],['FCP','First paint','ms',1800],['TTFB','Server response','ms',800]];
+ const val=(m,v)=>v==null?'—':(m==='CLS'?Number(v).toFixed(3):fmt(v)+' ms');
+ const cell=(r)=>{if(!r)return '<td>—</td>';const g=r.good_pct==null?'':(r.good_pct>=75?' good':' bad');return '<td>'+val(r.metric,r.p75)+'<br><small class="'+g.trim()+'">'+(r.good_pct==null?'—':r.good_pct+'% good')+' · '+fmt(r.n)+' samples</small></td>'};
+ const find=(m,d)=>dev.find(r=>r.metric===m&&r.device===d);
+ const speed='<div class="card" style="overflow-x:auto"><table><tr><th>Metric</th><th>Phone</th><th>Tablet</th><th>Desktop</th></tr>'
+   +M.map(([m,name])=>'<tr><td><b>'+m+'</b><br><small>'+esc(name)+'</small></td>'+['phone','tablet','desktop'].map(d=>cell(find(m,d))).join('')+'</tr>').join('')
+   +'</table></div><p class="sub">p75 is the value that 3 of 4 visits are at or below. “good” is the share of samples under the web.dev threshold.</p>';
+ const vs=ver.slice().sort((a,b)=>{const x=String(a.ver).split('.').map(Number),y=String(b.ver).split('.').map(Number);for(let i=0;i<3;i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0});
+ const vrows=vs.map(r=>'<tr><td dir="ltr"><b>'+esc(r.ver)+'</b></td><td>'+fmt(r.errors)+'</td><td>'+fmt(r.measured_visits)+'</td><td>'+(r.errors_per_1000==null?'—':esc(String(r.errors_per_1000)))+'</td></tr>').join('');
+ return H+'<p class="sub">How fast the app feels on real devices, and how many problems each release reports. Measured visits come from the speed sampler (about 1 visit in 5), so the error rate is an estimate.</p>'
+  +'<div class="card"><div class="row"><label>Days</label><select id="qu_d">'+[1,7,14,30].map(x=>'<option'+(x===days?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div>'
+  +'<h3>Speed by device</h3>'+(dev.length?speed:'<p class="sub">No speed samples in this period yet.</p>')
+  +'<h3>Errors by version</h3>'+(vs.length?'<div class="card" style="overflow-x:auto"><table><tr><th>Version</th><th>Errors</th><th>Measured visits</th><th>Errors per 1000 visits</th></tr>'+vrows+'</table></div>':'<p class="sub">No data in this period yet.</p>');
+};
+after.quality=function(){const d=$('#qu_d');if(d)d.onchange=e=>{Q.quality.days=+e.target.value;draw()}};
+
+/* v2.28.0: Analytics, step 3 (exit points). Where visits end: the 'exit' event per screen, with its share and the device split
+   (analytics_summary, migration 022). Admins only. Every value is escaped. */
+Q.exits=Q.exits||{days:30};
+VIEW.exits=async function(){
+ const H='<h2>Where people leave</h2>';
+ if(!CL.on())return H+'<p class="sub">Not connected to the cloud.</p>';
+ if(!CL.session())return H+'<p class="sub">Sign in first (Cloud &gt; Sign in).</p>';
+ const days=+Q.exits.days||30;let sum=[],err='';
+ try{sum=await CL.rest.rpc('analytics_summary',{p_days:days})||[]}catch(e){err=e.message||'error'}
+ if(err)return H+'<p class="bad">'+esc(err)+'</p><p class="sub">Run <code>supabase/migrations/022_exit_events.sql</code> in the Supabase SQL Editor (after 021). Only accounts in the <code>admins</code> table can read this.</p>';
+ const n=x=>+x||0,fmt=x=>n(x).toLocaleString();
+ const ex=sum.filter(r=>r.ev==='exit');
+ const byRoute={};ex.forEach(r=>{const k=r.route||'other';byRoute[k]=byRoute[k]||{total:0,device:{}};byRoute[k].total+=n(r.total);byRoute[k].device[r.device||'?']=(byRoute[k].device[r.device||'?']||0)+n(r.total)});
+ const all=Object.values(byRoute).reduce((t,x)=>t+x.total,0);
+ const names={home:'Home',w:'Wallpaper viewer',cat:'Categories / category',col:'Collection',author:'Creator',popular:'Popular',me:'Me',favs:'Favourites',notifs:'Notifications',today:'Wallpaper of the day',plan:'Wallzz+',search:'Search',settings:'Settings',other:'Other'};
+ const rows=Object.keys(byRoute).map(k=>({k,t:byRoute[k].total,d:byRoute[k].device})).sort((a,b)=>b.t-a.t);
+ const pct=(a,b)=>b?(Math.round(1000*a/b)/10)+'%':'—';
+ const tr=rows.map(r=>'<tr><td><b>'+esc(names[r.k]||r.k)+'</b><br><small dir="ltr">'+esc(r.k)+'</small></td><td>'+fmt(r.t)+'</td><td>'+pct(r.t,all)+'</td><td>'+fmt(r.d.phone)+'</td><td>'+fmt(r.d.tablet)+'</td><td>'+fmt(r.d.desktop)+'</td></tr>').join('');
+ return H+'<p class="sub">The screen a visit was on when the page was hidden or closed (switching apps, locking the phone, closing the tab). One visit can count once per time it is hidden. No visitor is identified.</p>'
+  +'<div class="card"><div class="row"><label>Days</label><select id="ex_d">'+[7,30,90].map(x=>'<option'+(x===days?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div>'
+  +(rows.length?'<div class="card" style="overflow-x:auto"><table><tr><th>Screen</th><th>Exits</th><th>Share</th><th>Phone</th><th>Tablet</th><th>Desktop</th></tr>'+tr+'</table></div>':'<p class="sub">No exit data in this period yet. It starts counting after the app 1.9.166 is published and migration 022 has run.</p>');
+};
+after.exits=function(){const d=$('#ex_d');if(d)d.onchange=e=>{Q.exits.days=+e.target.value;draw()}};
+
+/* v2.29.0: Analytics, step 4 (ads and Wallzz+). Ad views by screen and device (analytics_summary), speed with and without ads
+   on the latest app version (rum_ads_impact, migration 011), and the Wallzz+ page views and buy taps (migration 023).
+   Admins only. Every value is escaped. */
+Q.adperf=Q.adperf||{days:30};
+VIEW.adperf=async function(){
+ const H='<h2>Ads &amp; Wallzz+</h2>';
+ if(!CL.on())return H+'<p class="sub">Not connected to the cloud.</p>';
+ if(!CL.session())return H+'<p class="sub">Sign in first (Cloud &gt; Sign in).</p>';
+ const days=+Q.adperf.days||30;let sum=[],imp=[],err='';
+ try{sum=await CL.rest.rpc('analytics_summary',{p_days:days})||[];imp=await CL.rest.rpc('rum_ads_impact',{p_days:Math.min(days,30)})||[]}catch(e){err=e.message||'error'}
+ if(err)return H+'<p class="bad">'+esc(err)+'</p><p class="sub">Run <code>supabase/migrations/023_ads_plans_events.sql</code> in the Supabase SQL Editor (after 022). Only accounts in the <code>admins</code> table can read this.</p>';
+ const n=x=>+x||0,fmt=x=>n(x).toLocaleString();
+ const tot=ev=>sum.filter(r=>r.ev===ev).reduce((t,r)=>t+n(r.total),0);
+ const byDev=(ev,d)=>sum.filter(r=>r.ev===ev&&r.device===d).reduce((t,r)=>t+n(r.total),0);
+ const rate=(a,b)=>n(b)?(Math.round(1000*n(a)/n(b))/10)+'%':'—';
+ const names={home:'Home',w:'Wallpaper viewer',cat:'Categories',col:'Collection',author:'Creator',popular:'Popular',me:'Me',favs:'Favourites',notifs:'Notifications',today:'Wallpaper of the day',plan:'Wallzz+',search:'Search',settings:'Settings',other:'Other'};
+ const adRows={};sum.filter(r=>r.ev==='ad_view').forEach(r=>{adRows[r.route]=(adRows[r.route]||0)+n(r.total)});
+ const adTr=Object.keys(adRows).sort((a,b)=>adRows[b]-adRows[a]).map(k=>'<tr><td>'+esc(names[k]||k)+'</td><td>'+fmt(adRows[k])+'</td></tr>').join('');
+ const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0};
+ const latest=imp.map(r=>r.ver).filter(Boolean).sort(vcmp)[0];
+ const pick=(m,a)=>imp.find(r=>r.ver===latest&&r.metric===m&&r.ads===a);
+ const mt=['LCP','INP','CLS'];
+ const cell=(r,m)=>!r?'<td>—</td>':'<td>'+(m==='CLS'?Number(r.p75).toFixed(3):fmt(r.p75)+' ms')+'<br><small>'+(r.good_pct==null?'—':r.good_pct+'% good')+' · '+fmt(r.n)+'</small></td>';
+ const impTr=mt.map(m=>'<tr><td><b>'+m+'</b></td>'+cell(pick(m,'on'),m)+cell(pick(m,'off'),m)+'</tr>').join('');
+ const views=tot('ad_view'),pv=tot('plan_view'),pt=tot('plan_tap');
+ return H+'<p class="sub">Ads are shown to free users only. An ad view counts once per ad, per screen and per visit, when at least half of it is on screen.</p>'
+  +'<div class="card"><div class="row"><label>Days</label><select id="ap_d">'+[7,30,90].map(x=>'<option'+(x===days?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div>'
+  +'<h3>Ads</h3><div class="card" style="overflow-x:auto"><table><tr><th></th><th>Ad views</th></tr>'
+  +'<tr><td><b>All</b></td><td>'+fmt(views)+'</td></tr>'
+  +['phone','tablet','desktop'].map(d=>'<tr><td>'+d+'</td><td>'+fmt(byDev('ad_view',d))+'</td></tr>').join('')+'</table></div>'
+  +(adTr?'<div class="card" style="overflow-x:auto"><table><tr><th>Screen</th><th>Ad views</th></tr>'+adTr+'</table></div>':'')
+  +'<h3>Speed with and without ads'+(latest?' (app '+esc(latest)+')':'')+'</h3>'
+  +(latest?'<div class="card" style="overflow-x:auto"><table><tr><th>Metric</th><th>Ads on (p75)</th><th>Ads off (p75)</th></tr>'+impTr+'</table></div>':'<p class="sub">No speed samples in this period yet.</p>')
+  +'<h3>Wallzz+</h3><div class="card" style="overflow-x:auto"><table><tr><th></th><th>Page views</th><th>Buy taps</th><th>Tap rate</th></tr>'
+  +'<tr><td><b>All</b></td><td>'+fmt(pv)+'</td><td>'+fmt(pt)+'</td><td>'+rate(pt,pv)+'</td></tr>'
+  +['phone','tablet','desktop'].map(d=>'<tr><td>'+d+'</td><td>'+fmt(byDev('plan_view',d))+'</td><td>'+fmt(byDev('plan_tap',d))+'</td><td>'+rate(byDev('plan_tap',d),byDev('plan_view',d))+'</td></tr>').join('')+'</table></div>'
+  +'<p class="sub">Payment is not connected yet, so buy taps show interest only. Ad clicks and ad income are not visible to the app: see the ad network’s own dashboard.</p>';
+};
+after.adperf=function(){const d=$('#ap_d');if(d)d.onchange=e=>{Q.adperf.days=+e.target.value;draw()}};
+
+/* v2.30.0: Analytics, step 5 (visitors). Daily and monthly active visitors and return rates from anonymous visit hashes
+   (visit_summary and visit_month_to_date, migration 024). Admins only. Estimates, not exact counts. Every value is escaped. */
+Q.visitors=Q.visitors||{days:30};
+VIEW.visitors=async function(){
+ const H='<h2>Visitors</h2>';
+ if(!CL.on())return H+'<p class="sub">Not connected to the cloud.</p>';
+ if(!CL.session())return H+'<p class="sub">Sign in first (Cloud &gt; Sign in).</p>';
+ const days=+Q.visitors.days||30;let rows=[],mtd=0,err='';
+ try{rows=await CL.rest.rpc('visit_summary',{p_days:days})||[];mtd=await CL.rest.rpc('visit_month_to_date',{})||0}catch(e){err=e.message||'error'}
+ if(err)return H+'<p class="bad">'+esc(err)+'</p><p class="sub">Run <code>supabase/migrations/024_visitors.sql</code> in the Supabase SQL Editor (after 023). Only accounts in the <code>admins</code> table can read this.</p>';
+ const n=x=>+x||0,fmt=x=>n(x).toLocaleString();
+ const today=new Date().toISOString().slice(0,10);
+ const sorted=rows.slice().sort((a,b)=>String(a.day).localeCompare(String(b.day)));
+ const full=sorted.filter(r=>String(r.day)<today);
+ const last7=full.slice(-7);
+ const avg=a=>a.length?a.reduce((t,r)=>t+n(r.active),0)/a.length:0;
+ const pct=(a,b)=>n(b)?(Math.round(1000*n(a)/n(b))/10)+'%':'—';
+ const r1=pct(full.reduce((t,r)=>t+n(r.back_1d),0),full.reduce((t,r)=>t+n(r.active),0));
+ const seven=sorted.filter(r=>String(r.day)<=new Date(Date.now()-7*864e5).toISOString().slice(0,10));
+ const r7=pct(seven.reduce((t,r)=>t+n(r.back_7d),0),seven.reduce((t,r)=>t+n(r.active),0));
+ const dau=last7.length?Math.round(avg(last7)):0;
+ const stick=n(mtd)?(Math.round(1000*dau/n(mtd))/10)+'%':'—';
+ const trs=sorted.slice().reverse().map(r=>'<tr><td dir="ltr">'+esc(String(r.day))+(String(r.day)===today?' <small>(today so far)</small>':'')+'</td><td>'+fmt(r.active)+'</td><td>'+pct(r.back_1d,r.active)+'</td><td>'+pct(r.back_7d,r.active)+'</td></tr>').join('');
+ return H+'<p class="sub">Estimates from anonymous visit hashes. No account, no raw IP address and no browser string is stored, and a hash cannot be linked across months. Visitors with Do Not Track or Global Privacy Control are not counted. People behind the same address and browser count once.</p>'
+  +'<div class="card"><div class="row"><label>Days</label><select id="vi_d">'+[7,30,90].map(x=>'<option'+(x===days?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div>'
+  +'<h3>Active visitors</h3><div class="card" style="overflow-x:auto"><table><tr><th></th><th>Value</th></tr>'
+  +'<tr><td>Daily (average of the last 7 full days)</td><td><b>'+fmt(dau)+'</b></td></tr>'
+  +'<tr><td>Monthly (this month so far)</td><td><b>'+fmt(mtd)+'</b></td></tr>'
+  +'<tr><td>Stickiness (daily ÷ monthly)</td><td>'+stick+'</td></tr>'
+  +'<tr><td>Came back the next day</td><td>'+r1+'</td></tr>'
+  +'<tr><td>Came back within 7 days</td><td>'+r7+'</td></tr></table></div>'
+  +(trs?'<h3>Per day</h3><div class="card" style="overflow-x:auto"><table><tr><th>Day</th><th>Active</th><th>Back next day</th><th>Back within 7 days</th></tr>'+trs+'</table></div>':'<p class="sub">No visitor data in this period yet.</p>');
+};
+after.visitors=function(){const d=$('#vi_d');if(d)d.onchange=e=>{Q.visitors.days=+e.target.value;draw()}};
 
 /* v2.17.0: Errors (quality step 2). Reads client_errors through error_summary() (admins only, see supabase/migrations/008_error_tracking.sql). Every value is escaped. */
 Q.errors=Q.errors||{days:7};
@@ -313,7 +472,7 @@ function closeN(){const o=$('#nov');o&&o.remove();NE=null}
 async function seed(){try{const r=await fetch('admin-backup.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.categories)&&Array.isArray(j.walls))return j}}catch(e){}return DEF()}
 /* a wallpaper only counts a file if its image is really stored here (a metadata-only backup has no images) */
 async function heal(){let n=0;for(const w of C.walls)for(const k of Object.keys(w.files||{}))if(!(await DB.get('blobs',w.id+'/'+k))&&!w.files[k].url){delete w.files[k];n++}if(n)await save();return n}
-function norm(){const D=DEF();for(const k of['categories','authors','collections','walls','plans','notifications'])if(!Array.isArray(C[k]))C[k]=D[k];C.ads=Object.assign({b:'',md:'',scripts:[],feed:{}},C.ads);{const f=C.ads.feed&&typeof C.ads.feed==='object'?C.ads.feed:{},n=v=>{v=Math.round(+v);return v>0?Math.min(60,v):0};C.ads.feed={first:n(f.first),every:n(f.every)}}C.ads.items=(Array.isArray(C.ads.items)?C.ads.items:[]).map(bnNorm).filter(Boolean);C.appUrl=C.appUrl||'';C.notifications.forEach(n=>{n.link=n.link||{k:'none',v:''};n.aud=n.aud||'all'});C.collections.forEach(c=>{if(!c.id)c.id=uid('c')});C.walls.forEach(w=>setCats(w,wCats(w)));C.categories.forEach(c=>{if(typeof c.cover!=='string')c.cover=''});fixCovers()}
+function norm(){const D=DEF();C.colour=Object.assign({on:true},C.colour);for(const k of['categories','authors','collections','walls','plans','notifications'])if(!Array.isArray(C[k]))C[k]=D[k];C.ads=Object.assign({b:'',md:'',scripts:[],feed:{}},C.ads);{const f=C.ads.feed&&typeof C.ads.feed==='object'?C.ads.feed:{},n=v=>{v=Math.round(+v);return v>0?Math.min(60,v):0};C.ads.feed={first:n(f.first),every:n(f.every)}}C.ads.items=(Array.isArray(C.ads.items)?C.ads.items:[]).map(bnNorm).filter(Boolean);C.appUrl=C.appUrl||'';C.notifications.forEach(n=>{n.link=n.link||{k:'none',v:''};n.aud=n.aud||'all'});C.collections.forEach(c=>{if(!c.id)c.id=uid('c')});C.walls.forEach(w=>setCats(w,wCats(w)));C.categories.forEach(c=>{if(typeof c.cover!=='string')c.cover=''});fixCovers()}
 
 /* ---------- zip (stored) writer / reader ---------- */
 const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -368,7 +527,7 @@ function SNAP(){C.collections.forEach(c=>{if(!c.id)c.id=uid('c')});const o={cats
  C.collections.forEach((c,i)=>o.cols[c.id]=JSON.stringify({name:c.name,emoji:c.emoji||'',author:c.author||'',walls:c.walls||[],sort:i}));
  C.walls.forEach(w=>o.walls[w.id]=JSON.stringify({type:w.type,cat:w.cat,author:w.author,title:w.title||'',pop:+w.pop||0,st:w.st||'published',...(wCats(w).length>1?{cats:wCats(w)}:{}),...(legacyThumb(w)&&CAN_WEBP?{img:1}:{}),...(AVBF&&needsAv(w)?{av:1}:{}),files:Object.fromEntries(Object.entries(w.files||{}).map(([k,m])=>[k,m.url||'LOCAL:'+m.ext]))}));
  C.notifications.filter(n=>(n.title||n.body)&&!n.off).forEach(n=>o.notifs[n.id]=JSON.stringify({title:n.title,body:n.body,type:n.type,link:n.link,aud:n.aud,date:n.date,exp:n.exp||'',sys:n.sys!==false}));
- o.set=JSON.stringify({plans:C.plans,ads:C.ads,appUrl:C.appUrl||''});return o}
+ o.set=JSON.stringify({plans:C.plans,ads:C.ads,appUrl:C.appUrl||'',colour:C.colour});return o}
 function dif(a,b){const r={};for(const k of['cats','auth','cols','walls','notifs']){const A=a[k],B=(b&&b[k])||{};r[k]={up:Object.keys(A).filter(x=>A[x]!==B[x]),del:Object.keys(B).filter(x=>!(x in A))}}r.set=a.set!==((b&&b.set)||'');return r}
 const nDiff=d=>['cats','auth','cols','walls','notifs'].reduce((n,k)=>n+d[k].up.length+d[k].del.length,0)+(d.set?1:0);
 async function mkThumb(blob){const im=await createImageBitmap(blob),k=Math.min(1,360/im.width),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
@@ -384,15 +543,18 @@ function loadAvif(){if(!AVE)AVE=import('./vendor/avif/avif-encoder.mjs').then(m=
 async function mkVariants(blob){if(!CAN_WEBP)return null;const im=await createImageBitmap(blob),out={},av={},enc=await loadAvif();let avOk=!!enc;try{for(const n of WIDTHS){const k=Math.min(1,n/im.width),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/webp',n===360?.78:.82));if(!b||b.type!=='image/webp')return null;out[n]=b;
  if(avOk){try{const a=await enc(x.getImageData(0,0,c.width,c.height),AVQ[n],8);if(a&&a.size&&a.type==='image/avif')av[n]=a;else avOk=false}catch(e){avOk=false}}}}finally{if(im.close)im.close()}
  out.avif=avOk&&WIDTHS.every(n=>av[n])?av:null;return out}
+/* v1.9.165: dominant colour (services/color.js). Measured on a 48x48 copy of the image. For a wallpaper that already has a
+   thumbnail the small thumbnail is fetched first, so an old wallpaper does not download its full original just for its colour. */
+async function colourOf(w,prim){const pick=b=>b&&/^image\//.test(b.type)?b:null;const th=async()=>w.thumb?pick(await fetch(w.thumb).then(r=>r.ok?r.blob():null).catch(()=>null)):null;let b=!prim?await th():null;if(!b)b=pick(await blobOf(w,PRIM[w.type]));if(!b)b=await th();if(!b)return '';const im=await createImageBitmap(b);try{const s=48,c=document.createElement('canvas');c.width=s;c.height=s;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,s,s);return WZColor.dominant(x.getImageData(0,0,s,s).data,s,s)}finally{if(im.close)im.close()}}
 async function cloudPull(){const R=CL.rest,g=(t,q)=>R.get(t,q);
- const[cat,au,co,cw,wl,md,nt,st,wc]=await Promise.all([g('categories','select=id,slug,name,name_en,sort,cover_wallpaper_id&order=sort.asc,name.asc').catch(()=>g('categories','select=id,slug,name,sort,cover_wallpaper_id&order=sort.asc,name.asc')).catch(()=>g('categories','select=id,slug,name,sort&order=sort.asc,name.asc')),g('authors','select=id,slug,name,verified&order=name.asc'),g('collections','select=id,slug,title,emoji,author_id&order=sort.asc,created_at.asc'),g('collection_wallpapers','select=collection_id,wallpaper_id,position&order=position.asc'),g('wallpapers','select=id,slug,title,type,category_id,author_id,likes_all,status&order=created_at.desc&limit=5000'),g('wallpaper_media','select=wallpaper_id,role,url&limit=20000'),g('notifications','select=*&order=show_from.desc'),g('app_settings','select=key,value'),g('wallpaper_categories','select=wallpaper_id,category_id,position&order=position.asc&limit=20000').catch(()=>[])]);
+ const[cat,au,co,cw,wl,md,nt,st,wc]=await Promise.all([g('categories','select=id,slug,name,name_en,sort,cover_wallpaper_id&order=sort.asc,name.asc').catch(()=>g('categories','select=id,slug,name,sort,cover_wallpaper_id&order=sort.asc,name.asc')).catch(()=>g('categories','select=id,slug,name,sort&order=sort.asc,name.asc')),g('authors','select=id,slug,name,verified&order=name.asc'),g('collections','select=id,slug,title,emoji,author_id&order=sort.asc,created_at.asc'),g('collection_wallpapers','select=collection_id,wallpaper_id,position&order=position.asc'),g('wallpapers','select=id,slug,title,type,category_id,author_id,likes_all,status,dominant_color&order=created_at.desc&limit=5000').catch(()=>g('wallpapers','select=id,slug,title,type,category_id,author_id,likes_all,status&order=created_at.desc&limit=5000')),g('wallpaper_media','select=wallpaper_id,role,url&limit=20000'),g('notifications','select=*&order=show_from.desc'),g('app_settings','select=key,value'),g('wallpaper_categories','select=wallpaper_id,category_id,position&order=position.asc&limit=20000').catch(()=>[])]);
  const cs={},as={},ws={},mb={},set={};cat.forEach(c=>cs[c.id]=c.slug);au.forEach(a=>as[a.id]=a.slug);wl.forEach(w=>ws[w.id]=w.slug);md.forEach(m=>(mb[m.wallpaper_id]=mb[m.wallpaper_id]||[]).push(m));st.forEach(x=>set[x.key]=x.value);const wcm={};(wc||[]).forEach(x=>(wcm[x.wallpaper_id]=wcm[x.wallpaper_id]||[]).push(x.category_id));
  const D=DEF();
  const N={categories:cat.map(c=>({slug:c.slug,name:c.name,nameEn:c.name_en||'',cover:ws[c.cover_wallpaper_id]||''})),authors:au.map(a=>({id:a.slug,name:a.name,verified:!!a.verified})),
   collections:co.map(c=>({id:c.slug,name:c.title,emoji:c.emoji,author:as[c.author_id]||'',walls:cw.filter(x=>x.collection_id===c.id).map(x=>ws[x.wallpaper_id]).filter(Boolean)})),
-  walls:wl.map(w=>{const f={};let thumb='';(mb[w.id]||[]).forEach(m=>{if(m.role==='thumb'){thumb=m.url;return}const k=aRole(w.type,m.role);if(k)f[k]={ext:(m.url.split('?')[0].split('.').pop()||'jpg').toLowerCase(),url:m.url}});return {id:w.slug,type:w.type,cat:cs[w.category_id]||'',cats:[...new Set([cs[w.category_id],...(wcm[w.id]||[]).map(i=>cs[i])].filter(Boolean))],author:as[w.author_id]||'',title:w.title,pop:w.likes_all,st:w.status,files:f,thumb}}),
+  walls:wl.map(w=>{const f={};let thumb='';(mb[w.id]||[]).forEach(m=>{if(m.role==='thumb'){thumb=m.url;return}const k=aRole(w.type,m.role);if(k)f[k]={ext:(m.url.split('?')[0].split('.').pop()||'jpg').toLowerCase(),url:m.url}});return {id:w.slug,type:w.type,cat:cs[w.category_id]||'',cats:[...new Set([cs[w.category_id],...(wcm[w.id]||[]).map(i=>cs[i])].filter(Boolean))],author:as[w.author_id]||'',title:w.title,pop:w.likes_all,st:w.status,files:f,thumb,dom:w.dominant_color||''}}),
   notifications:nt.map(n=>({id:n.id,title:n.title,body:n.body,type:n.type,link:{k:n.link_kind,v:n.link_value},aud:n.audience,date:n.show_from,exp:n.hide_after||'',sys:n.system})),
-  plans:Array.isArray(set.plans)&&set.plans.length?set.plans:D.plans,ads:Object.assign({b:'',md:'',scripts:[],items:[]},set.ads),appUrl:typeof set.app_url==='string'?set.app_url:''};
+  plans:Array.isArray(set.plans)&&set.plans.length?set.plans:D.plans,ads:Object.assign({b:'',md:'',scripts:[],items:[]},set.ads),appUrl:typeof set.app_url==='string'?set.app_url:'',colour:set.colour&&typeof set.colour==='object'?{on:set.colour.on!==false}:{on:true}};
  await DB.clear('blobs');Object.keys(URLS).forEach(drop);C=N;norm();await save();CB=SNAP();await DB.set('kv','cloudBase',CB)}
 async function cloudPublish(P){const R=CL.rest,old=CB||EMPTYB,cur=SNAP(),D=dif(cur,old),skipped=[],gone=[],stamp=Date.now().toString(36);
  try{
@@ -412,11 +574,13 @@ async function cloudPublish(P){const R=CL.rest,old=CB||EMPTYB,cur=SNAP(),D=dif(c
    else w.thumb=await CL.upload('wallpapers',`${w.id}/thumb-${stamp}.jpg`,await mkThumb(b));
    if(ot){gone.push(ot);if(/-w360\.webp$/.test(ot)){gone.push(ot.replace('-w360.webp','-w720.webp'),ot.replace('-w360.webp','-w1080.webp'));if(hasAvThumb(ot))gone.push(ot.replace('-w360.webp','-w360.avif'),ot.replace('-w360.webp','-w720.avif'),ot.replace('-w360.webp','-w1080.avif'))}}}}
   const row=(await R.upsert('wallpapers',[{slug:w.id,title:w.title||'',type:w.type,category_id:w.cat?cid[w.cat]:null,author_id:aid[w.author]||null,likes_all:+w.pop||0,status:w.st||'published'}],'slug',true))[0];
+  if(!w.dom||prim){let cd='';try{cd=await colourOf(w,prim)}catch(e){}if(cd&&cd!==w.dom){w.dom=cd;try{await R.patch('wallpapers','id=eq.'+row.id,{dominant_color:cd})}catch(er){throw new Error('Colours need supabase/migrations/018_wallpaper_color.sql (run it once in the Supabase SQL editor). '+er.message)}}}
   {const oc=old.walls[id]?JSON.parse(old.walls[id]).cats:null,cl=wCats(w);if(cl.length>1||(oc&&oc.length>1)){try{await R.del('wallpaper_categories','wallpaper_id=eq.'+row.id);if(cl.length>1)await R.post('wallpaper_categories',cl.map((sl,j)=>({wallpaper_id:row.id,category_id:cid[sl],position:j})).filter(x=>x.category_id))}catch(er){throw new Error('Several categories per wallpaper need the updated supabase/schema.sql (run it once in the Supabase SQL editor). '+er.message)}}}
    const media=Object.entries(w.files).map(([k,m])=>({wallpaper_id:row.id,role:cRole(w.type,k),url:m.url,mime:m.mime||null}));if(w.thumb)media.push({wallpaper_id:row.id,role:'thumb',url:w.thumb,mime:isVarThumb(w.thumb)?'image/webp':'image/jpeg'});
   await R.upsert('wallpaper_media',media,'wallpaper_id,role');await R.del('wallpaper_media','wallpaper_id=eq.'+row.id+'&role=not.in.('+media.map(m=>m.role).join(',')+')');await save()}
  if(D.walls.del.length){P('Removing deleted wallpapers…');for(const sl of D.walls.del){try{const l=await CL.list('wallpapers',sl+'/');(l||[]).forEach(o=>gone.push(sl+'/'+o.name))}catch(e){}}await R.del('wallpapers','slug='+qin(D.walls.del))}
  const wid={};(await R.get('wallpapers','select=id,slug&limit=5000')).forEach(x=>wid[x.slug]=x.id);
+  {const todo=C.walls.filter(w=>!w.dom&&!D.walls.up.includes(w.id)&&!D.walls.del.includes(w.id)&&wid[w.id]&&!missing(w).length);if(todo.length){P('Colours for '+todo.length+' wallpapers…');for(const w of todo){let cd='';try{cd=await colourOf(w,false)}catch(e){}if(cd){w.dom=cd;try{await R.patch('wallpapers','id=eq.'+wid[w.id],{dominant_color:cd})}catch(er){throw new Error('Colours need supabase/migrations/018_wallpaper_color.sql (run it once in the Supabase SQL editor). '+er.message)}}}}}
   {const cvUp=D.cats.up.filter(sl=>{const c=C.categories.find(x=>x.slug===sl),o=old.cats[sl];return c&&(c.cover||(o&&JSON.parse(o).cover))});if(cvUp.length){P('Category covers…');try{await R.upsert('categories',cvUp.map(sl=>{const i=C.categories.findIndex(x=>x.slug===sl),c=C.categories[i];return{slug:sl,name:c.name,sort:i,h1:hue(sl),h2:(hue(sl)+45)%360,cover_wallpaper_id:c.cover?(wid[c.cover]||null):null}}),'slug')}catch(er){throw new Error('Category covers need the updated supabase/schema.sql (run it once in the Supabase SQL editor). '+er.message)}}}
  {const enUp=D.cats.up.filter(sl=>{const c=C.categories.find(x=>x.slug===sl),o=old.cats[sl];return (c&&c.nameEn)||(o&&JSON.parse(o).nameEn)});if(enUp.length){P('Category English names…');try{await R.upsert('categories',enUp.map(sl=>({slug:sl,name_en:(C.categories.find(c=>c.slug===sl).nameEn||'')})),'slug')}catch(er){throw new Error('Category English names need the updated supabase/schema.sql (run it once in the Supabase SQL editor). '+er.message)}}}
 for(const id of D.cols.up){P('Collections…');const c=C.collections.find(x=>x.id===id),i=C.collections.indexOf(c);
@@ -427,7 +591,7 @@ for(const id of D.cols.up){P('Collections…');const c=C.collections.find(x=>x.i
  if(D.auth.del.length)await R.del('authors','slug='+qin(D.auth.del));
  if(D.notifs.up.length){P('Notifications…');await R.upsert('notifications',D.notifs.up.map(id=>{const x=C.notifications.find(y=>y.id===id);return{id,title:x.title||'',body:x.body||'',type:x.type||'info',link_kind:x.link.k||'none',link_value:x.link.v||'',audience:x.aud||'all',show_from:x.date||new Date().toISOString(),hide_after:x.exp||null,system:x.sys!==false}}),'id')}
  if(D.notifs.del.length)await R.del('notifications','id='+qin(D.notifs.del));
- if(D.set){P('Settings…');await R.upsert('app_settings',[{key:'plans',value:C.plans},{key:'ads',value:C.ads},{key:'app_url',value:C.appUrl||''}],'key')}
+ if(D.set){P('Settings…');await R.upsert('app_settings',[{key:'plans',value:C.plans},{key:'ads',value:C.ads},{key:'app_url',value:C.appUrl||''},{key:'colour',value:{on:!!C.colour.on}}],'key')}
  try{await CL.remove('wallpapers',[...new Set(gone)])}catch(e){}
  const nb=SNAP();skipped.forEach(id=>{if(old.walls[id])nb.walls[id]=old.walls[id];else delete nb.walls[id]});CB=nb;await DB.set('kv','cloudBase',nb);
  }finally{await save()}
@@ -784,7 +948,7 @@ document.addEventListener('input',async e=>{const t=e.target,d=t.dataset;let ch=
  if(t.id&&t.id.startsWith('n_')&&t.closest('#nov')){readN();{const a=$('#n_dj'),b=$('#n_ej');a&&(a.textContent=jal(NE.date));b&&(b.textContent=jal(NE.exp))}const q=$('#npvx');q&&(q.innerHTML=NCARD(NE,['Live','ok'],1));return}
  if(t.id==='e_t'){const q=document.querySelector('.pvt');q&&(q.textContent=t.value||'Untitled');return}
  if(d.cat)C.categories[+d.cat].name=t.value;else if(d.caten!==undefined)C.categories[+d.caten].nameEn=t.value.trim();else if(d.an)C.authors[+d.an].name=t.value;else if(d.cn)C.collections[+d.cn].name=t.value;else if(d.ce)C.collections[+d.ce].emoji=t.value;else if(d.pn)C.plans[+d.pn].note=t.value;else if(d.pp)C.plans[+d.pp].price=t.value;
- else if(d.adf){C.ads.feed=C.ads.feed||{};C.ads.feed[d.adf]=Math.max(0,Math.min(60,Math.round(+t.value)||0))}else if(d.ad){C.ads[d.ad]=d.ad==='scripts'?parseScripts(t.value):t.value}else if(t.id==='appurl')C.appUrl=t.value.trim();else ch=0;if(ch){clearTimeout(input.t);input.t=setTimeout(save,300)}});
+ else if(d.adf){C.ads.feed=C.ads.feed||{};C.ads.feed[d.adf]=Math.max(0,Math.min(60,Math.round(+t.value)||0))}else if(d.ad){C.ads[d.ad]=d.ad==='scripts'?parseScripts(t.value):t.value}else if(t.id==='colouron')C.colour={on:!!t.checked};else if(t.id==='appurl')C.appUrl=t.value.trim();else ch=0;if(ch){clearTimeout(input.t);input.t=setTimeout(save,300)}});
 const input={};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&input.t){clearTimeout(input.t);input.t=0;save()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const id of['cvv','bcv','bov','dcv','rvv']){const o=document.getElementById(id);if(o){o.remove();return}}});

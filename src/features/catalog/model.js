@@ -79,6 +79,7 @@ export function buildCatalogModel(input, { fa, isOwn } = {}) {
       cat: ct.slug,
       cats: cl,
       type: ty,
+      dom: x.dom || '',
       author: a.name,
       ver: !!a.verified,
       title: x.title || ct.name + ' ' + fa(i + 1),

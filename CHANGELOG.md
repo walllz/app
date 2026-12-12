@@ -1,5 +1,61 @@
 # Changelog
 
+## 1.9.168 - 2026-12-13 (admin 2.30.0, analytics dashboard step 5)
+
+### Visitors
+- **Anonymous visit hashes.** Every analytics event also records one hash per visit: sha256 of a monthly random salt, the IP address and the browser string. Only the hash is stored. Salts of past months are deleted, so hashes of different months cannot be linked. Hashes are kept 35 days.
+- **Admin page "Visitors"**: daily active visitors (last 7 full days), monthly active to date, stickiness, return rate the next day and within 7 days, and a per-day table.
+- **Migration `024_visitors.sql`**: the hash, `track_event()` and two admin-only functions, `visit_summary()` and `visit_month_to_date()`. Run after 023.
+- **Privacy page**: now describes the anonymous usage counts (Persian and English). It did not describe them before, and it now also says that rate-limit addresses are kept in a counter table and cleared periodically.
+- Known limits: people behind one IP and browser count once; a visitor who changes IP counts again; the first day of a month cannot see returns from the end of the previous month.
+
+## 1.9.167 - 2026-12-13 (admin 2.29.0, analytics dashboard step 4)
+
+### Ads and Wallzz+
+- **Ad views.** analytics.js counts an `ad_view` once per ad, per screen and per visit, when at least half of the ad is on screen. Only free users see ads, so only they are counted. The count has its own budget of 40 per visit.
+- **Wallzz+ funnel.** `plan_view` is sent when the plan page opens; `plan_tap` when the buy button is tapped. Payment is not connected yet, so the tap shows interest only.
+- **Screen-based routes.** Events now use the screen the app reports (`WZAN.screen`) instead of the URL hash, which was almost always `home`. Counts from earlier releases are not comparable per screen.
+- **Migration `023_ads_plans_events.sql`**: allows `ad_view` and `plan_tap`, and re-creates `track_event()`. Run after 022.
+- **Admin page "Ads & Wallzz+"**: ad views by screen and device, speed with and without ads on the latest version, and Wallzz+ page views and buy taps.
+- Ad clicks and ad income are not visible to the app: the ad network's dashboard has them.
+
+## 1.9.166 - 2026-12-13 (admin 2.28.0, analytics dashboard step 3)
+
+### Where people leave
+- **Exit event.** When the page is hidden or closed (switching apps, locking the phone, closing the tab), analytics.js sends one `exit` with the screen the visit was on. The app reports its current screen (`WZAN.screen`); no id is sent. At most 10 exits per page load.
+- **Migration `022_exit_events.sql`**: allows the `exit` event in `analytics_daily` and `track_event()`. Run after 021.
+- **Admin page "Where people leave"**: exits per screen, share of all exits, and split by phone, tablet and desktop.
+- Known limit: a visit that is hidden several times (for example, switching apps) counts once per hide.
+
+## Admin 2.27.0 - 2026-12-13 (analytics dashboard, step 2; app unchanged at 1.9.165)
+
+- **Speed & errors page** in the admin: LCP, INP, CLS, FCP and TTFB by phone, tablet and desktop (p75 and share of good samples), and errors per app version next to the measured visits of that version.
+- **Migration `021_quality_views.sql`**: `rum_by_device()` and `quality_by_version()`, admins only. Run after 020.
+- The error rate per version is an estimate: the denominator is the speed sampler's visits (about 1 in 5), not all visits.
+
+## Admin 2.26.0 - 2026-12-13 (analytics dashboard, step 1; app unchanged at 1.9.165)
+
+- **Analytics page** in the admin: view-to-download rate (all, and per phone / tablet / desktop) for 7, 30 or 90 days, the most favourited wallpapers and the most downloaded wallpapers (signed-in users).
+- **Migration `020_admin_ranking.sql`**: `admin_wallpaper_ranking()`, admins only. Run after 019.
+- Uses only data that already exists. No new tracking, no visitor identifiers.
+- Known limit: anonymous downloads are counted in the totals but cannot be split per wallpaper until a later step.
+
+## 1.9.165 - 2026-12-13 (admin 2.25.0)
+
+### Colour filter and colour collections
+- **Dominant colour per wallpaper.** The admin measures each wallpaper's colour from its image when it is published (`services/color.js`: a 48x48 copy, most frequent colour) and stores it in `wallpapers.dominant_color` (`#rrggbb`). Wallpapers published before this release get their colour on the next Publish, using the small thumbnail first.
+- **Colour bar on home.** Chips for the colours present in the current type tab, with counts. Searching hides the bar.
+- **Colour collections.** The collections page lists the colours; each colour has its own page with a "make a collection from this colour" button. That collection always follows its colour (no stored list, not synced to the account, not added to favourites). Adding to a normal collection, deleting a collection and the auto-wallpaper source all handle both kinds.
+- **Admin switch.** "Colour filter & colour collections" turns the whole feature off for everyone (`app_settings.colour`, returned by `catalog_light()`).
+
+### Database
+- `018_wallpaper_color.sql`: `wallpapers.dominant_color` and `catalog_json()` / `wallpaper_feed()` return `dom`.
+- `019_colour_switch.sql`: the `colour` setting and `catalog_light()` returns it.
+- Run both after `017`, in order.
+
+### Tests
+- `tests/color.test.mjs`, `tests/colour-app.test.mjs` (runs the real colour block of `app.js`).
+
 ## 1.9.164 - 2026-12-13 (admin 2.24.0)
 
 ### Images: AVIF first, WebP as the fallback, the original file for download and saving

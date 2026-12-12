@@ -70,7 +70,8 @@ create table if not exists wallpapers (
   tags        text[] not null default '{}',
   status      text not null default 'published' check (status in ('draft','published','hidden')),
   likes_all   int  not null default 0,
-  created_at  timestamptz not null default now()
+  created_at  timestamptz not null default now(),
+  dominant_color text check (dominant_color is null or dominant_color ~ '^#[0-9a-f]{6}$')  -- v1.9.165: measured from the image (services/color.js)
 );
 alter table wallpapers alter column category_id drop not null;  -- for databases created with an older schema
 create index if not exists wallpapers_cat_idx    on wallpapers (category_id) where status = 'published';
@@ -246,7 +247,7 @@ language sql stable security definer set search_path = public as $$
         'category', cat.slug,
         'categories', coalesce((select jsonb_agg(c2.slug order by (c2.id = w.category_id) desc, wc.position) from wallpaper_categories wc join categories c2 on c2.id = wc.category_id where wc.wallpaper_id = w.id), '[]'::jsonb),
         'author', (select a.slug from authors a where a.id = w.author_id),
-        'tags', w.tags, 'added', w.created_at,
+        'tags', w.tags, 'added', w.created_at, 'dom', w.dominant_color,
         'likes', jsonb_build_object('week', l.week, 'month', l.month, 'all', l."all"),
         'media', coalesce((select jsonb_object_agg(m.role, m.url) from wallpaper_media m where m.wallpaper_id = w.id), '{}'::jsonb)
       ) order by w.created_at desc)

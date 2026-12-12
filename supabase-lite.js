@@ -40,6 +40,7 @@ var rest={
   post:function(t,rows,o){o=o||{};return json('/rest/v1/'+t+(o.qs?'?'+o.qs:''),{method:'POST',headers:mix(JH,{Prefer:o.prefer||'return=minimal'}),body:JSON.stringify(rows)})},
   upsert:function(t,rows,conflict,ret){return rest.post(t,rows,{qs:'on_conflict='+conflict,prefer:'resolution=merge-duplicates,'+(ret?'return=representation':'return=minimal')})},
   del:function(t,qs){return json('/rest/v1/'+t+'?'+qs,{method:'DELETE',headers:{Prefer:'return=minimal'}})},
+  patch:function(t,qs,body){return json('/rest/v1/'+t+'?'+qs,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)})},
   rpc:function(fn,args){return json('/rest/v1/rpc/'+fn,{method:'POST',headers:JH,body:JSON.stringify(args||{})})}
 };
 /* ----- auth ----- */
