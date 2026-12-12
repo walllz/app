@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.142 - 2026-12-12
+
+### App: bottom navigation
+- The selected tab's flex share is 1.7 (it was 2.1) and its padding is 6px 8px (6px 4px at 360px and below). The other items get the freed width, so the spacing between them grows by about 4 px each on a 390 px screen.
+
+## 1.9.141 - 2026-12-12
+
+### App: update message (What's New)
+- `whatsItems()` now sorts newest first (`.sort((a,b)=>vcmp(b,a))`); it was oldest first. A user who skipped releases sees the latest version at the top and older ones below it, in descending order.
+- The user-facing `WHATS` notes were rewritten as one short, general line per release (two for 1.9.137). Purely technical releases (1.9.127, 1.9.128, 1.9.129, 1.9.134, 1.9.136) have no user-facing note and are skipped by the sheet.
+- Exact technical details stay only in this changelog; `WHATS` is not meant to carry them.
+
 ## 1.9.140 - 2026-12-12
 
 ### App: Wallzz+ status card
