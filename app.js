@@ -452,7 +452,7 @@ keepScroll(V);watchMore();if(same&&!nv)scrollTo(0,sy);document.documentElement.c
 const ts1=$('.tabs');if(ts1){ts1.scrollLeft=tl0;const a1=ts1.querySelector('.tab.on');if(a1){const tr=ts1.getBoundingClientRect(),ar=a1.getBoundingClientRect();if(ar.left<tr.left)ts1.scrollBy({left:ar.left-tr.left-12,behavior:'smooth'});else if(ar.right>tr.right)ts1.scrollBy({left:ar.right-tr.right+12,behavior:'smooth'})}}tind();swapIn();miniHdr()}
 
 /* v1.8.1: pictures of the next two and previous two wallpapers are fetched and decoded ahead, so a recycled neighbour never shows blank */
-const WK=[],WS=new Set();function warm(w){const M=MEDIA[w.id]||{};[bigUrl(w),M.day,M.night,M.lock,M.home].forEach(u=>{if(!u||/^data:/.test(u)||WS.has(u))return;WS.add(u);const i=new Image();i.decoding='async';i.src=u;if(i.decode)i.decode().catch(()=>{});WK.push(i);if(WK.length>16){WK.shift();WS.clear();WK.forEach(x=>WS.add(x.src))}})}
+const WK=[],WS=new Set();function warm(w){const M=MEDIA[w.id]||{};[bigUrl(w),M.day,M.night,M.lock,M.home].forEach(u=>{if(!u||/^data:/.test(u)||WS.has(u))return;WS.add(u);const i=new Image();i.decoding='async';i.onload=()=>{try{SEEN.add(u)}catch(e){}};i.src=u;if(i.decode)i.decode().catch(()=>{});WK.push(i);if(WK.length>16){WK.shift();WS.clear();WK.forEach(x=>WS.add(x.src))}})}
 /* v1.9.69: the viewer banner used to stay the same while swiping. Now it is reloaded after 5 new wallpapers AND at least 30 s since it was last loaded (never while the page is hidden or for Wallzz+ / gift users). */
 let advW=null,advN=0,advT=0;
 function advTick(){if(ui.d==null){advW=null;return}const w=cur&&cur[ui.d];if(!w)return;if(advW===null){advW=w.id;advN=0;advT=Date.now();return}if(w.id===advW)return;advW=w.id;advN++;if(advN>=5&&Date.now()-advT>=3e4&&!document.hidden&&!adfree()){advN=0;advT=Date.now();try{const el=document.querySelector('#dt .dad .ad');el&&ADS.reload&&ADS.reload(el)}catch(e){}}}
@@ -1421,16 +1421,22 @@ const ask=()=>{if(!raf)raf=requestAnimationFrame(sweep)};
 new MutationObserver(ask).observe(document.body,{childList:true,subtree:true});ask()})();
 
 /* v1.9.110: images appear at once when they are already here (memory, browser or service-worker cache); newly arriving images fade in when they load. A broken image is shown too, so nothing stays hidden. */
+/* v1.9.120: the blur-up is only for an image that really has to be downloaded. Every address that has loaded once is remembered (also across launches, SEEN);
+   such an image, and any image that arrives within ~90 ms (cache), is shown at once and sharp (class nt = no transition) - never blurred again. */
+const SEEN=(()=>{const K='wz-seen-img';let s=new Set(),t=0;try{const a=JSON.parse(localStorage.getItem(K)||'[]');if(Array.isArray(a))s=new Set(a)}catch(e){}
+ const h=u=>{let x=5381;for(let i=0;i<u.length;i++)x=(x*33^u.charCodeAt(i))>>>0;return x.toString(36)+u.length.toString(36)};
+ const save=()=>{t=0;try{localStorage.setItem(K,JSON.stringify([...s].slice(-2000)))}catch(e){}};
+ return{has:u=>!!u&&s.has(h(u)),add:u=>{if(!u||/^data:/.test(u))return;const k=h(u);if(s.has(k))return;s.add(k);if(s.size>2200)s=new Set([...s].slice(-2000));if(!t)t=setTimeout(save,1500)}}})();
 const IMG_OK=new Set();
-function imgDone(im){im.classList.add('ld')}
-function imgMark(im){if(!im||im.tagName!=='IMG'||im.classList.contains('ld')||im.hasAttribute('data-src'))return;if(im.complete){IMG_OK.add(im.currentSrc||im.src);return imgDone(im)}if(IMG_OK.has(im.currentSrc||im.src))imgDone(im)}
+function imgDone(im,nt){if(nt)im.classList.add('nt');im.classList.add('ld')}
+function imgMark(im){if(!im||im.tagName!=='IMG'||im.classList.contains('ld')||im.hasAttribute('data-src'))return;const u=im.currentSrc||im.src;if(im.complete){IMG_OK.add(u);SEEN.add(u);return imgDone(im,1)}if(IMG_OK.has(u))return imgDone(im,1);im._t0=performance.now();if(SEEN.has(u))im._nt=1}
 /* v1.9.118: deferred images (data-src / data-poster). Inside the first screen +- one screen they are filled in: those on screen at once, the next-scroll ones
    at most IMGP.MAX at a time, nearest first. Further away nothing is requested. */
 (function(){const sel='[data-src],[data-poster]';let io=null;
  const up=el=>{if(io)io.unobserve(el);const k=IMGP.Q.indexOf(el);if(k>=0)IMGP.Q.splice(k,1);
   if(el.tagName==='VIDEO'){const p=el.getAttribute('data-poster');el.removeAttribute('data-poster');if(p)el.poster=p;return}
   const ss=el.getAttribute('data-srcset'),sr=el.getAttribute('data-src');if(!sr)return;
-  if(ss){el.setAttribute('srcset',ss);el.removeAttribute('data-srcset')}el.setAttribute('src',sr);el.removeAttribute('data-src')};
+  el._t0=performance.now();if(ss){el.setAttribute('srcset',ss);el.removeAttribute('data-srcset')}el.setAttribute('src',sr);el.removeAttribute('data-src')};
  const pump=()=>{while(IMGP.busy<IMGP.MAX&&IMGP.Q.length){const el=IMGP.Q.shift();if(!el.isConnected||!el.hasAttribute('data-src')&&!el.hasAttribute('data-poster'))continue;
   if(el.tagName==='IMG'){IMGP.busy++;const done=()=>{IMGP.busy=Math.max(0,IMGP.busy-1);pump()};el.addEventListener('load',done,{once:true});el.addEventListener('error',done,{once:true})}up(el)}};
  if('IntersectionObserver'in window)io=new IntersectionObserver(es=>{es.forEach(e=>{const el=e.target;if(e.isIntersecting){const r=e.boundingClientRect;if(r.top<innerHeight&&r.bottom>0&&r.right>0&&r.left<innerWidth)up(el);else{el._t=r.top;if(IMGP.Q.indexOf(el)<0)IMGP.Q.push(el)}}else{const k=IMGP.Q.indexOf(el);if(k>=0)IMGP.Q.splice(k,1)}});IMGP.Q.sort((a,b)=>(a._t||0)-(b._t||0));pump()},{rootMargin:'100% 0px'});
@@ -1438,9 +1444,9 @@ function imgMark(im){if(!im||im.tagName!=='IMG'||im.classList.contains('ld')||im
   if(n.matches&&n.matches(sel))io.observe(n);n.querySelectorAll&&n.querySelectorAll(sel).forEach(e=>io.observe(e))};
  IMGP.watch(document.body)})();
 /* v1.9.115: a loaded image is decoded off the main thread before it is shown, so it sharpens in as a whole picture instead of painting in strips */
-const imgShow=im=>{const p=im.decode?im.decode():null;p?p.then(()=>imgDone(im),()=>imgDone(im)):imgDone(im)};
-document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'){if(IMG_OK.size>800)IMG_OK.clear();IMG_OK.add(im.currentSrc||im.src);imgShow(im)}},true);
-document.addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG')imgDone(im)},true);
+const imgShow=im=>{const nt=im.classList.contains('nt'),p=im.decode?im.decode():null;p?p.then(()=>imgDone(im,nt),()=>imgDone(im,nt)):imgDone(im,nt)};
+document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'){const u=im.currentSrc||im.src;if(im._nt||IMG_OK.has(u)||SEEN.has(u)||(im._t0!=null&&performance.now()-im._t0<90))im.classList.add('nt');if(IMG_OK.size>800)IMG_OK.clear();IMG_OK.add(u);SEEN.add(u);imgShow(im)}},true);
+document.addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG')imgDone(im,1)},true);
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;IMGP.watch(n);if(n.tagName==='IMG')imgMark(n);else if(n.querySelectorAll)n.querySelectorAll('img').forEach(imgMark)}}).observe(document.documentElement,{childList:true,subtree:true});
 document.querySelectorAll('img').forEach(imgMark);
 
@@ -1463,3 +1469,6 @@ function arrangeGrids(){document.querySelectorAll('.grid').forEach(g=>{
 let arrQ=0;const schedArr=()=>{if(!arrQ)arrQ=requestAnimationFrame(()=>{arrQ=0;try{arrangeGrids()}catch(e){}})};
 new MutationObserver(schedArr).observe(document.body,{childList:true,subtree:true});
 addEventListener('resize',schedArr);schedArr();
+
+/* v1.9.121: header glass only after the page has been scrolled (class hs on <html>; CSS fades it in) */
+(function(){const r=document.documentElement;let on=-1;const f=()=>{const v=(window.scrollY||r.scrollTop||0)>6?1:0;if(v!==on){on=v;r.classList.toggle('hs',!!v)}};addEventListener('scroll',f,{passive:true});addEventListener('pageshow',f);addEventListener('resize',f);f()})();

@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.9.121 - 2026-12-12
+
+### App: headers
+- Page headers (`.ph`, `.cph`, `.srb`) have no background, blur or edge line while the page is at the top.
+- Once the page is scrolled (more than 6 px) the glass fades in under them (0.25 s). `html.hs` is set by a small passive scroll listener at the end of app.js.
+
+## 1.9.120 - 2026-12-12
+
+### App: blur-up only for a real first download
+- An image is blurred while it arrives (blur-up) only when it really has to be downloaded.
+- Every image address that has loaded once is remembered (`SEEN`, kept in localStorage across launches, newest 2000). Such an image, one already in memory, one that arrives within ~90 ms (cache) and viewer preloads (`warm`) are shown at once and sharp (class `nt` = no transition), never blurred again.
+- Broken images are shown at once too.
+
+## 1.9.119 - 2026-12-12
+
+### App: splash
+- All splash texts removed (app name, version, status line); only the logo and the progress bar remain.
+- The progress bar fill now uses the Walls+ soft gradient (`--wpg`) with the same slow shimmer (`pgr`) as the Walls+ rings and pills.
+- `SP.set` in app.js is unchanged; it simply skips the status label when the element is absent.
+
 ## 1.9.118 - 2026-12-12
 
 ### App: image loading policy
