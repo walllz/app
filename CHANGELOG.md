@@ -1,5 +1,45 @@
 # Changelog
 
+## 1.9.118 - 2026-12-12
+
+### App: image loading policy
+- One place decides how every card image loads (`IMGP` in app.js):
+  1. Main image (the first image drawn on a page): `loading="eager"` + `fetchpriority="high"`.
+  2. Other images of the first screen: `loading="lazy"` + `decoding="async"`. The first screen is 2 columns x 4 rows on a phone, 4 x 4 on tablets and 5 x 4 on wide screens.
+  3. Images below the first screen (card grids): no request yet. They carry `data-src` / `data-srcset` (`data-poster` for video cards).
+  4. Next scroll: an observer fills them in when they come within one screen. Visible ones load at once; the others load at most 6 at a time, nearest first (limited preload).
+  5. Everything further away is not requested at all.
+- Horizontal strips and small thumbnails (category cards, collection rows, recent activity, favourites) are `loading="lazy"` + `decoding="async"` and keep their `src`; the browser's lazy loading handles them. Several of them had no `loading` attribute and were fetched at once.
+- The viewer is unchanged (it keeps `warm()`, which preloads at most the 4 nearest neighbours).
+- Placeholders, the blur-in and the splash progress ignore an image that has no `src` yet, so a deferred image keeps its shimmer until it really loads.
+- New test `quality/tests/image-policy.test.js`; `image-variants.test.js` follows the new template.
+
+## 1.9.117 - 2026-12-12
+
+### App: "what's new" after an update
+- `APP_VER` in index.html was stuck at 1.9.113, so the sheet never matched a release. It now follows `VER`.
+- The sheet opens after the splash is gone and lists every release since the last one the user saw.
+- Release notes for 1.9.114 to 1.9.117 added; test `quality/tests/whatsnew.test.js`.
+- README.txt rewritten for the current setup; the old text is in `docs/README-history-v1.txt`.
+
+## 1.9.116 - 2026-12-12
+
+### App: notifications
+- The page has two tabs, All and Unread, with counts. The type chips were removed.
+- Mark-all-read is an icon button without text.
+
+## 1.9.115 - 2026-12-12
+
+### App: splash and image fade-in
+- The splash shows a progress bar and a status line fed by the real steps: update check, catalog, images of the first screen. Minimum 1.6 s, at most 6.5 s.
+- Images start blurred and sharpen when decoded (the old fade ran while the image was still hidden). Cached images appear at once.
+
+## 1.9.114 - 2026-12-12
+
+### App: share links
+- Wallpaper links are `https://wallzz.ir/w/<id>/`; collection links are `/collection/<slug>/` (a collection without a slug keeps the old hash link).
+- Admin "Copy link" copies the same address.
+
 ## 1.9.113 - 2026-12-12
 
 ### Admin 2.23.0 - image quality check (admin only)

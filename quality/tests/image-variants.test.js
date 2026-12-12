@@ -56,7 +56,7 @@ test('fullUrl is the full image when there is one', () => {
 });
 test('app.js uses the helpers where the pictures are drawn', () => {
   assert(app.includes('function face(w,live,big)'));
-  assert(app.includes('loading=\\"lazy\\"${imgAttrs(w,big)}>') || app.includes('loading="lazy"${imgAttrs(w,big)}>'));
+  assert(app.includes('${Q.a}${imgAttrs(w,big,Q.d)}>'), 'card images take their loading attributes from the policy (IMGP.take)');
   assert(app.includes('face(x,0,1)'), 'viewer cards ask for the big size');
   assert(app.includes('[bigUrl(w),M.day'), 'warm() preloads the viewer size');
 });

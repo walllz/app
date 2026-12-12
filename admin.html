@@ -81,7 +81,7 @@ input[readonly]{opacity:.7;background:var(--bg)}
 .cov{width:100%;border-collapse:collapse;margin-top:8px}.cov th,.cov td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--ln);font-size:13px}.cov th:first-child,.cov td:first-child{text-align:start}.cov th{font-weight:600}.pos{min-width:30px;text-align:center}.btn[disabled]{opacity:.35;pointer-events:none}
 .bnc.off{opacity:.65}.bnt{display:flex;gap:4px;margin-inline-start:auto}.bnt .btn{padding:4px 9px}.bnw p{margin:4px 0;font-size:13px}.bnc .two{margin-bottom:8px}
 details.dflt{margin:20px 0}details.dflt>summary{cursor:pointer;font-weight:600;padding:8px 0}
-</style></head><body>
+.qbox{margin:10px 0}.qh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.qo{color:#fff;font-weight:600;padding:2px 10px;border-radius:999px;font-size:12px}.qr{display:grid;grid-template-columns:110px 1fr auto;gap:4px 10px;font-size:12px;padding:6px 0;border-top:1px solid var(--ln)}.qr small{display:block;color:var(--mu)}.qs{font-weight:600;white-space:nowrap}.qn{font-size:12px;color:var(--mu);padding-inline-start:4px}</style></head><body>
 <aside id="nav"></aside><main id="main"></main><div id="toast"></div>
 <script src="cloud-config.js"></script><script src="supabase-lite.js"></script>
 <script>
@@ -97,7 +97,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{b:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.20.0';let C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.23.0';let C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>DB.set('kv','content',C),uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -108,7 +108,7 @@ const missing=w=>[...ROLES[w.type].filter(r=>!(w.files||{})[r[0]]).map(r=>r[1])]
 async function fit(file){if(!file.type.startsWith('image/'))return file;const im=await createImageBitmap(file),k=Math.min(1,1080/im.width,1920/im.height);if(k===1&&file.size<600e3&&/jpeg|webp/.test(file.type))return file;
  const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.88))}
 const ext=(blob,name)=>blob.type==='image/jpeg'?'jpg':blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':blob.type==='video/webm'?'webm':blob.type==='video/mp4'?'mp4':(name.split('.').pop()||'bin').toLowerCase();
-async function putFile(w,role,file){const b=await fit(file);const old=(w.files||{})[role];if(old)drop(w.id+'/'+role);await DB.set('blobs',w.id+'/'+role,b);(w.files=w.files||{})[role]={ext:ext(b,file.name)};}
+async function putFile(w,role,file){const src=await mediaMeta(file);const b=await fit(file);const old=(w.files||{})[role];if(old)drop(w.id+'/'+role);await DB.set('blobs',w.id+'/'+role,b);(w.files=w.files||{})[role]={ext:ext(b,file.name)};(w.qo=w.qo||{})[role]=src;}
 async function delFile(w,role){await DB.del('blobs',w.id+'/'+role);drop(w.id+'/'+role);delete w.files[role]}
 
 /* ---------- navigation ---------- */
@@ -252,22 +252,22 @@ async function edit(id){if(id){ED=JSON.parse(JSON.stringify(C.walls.find(w=>w.id
 async function paintEd(){const U={},w=ED,o=document.getElementById('ov')||Object.assign(document.createElement('div'),{id:'ov',className:'ov'});document.body.append(o);
  const zs=await Promise.all(ROLES[w.type].map(async([k,l,kind])=>{const f=(w.files||{})[k],u=f&&(w._p[k]?URL.createObjectURL(w._p[k]):await url(w.id+'/'+k));U[k]=u;return `<div><div class="dz ${f?'has':''}" data-dz="${k}" style="${f&&kind==='image'?`background-image:url(${u})`:''}">${f&&kind==='video'?`<video src="${u}" muted loop autoplay playsinline></video>`:''}${f?'<button class="x" data-rm="'+k+'">×</button>':''}<span><b>${l}</b>${f?'Click or drop to replace':'Drop a file or click'}</span><input type="file" accept="${kind}/*" hidden data-fi="${k}"></div></div>`}));
  o.innerHTML=`<div class="card"><h2>${ED._new?'New wallpaper':'Edit wallpaper'}</h2>
- <div class="row"><label>Display name</label><input dir="auto" id="e_t" value="${esc(w.title)}" placeholder="${esc(autoTitle(w.id))}"></div>
+ <div class="row"><label>Display name</label><input dir="auto" id="e_t" value="${esc(w.title)}" placeholder="${esc(autoTitle(w.id))}"></div>${w.origName?`<div class="row"><label>Original file name</label><input dir="ltr" id="e_o" value="${esc(w.origName)}"><button class="btn" data-act="useorig">Use as display name</button></div>`:''}
   <div class="row"><label>Share address</label><input id="e_id" dir="ltr" readonly value="${esc(w.id)}" data-select><button class="btn" data-act="copyid">Copy link</button><small class="sub" style="flex-basis:100%">Generated automatically and frozen. Only the display name can be changed.</small></div>
  <div class="row"><label>Type</label><select id="e_ty">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${w.type===k?'selected':''}>${v}</option>`).join('')}</select></div>
  <div class="row"><label>Categories</label><div class="chips">${C.categories.length?C.categories.map(c=>{const on=(w.cats||[]).includes(c.slug);return `<label class="chip ${on?'on':''}"><input type="checkbox" data-ecat="${c.slug}" ${on?'checked':''}>${esc(c.name)}</label>`}).join(''):'<span class="sub">Create a category first</span>'}</div></div>
   ${(w.cats||[]).length?`<div class="row"><label>Category cover</label><div class="cvrs">${C.categories.filter(c=>(w.cats||[]).includes(c.slug)).map(c=>{const cur=c.cover&&c.cover!==w.id?C.walls.find(x=>x.id===c.cover):null;return `<label class="cvr"><input type="checkbox" data-ecov="${c.slug}" ${(w.cov||[]).includes(c.slug)?'checked':''}><span>Cover of “${esc(c.name)}”</span>${cur?`<small>Current cover: ${esc(cur.title||cur.id)}</small>`:''}</label>`}).join('')}</div></div>`:''}
  <div class="row"><label>Author</label><select id="e_a"><option value="" ${w.author?'':'selected'}>Unassigned</option>${C.authors.map(a=>`<option value="${a.id}" ${w.author===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
  <div class="row"><label>Popularity</label><input type="number" min="0" id="e_p" value="${+w.pop||0}"><small class="sub">Higher = ranked higher in “Popular”</small></div>
- <div class="dzs">${zs.join('')}</div>${PV(w,U)}
- <div class="bar" style="justify-content:space-between"><span>${ED._new?'':'<button class="btn d" data-act="delw">Delete</button>'}</span><span><button class="btn" data-act="cancel">Cancel</button> <button class="btn p" data-act="savew">Save</button></span></div></div>`}
-function readEd(){const w=ED;w.title=$('#e_t').value.trim();w.type=$('#e_ty').value;const cs=[...document.querySelectorAll('#ov [data-ecat]')];if(cs.length){setCats(w,cs.filter(x=>x.checked).map(x=>x.dataset.ecat));const cv=[...document.querySelectorAll('#ov [data-ecov]')];if(cv.length)w.cov=cv.filter(x=>x.checked).map(x=>x.dataset.ecov)}w.cov=(w.cov||[]).filter(s=>(w.cats||[]).includes(s));w.author=$('#e_a').value;w.pop=+$('#e_p').value||0}
-async function setFile(k,f){if(!f)return;ED._p[k]=await fit(f);ED.files[k]={ext:ext(ED._p[k],f.name)};readEd();paintEd()}
+ <div class="dzs">${zs.join('')}</div><div id="e_q" class="qbox"></div>${PV(w,U)}
+ <div class="bar" style="justify-content:space-between"><span>${ED._new?'':'<button class="btn d" data-act="delw">Delete</button>'}</span><span><button class="btn" data-act="cancel">Cancel</button> <button class="btn p" data-act="savew">Save</button></span></div></div>`;fillQuality()}
+function readEd(){const w=ED;w.title=$('#e_t').value.trim();if($('#e_o'))w.origName=$('#e_o').value.trim();w.type=$('#e_ty').value;const cs=[...document.querySelectorAll('#ov [data-ecat]')];if(cs.length){setCats(w,cs.filter(x=>x.checked).map(x=>x.dataset.ecat));const cv=[...document.querySelectorAll('#ov [data-ecov]')];if(cv.length)w.cov=cv.filter(x=>x.checked).map(x=>x.dataset.ecov)}w.cov=(w.cov||[]).filter(s=>(w.cats||[]).includes(s));w.author=$('#e_a').value;w.pop=+$('#e_p').value||0}
+async function setFile(k,f){if(!f)return;const src=await mediaMeta(f);ED._p[k]=await fit(f);ED.files[k]={ext:ext(ED._p[k],f.name)};(ED.qo=ED.qo||{})[k]=src;readEd();paintEd()}
 async function saveEd(){readEd();const w=ED,cov=w.cov||[];if(!w.title)w.title=autoTitle(w.id);setCats(w,w.cats);
  for(const[k,b]of Object.entries(w._p)){await DB.set('blobs',w.id+'/'+k,b);drop(w.id+'/'+k)}
  for(const k of Object.keys((C.walls.find(x=>x.id===w.id)||{files:{}}).files))if(!w.files[k]){await DB.del('blobs',w.id+'/'+k);drop(w.id+'/'+k)}
  const keep=new Set(ROLES[w.type].map(r=>r[0]));for(const k of Object.keys(w.files))if(!keep.has(k)){await DB.del('blobs',w.id+'/'+k);drop(w.id+'/'+k);delete w.files[k]}
- const clean={...w,id:w.id,type:w.type,cat:w.cat,cats:w.cats,author:w.author,title:w.title,pop:w.pop,files:w.files},i=C.walls.findIndex(x=>x.id===w.id);delete clean._new;delete clean._p;delete clean.cov;i<0?C.walls.push(clean):C.walls[i]=clean;C.categories.forEach(c=>{if(cov.includes(c.slug)&&w.cats.includes(c.slug))c.cover=w.id;else if(c.cover===w.id)c.cover=''});fixCovers();await save();closeEd();toast('Saved');draw()}
+ if(w.qo)for(const k of Object.keys(w.qo))if(!(w.files||{})[k])delete w.qo[k];const clean={...w,id:w.id,type:w.type,cat:w.cat,cats:w.cats,author:w.author,title:w.title,pop:w.pop,files:w.files},i=C.walls.findIndex(x=>x.id===w.id);delete clean._new;delete clean._p;delete clean.cov;i<0?C.walls.push(clean):C.walls[i]=clean;C.categories.forEach(c=>{if(cov.includes(c.slug)&&w.cats.includes(c.slug))c.cover=w.id;else if(c.cover===w.id)c.cover=''});fixCovers();await save();closeEd();toast('Saved');draw()}
 function closeEd(){const o=$('#ov');o&&o.remove();ED=null}
 
 /* ---------- notification editor ---------- */
@@ -557,16 +557,17 @@ const poster=f=>new Promise(res=>{const v=document.createElement('video'),u=URL.
 function openBulk(){const o=document.getElementById('bov')||Object.assign(document.createElement('div'),{id:'bov',className:'ov'});document.body.append(o);
  o.innerHTML=`<div class="card"><h2>Bulk upload</h2><p class="sub">Auto-detect reads the file names: title, category (when the name contains a category name), videos (the poster is taken from the first frame) and pairs such as name-lock + name-home (Dual) or name-day + name-night (24-hour). Anything not detected stays Unassigned, so you can list it first and fill it in later.</p>
  <div class="row"><label>Category</label><select id="bu_c"><option value="auto">Auto-detect (else Unassigned)</option><option value="__u">Unassigned</option>${C.categories.map(c=>`<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select></div>
- <div class="row"><label>Author</label><select id="bu_a"><option value="">Unassigned</option>${C.authors.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
- <div class="row"><label></label><label class="sub" style="width:auto;flex:1"><input type="checkbox" id="bu_n"> Use file names as display names (default: short automatic names)</label></div><label class="dz" id="bdz"><span><b>Choose or drop images / videos here</b><span id="bu_m"></span></span><input type="file" id="bulkf" multiple accept="image/*,video/*" hidden></label>
+ <div class="row"><label>Type</label><select id="bu_t"><option value="auto">Auto-detect (image; name-lock + name-home = dual, name-day + name-night = 24-hour)</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div class="row"><label>Author</label><select id="bu_a"><option value="">Unassigned</option>${C.authors.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+ <div class="row"><label></label><label class="sub" style="width:auto;flex:1"><input type="checkbox" id="bu_s" checked> Short automatic names (like 2MJO03). Untick to use the file names as display names</label></div><label class="dz" id="bdz"><span><b>Choose or drop images / videos here</b><span id="bu_m"></span></span><input type="file" id="bulkf" multiple accept="image/*,video/*" hidden></label>
  <div class="bar" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="bclose">Close</button></div></div>`;
  if(Q.cat&&Q.cat!=='__u')$('#bu_c').value=Q.cat}
-async function bulkImport(fs){fs=fs.filter(f=>/^(image|video)\//.test(f.type));if(!fs.length)return;const cs=$('#bu_c').value,au=$('#bu_a').value,useName=!!($('#bu_n')||{}).checked,msg=$('#bu_m'),items=fs.map(f=>({f,name:f.name.replace(/\.[^.]+$/,''),vid:f.type.startsWith('video/')})),groups=new Map();let n=0,un=0;
+async function bulkImport(fs){fs=fs.filter(f=>/^(image|video)\//.test(f.type));if(!fs.length)return;const cs=$('#bu_c').value,au=$('#bu_a').value,ft=($('#bu_t')||{}).value||'auto',useName=!($('#bu_s')||{checked:true}).checked,msg=$('#bu_m'),items=fs.map(f=>({f,name:f.name.replace(/\.[^.]+$/,''),vid:f.type.startsWith('video/')})),groups=new Map();let n=0,un=0;
  items.forEach(it=>{const m=!it.vid&&it.name.match(/^(.*?)[-_. ]*(lock|home|day|night)$/i);it.role=m?m[2].toLowerCase():null;it.base=m?m[1]:it.name;it.key=m?m[1].toLowerCase()+'|'+(/lock|home/i.test(m[2])?'d':'n'):null;if(it.key){if(!groups.has(it.key))groups.set(it.key,[]);groups.get(it.key).push(it)}});
  for(const it of items){if(it.done)continue;msg&&(msg.textContent=' Working… '+(n+1)+'/'+items.length);
-  const g=it.key&&groups.get(it.key),pair=g&&g.length===2&&g[0].role!==g[1].role?g:null,gs=guess(it.base),w={id:newWid(),type:'img',cat:cs==='auto'?gs.cat:cs==='__u'?'':cs,author:au,title:'',pop:0,files:{}};setCats(w,[w.cat]);w.title=useName&&gs.title?gs.title:autoTitle(w.id);
+  const g=it.key&&groups.get(it.key),pair=ft==='auto'&&g&&g.length===2&&g[0].role!==g[1].role?g:null,gs=guess(it.base),w={id:newWid(),type:'img',cat:cs==='auto'?gs.cat:cs==='__u'?'':cs,author:au,title:'',pop:0,files:{},origName:(pair?pair.map(x=>x.f.name):[it.f.name]).join(' + ')};setCats(w,[w.cat]);w.title=useName&&gs.title?gs.title:autoTitle(w.id);
   if(pair){const by=Object.fromEntries(pair.map(x=>[x.role,x.f]));pair.forEach(x=>x.done=1);if(by.lock){w.type='dual';await putFile(w,'lock',by.lock);await putFile(w,'home',by.home)}else{w.type='24h';await putFile(w,'day',by.day);await putFile(w,'night',by.night)}}
   else if(it.vid){w.type='video';await putFile(w,'video',it.f);const ps=await poster(it.f);if(ps)await putFile(w,'cover',ps)}
+  else if(ft!=='auto'&&!it.vid){w.type=ft;await putFile(w,PRIM[ft]||'cover',it.f)}
   else await putFile(w,'cover',it.f);
   it.done=1;C.walls.push(w);n++;if(U_(w))un++}
  await save();const o=$('#bov');o&&o.remove();if(un)Q.seg='u';toast(n+' wallpapers added · '+un+' unassigned');draw()}
@@ -599,6 +600,37 @@ async function delCat(i,withWalls){const c=C.categories[i];if(!c)return;const in
  await save();toast('Deleted');draw()}
 async function openCover(i){const c=C.categories[i],L=C.walls.filter(w=>inCat(w,c.slug)),th=await Promise.all(L.map(w=>url(w.id+'/'+PRIM[w.type]))),o=document.getElementById('cvv')||Object.assign(document.createElement('div'),{id:'cvv',className:'ov'});document.body.append(o);
  o.innerHTML=`<div class="card"><h2>Cover of “${esc(c.name)}”</h2><p class="sub">Pick the wallpaper that represents this category in the app.</p>${L.length?`<div class="pick big">${L.map((w,k)=>`<label data-setcov="${i}|${w.id}" class="${c.cover===w.id?'cur':''}"><span class="im" style="${th[k]?`background-image:url(${th[k]})`:''}"></span><small>${esc(w.title||w.id)}</small></label>`).join('')}</div>`:'<p class="sub">This category has no wallpapers yet.</p>'}<div class="bar" style="justify-content:space-between;margin:10px 0 0"><button class="btn" data-cvauto="${i}">Automatic (first wallpaper)</button><button class="btn" data-act="cvclose">Close</button></div></div>`}
+Object.assign(FA,{'Short automatic names (like 2MJO03). Untick to use the file names as display names':'نام کوتاه خودکار (مثل 2MJO03). برای استفاده از نام فایل‌ها به‌عنوان نام نمایشی، تیک را بردارید','Original file name':'نام اصلی فایل','Use as display name':'استفاده به‌عنوان نام نمایشی','Short automatic name':'نام کوتاه خودکار'});
+/* ---------- v2.23.0: image quality check (admin only, never published) ---------- */
+const QTIER=[[2160,'4K'],[1440,'QHD'],[1080,'FHD'],[720,'HD']];
+const QFA={'Quality (admin only)':'کیفیت (فقط ادمین)','Source':'منبع','App copy':'نسخه‌ی برنامه','Score':'امتیاز','Missing':'ناقص','Not recorded: the stored copy is shown':'منبع اصلی ثبت نشده؛ نسخه‌ی ذخیره‌شده نشان داده می‌شود','Overall':'کلی','The title says 4K, but the source is':'عنوان 4K می‌گوید، اما منبع','Could not read the image':'تصویر خوانده نشد','Below Full HD (1080 px short side)':'کمتر از Full HD (ضلع کوتاه ۱۰۸۰ پیکسل)','Very strong compression: may look blurry':'فشرده‌سازی خیلی زیاد: ممکن است تار باشد','Strong compression':'فشرده‌سازی زیاد','Very large file: slow to load':'فایل خیلی بزرگ: بارگذاری کند','Landscape: phones show it cropped':'افقی: در گوشی برش می‌خورد','The app shows the stored copy, which is at most 1080×1920':'برنامه نسخه‌ی ذخیره‌شده را نشان می‌دهد که حداکثر ۱۰۸۰×۱۹۲۰ است','Video':'ویدیو','Image':'تصویر'};
+const qt=s=>LANG==='fa'?(QFA[s]||s):s;
+function mediaMeta(b){return new Promise(res=>{const bytes=b.size;if(/^video\//.test(b.type)){const v=document.createElement('video'),u=URL.createObjectURL(b);v.preload='metadata';v.onloadedmetadata=()=>{res({w:v.videoWidth,h:v.videoHeight,bytes,video:1});URL.revokeObjectURL(u)};v.onerror=()=>{res({w:0,h:0,bytes,video:1});URL.revokeObjectURL(u)};v.src=u}else createImageBitmap(b,{imageOrientation:'from-image'}).then(im=>{const r={w:im.width,h:im.height,bytes,video:0};im.close&&im.close();res(r)}).catch(()=>res({w:0,h:0,bytes,video:0}))})}
+/* score of one file, 0-100: resolution 70 (4K) / 60 (QHD) / 52 (FHD) / 35 (HD) / up to 15 below HD, file weight 20, phone shape 10 */
+function qScore(m){if(!m||!m.w)return{score:0,tier:'?',notes:['Could not read the image']};
+ const s=Math.min(m.w,m.h),l=Math.max(m.w,m.h),tier=(QTIER.find(([a])=>s>=a)||[0,'Low'])[1],notes=[];
+ const RP={'4K':70,'QHD':60,'FHD':52,'HD':35};const res=RP[tier]||Math.max(0,Math.min(15,s/540*15));
+ const mbpm=m.bytes/1048576/(m.w*m.h/1e6);let sz=20;
+ if(!m.video){if(mbpm<0.02){sz=8;notes.push('Very strong compression: may look blurry')}else if(mbpm<0.05){sz=14;notes.push('Strong compression')}else if(mbpm>15){sz=10;notes.push('Very large file: slow to load')}}
+ let sh=0;const r=l/s;if(m.w<m.h)sh=Math.abs(r-2.1)<=0.35?10:Math.abs(r-16/9)<=0.25?6:4;else notes.push('Landscape: phones show it cropped');
+ if(s<1080)notes.push('Below Full HD (1080 px short side)');
+ return{score:Math.round(res+sz+sh),tier,notes}}
+const qCol=n=>n>=80?'#2ecc71':n>=60?'#e8a33a':'#e5484d';
+async function fillQuality(){const box=document.getElementById('e_q');if(!box||!ED)return;const w=ED,tok=(w._qt=(w._qt||0)+1);
+ const rows=[];for(const[k,l] of ROLES[w.type]){
+  if(!(w.files||{})[k]){rows.push({k,l,missing:1});continue}
+  const b=(w._p&&w._p[k])||await DB.get('blobs',w.id+'/'+k),app=b?await mediaMeta(b):null;
+  const src=(w.qo&&w.qo[k])||app,recorded=!!(w.qo&&w.qo[k]);
+  rows.push({k,l,src,app,recorded,q:qScore(src)})}
+ if(tok!==w._qt||ED!==w)return;
+ const have=rows.filter(r=>r.q);const overall=have.length?Math.min(...have.map(r=>r.q.score)):0;
+ const t=(w.title||'')+' '+(w.origName||'');const fake4k=/4k/i.test(t)&&have.some(r=>r.q&&r.q.tier!=='4K');
+ const dim=m=>m?`${m.w}×${m.h}`:'–';const mb=m=>m?(m.bytes/1048576).toFixed(2)+' MB':'';
+ box.innerHTML=`<div class="qh"><b>${qt('Quality (admin only)')}</b><span class="qo" style="background:${qCol(overall)}">${qt('Overall')} ${overall}</span></div>`+
+ rows.map(r=>r.missing?`<div class="qr"><span>${r.l}</span><span>${qt('Missing')}</span></div>`:
+ `<div class="qr"><span>${r.l}<small>${qt(r.src.video?'Video':'Image')}</small></span><span>${qt('Source')}: <bdi dir="ltr">${dim(r.src)}</bdi> · ${r.q.tier} · ${mb(r.src)}${r.recorded?'':' · '+qt('Not recorded: the stored copy is shown')}</span><span>${qt('App copy')}: <bdi dir="ltr">${dim(r.app)}</bdi></span><span class="qs" style="color:${qCol(r.q.score)}">${qt('Score')} ${r.q.score}</span></div>`+
+ r.q.notes.map(n=>`<div class="qn">• ${qt(n)}</div>`).join('')+(r.src&&r.app&&Math.min(r.src.w,r.src.h)>Math.min(r.app.w,r.app.h)?`<div class="qn">• ${qt('The app shows the stored copy, which is at most 1080×1920')}</div>`:'')).join('')+
+ (fake4k?`<div class="qn">• ${qt('The title says 4K, but the source is')} ${have.find(r=>r.q.tier!=='4K').q.tier}</div>`:'')}
 /* ---------- v2.20.0: mouse selection, drag & drop order, drop files to add ---------- */
 let RV=null;const DND={id:null,t:0};
 (function(){const st=document.createElement('style');st.textContent='.grid .w.dl{box-shadow:inset 5px 0 0 #3b82f6}.grid .w.dr{box-shadow:inset -5px 0 0 #3b82f6}.grid.gdrop{outline:2px dashed #3b82f6;outline-offset:-6px}.grid .w.dragging{opacity:.4}.rbox{position:fixed;border:1px solid #3b82f6;background:rgba(59,130,246,.15);pointer-events:none;z-index:50}.rvl{max-height:55vh;overflow:auto;display:grid;gap:8px}.rvr{display:grid;grid-template-columns:56px 1fr 1fr 1fr;gap:8px;align-items:center}.rvth{width:56px;height:56px;border-radius:8px;background:#222 center/cover no-repeat}';document.head.append(st)})();
@@ -621,18 +653,20 @@ document.addEventListener('drop',async e=>{const grid=e.target.closest&&e.target
  const fs=[...e.dataTransfer.files].filter(isMedia);if(!fs.length)return;if(fs.length===1)addOne(fs[0]);else openReview(fs)});
 
 /* a single dropped file opens the full new-wallpaper form with the file already attached */
-async function addOne(f){await edit(null);if(/^video\//.test(f.type)){ED.type='video';ED._p={};await paintEd();await setFile('video',f);const ps=await poster(f);if(ps){ED._p.cover=ps;ED.files.cover={ext:ext(ps,'poster.jpg')};readEd();paintEd()}}else await setFile('cover',f)}
+async function addOne(f){await edit(null);ED.origName=f.name;if(/^video\//.test(f.type)){ED.type='video';ED._p={};await paintEd();await setFile('video',f);const ps=await poster(f);if(ps){ED._p.cover=ps;ED.files.cover={ext:ext(ps,'poster.jpg')};readEd();paintEd()}}else await setFile('cover',f)}
 
 /* several dropped files open a review form: title, category and author for each; nothing is added until Confirm */
+/* v2.21.0: the type choices for a file. A video can only be a video; an image can be any image type (24-hour and dual need their second image, added in the editor). */
+function typeOpts(f){const v=/^video\//.test(f.type);return Object.entries(TYPES).filter(([k])=>v?k==='video':k!=='video').map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}
 function openReview(fs){RV=fs;const o=document.getElementById('rvv')||Object.assign(document.createElement('div'),{id:'rvv',className:'ov'});document.body.append(o);
  const cats=C.categories.map(c=>`<option value="${c.slug}">${esc(c.name)}</option>`).join(''),auth=C.authors.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
- o.innerHTML=`<div class="card" style="max-width:820px"><h2>Add ${fs.length} wallpaper(s)</h2><p class="sub">Fill in the details, then confirm. Nothing is added until you confirm. Videos get their poster from the first frame.</p><div class="rvl">${fs.map((f,i)=>`<div class="rvr"><div class="rvth" style="${/^image\//.test(f.type)?`background-image:url(${URL.createObjectURL(f)})`:''}"></div><input dir="auto" data-rvt="${i}" value="${esc(f.name.replace(/\.[^.]+$/,''))}" placeholder="Display name"><select data-rvc="${i}"><option value="">Unassigned</option>${cats}</select><select data-rva="${i}"><option value="">Unassigned</option>${auth}</select></div>`).join('')}</div><div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-rvx="1">Cancel</button><button class="btn p" data-rvok="1">Add ${fs.length}</button></div></div>`;
+ o.innerHTML=`<div class="card" style="max-width:820px"><h2>Add ${fs.length} wallpaper(s)</h2><p class="sub">Fill in the details, then confirm. Nothing is added until you confirm. Videos get their poster from the first frame.</p><div class="rvl">${fs.map((f,i)=>`<div class="rvr"><div class="rvth" style="${/^image\//.test(f.type)?`background-image:url(${URL.createObjectURL(f)})`:''}"></div><input dir="auto" data-rvt="${i}" value="" placeholder="Short automatic name (original: ${esc(f.name)})"><select data-rvc="${i}"><option value="">Unassigned</option>${cats}</select><select data-rva="${i}"><option value="">Unassigned</option>${auth}</select><select data-rvk="${i}">${typeOpts(f)}</select></div>`).join('')}</div><div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-rvx="1">Cancel</button><button class="btn p" data-rvok="1">Add ${fs.length}</button></div></div>`;
  const dc=Q.cat&&Q.cat!=='__u'?Q.cat:((C.categories[0]||{}).slug||'');o.querySelectorAll('[data-rvc]').forEach(s=>s.value=dc)}
-async function addWallFile(f,o){const w={id:newWid(),type:'img',cat:'',cats:[],author:o.author||'',title:o.title||'',pop:0,files:{}};
- if(/^video\//.test(f.type)){w.type='video';await putFile(w,'video',f);const ps=await poster(f);if(ps)await putFile(w,'cover',ps)}else await putFile(w,'cover',f);
+async function addWallFile(f,o){const t=o.type||(/^video\//.test(f.type)?'video':'img');const w={id:newWid(),type:t,cat:'',cats:[],author:o.author||'',title:o.title||'',pop:0,files:{},origName:f.name};
+ if(t==='video'){await putFile(w,'video',f);const ps=await poster(f);if(ps)await putFile(w,'cover',ps)}else await putFile(w,PRIM[t]||'cover',f);
  setCats(w,o.cat?[o.cat]:[]);w.title=w.title||autoTitle(w.id);C.walls.push(w);return w}
 async function confirmReview(){const fs=RV||[];if(!fs.length)return;const rows=[...document.querySelectorAll('#rvv .rvr')];let un=0;
- for(let i=0;i<rows.length;i++){const t=rows[i].querySelector('[data-rvt]').value.trim(),c=rows[i].querySelector('[data-rvc]').value,a=rows[i].querySelector('[data-rva]').value;const w=await addWallFile(fs[i],{title:t,cat:c,author:a});if(!w.cat||!w.author)un++}
+ for(let i=0;i<rows.length;i++){const t=rows[i].querySelector('[data-rvt]').value.trim(),c=rows[i].querySelector('[data-rvc]').value,a=rows[i].querySelector('[data-rva]').value;const k=rows[i].querySelector('[data-rvk]').value;const w=await addWallFile(fs[i],{title:t,cat:c,author:a,type:k});if(!w.cat||!w.author)un++}
  RV=null;document.getElementById('rvv')?.remove();if(un)Q.seg='u';await save();toast(fs.length+' wallpapers added'+(un?' · '+un+' unassigned':''));draw()}
 
 /* drag a rectangle over the grid to select every card it touches (Ctrl/Shift adds to the current selection) */
@@ -680,7 +714,8 @@ document.addEventListener('click',async e=>{const t=e.target,g=s=>t.closest(s);l
  if(x=g('[data-delcol]')){C.collections.splice(+x.dataset.delcol,1);await save();draw();return}
  const ds=(g('[data-act]')||{}).dataset;if(!ds)return;const a=ds.act;
  if(a==='bn-add')bnAdd();else if(a==='bn-run'){const b=bnGet(ds.i);if(!b)return;if(!String(b.html).trim())return toast('Snippet is empty');BNR[b.id]=!BNR[b.id];draw()}else if(a==='new')edit();else if(a==='bcats')openBcats();else if(a==='bcclose'){const o=$('#bcv');o&&o.remove()}else if(a==='bcadd')bcApply('add');else if(a==='bcrem')bcApply('rem');else if(a==='bcset')bcApply('set');else if(a==='cvclose'){const o=$('#cvv');o&&o.remove()}
-  else if(a==='copyid'){const id=ED&&ED.id,u=(C.appUrl||'').trim(),link=u?u.split('#')[0]+'#w-'+id:id;try{await navigator.clipboard.writeText(link);toast('Copied')}catch(er){const i=$('#e_id');i&&i.select();toast('Select and copy the address')}}
+  else if(a==='useorig'){const o=$('#e_o'),t=$('#e_t');if(o&&t&&o.value.trim()){t.value=o.value.trim().replace(/\.[^.]+$/,'');const q=document.querySelector('.pvt');q&&(q.textContent=t.value||'Untitled')}}
+   else if(a==='copyid'){const id=ED&&ED.id,u=(C.appUrl||'').trim().split('#')[0].split('?')[0],link=(u||'https://wallzz.ir/').replace(/\/?$/,'/')+'w/'+encodeURIComponent(String(id))+'/';try{await navigator.clipboard.writeText(link);toast('Copied')}catch(er){const i=$('#e_id');i&&i.select();toast('Select and copy the address')}}
   else if(a==='bulk')openBulk();else if(a==='cancel')closeEd();else if(a==='savew')saveEd();
  else if(a==='newn')editN();else if(a==='savn')saveN();else if(a==='canceln')closeN();
  else if(a==='deln'){if(!confirm('Delete this notification?'))return;C.notifications=C.notifications.filter(x=>x.id!==NE.id);await save();closeN();draw()}
