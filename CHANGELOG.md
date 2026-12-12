@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.9.138 - 2026-12-12
+
+### App: header glass
+- The glass behind headers (`.ph`, `.cph`, `.srb`) now fades out over a long eased gradient and extends 26 px below the header, so its lower edge is completely soft instead of ending in a visible band.
+
+### App: content preferences
+- Category tags are now image cards showing the category's cover wallpaper, with a check badge when selected (3 per row).
+- "Save" and "Later" sit side by side in one row (the row stays pinned to the bottom of the screen).
+- "Save" is enabled even when nothing is selected; this counts as no preference, so every category is shown.
+- The custom-category field is narrower (max 300 px).
+
 ## 1.9.137 - 2026-12-12
 
 ### App: refresh and admin content

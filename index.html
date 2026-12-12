@@ -1002,7 +1002,7 @@ main{overflow-x:clip}
    the glass appears under the header's buttons and title and fades out softly at its lower edge. app.js sets --hs on <html> (0 at the top, 1 after 40px of scroll);
    the glass lives on a ::before layer so the header's own content is never dimmed. Replaces the on/off html.hs switch of v1.9.121. */
 .ph,.cph,.srb{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:transparent;isolation:isolate}
-.ph::before,.cph::before,.srb::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--gl-bg);-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf);opacity:var(--hs,0);-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent);transition:opacity .12s linear}
+.ph::before,.cph::before,.srb::before{content:"";position:absolute;inset:0 0 -26px 0;z-index:-1;pointer-events:none;background:var(--gl-bg);-webkit-backdrop-filter:var(--gl-bf);backdrop-filter:var(--gl-bf);opacity:var(--hs,0);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 46%,rgba(0,0,0,.94) 53%,rgba(0,0,0,.82) 60%,rgba(0,0,0,.66) 67%,rgba(0,0,0,.48) 74%,rgba(0,0,0,.31) 81%,rgba(0,0,0,.17) 88%,rgba(0,0,0,.07) 94%,rgba(0,0,0,.02) 98%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 46%,rgba(0,0,0,.94) 53%,rgba(0,0,0,.82) 60%,rgba(0,0,0,.66) 67%,rgba(0,0,0,.48) 74%,rgba(0,0,0,.31) 81%,rgba(0,0,0,.17) 88%,rgba(0,0,0,.07) 94%,rgba(0,0,0,.02) 98%,transparent 100%);transition:opacity .18s ease-out}
 body.dtopen .ph::before,body.dtopen .cph::before,body.dtopen .srb::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (prefers-reduced-motion:reduce){.ph::before,.cph::before,.srb::before{transition:none}}
 
@@ -1034,10 +1034,30 @@ nav button.on .nl{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overf
 @media(max-width:360px){nav button.on{gap:4px;padding:5px 4px}nav button.on .nl{font-size:11px}}
 /* v1.9.137: pull to refresh - the indicator changes when the pull is long enough */
 #ptr{transition:color .15s,border-color .15s}#ptr.rd{color:var(--tx);border-color:var(--ac)}#ptr.rd .i{transform:scale(1.12)}
+
+/* v1.9.138: header glass - the lower edge now fades out over a long eased gradient (and extends 26px below the header) so there is no visible edge at all.
+   Content preferences: category tags are image cards, Save + Later share one row, the custom-category field is shorter. */
+.cp .pw{gap:10px;align-items:center}
+.pp.pi{position:relative;display:block;flex:none;width:calc((100% - 20px)/3);height:84px;padding:0;overflow:hidden;border:2px solid transparent;border-radius:16px;color:#fff;background:var(--sf);isolation:isolate;text-align:center}
+.pp.pi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.pp.pi::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.3));transition:background .25s}
+.pp.pi.on{background:var(--sf);border-color:#8b6cff;color:#fff;box-shadow:0 0 0 3px rgba(139,108,255,.22)}
+.pp.pi.on::after{background:linear-gradient(to top,rgba(76,48,190,.82),rgba(124,92,255,.14))}
+.pp.pi span{position:absolute;inset-inline:6px;bottom:7px;font-size:13.5px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.pp.pi .ck{position:absolute;top:6px;inset-inline-start:6px;width:20px;height:20px;border-radius:50%;background:#7c5cff;color:#fff;display:none;align-items:center;justify-content:center}
+.pp.pi.on .ck{display:flex;animation:pkin .22s cubic-bezier(.2,.9,.3,1.4)}
+.pp.pi .ck .i{width:12px;height:12px}
+@keyframes pkin{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.cp .pa2{max-width:300px}
+.cp .pa2 .inp{flex:1 1 auto;min-width:0;width:auto}
+.cp .pa2 .btn{padding:0 18px}
+.cp .bt2{flex-direction:row;gap:10px;align-items:stretch;position:sticky;bottom:0;padding:12px 0 0;background:linear-gradient(to bottom,transparent,var(--bg) 22%)}
+.cp .pbtn{flex:1.5 1 0;height:52px}
+.cp .tbtn{flex:1 1 0;height:52px;background:transparent;border:1px solid var(--ln);color:var(--tx);font-weight:600}
 </style>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="wpg" gradientUnits="userSpaceOnUse" x1="2" y1="3" x2="22" y2="21"><stop offset="0" stop-color="#ffb347"/><stop offset=".28" stop-color="#ff5fa2"/><stop offset=".52" stop-color="#b388ff"/><stop offset=".76" stop-color="#4cc9f0"/><stop offset="1" stop-color="#7dffb2"/></linearGradient></defs></svg>
-<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><div class="sp-w">Wallzz</div><div class="sp-pg" aria-hidden="true"><i></i></div><div class="sp-v">v1.9.137</div><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.137"</script>
+<div id="splash" role="presentation"><div class="sp-in"><svg viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg><div class="sp-w">Wallzz</div><div class="sp-pg" aria-hidden="true"><i></i></div><div class="sp-v">v1.9.138</div><i class="sp-l"></i></div></div><script>window.BOOT={done:0};window.APP_VER="1.9.138"</script>
 <noscript><div style="padding:24px;font:16px/1.9 Vazirmatn,Tahoma,sans-serif;max-width:720px;margin:0 auto"><h1>Wallzz — والپیپر موبایل</h1><p>دانلود رایگان والپیپر موبایل HD: ثابت، ۲۴ ساعته، ویدیویی و دوتایی در دسته‌های طبیعت، ماشین، فوتبال، بازی و انتزاعی. نصب به‌صورت اپ.</p><h2>دسته‌بندی‌ها</h2><ul><li>طبیعت</li><li>دخترانه</li><li>پسرانه</li><li>سه‌بعدی</li><li>زنده</li><li>دوتایی</li><li>ماشین</li><li>فوتبال</li><li>مسی</li><li>رونالدو</li><li>بازی</li><li>جی‌تی‌ای</li><li>انتزاعی</li><li>فضا</li><li>مینیمال</li><li>نئون</li><li>غروب</li></ul><p>برای دیدن و دانلود والپیپرها، جاوااسکریپت مرورگر را فعال کنید.</p></div></noscript>
 <main id="view" aria-busy="true"><div aria-hidden="true"><div class="sk" style="height:48px;border-radius:10px;margin:10px 0"></div><div class="sk" style="height:22px;width:40%;margin:18px 0 10px"></div><div class="grid"><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div></div></div></main>
 <nav id="nav"></nav>
@@ -1105,4 +1125,4 @@ window.__i18nLeft=function(){var out=[],w=document.createTreeWalker(document.bod
 })();
 /*I18N-END*/
 </script>
-<script defer src="errlog.js?v=1.9.137"></script><script defer src="analytics.js?v=1.9.137"></script><script defer src="rum.js?v=1.9.137"></script><script defer src="app.js?v=1.9.137"></script></body></html>
+<script defer src="errlog.js?v=1.9.138"></script><script defer src="analytics.js?v=1.9.138"></script><script defer src="rum.js?v=1.9.138"></script><script defer src="app.js?v=1.9.138"></script></body></html>
