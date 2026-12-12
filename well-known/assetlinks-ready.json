@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ir.wallzz.twa",
+      "sha256_cert_fingerprints": [
+        "B1:00:FD:27:BE:5A:DA:CA:F9:04:E9:30:8B:3E:E8:E6:92:4D:B9:19:60:95:33:89:16:E7:83:68:7B:34:1C:3C"
+      ]
+    }
+  }
+]
