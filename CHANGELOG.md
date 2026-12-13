@@ -1,7 +1,8 @@
 # Changelog
 
-## 1.9.171 - 2026-12-13 (admin 2.31.4: sidebar groups, content from content.js)
+## 1.9.171 - 2026-12-13 (admin 2.31.5: sidebar groups, content from content.js)
 
+- **Admin 2.31.5**: the file picker for the content no longer filters file types (content.js could show greyed out), and the setup card accepts a dropped file.
 - **Admin 2.31.4**: an empty dashboard shows a large "Set up content" button that loads the app's content.js; the content is saved in the browser, so it stays after reopening. Import (and the button) work from every page.
 - **Admin 2.31.3**: the admin no longer starts with demo categories and authors. Without data it stays empty; a dashboard still holding only those demo defaults is replaced by content.js (or emptied when content.js can't be loaded, e.g. opening admin.html by double-click).
 - **Admin 2.31.2**: Import accepts the app's content.js file too (not only the admin's .zip export). Its images are read from the media folder next to admin.html.
