@@ -81,7 +81,8 @@ input[readonly]{opacity:.7;background:var(--bg)}
 .cov{width:100%;border-collapse:collapse;margin-top:8px}.cov th,.cov td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--ln);font-size:13px}.cov th:first-child,.cov td:first-child{text-align:start}.cov th{font-weight:600}.pos{min-width:30px;text-align:center}.btn[disabled]{opacity:.35;pointer-events:none}
 .bnc.off{opacity:.65}.bnt{display:flex;gap:4px;margin-inline-start:auto}.bnt .btn{padding:4px 9px}.bnw p{margin:4px 0;font-size:13px}.bnc .two{margin-bottom:8px}
 details.dflt{margin:20px 0}details.dflt>summary{cursor:pointer;font-weight:600;padding:8px 0}
-.qbox{margin:10px 0}.qh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.qo{color:#fff;font-weight:600;padding:2px 10px;border-radius:999px;font-size:12px}.qr{display:grid;grid-template-columns:110px 1fr auto;gap:4px 10px;font-size:12px;padding:6px 0;border-top:1px solid var(--ln)}.qr small{display:block;color:var(--mu)}.qs{font-weight:600;white-space:nowrap}.qn{font-size:12px;color:var(--mu);padding-inline-start:4px}</style><script src="services/color.js"></script></head><body>
+.qbox{margin:10px 0}.qh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.qo{color:#fff;font-weight:600;padding:2px 10px;border-radius:999px;font-size:12px}.qr{display:grid;grid-template-columns:110px 1fr auto;gap:4px 10px;font-size:12px;padding:6px 0;border-top:1px solid var(--ln)}.qr small{display:block;color:var(--mu)}.qs{font-weight:600;white-space:nowrap}.qn{font-size:12px;color:var(--mu);padding-inline-start:4px}.ng{font-size:11px;font-weight:700;opacity:.6;padding:12px 10px 4px}
+</style><script src="services/color.js"></script></head><body>
 <aside id="nav"></aside><main id="main"></main><div id="toast"></div>
 <script src="cloud-config.js"></script><script src="supabase-lite.js"></script>
 <script>
@@ -97,7 +98,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{b:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.30.0';let C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.31.0';let C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>DB.set('kv','content',C),uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -113,11 +114,13 @@ async function delFile(w,role){await DB.del('blobs',w.id+'/'+role);drop(w.id+'/'
 
 /* ---------- navigation ---------- */
 const NAV=[['overview','Overview'],['walls','Wallpapers',()=>C.walls.length],['categories','Categories',()=>C.categories.length],['collections','Collections',()=>C.collections.length],['authors','Authors',()=>C.authors.length],['notifications','Notifications',()=>C.notifications.length],['plans','Wallzz+ plans'],['ads','Ads',()=>(C.ads.items||[]).length||''],['cloud','Cloud (Supabase)',()=>CL.on()&&CB?(nDiff(dif(SNAP(),CB))||''):''],['analytics','Analytics'],['quality','Speed & errors'],['exits','Where people leave'],['adperf','Ads & Wallzz+'],['visitors','Visitors'],['errors','Errors'],['audit','Audit log'],['publish','Publish & backup']];
+/* v2.31.0: sidebar options grouped by job */
+const NAVG=[[null,['overview']],['Content',['walls','categories','collections','authors','notifications','plans','ads']],['Analytics',['analytics','exits','adperf','visitors']],['System',['quality','errors','audit']],['Publish',['cloud','publish']]];
 /* v2.9.0: theme switch - Auto (follows the device) / Light / Dark, remembered in this browser */
 let THEME='auto';try{THEME=localStorage.getItem('walls-admin-theme')||'auto'}catch(e){}if(THEME!=='light'&&THEME!=='dark')THEME='auto';
 function themeLabel(){const fa=typeof LANG!=='undefined'&&LANG==='fa';return THEME==='light'?'☀️ '+(fa?'تم: روشن':'Theme: Light'):THEME==='dark'?'🌙 '+(fa?'تم: تیره':'Theme: Dark'):'🌓 '+(fa?'تم: خودکار':'Theme: Auto')}
 function setTheme(t){THEME=t;try{localStorage.setItem('walls-admin-theme',t)}catch(e){}if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);nav()}
-function nav(){$('#nav').innerHTML='<h1>Wallzz <b>Admin</b><small class="ver">v'+ADMIN_VER+'</small></h1>'+NAV.map(([k,l,n])=>`<button class="nv ${V===k?'on':''}" data-v="${k}">${l}${n?`<small>${n()}</small>`:''}</button>`).join('')+'<button class="nv sv" data-act="save">💾 '+(typeof TR==='function'?TR('Save to folder'):'Save to folder')+'</button>'+'<button class="nv th" data-theme-sw="1" aria-label="'+(LANG==='fa'?'تم':'Theme')+'">'+themeLabel()+'</button>'+'<button class="nv lg" data-lang="1">🌐 '+(LANG==='fa'?'English':'فارسی')+'</button>'+'<a class="nv lk" href="index.html?preview=1" target="_blank" rel="noopener">Preview in app ↗</a>'}
+function nav(){$('#nav').innerHTML='<h1>Wallzz <b>Admin</b><small class="ver">v'+ADMIN_VER+'</small></h1>'+NAVG.map(([t,ks])=>(t?`<div class="ng">${t}</div>`:'')+ks.map(k=>{const it=NAV.find(x=>x[0]===k);if(!it)return '';const[kk,l,n]=it;return `<button class="nv ${V===kk?'on':''}" data-v="${kk}">${l}${n?`<small>${n()}</small>`:''}</button>`}).join('')).join('')+'<button class="nv sv" data-act="save">💾 '+(typeof TR==='function'?TR('Save to folder'):'Save to folder')+'</button>'+'<button class="nv th" data-theme-sw="1" aria-label="'+(LANG==='fa'?'تم':'Theme')+'">'+themeLabel()+'</button>'+'<button class="nv lg" data-lang="1">🌐 '+(LANG==='fa'?'English':'فارسی')+'</button>'+'<a class="nv lk" href="index.html?preview=1" target="_blank" rel="noopener">Preview in app ↗</a>'}
 let DS=0;async function draw(){nav();const s=++DS,m=$('#main'),ae=document.activeElement,fid=ae&&m.contains(ae)&&ae.id==='fq'?'fq':'',ss=fid?ae.selectionStart:0,h=await VIEW[V]();if(s!==DS)return;m.innerHTML=h;after[V]&&after[V]();if(fid){const e=document.getElementById(fid);if(e){e.focus();try{e.setSelectionRange(ss,ss)}catch(er){}}}}
 const catName=s=>(C.categories.find(c=>c.slug===s)||{}).name||s,authName=id=>(C.authors.find(a=>a.id===id)||{}).name||'—';
 /* v2.10.0: several categories per wallpaper (w.cats; w.cat = the first one, kept for the app / cloud), a cover wallpaper per category (c.cover), short automatic names */
@@ -198,6 +201,9 @@ async publish(){const n=C.walls.filter(w=>missing(w).length).length;return `<h2>
  <p class="sub"><b>Preview in app</b> opens the app on this same site with your unpublished changes (nothing is saved or published). The zip contains <code>content.js</code> (wallpapers, categories, collections, authors, plans, ads and notifications) and <code>media/</code>. It also works as a backup: import it here to continue editing.</p></div>
  <p class="sub">Wallzz Admin v'+ADMIN_VER+' · independent of the app version</p><div class="card"><button class="btn d" data-act="reset">Erase everything in this dashboard</button></div>`}};
 const after={walls(){$('#fq').oninput=e=>{Q.q=e.target.value;clearTimeout(after.t);after.t=setTimeout(draw,200)};$('#fc').onchange=e=>{Q.cat=e.target.value;draw()};$('#ft').onchange=e=>{Q.type=e.target.value;draw()};
+ $('#bulkf').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const cat=Q.cat||(C.categories[0]||{}).slug;if(!cat)return toast('Create a category first');for(const f of fs){const w={id:uid('w'),type:'img',cat,author:(C.authors[0]||{}).id,title:f.name.replace(/\.[^.]+$/,''),pop:0,files:{}};await putFile(w,'cover',f);C.walls.push(w)}await save();toast(fs.length+' wallpapers added to “'+catName(cat)+'”');draw()}}};
+
+/* v2.30.1: the Analytics / Speed & errors / Where people leave / Ads & Wallzz+ / Visitors / Errors / Audit log views were written inside the body of after.walls, so they were only defined when the Walls page was drawn (and never, after after.walls was replaced later) - the tabs opened the overview instead. They now sit here, at the top level. */
 
 /* v2.16.0: Audit log (security step 7). Reads the audit_log table (admins only, see supabase/migrations/005_audit_log.sql). Every value is escaped. */
 Q.audit=Q.audit||{table:'',n:100};
@@ -403,7 +409,6 @@ after.errors=function(){
  const d=$('#er_d');
  if(d)d.onchange=e=>{Q.errors.days=+e.target.value;draw()};
 };
- $('#bulkf').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const cat=Q.cat||(C.categories[0]||{}).slug;if(!cat)return toast('Create a category first');for(const f of fs){const w={id:uid('w'),type:'img',cat,author:(C.authors[0]||{}).id,title:f.name.replace(/\.[^.]+$/,''),pop:0,files:{}};await putFile(w,'cover',f);C.walls.push(w)}await save();toast(fs.length+' wallpapers added to “'+catName(cat)+'”');draw()}}};
 
 /* ---------- wallpaper editor ---------- */
 async function edit(id){if(id){ED=JSON.parse(JSON.stringify(C.walls.find(w=>w.id===id)));ED.cats=wCats(ED)}else{const nid=newWid(),c0=Q.cat&&Q.cat!=='__u'?Q.cat:(C.categories[0]||{}).slug;ED={id:nid,type:'img',cat:c0,cats:c0?[c0]:[],author:(C.authors[0]||{}).id,title:autoTitle(nid),pop:0,files:{}}}
@@ -469,7 +474,10 @@ async function saveN(){readN();const n=NE;if(!n.title&&!n.body)return toast('Add
  const c={id:n.id,title:n.title,body:n.body,type:n.type,link:n.link,aud:n.aud,date:n.date,exp:n.exp,sys:n.sys,off:!!n.off},i=C.notifications.findIndex(x=>x.id===n.id);i<0?C.notifications.push(c):C.notifications[i]=c;await save();closeN();toast('Saved');draw()}
 function closeN(){const o=$('#nov');o&&o.remove();NE=null}
 /* first run: start from admin-backup.json if it sits next to this page, otherwise from the defaults */
-async function seed(){try{const r=await fetch('admin-backup.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.categories)&&Array.isArray(j.walls))return j}}catch(e){}return DEF()}
+/* v2.31.0: content.js (the app's own export) holds the real wallpapers; admin-backup.json can be a metadata-only file with none. Used by the first run and by Import. */
+function fromContent(c){const L=x=>Array.isArray(x)?x:[];return {categories:L(c.categories).map(x=>({slug:x.slug,name:x.name||'',nameEn:x.nameEn||'',cover:x.cover||''})),authors:L(c.authors).map(a=>({id:a.id,name:a.name||'',verified:!!a.verified})),collections:L(c.collections),plans:L(c.plans),ads:c.ads||{},notifications:L(c.notifications),appUrl:c.appUrl||'',walls:L(c.walls).map(w=>{const f={};for(const[k,p]of Object.entries(w.files||{})){const u=typeof p==='string'?p:((p&&p.url)||'');if(u)f[k]={ext:(u.split('?')[0].split('.').pop()||'jpg').toLowerCase(),url:u}}return {...w,files:f,cats:w.cats||(w.cat?[w.cat]:[])}})}}
+function contentFromText(t){const k='window.WALLS_CONTENT=',i=t.indexOf(k);if(i<0)return null;return fromContent(JSON.parse(t.slice(i+k.length).trim().replace(/;$/,'')))}
+async function seed(){try{const r=await fetch('admin-backup.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.categories)&&Array.isArray(j.walls)&&j.walls.length)return j}}catch(e){}try{const r=await fetch('content.js',{cache:'no-cache'});if(r.ok){const j=contentFromText(await r.text());if(j)return j}}catch(e){}return DEF()}
 /* a wallpaper only counts a file if its image is really stored here (a metadata-only backup has no images) */
 async function heal(){let n=0;for(const w of C.walls)for(const k of Object.keys(w.files||{}))if(!(await DB.get('blobs',w.id+'/'+k))&&!w.files[k].url){delete w.files[k];n++}if(n)await save();return n}
 function norm(){const D=DEF();C.colour=Object.assign({on:true},C.colour);for(const k of['categories','authors','collections','walls','plans','notifications'])if(!Array.isArray(C[k]))C[k]=D[k];C.ads=Object.assign({b:'',md:'',scripts:[],feed:{}},C.ads);{const f=C.ads.feed&&typeof C.ads.feed==='object'?C.ads.feed:{},n=v=>{v=Math.round(+v);return v>0?Math.min(60,v):0};C.ads.feed={first:n(f.first),every:n(f.every)}}C.ads.items=(Array.isArray(C.ads.items)?C.ads.items:[]).map(bnNorm).filter(Boolean);C.appUrl=C.appUrl||'';C.notifications.forEach(n=>{n.link=n.link||{k:'none',v:''};n.aud=n.aud||'all'});C.collections.forEach(c=>{if(!c.id)c.id=uid('c')});C.walls.forEach(w=>setCats(w,wCats(w)));C.categories.forEach(c=>{if(typeof c.cover!=='string')c.cover=''});fixCovers()}
@@ -507,7 +515,7 @@ async function doExport(dir){await heal();C.appUrl=($('#appurl')||{}).value??C.a
  const app={...out};app._admin=undefined;files.unshift(['content.js',enc.encode('/* generated by Wallzz Admin */\nwindow.WALLS_CONTENT='+JSON.stringify(app)+';\n')],['admin-backup.json',enc.encode(JSON.stringify(C))]);
  if(dir){await writeFolder(dir,files);toast('Saved to the app folder');if(V==='publish')draw();return}
  const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download='walls-content.zip';a.click();toast('Exported '+ok.length+' wallpapers and '+C.notifications.length+' notifications')}
-async function doImport(f){try{const z=unzip(await f.arrayBuffer());if(!z['admin-backup.json'])throw Error('Not a Wallzz Admin export');const N=JSON.parse(new TextDecoder().decode(z['admin-backup.json']));
+async function doImport(f){try{const z=unzip(await f.arrayBuffer());if(!z['admin-backup.json'])throw Error('Not a Wallzz Admin export');let N=JSON.parse(new TextDecoder().decode(z['admin-backup.json']));if(!N.walls||!N.walls.length){const cj=z['content.js'];if(cj){const j=contentFromText(new TextDecoder().decode(cj));if(j)N=j}}
  await DB.clear('blobs');Object.keys(URLS).forEach(drop);for(const w of N.walls)for(const[k,m]of Object.entries(w.files||{})){const d=z[`media/${w.id}/${k}.${m.ext}`];if(d)await DB.set('blobs',w.id+'/'+k,new Blob([d],{type:MIME[m.ext]||''}))}
  C=N;norm();await heal();await save();toast('Imported');draw()}catch(e){toast(e.message)}}
 
@@ -954,6 +962,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&input.t){c
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const id of['cvv','bcv','bov','dcv','rvv']){const o=document.getElementById(id);if(o){o.remove();return}}});
 /* drag & drop onto zones */
 ['dragover','dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('[data-dz]');if(!z)return;e.preventDefault();z.classList.toggle('hov',ev==='dragover');if(ev==='drop')setFile(z.dataset.dz,e.dataTransfer.files[0])}));
+Object.assign(FA,{'Content':'محتوا','Analytics':'تحلیل‌ها','System':'سیستم','Publish':'انتشار'});
 (async()=>{await DB.open();C=await DB.get('kv','content');if(!C){C=await seed();await save()}norm();await heal();CB=await DB.get('kv','cloudBase')||null;
 try{if(CL.on()&&CL.signedIn()&&CB&&!nDiff(dif(SNAP(),CB)))await cloudPull()}catch(e){}draw()})();
 </script></body></html>

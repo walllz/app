@@ -1,7 +1,13 @@
 # Changelog
 
-## 1.9.171 - 2026-12-13 (home header)
+## 1.9.171 - 2026-12-13 (admin 2.31.0: sidebar groups, content from content.js)
 
+- **Admin 2.31.0**: the sidebar options are grouped: Content (Wallpapers, Categories, Collections, Authors, Notifications, Wallzz+ plans, Ads), Analytics (Analytics, Where people leave, Ads & Wallzz+, Visitors), System (Speed & errors, Errors, Audit log) and Publish (Cloud, Publish & backup).
+- **Admin content**: when admin-backup.json has no wallpapers, the admin starts from content.js (the app's own export), and Import does the same for zips whose backup is empty.
+
+## 1.9.171 - 2026-12-13 (home header; admin 2.30.1)
+
+- **Admin 2.30.1**: the tabs Analytics, Speed & errors, Where people leave, Ads & Wallzz+, Visitors, Errors and Audit log opened nothing (the overview stayed on screen). Their code had ended up inside the body of the Walls page handler (`after.walls`), so it only ran when the Walls page was drawn, and never once that handler was replaced later in the file. It now sits at the top level, right after the `after` object. Nothing else in the admin changed.
 - **Home header on scroll**: when the catalog has no video / battery / dual / 24h wallpapers (no tabs), the compact header had no background. It now has the same glass as the headers of popular, favorites and categories.
 - **Wallzz** is written between the search button and the bell / Wallzz+ button in that case (nothing changes when the tabs are shown).
 
