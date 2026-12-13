@@ -1,6 +1,10 @@
 # Changelog
 
-<<<<<<< HEAD
+- **Admin 2.35.0** (no app change): on the Wallpapers page the selection rectangle can now start anywhere on empty space (beside, below or between the cards), like an Explorer window, not only in the thin gaps between cards. The page scrolls by itself near the top / bottom edge while dragging; Ctrl / Shift adds to the selection.
+- **Admin 2.34.1** (no app change): Wallpapers page has a new "Missing files" tab (like "Unassigned"). With Select you can pick several wallpapers (or Select all) and remove their lost files in one go, delete the wallpapers, or search a folder for just the selected ones.
+- **Admin 2.34.0** (no app change): a stored file that cannot be found is no longer dropped silently. It is first looked up in `media/` next to admin.html; if still missing, the wallpaper is flagged and a card (Overview and Publish pages) offers: find the files in a folder, upload again from the wallpaper editor, or remove the entries yourself. Publish deletes online only the wallpapers you deleted yourself here; wallpapers that are merely absent from this browser stay online. Importing no longer clears the stored files.
+- **Admin 2.33.1** (no app change): the admin never deletes media by itself any more. Saving to the app folder no longer removes files from `media/`; publishing to the cloud no longer removes replaced files from storage or media rows; saving a wallpaper no longer drops stored files of other roles. Only the explicit Delete buttons (with a confirmation) still delete.
+
 ## 1.9.173 - 2026-12-13 (terms and privacy open inside the app)
 
 - **App**: "شرایط استفاده" and "حریم خصوصی" on the Wallzz+ page no longer open a new browser tab. They open in a full-height sheet inside the app, with a Persian / English switch and a close button; the system Back button closes it like any other sheet. The text comes from terms.html / privacy.html (cached by the service worker), so it works offline once opened. If it cannot load, a link to open the page in the browser is shown.
@@ -19,10 +23,6 @@
 
 - **Admin 2.31.5**: the file picker for the content no longer filters file types (content.js could show greyed out), and the setup card accepts a dropped file.
 - **Admin 2.31.4**: an empty dashboard shows a large "Set up content" button that loads the app's content.js; the content is saved in the browser, so it stays after reopening. Import (and the button) work from every page.
-=======
-## 1.9.171 - 2026-12-13 (admin 2.31.3: sidebar groups, content from content.js)
-
->>>>>>> parent of 208757f (۱۷۱)
 - **Admin 2.31.3**: the admin no longer starts with demo categories and authors. Without data it stays empty; a dashboard still holding only those demo defaults is replaced by content.js (or emptied when content.js can't be loaded, e.g. opening admin.html by double-click).
 - **Admin 2.31.2**: Import accepts the app's content.js file too (not only the admin's .zip export). Its images are read from the media folder next to admin.html.
 - **Admin 2.31.1**: a dashboard that was saved empty in this browser loads the wallpapers from content.js on opening (before, only the very first run did).
