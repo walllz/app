@@ -1,7 +1,9 @@
 # Changelog
 
-## 1.9.171 - 2026-12-13 (admin 2.31.1: sidebar groups, content from content.js)
+## 1.9.171 - 2026-12-13 (admin 2.31.3: sidebar groups, content from content.js)
 
+- **Admin 2.31.3**: the admin no longer starts with demo categories and authors. Without data it stays empty; a dashboard still holding only those demo defaults is replaced by content.js (or emptied when content.js can't be loaded, e.g. opening admin.html by double-click).
+- **Admin 2.31.2**: Import accepts the app's content.js file too (not only the admin's .zip export). Its images are read from the media folder next to admin.html.
 - **Admin 2.31.1**: a dashboard that was saved empty in this browser loads the wallpapers from content.js on opening (before, only the very first run did).
 - **Admin 2.31.0**: the sidebar options are grouped: Content (Wallpapers, Categories, Collections, Authors, Notifications, Wallzz+ plans, Ads), Analytics (Analytics, Where people leave, Ads & Wallzz+, Visitors), System (Speed & errors, Errors, Audit log) and Publish (Cloud, Publish & backup).
 - **Admin content**: when admin-backup.json has no wallpapers, the admin starts from content.js (the app's own export), and Import does the same for zips whose backup is empty.
