@@ -111,7 +111,11 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{b:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
+<<<<<<< HEAD
 const ADMIN_VER='2.33.0';let C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+=======
+const ADMIN_VER='2.31.3';let C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+>>>>>>> parent of 208757f (۱۷۱)
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>DB.set('kv','content',C),uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -134,9 +138,13 @@ let THEME='auto';try{THEME=localStorage.getItem('walls-admin-theme')||'auto'}cat
 function themeLabel(){const fa=typeof LANG!=='undefined'&&LANG==='fa';return THEME==='light'?'☀️ '+(fa?'تم: روشن':'Theme: Light'):THEME==='dark'?'🌙 '+(fa?'تم: تیره':'Theme: Dark'):'🌓 '+(fa?'تم: خودکار':'Theme: Auto')}
 function setTheme(t){THEME=t;try{localStorage.setItem('walls-admin-theme',t)}catch(e){}if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);nav()}
 function nav(){$('#nav').innerHTML='<h1>Wallzz <b>Admin</b><small class="ver">v'+ADMIN_VER+'</small></h1>'+NAVG.map(([t,ks])=>(t?`<div class="ng">${t}</div>`:'')+ks.map(k=>{const it=NAV.find(x=>x[0]===k);if(!it)return '';const[kk,l,n]=it;return `<button class="nv ${V===kk?'on':''}" data-v="${kk}">${l}${n?`<small>${n()}</small>`:''}</button>`}).join('')).join('')+'<button class="nv sv" data-act="save">💾 '+(typeof TR==='function'?TR('Save to folder'):'Save to folder')+'</button>'+'<button class="nv th" data-theme-sw="1" aria-label="'+(LANG==='fa'?'تم':'Theme')+'">'+themeLabel()+'</button>'+'<button class="nv lg" data-lang="1">🌐 '+(LANG==='fa'?'English':'فارسی')+'</button>'+'<a class="nv lk" href="index.html?preview=1" target="_blank" rel="noopener">Preview in app ↗</a>'}
+<<<<<<< HEAD
 let DS=0;/* v2.31.4: empty dashboard -> one big button to load the app's content.js (then it is saved here) */
 const SETUP_HTML=()=>`<div class="card" data-setupdrop="1" style="border:2px dashed var(--ac,#7c5cff);text-align:center;padding:28px 18px;margin-bottom:16px"><h2 style="margin:0 0 8px">Set up your content</h2><p class="sub" style="margin:0 auto 16px;max-width:560px">Drop the file here, or use the button. This dashboard has no wallpapers yet. Choose the <code>content.js</code> file of your app. Keep <code>media/</code> next to this page so images show. It is saved in this browser, so you only need to do this once.</p><button class="btn p" data-act="setup" style="font-size:17px;padding:14px 26px">📂 Set up content (content.js)</button></div>`;
 async function draw(){nav();const s=++DS,m=$('#main'),ae=document.activeElement,fid=ae&&m.contains(ae)&&ae.id==='fq'?'fq':'',ss=fid?ae.selectionStart:0,h=await VIEW[V]();if(s!==DS)return;m.innerHTML=(!(C.walls||[]).length?SETUP_HTML():'')+h;after[V]&&after[V]();if(fid){const e=document.getElementById(fid);if(e){e.focus();try{e.setSelectionRange(ss,ss)}catch(er){}}}}
+=======
+let DS=0;async function draw(){nav();const s=++DS,m=$('#main'),ae=document.activeElement,fid=ae&&m.contains(ae)&&ae.id==='fq'?'fq':'',ss=fid?ae.selectionStart:0,h=await VIEW[V]();if(s!==DS)return;m.innerHTML=h;after[V]&&after[V]();if(fid){const e=document.getElementById(fid);if(e){e.focus();try{e.setSelectionRange(ss,ss)}catch(er){}}}}
+>>>>>>> parent of 208757f (۱۷۱)
 const catName=s=>(C.categories.find(c=>c.slug===s)||{}).name||s,authName=id=>(C.authors.find(a=>a.id===id)||{}).name||'—';
 /* v2.10.0: several categories per wallpaper (w.cats; w.cat = the first one, kept for the app / cloud), a cover wallpaper per category (c.cover), short automatic names */
 const validCat=s=>C.categories.some(c=>c.slug===s);
@@ -980,7 +988,7 @@ document.addEventListener('click',async e=>{const t=e.target,g=s=>t.closest(s);l
   else if(a==='bclose'){const o=$('#bov');o&&o.remove()}
   else if(a==='autocat'){let n=0;C.walls.forEach(w=>{if(!wCats(w).length){const g=guess(w.title||'');if(g.cat){setCats(w,[g.cat]);n++}}});await save();toast('Detected a category for '+n+' wallpaper(s)');draw()}
   else if(a==='bdel'){if(!SEL.size)return toast('Select wallpapers first');if(!confirm('Delete '+SEL.size+' selected wallpapers and their files?'))return;const n=SEL.size;for(const id of[...SEL]){const w=C.walls.find(x=>x.id===id);if(!w)continue;for(const k of Object.keys(w.files||{})){await DB.del('blobs',w.id+'/'+k);drop(w.id+'/'+k)}C.walls=C.walls.filter(x=>x.id!==id);C.collections.forEach(c=>c.walls=(c.walls||[]).filter(i=>i!==id));unCover(id)}SEL.clear();await save();toast('Deleted '+n+' wallpaper(s)');draw()}
-  else if(a==='export')doExport();else if(a==='save')doSave(false);else if(a==='savedir')doSave(true);else if(a==='imp'||a==='setup')$('#gimp').click();
+  else if(a==='export')doExport();else if(a==='save')doSave(false);else if(a==='savedir')doSave(true);else if(a==='imp')$('#impf').click();
  else if(a==='reset'){if(!confirm('Erase all wallpapers, images and settings in this dashboard?'))return;await DB.clear('blobs');await DB.clear('kv');Object.keys(URLS).forEach(drop);C=DEF();await save();draw()}});
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.dataset&&t.dataset.bnonly!==undefined){BA=t.checked;return draw()}
@@ -998,7 +1006,7 @@ document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='bulkf'){const fs=[...t.files];t.value='';bulkImport(fs);return}
  if(t.id==='n_lk'){readN();NE.link.v='';paintN();return}
  if(t.closest&&t.closest('#nov'))return;
- if(t.dataset.fi)return setFile(t.dataset.fi,t.files[0]);if(t.id==='impf'||t.id==='gimp'){const f=t.files[0];t.value='';return f&&doImport(f)}if(t.id==='ov'||t.closest('#ov')){if(t.id==='e_ty'||t.dataset.ecat!==undefined||t.dataset.ecov!==undefined){readEd();paintEd()}return}
+ if(t.dataset.fi)return setFile(t.dataset.fi,t.files[0]);if(t.id==='impf')return t.files[0]&&doImport(t.files[0]);if(t.id==='ov'||t.closest('#ov')){if(t.id==='e_ty'||t.dataset.ecat!==undefined||t.dataset.ecov!==undefined){readEd();paintEd()}return}
  if(t.dataset.av!==undefined){C.authors[+t.dataset.av].verified=t.checked}else if(t.dataset.cw){const[i,id]=t.dataset.cw.split('|'),c=C.collections[+i];c.walls=(c.walls||[]).filter(x=>x!==id);if(t.checked)c.walls.push(id)}else if(t.dataset.ca){C.collections[+t.dataset.ca].author=t.value}else return;await save()});
 document.addEventListener('input',async e=>{const t=e.target,d=t.dataset;let ch=1;
  if(d.bnf!==undefined){const b=bnGet(d.bni);if(!b)return;if(d.bnf==='name'||d.bnf==='html'){b[d.bnf]=t.value;bnRowPatch(b)}else if(d.bnf==='w'||d.bnf==='h'){b[d.bnf]=Math.round(+t.value)||0;bnPatch(b)}else return;clearTimeout(input.t);input.t=setTimeout(save,300);return}
@@ -1012,11 +1020,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&input.t){c
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const id of['cvv','bcv','bov','dcv','rvv']){const o=document.getElementById(id);if(o){o.remove();return}}});
 /* drag & drop onto zones */
 ['dragover','dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('[data-dz]');if(!z)return;e.preventDefault();z.classList.toggle('hov',ev==='dragover');if(ev==='drop')setFile(z.dataset.dz,e.dataTransfer.files[0])}));
+<<<<<<< HEAD
 Object.assign(FA,{"Drop the file here, or use the button. This dashboard has no wallpapers yet. Choose the <code>content.js</code> file of your app. Keep <code>media/</code> next to this page so images show. It is saved in this browser, so you only need to do this once.":"فایل را اینجا رها کنید یا از دکمه استفاده کنید. این پنل هنوز والپیپری ندارد. فایل <code>content.js</code> برنامه را انتخاب کنید. پوشه‌ی <code>media/</code> را کنار همین صفحه نگه دارید تا تصاویر نمایش داده شوند. محتوا در همین مرورگر ذخیره می‌شود، پس فقط یک بار لازم است.",'English title':'عنوان انگلیسی','English message':'پیام انگلیسی','English (optional)':'انگلیسی (اختیاری)','Content':'محتوا','Analytics':'تحلیل‌ها','System':'سیستم','Publish':'انتشار','Set up your content':'محتوای خود را تنظیم کنید','This dashboard has no wallpapers yet. Choose the <code>content.js</code> file of your app. Keep <code>media/</code> next to this page so images show. It is saved in this browser, so you only need to do this once.':'این پنل هنوز والپیپری ندارد. فایل <code>content.js</code> برنامه را انتخاب کنید. پوشه‌ی <code>media/</code> را کنار همین صفحه نگه دارید تا تصاویر نمایش داده شوند. محتوا در همین مرورگر ذخیره می‌شود، پس فقط یک بار لازم است.','📂 Set up content (content.js)':'📂 تنظیم محتوا (content.js)'});
 document.body.insertAdjacentHTML('beforeend','<input id="gimp" type="file" hidden>');
 /* v2.31.5: the picker shows every file (no type filter that could grey content.js out); the setup card also takes a dropped file */
 document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('[data-setupdrop]'))e.preventDefault()});
 document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-setupdrop]');if(!z)return;e.preventDefault();const f=e.dataTransfer.files[0];if(f)doImport(f)});
+=======
+Object.assign(FA,{'Content':'محتوا','Analytics':'تحلیل‌ها','System':'سیستم','Publish':'انتشار'});
+>>>>>>> parent of 208757f (۱۷۱)
 (async()=>{await DB.open();C=await DB.get('kv','content');if(!C||!(C.walls||[]).length){const s=await seed(),DS=DEF().categories.map(c=>c.slug).join(),untouched=!C||(C.categories||[]).map(c=>c.slug).join()===DS;if(untouched||(s.walls||[]).length){C=s;await save()}}norm();await heal();CB=await DB.get('kv','cloudBase')||null;
 try{if(CL.on()&&CL.signedIn()&&CB&&!nDiff(dif(SNAP(),CB)))await cloudPull()}catch(e){}draw()})();
 </script></body></html>
