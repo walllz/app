@@ -423,7 +423,7 @@ function navPill(na){const N=document.getElementById('nav');if(!N||!N.querySelec
 function miniHdr(){let M=document.getElementById('mh');if(!M){M=document.createElement('div');M.id='mh';M.setAttribute('role','toolbar');document.body.appendChild(M);addEventListener('scroll',miniPos,{passive:true});addEventListener('resize',miniPos)}
  if(!($('.tabs')&&$('#hb'))){M._h='';M.innerHTML='';M.classList.remove('on','nomts');return}
  const NOMTS=!walls.some(w=>w.type==='video'||w.type==='battery'||w.type==='dual'||w.type==='24h');M.classList.toggle('nomts',NOMTS);
- const h=`<div class="mhi"><button class="mb" data-act="opensearch" aria-label="${tl('جستجو در والز')}">${ic('search')}</button><div class="mts">${NOMTS?'':HT.map(t=>`<button class="mt ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" aria-label="${t[1]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span></button>`).join('')}</div>${prem()?NT.bell():`<button class="mb vp" data-go="premium" aria-label="${tl('والز+')}">${ic('crown')}</button>`}</div>`;
+ const h=`<div class="mhi"><button class="mb" data-act="opensearch" aria-label="${tl('جستجو در والز')}">${ic('search')}</button><div class="mts">${NOMTS?'<span class="mwm">Wallzz</span>':HT.map(t=>`<button class="mt ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" aria-label="${t[1]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span></button>`).join('')}</div>${prem()?NT.bell():`<button class="mb vp" data-go="premium" aria-label="${tl('والز+')}">${ic('crown')}</button>`}</div>`;
  if(M._h!==h){M._h=h;M.innerHTML=h}miniPos()}
 function miniPos(){if(miniPos.r)return;miniPos.r=requestAnimationFrame(()=>{miniPos.r=0;const M=document.getElementById('mh'),T=$('.tabs');if(!M)return;if(!T||!M.firstChild){M.classList.remove('on');return}M.classList.toggle('on',T.getBoundingClientRect().bottom<M.offsetHeight*.6)})}
 /* v1.9.166: tells analytics.js which screen is showing, so an 'exit' is counted where the visit ended (no ids are sent) */
@@ -550,7 +550,8 @@ const WHATS={
  '1.9.167':["بهبود اندازه‌گیری کیفیت برنامه؛ تغییر ظاهری ندارد."],
  '1.9.168':["متن حریم خصوصی درباره‌ی آمار ناشناس استفاده به‌روز شد؛ هیچ شناسه‌ی شخصی ثبت نمی‌شود."],
  '1.9.169':["رفع گیرکردن صفحه‌ی آغازین بعد از به‌روزرسانی."],
- '1.9.170':["فاصله‌ی دکمه‌ی کارت اشتراک با نوار پیشرفت و جای دکمه‌ی رفتن به بالا اصلاح شد."]
+ '1.9.170':["فاصله‌ی دکمه‌ی کارت اشتراک با نوار پیشرفت و جای دکمه‌ی رفتن به بالا اصلاح شد."],
+ '1.9.171':["هدر صفحه‌ی اصلی هنگام اسکرول پس‌زمینه‌ی شیشه‌ای دارد و وقتی تب‌ها نیستند، نام Wallzz وسط آن نمایش داده می‌شود."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */

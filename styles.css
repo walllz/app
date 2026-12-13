@@ -1112,10 +1112,8 @@ img.imerr{opacity:0!important}
 @container (min-width:180px){.fc .imretry b{display:block}}
 @media (prefers-reduced-motion:reduce){.fc>img.lq{transition:none!important}}
 
-/* v1.9.162: compact header (#mh) when the catalog has only plain wallpapers (no video / battery / dual / 24h): no tab buttons and no background, only the search button and the bell / Wallzz+ button stay. The bar itself lets touches through. */
-#mh.nomts.on,:root:not([data-theme="light"]) #mh.nomts.on,:root[data-theme="dark"] #mh.nomts.on{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom-color:transparent!important;pointer-events:none}
-#mh.nomts::before{display:none}
-#mh.nomts .mb,#mh.nomts .bell{pointer-events:auto}
+/* v1.9.171 (replaces the v1.9.162 rules): the compact header (#mh) of a catalog with only plain wallpapers (no video / battery / dual / 24h, so no tab buttons) now has the same glass background as the other page headers (popular, favorites, categories), and the word Wallzz sits between the search button and the bell / Wallzz+ button. */
+#mh .mwm{flex:1;min-width:0;text-align:center;font-weight:800;font-size:19px;line-height:44px;letter-spacing:.3px;color:var(--tx);direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:none;-webkit-user-select:none}
 
 /* v1.9.163: scroll-to-top button (#tt), created by app.js. Sits above the floating navigation (and in the corner on desktop / pages without navigation); fades and rises in once the page is scrolled a lot. */
 #tt{position:fixed;z-index:18;inset-inline-end:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--tx);background:color-mix(in srgb,var(--sf) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(128,128,140,.28);box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;visibility:hidden;transform:translateY(10px) scale(.92);pointer-events:none;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.3,1),visibility 0s linear .32s;-webkit-tap-highlight-color:transparent}

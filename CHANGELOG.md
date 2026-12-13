@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.171 - 2026-12-13 (home header)
+
+- **Home header on scroll**: when the catalog has no video / battery / dual / 24h wallpapers (no tabs), the compact header had no background. It now has the same glass as the headers of popular, favorites and categories.
+- **Wallzz** is written between the search button and the bell / Wallzz+ button in that case (nothing changes when the tabs are shown).
+
 ## 1.9.170 - 2026-12-13 (spacing fixes)
 
 - **Subscription card**: the round settings button in the card header no longer touches the progress bar (12 px between them).
