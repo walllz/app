@@ -63,14 +63,19 @@ test('app.js uses the helpers where the pictures are drawn', () => {
   assert(app.includes('face(x,0,1)'), 'viewer cards ask for the big size');
   assert(app.includes('[bigUrl(w),M.day'), 'warm() preloads the viewer size');
 });
-test('sharing and saving read the full image with CORS, never art(w)', () => {
-  assert(/async function wallFile\(w\)\{const im=new Image\(\);im\.crossOrigin='anonymous';im\.src=fullUrl\(w\)/.test(app));
+test('saving the wallpaper reads the ORIGINAL file (fetch, CORS), never art(w) and never a canvas re-draw', () => {
+  assert(/async function origFile\(w\)\{const u=fullUrl\(w\),r=await fetch\(u,\{mode:'cors'/.test(app));
+  const dl = app.slice(app.indexOf('async function dl(w,msg)'), app.indexOf('async function dl(w,msg)') + 900);
+  assert(dl.includes('await origFile(w)') && dl.includes("a.download='wallzz-'+w.id+'.'+o.ext"), 'dl() saves the original with its own extension');
+  assert(!/dl\(w,msg\)[\s\S]{0,700}createElement\('canvas'\)/.test(dl), 'dl() must not re-draw the image');
+  assert(/async function wallFile\(w\)\{const o=await origFile\(w\)/.test(app));
+});
+test('sharing still reads the full image with CORS (720x1280 JPEG preview, not art(w))', () => {
   assert(/async function prepShare\(w\)[^\n]*im\.crossOrigin='anonymous';im\.src=fullUrl\(w\)/.test(app));
-  assert(/im\.crossOrigin='anonymous';im\.src=fullUrl\(w\);await im\.decode\(\);const c=document\.createElement\('canvas'\);c\.width=1080/.test(app));
 });
 test('static export: the app reads thumb from content.js', () => {
   assert(app.includes('if(w.thumb)m.thumb=w.thumb;'));
-  assert(admin.includes('thumb-w${n}.webp') && admin.includes('...(th?{thumb:th}:{})'));
+  assert(admin.includes('thumb${av}-w${n}.webp') && admin.includes('...(th?{thumb:th}:{})'));
 });
 test('admin: three WebP sizes, siblings uploaded before the 360 one, old sizes removed, old thumbnails converted once', () => {
   assert(admin.includes('const WIDTHS=[360,720,1080]'));

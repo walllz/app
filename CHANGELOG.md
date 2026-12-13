@@ -1,6 +1,17 @@
 # Changelog
 
-<<<<<<< HEAD
+## 1.9.170 - 2026-12-13 (spacing fixes)
+
+- **Subscription card**: the round settings button in the card header no longer touches the progress bar (12 px between them).
+- **Scroll-to-top button**: sits 12 px above the bottom navigation, measured from the real position of the bar (it used to touch it); desktop and pages without navigation are unchanged.
+- The 404 page uses the look of the offline page, with a single button.
+
+## 1.9.169 - 2026-12-13 (fix: splash stuck after an update)
+
+- **New `boot-guard.js`**, loaded before app.js and independent of it. After an update the page could stay on the splash for ever (old and new files mixed). The guard asks the service worker in charge for its version; if it differs from the page's `APP_VER`, the versioned shell caches (`walls-<version>`) and the workers are removed and the page reloads once per browser session (online only). Photos, catalog, pages and notification data are kept.
+- **Splash watchdog**: still there after 7 s = the same clean-up (once per session); after 10 s the splash is closed by force.
+- `boot-guard.js` is in the service worker's CORE list. Release stamps moved to 1.9.169 (sw.js, index.html, app.js what's-new, avif-delivery test).
+
 ## 1.9.168 - 2026-12-13 (admin 2.30.0, analytics dashboard step 5)
 
 ### Visitors
@@ -72,8 +83,6 @@
 - New test `quality/tests/avif-delivery.test.js` (32 checks, including a real AVIF encode); `image-variants.test.js` updated for the new download code.
 - Version stamps bumped to 1.9.164 (`index.html`, `sw.js`, Android build metadata); admin to 2.24.0.
 
-=======
->>>>>>> parent of e771f38 (۱۶۴)
 ## 1.9.163 - 2026-12-12
 
 ### Scroll-to-top button

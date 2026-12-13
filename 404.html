@@ -9,30 +9,40 @@
 <meta name="theme-color" content="#101014">
 <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
 <style>
-:root{color-scheme:dark;--bg:#101014;--tx:#f2f3f7;--mu:#9a9fb0;--ac:#2ecc71}
+/* same look as offline.html; self-contained on purpose: this page is served for any missing URL (/w/abc/, /c/xyz/ ...), so only absolute paths are used */
+:root{color-scheme:dark light;--bg:#101014;--fg:#f4f4f6;--mu:#a3a3ad;--bd:#26262d;--ac:#fff;--ac-fg:#101014}
+@media (prefers-color-scheme:light){:root{--bg:#f6f6f8;--fg:#14141a;--mu:#6b6b76;--bd:#dcdce2;--ac:#14141a;--ac-fg:#fff}}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--tx);font:16px/1.7 Tahoma,system-ui,sans-serif;padding:24px}
-main{max-width:520px;text-align:center}
-.code{font-size:56px;font-weight:700;margin:0;color:var(--ac)}
-h1{font-size:22px;margin:8px 0 12px}
-p{color:var(--mu);margin:0 0 20px}
-nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-nav a{display:inline-block;padding:10px 16px;border-radius:12px;background:#1b1b22;color:var(--tx);text-decoration:none;border:1px solid #2a2a35}
-nav a.p{background:var(--ac);color:#04210f;border-color:var(--ac);font-weight:700}
-.en{direction:ltr;margin-top:28px;font-size:14px;color:var(--mu)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.7 Vazirmatn,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:360px;text-align:center}
+.ic{width:84px;height:84px;margin:0 auto 22px;border-radius:24px;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center}
+.ic svg{width:42px;height:42px;stroke:var(--fg);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:21px;font-weight:700;margin:0 0 8px}
+p{margin:0 0 26px;color:var(--mu);font-size:14.5px}
+.b{display:block;width:100%;border:0;border-radius:14px;padding:14px 18px;font:600 15px/1.2 Vazirmatn,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+.p{background:var(--ac);color:var(--ac-fg)}
+.b:active{transform:scale(.98)}
+.st{margin-top:18px;font-size:12.5px;color:var(--mu);min-height:20px;direction:ltr}
 </style>
 </head>
 <body>
 <main>
-<p class="code" aria-hidden="true">404</p>
-<h1>این صفحه پیدا نشد</h1>
-<p>ممکن است آدرس اشتباه باشد یا والپیپر حذف شده باشد.</p>
-<nav>
-<a class="p" href="/">صفحه‌ی اصلی</a>
-<a href="/#categories">دسته‌بندی‌ها</a>
-<a href="/#popular">محبوب‌ترین‌ها</a>
-</nav>
-<p class="en">Page not found. <a href="/" style="color:var(--ac)">Back to Wallzz</a></p>
+<div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16 16"/><path d="M8.5 8.5l5 5"/><path d="M13.5 8.5l-5 5"/></svg></div>
+<h1 id="t">این صفحه پیدا نشد</h1>
+<p id="d">ممکن است آدرس اشتباه باشد یا والپیپر حذف شده باشد.</p>
+<a class="b p" id="h" href="/">صفحه‌ی اصلی</a>
+<div class="st" id="s">404 · Page not found</div>
 </main>
+<script>
+(function(){
+var fa=true;
+try{var cfg=JSON.parse(localStorage.getItem("walls:v1")||"{}");if(cfg.lang==="en")fa=false}catch(e){}
+if(!fa){document.documentElement.lang="en";document.documentElement.dir="ltr";document.title="Page not found — Wallzz";
+ t.textContent="Page not found";
+ d.textContent="The address may be wrong, or the wallpaper may have been removed.";
+ h.textContent="Open Wallzz";s.textContent="404"}
+})();
+</script>
 </body>
 </html>

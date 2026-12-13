@@ -5,7 +5,7 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
             walls-pages   generated SEO pages opened by the user (max PAGES_MAX, oldest dropped)
             walls-data    data/*.json + content.js (kept across releases so the catalog is there offline right after an update)
             walls-img     wallpaper images, byte budget with LRU (see imgPut / imgEvict; index /__imgidx in walls-known)
-                          (v1.9.101: each wallpaper has three WebP sizes, so the limit went from 250 to 400 files)
+                          (v1.9.101: each wallpaper has three WebP sizes, so the limit went from 250 to 400 files; v1.9.164: a browser stores either the AVIF or the WebP size of a picture, not both)
             walls-known   notification bookkeeping (see below)
    Strategies: shell navigation = network first (2.5 s), then cached index.html, then offline.html
                SEO pages, terms, privacy = network first, own cached copy, then offline.html
@@ -14,19 +14,11 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
                everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
                Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
    Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
-<<<<<<< HEAD
-const VER='1.9.168',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const VER='1.9.170',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
 const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
-const CORE=['index.html','app.js?v='+VER,'chunks/me.js?v='+VER,'errlog.js?v='+VER,'analytics.js?v='+VER,'rum.js?v='+VER,'styles.css?v='+VER,'i18n-en.js?v=1.9.168','services/catalog-source.js?v='+VER,'services/image-loader.js?v='+VER,'services/color.js?v='+VER,'chunks/share.js?v='+VER,'chunks/celebrate.js?v='+VER,'offline.html','manifest.webmanifest','cloud-config.js','supabase-lite.js','data/catalog.json'];
-=======
-const VER='1.9.163',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
-const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
-const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
-/* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
-const CORE=['index.html','app.js?v='+VER,'chunks/me.js?v='+VER,'errlog.js?v='+VER,'analytics.js?v='+VER,'rum.js?v='+VER,'styles.css?v='+VER,'i18n-en.js?v=1.9.163','services/catalog-source.js?v='+VER,'services/image-loader.js?v='+VER,'chunks/share.js?v='+VER,'chunks/celebrate.js?v='+VER,'offline.html','manifest.webmanifest','cloud-config.js','supabase-lite.js','data/catalog.json'];
->>>>>>> parent of e771f38 (۱۶۴)
+const CORE=['index.html','app.js?v='+VER,'chunks/me.js?v='+VER,'errlog.js?v='+VER,'analytics.js?v='+VER,'rum.js?v='+VER,'styles.css?v='+VER,'i18n-en.js?v=1.9.170','boot-guard.js?v='+VER,'services/catalog-source.js?v='+VER,'services/image-loader.js?v='+VER,'services/color.js?v='+VER,'chunks/share.js?v='+VER,'chunks/celebrate.js?v='+VER,'offline.html','manifest.webmanifest','cloud-config.js','supabase-lite.js','data/catalog.json'];
 const MORE=['icons/icon-192.png','icons/icon-512.png','icons/icon-144.png','icons/icon.svg','icons/maskable-512.png','icons/monochrome-512.png','icons/apple-touch-icon.png','fonts/vazirmatn-arabic-400.woff2','fonts/vazirmatn-latin-400.woff2','fonts/vazirmatn-arabic-600.woff2','fonts/vazirmatn-latin-600.woff2','fonts/vazirmatn-arabic-700.woff2','fonts/vazirmatn-latin-700.woff2','terms.html','privacy.html'];
 const SBH=(()=>{try{return new URL(self.WALLS_CLOUD.url).hostname}catch(e){return''}})();
 
@@ -74,7 +66,7 @@ async function swr(e,req,name,max){
    The budget is in bytes: 20% of the origin quota, between 40 and 300 MB, halved when free space is short.
    Over budget, the cache drops class 0 first, then 1, and thumbnails last; inside a class, least recently used first. */
 const IMG_IDX='/__imgidx',IMGB={idx:null,bud:0,bt:0},IDXQ={on:0};
-function imgClass(u){if(/-w360\.webp(\?|$)/.test(u))return 2;if(/-w720\.webp(\?|$)/.test(u))return 1;if(/-w1080\.webp(\?|$)/.test(u))return 0;return -1}
+function imgClass(u){if(/-w360\.(webp|avif)(\?|$)/.test(u))return 2;if(/-w720\.(webp|avif)(\?|$)/.test(u))return 1;if(/-w1080\.(webp|avif)(\?|$)/.test(u))return 0;return -1} /* v1.9.164: AVIF siblings share the size classes of the WebP ones */
 async function imgIdx(){if(IMGB.idx)return IMGB.idx;try{const c=await caches.open(KNOWN),r=await c.match(IMG_IDX);IMGB.idx=r?await r.json():{}}catch(e){IMGB.idx={}}return IMGB.idx}
 async function imgIdxSave(){try{const c=await caches.open(KNOWN);await c.put(IMG_IDX,new Response(JSON.stringify(IMGB.idx||{})))}catch(e){}}
 async function imgBudget(){if(IMGB.bud&&Date.now()-IMGB.bt<6e5)return IMGB.bud;let q=0,u=0;try{const e=await navigator.storage.estimate();q=e.quota||0;u=e.usage||0}catch(x){}
