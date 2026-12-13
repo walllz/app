@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.173 - 2026-12-13 (terms and privacy open inside the app)
+
+- **App**: "شرایط استفاده" and "حریم خصوصی" on the Wallzz+ page no longer open a new browser tab. They open in a full-height sheet inside the app, with a Persian / English switch and a close button; the system Back button closes it like any other sheet. The text comes from terms.html / privacy.html (cached by the service worker), so it works offline once opened. If it cannot load, a link to open the page in the browser is shown.
+
+## 1.9.172 - 2026-12-13 (admin 2.33.0: ads page layout)
+
+- **Admin 2.33.0**: "Ads" moved above "Wallzz+ plans" in the sidebar. The Ads page now has two clear steps: 1) the ad network script (own highlighted card with a help box, shown first because every banner depends on it) and 2) the banners as a table (title, placement type, code set or not, devices, size, status, actions, on/off switch) with a device filter, an "Active only" switch and an editor that opens under the row. Coverage moved into a collapsed section below. Only the look changed: the stored ads data (script, banners, feed density, defaults) and the app are untouched.
+
 ## 1.9.172 - 2026-12-13 (optional English texts; admin 2.32.1)
 
 - **Admin 2.32.1**: Categories: the "Cover…" text button is gone (the cover thumbnail at the start of the row still opens the picker). Notifications: "Open a wallpaper" shows a grid of small previews instead of a text-only list; the collection picker shows a wallpaper's title on hover.
