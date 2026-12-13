@@ -98,7 +98,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{b:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.31.0';let C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.31.1';let C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>DB.set('kv','content',C),uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -963,6 +963,6 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const id 
 /* drag & drop onto zones */
 ['dragover','dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('[data-dz]');if(!z)return;e.preventDefault();z.classList.toggle('hov',ev==='dragover');if(ev==='drop')setFile(z.dataset.dz,e.dataTransfer.files[0])}));
 Object.assign(FA,{'Content':'محتوا','Analytics':'تحلیل‌ها','System':'سیستم','Publish':'انتشار'});
-(async()=>{await DB.open();C=await DB.get('kv','content');if(!C){C=await seed();await save()}norm();await heal();CB=await DB.get('kv','cloudBase')||null;
+(async()=>{await DB.open();C=await DB.get('kv','content');if(!C||!(C.walls||[]).length){const s=await seed();if(!C||(s.walls||[]).length){C=s;await save()}}norm();await heal();CB=await DB.get('kv','cloudBase')||null;
 try{if(CL.on()&&CL.signedIn()&&CB&&!nDiff(dif(SNAP(),CB)))await cloudPull()}catch(e){}draw()})();
 </script></body></html>
