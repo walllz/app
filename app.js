@@ -163,7 +163,7 @@ const prem=()=>{const u=S.sub;return !!S.premium&&(!u||!u.end||u.end>Date.now())
 const NT={raw:[],ring:0,sig:'',pend:null,
 NTY:[['info','اطلاعیه'],['update','بروزرسانی'],['promo','پیشنهاد'],['wallpaper','والپیپر جدید'],['premium','والز+']],
 tyOf(n){return this.NTY.some(t=>t[0]===n.type)?n.type:'info'},
-set(a){this.raw=Array.isArray(a)?a.filter(n=>n&&n.id&&(n.title||n.body)).map(n=>Object.assign({},n,{id:String(n.id)})):[];const c=this.sync();if(this.pend&&this.raw.some(n=>n.id===this.pend)){const p=this.pend;this.pend=null;this.open(p)}return c},
+set(a){this.raw=Array.isArray(a)?a.filter(n=>n&&n.id&&(n.title||n.body)).map(n=>Object.assign({},n,{id:String(n.id)})):[];this.raw.forEach(n=>{if(!window.catNameEn)return;if(n.titleEn&&n.title)window.catNameEn(n.title,n.titleEn);if(n.bodyEn&&n.body)window.catNameEn(n.body,n.bodyEn)});const c=this.sync();if(this.pend&&this.raw.some(n=>n.id===this.pend)){const p=this.pend;this.pend=null;this.open(p)}return c},
 vis(){const now=Date.now(),R=S.nr;return this.raw.filter(n=>{const d=n.date?Date.parse(n.date):0;if(d&&d>now)return false;if(n.exp&&Date.parse(n.exp)<now)return false;if(n.aud==='premium'&&!prem())return false;if(n.aud==='free'&&prem())return false;return !R.del.includes(n.id)}).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0))},
 unread(){return this.vis().filter(n=>!S.nr.read.includes(n.id)).length},
 show(){return this.raw.length>0||S.nr.known.length>0},
@@ -551,7 +551,8 @@ const WHATS={
  '1.9.168':["متن حریم خصوصی درباره‌ی آمار ناشناس استفاده به‌روز شد؛ هیچ شناسه‌ی شخصی ثبت نمی‌شود."],
  '1.9.169':["رفع گیرکردن صفحه‌ی آغازین بعد از به‌روزرسانی."],
  '1.9.170':["فاصله‌ی دکمه‌ی کارت اشتراک با نوار پیشرفت و جای دکمه‌ی رفتن به بالا اصلاح شد."],
- '1.9.171':["هدر صفحه‌ی اصلی هنگام اسکرول پس‌زمینه‌ی شیشه‌ای دارد و وقتی تب‌ها نیستند، نام Wallzz وسط آن نمایش داده می‌شود."]
+ '1.9.171':["هدر صفحه‌ی اصلی هنگام اسکرول پس‌زمینه‌ی شیشه‌ای دارد و وقتی تب‌ها نیستند، نام Wallzz وسط آن نمایش داده می‌شود."],
+  '1.9.172':["نام دسته‌ها، مجموعه‌ها، سازنده‌ها و متن اعلان‌ها در حالت انگلیسی، اگر ترجمه‌ی انگلیسی داشته باشند، به انگلیسی نمایش داده می‌شوند."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -1211,13 +1212,13 @@ const e2=$('#idg');if(e2)e2.innerHTML=h}
 /* DB (catalog sources) moved to services/catalog-source.js */
 /* admin content -> the catalog shape applyCatalog() understands */
 function adminToCatalog(c){const hue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h%360},COLORS=['#e8893a','#4f7cff','#b44cff','#ff4c5c','#2ecc71','#8aa0b8','#ff6fa5','#f5b800'];
-const cats=(c.categories||[]).map(x=>({slug:x.slug,name:x.name,nameEn:x.nameEn||'',cover:x.cover||'',h1:hue(x.slug),h2:(hue(x.slug)+45)%360})),authors=(c.authors||[]).map(a=>({slug:a.id,name:a.name,verified:!!a.verified}));
+const cats=(c.categories||[]).map(x=>({slug:x.slug,name:x.name,nameEn:x.nameEn||'',cover:x.cover||'',h1:hue(x.slug),h2:(hue(x.slug)+45)%360})),authors=(c.authors||[]).map(a=>({slug:a.id,name:a.name,nameEn:a.nameEn||'',verified:!!a.verified}));
 const wallpapers=(c.walls||[]).map(w=>{const f=w.files||{},p=Math.max(0,+w.pop||0),m={};
 if(w.type==='video'){m.video=f.video;m.poster=f.cover}else if(w.type==='24h'){m.day=f.day;m.night=f.night}else if(w.type==='dual'){m.lock=f.lock;m.home=f.home}else m.main=f.cover;
 if(w.thumb)m.thumb=w.thumb;
 let added;const t=parseInt(String(w.id).slice(1,9),36);if(t>1.6e12&&t<4.1e12)added=new Date(t).toISOString();
 return {id:w.id,title:w.title||'',type:w.type,category:w.cat,categories:w.cats,author:w.author,added,likes:{week:p,month:p,all:p},media:m}});
-const ids=new Set(wallpapers.map(w=>w.id)),collections=(c.collections||[]).map((x,i)=>({title:x.name,emoji:x.emoji||'',color:COLORS[i%COLORS.length],author:x.author,wallIds:(x.walls||[]).filter(id=>ids.has(id))}));
+const ids=new Set(wallpapers.map(w=>w.id)),collections=(c.collections||[]).map((x,i)=>({title:x.name,titleEn:x.nameEn||'',emoji:x.emoji||'',color:COLORS[i%COLORS.length],author:x.author,wallIds:(x.walls||[]).filter(id=>ids.has(id))}));
 return {categories:cats,authors,collections,wallpapers}}
 /* plans, ads, app URL and notifications from the admin */
 function applySettings(c){if(c&&c.colour&&typeof c.colour==='object')COLOUR_ON=c.colour.on!==false;const IX={monthly:0,yearly:1,lifetime:2};(c.plans||[]).forEach(p=>{const i=IX[String(p.name||'').toLowerCase()];if(i!=null&&PLANS[i]){if(p.title)PLANS[i][0]=p.title;if('note'in p)PLANS[i][1]=p.note||'';if(p.price)PLANS[i][2]=p.price}});
@@ -1230,7 +1231,7 @@ if(ADS.refresh)ADS.refresh()}
 /* catalog text comes from the admin / database and is rendered into HTML: drop < > and turn " into ” once, here, so every template below is safe without escaping each use */
 const san=s=>s==null?s:String(s).replace(/[<>]/g,'').replace(/"/g,'\u201d');
 function sanCat(c){const o=Object.assign({},c),cp=(a,f)=>(Array.isArray(a)?a:[]).map(x=>{const y=Object.assign({},x);f.forEach(k=>{if(y[k]!=null)y[k]=san(y[k])});return y});
-o.categories=cp(c.categories,['name','nameEn']);o.authors=cp(c.authors,['name']);o.wallpapers=cp(c.wallpapers,['title']);o.collections=cp(c.collections,['title','emoji']);return o}
+o.categories=cp(c.categories,['name','nameEn']);o.authors=cp(c.authors,['name','nameEn']);o.wallpapers=cp(c.wallpapers,['title']);o.collections=cp(c.collections,['title','titleEn','emoji']);return o}
 function applyCatalog(c){
 if(!c||!Array.isArray(c.wallpapers)||!c.wallpapers.length||!Array.isArray(c.categories)||!c.categories.length)return false;
 c=sanCat(c);
@@ -1246,6 +1247,8 @@ if(!W.length)return false;
 walls.splice(0,walls.length,...W);Object.keys(CCOV).forEach(k=>delete CCOV[k]);c.categories.forEach(x=>{if(x.cover)CCOV[x.slug]=x.cover});
 const used=new Set(W.flatMap(w=>w.cats));
 CATS.splice(0,CATS.length,...[...c.categories,...(cm[OTH]?[cm[OTH]]:[])].filter(x=>used.has(x.slug)).map(x=>[x.slug,x.name,x.h1==null?200:x.h1,x.h2==null?260:x.h2]));c.categories.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});
+/* v1.9.172: optional English texts from the admin for authors and collections (shown when the app language is English) */
+au.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});(c.collections||[]).forEach(x=>{if(x.titleEn&&window.catNameEn)window.catNameEn(x.title,x.titleEn)});
 const auUsed=(au.some(a=>a.name===UA.name)?au:[...au,UA]).filter(a=>W.some(w=>w.author===a.name));
 AU.splice(0,AU.length,...auUsed.map(a=>a.name));AUS.splice(0,AUS.length,...auUsed.map(a=>a.slug||''));AUV.length=0;auUsed.forEach((a,i)=>AUV[i]=!!a.verified);
 const cols=(c.collections||[]).map(x=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.some(s=>inCat(w,s)));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'',x.slug||'']}}).filter(Boolean);

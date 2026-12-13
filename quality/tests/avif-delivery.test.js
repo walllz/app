@@ -1,4 +1,4 @@
-/* Wallzz - AVIF / WebP / original image delivery (app v1.9.171, admin v2.31.0). Run:  node quality/tests/avif-delivery.test.js
+/* Wallzz - AVIF / WebP / original image delivery (app v1.9.172, admin v2.32.1). Run:  node quality/tests/avif-delivery.test.js
    Three rules, each checked against the real code (taken from the source files and run in a small sandbox):
      1. A browser that decodes AVIF gets AVIF files; every other browser gets the WebP files; a wallpaper without the -av- marker never gets an AVIF address.
      2. A broken AVIF is swapped for its WebP twin before any retry button appears.
@@ -215,9 +215,9 @@ test('CSP: WebAssembly is allowed on admin.html only, and never eval()', async (
 test('the public app never loads the encoder (no vendor/ in index.html, sw.js CORE or app.js)', () => {
   for (const [n, s] of [['index.html', read('index.html')], ['sw.js', sw], ['app.js', app]]) assert(!s.includes('vendor/avif'), n);
 });
-test('release stamps: 1.9.171 in index.html and sw.js, admin 2.31.5', () => {
-  assert(sw.includes("const VER='1.9.171'") && read('index.html').includes('window.APP_VER="1.9.171"'));
-  assert(admin.includes("const ADMIN_VER='2.31.5'"));
+test('release stamps: 1.9.172 in index.html and sw.js, admin 2.32.1', () => {
+  assert(sw.includes("const VER='1.9.172'") && read('index.html').includes('window.APP_VER="1.9.172"'));
+  assert(admin.includes("const ADMIN_VER='2.32.1'"));
 });
 
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.172 - 2026-12-13 (optional English texts; admin 2.32.1)
+
+- **Admin 2.32.1**: Categories: the "Cover…" text button is gone (the cover thumbnail at the start of the row still opens the picker). Notifications: "Open a wallpaper" shows a grid of small previews instead of a text-only list; the collection picker shows a wallpaper's title on hover.
+- **Admin 2.32.0**: an optional English text can be typed next to the Persian one for categories (already there), authors, collections and notifications (English title and message). Leaving it empty is fine. The values are exported in content.js (nameEn / titleEn / bodyEn).
+- **App**: when the app language is English, these names and notification texts show in English if an English text exists; otherwise the Persian text stays. Only the content.js / admin preview source carries the English texts for authors, collections and notifications; the Supabase tables have no columns for them yet.
+
 ## 1.9.171 - 2026-12-13 (admin 2.31.5: sidebar groups, content from content.js)
 
 - **Admin 2.31.5**: the file picker for the content no longer filters file types (content.js could show greyed out), and the setup card accepts a dropped file.
