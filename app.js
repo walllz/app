@@ -142,10 +142,13 @@ const wtags=w=>[cname(w.cat),TL[w.type],'والپیپر'];
 const CLR=()=>window.WZColor||null;
 /* the admin switch (catalog_light 'colour', applySettings) turns the whole feature off for everyone */
 let COLOUR_ON=true;
+/* v1.9.177: what the admin changed in the automatic colour collections: groups switched off, wallpapers added / removed by hand */
+let COLOV={off:[],add:{},rm:{}};
+const colov=o=>{const ar=x=>Array.isArray(x)?x.filter(y=>typeof y==='string'):[],mp=x=>{const r={};if(x&&typeof x==='object')Object.keys(x).forEach(k=>{r[k]=ar(x[k])});return r};return {off:ar(o&&o.off),add:mp(o&&o.add),rm:mp(o&&o.rm)}};
 const colourOn=()=>!!CLR()&&COLOUR_ON;
 const colourOf=w=>{const c=CLR();return c&&COLOUR_ON&&w.dom?c.bucket(w.dom):''};
 /* v1.9.175: a key is a bucket ('red'), a family ('red-dark') or a mood ('mood:warm'); see services/color.js */
-const inKey=(w,k)=>{const c=CLR();return !!(c&&COLOUR_ON&&w.dom&&c.matches(w.dom,k))};
+const inKey=(w,k)=>{const c=CLR();if(!(c&&COLOUR_ON))return false;if((COLOV.rm[k]||[]).indexOf(w.id)>=0)return false;if((COLOV.add[k]||[]).indexOf(w.id)>=0)return true;return !!(w.dom&&c.matches(w.dom,k))};
 /* a colour collection has no stored list: its wallpapers are the ones of its colour right now; a normal one keeps its ids */
 const colIds=c=>c.colour?(colourOn()?walls.filter(w=>inKey(w,c.colour)).map(w=>w.id):[]):(c.ids||[]);
 const colourCounts=list=>{const cnt={};list.forEach(w=>{const k=colourOf(w);if(k)cnt[k]=(cnt[k]||0)+1});return cnt};
@@ -154,10 +157,10 @@ function colourBar(ty){const c=CLR();if(!c||!colourOn())return '';const cnt=colo
 /* v1.9.175: smart colour groups, built from each wallpaper's dominant colour (services/color.js smartGroups).
    Biggest group first; groups with the most of the user's favourites come before the others. */
 function smartGroupsNow(){const c=CLR();if(!c||!colourOn())return [];const fav=new Set(S.favs);
- return c.smartGroups(walls.map(w=>({id:w.id,dom:w.dom})),c.SMART_MIN).map(g=>{const ids=new Set(g.ids);let cov=null,fv=0;
+ return c.smartGroups(walls.map(w=>({id:w.id,dom:w.dom})),c.SMART_MIN).filter(g=>COLOV.off.indexOf(g.key)<0).map(g=>{const ids=new Set(g.ids.filter(id=>(COLOV.rm[g.key]||[]).indexOf(id)<0));(COLOV.add[g.key]||[]).forEach(id=>ids.add(id));g=Object.assign({},g,{ids:[...ids]});let cov=null,fv=0;
   walls.forEach(w=>{if(!ids.has(w.id))return;if(fav.has(w.id))fv++;if(!cov||((w.likes&&w.likes.all)||0)>((cov.likes&&cov.likes.all)||0))cov=w});
   return {key:g.key,kind:g.kind,n:g.ids.length,fav:fv,cover:cov}
- }).sort((a,b)=>(b.fav-a.fav)||(a.kind===b.kind?0:(a.kind==='colour'?-1:1))||(b.n-a.n))}
+ }).filter(g=>g.n>0).sort((a,b)=>(b.fav-a.fav)||(a.kind===b.kind?0:(a.kind==='colour'?-1:1))||(b.n-a.n))}
 function colourSection(){const c=CLR();if(!c||!colourOn())return '';const gs=smartGroupsNow();if(!gs.length)return '';
  return `<div class="sh"><h3>${tl('مجموعه‌های هوشمند رنگ')}</h3></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 8px">`+gs.map(g=>{const l=c.label(g.key)||{fa:g.key,en:g.key},nm=window.LANG==='en'?l.en:l.fa,cv=g.cover?art(g.cover):'';
   return `<button class="wide" data-ccol="${esc(g.key)}" style="width:auto;height:120px">${cv?`<img alt="" loading="lazy" src="${esc(cv)}">`:''}<div style="flex-direction:column;justify-content:flex-end;align-items:flex-start"><b>${esc(nm)}</b><small>${fa(g.n)} ${tl('والپیپر')}${g.fav?` · ${fa(g.fav)} ${tl('علاقه‌مندی')}`:''}</small></div></button>`}).join('')+`</div>`}
@@ -578,8 +581,9 @@ const WHATS={
   '1.9.172':["نام دسته‌ها، مجموعه‌ها، سازنده‌ها و متن اعلان‌ها در حالت انگلیسی، اگر ترجمه‌ی انگلیسی داشته باشند، به انگلیسی نمایش داده می‌شوند."],
   '1.9.173':["شرایط استفاده و حریم خصوصی حالا داخل خود برنامه باز می‌شوند، نه در تب تازه."],
   '1.9.174':["صفحه‌ی والز+ و صفحه‌ی ورود فقط از تصاویری استفاده می‌کنند که از قبل روی دستگاه هستند؛ صفحه‌ی ورود تصاویر انتزاعی را اول نشان می‌دهد.","متن اشتراک‌گذاری مرتب‌تر شده و با ایموجی نمایش داده می‌شود."],
-  '1.9.175':["مجموعه‌های رنگی حالا خودکار و هوشمندترند: والپیپرها بر اساس رنگ غالب و تُن آن (تیره، روشن، پررنگ، ملایم) در مجموعه‌های جدا قرار می‌گیرند و مجموعه‌های گرم، سرد و خنثی هم ساخته می‌شوند.","لینک‌های اشتراک‌گذاری والپیپر حالا با تصویر پیش‌نمایش نمایش داده می‌شوند."]
-
+  '1.9.175':["مجموعه‌های رنگی حالا خودکار و هوشمندترند: والپیپرها بر اساس رنگ غالب و تُن آن (تیره، روشن، پررنگ، ملایم) در مجموعه‌های جدا قرار می‌گیرند و مجموعه‌های گرم، سرد و خنثی هم ساخته می‌شوند.","لینک‌های اشتراک‌گذاری والپیپر حالا با تصویر پیش‌نمایش نمایش داده می‌شوند."],
+  '1.9.176':["مجموعه‌های رنگی هوشمند حالا با محتوای خروجی ادمین هم درست کار می‌کنند."],
+  '1.9.177':["ادمین حالا می‌تواند مجموعه‌های رنگی هوشمند را خاموش و روشن کند و والپیپرهای هر مجموعه را کم و زیاد کند."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -1273,11 +1277,11 @@ const wallpapers=(c.walls||[]).map(w=>{const f=w.files||{},p=Math.max(0,+w.pop||
 if(w.type==='video'){m.video=f.video;m.poster=f.cover}else if(w.type==='24h'){m.day=f.day;m.night=f.night}else if(w.type==='dual'){m.lock=f.lock;m.home=f.home}else m.main=f.cover;
 if(w.thumb)m.thumb=w.thumb;
 let added;const t=parseInt(String(w.id).slice(1,9),36);if(t>1.6e12&&t<4.1e12)added=new Date(t).toISOString();
-return {id:w.id,title:w.title||'',type:w.type,category:w.cat,categories:w.cats,author:w.author,added,likes:{week:p,month:p,all:p},media:m}});
+return {id:w.id,title:w.title||'',type:w.type,category:w.cat,categories:w.cats,author:w.author,added,likes:{week:p,month:p,all:p},media:m,dom:w.dom||''}});
 const ids=new Set(wallpapers.map(w=>w.id)),collections=(c.collections||[]).map((x,i)=>({title:x.name,titleEn:x.nameEn||'',emoji:x.emoji||'',color:COLORS[i%COLORS.length],author:x.author,wallIds:(x.walls||[]).filter(id=>ids.has(id))}));
 return {categories:cats,authors,collections,wallpapers}}
 /* plans, ads, app URL and notifications from the admin */
-function applySettings(c){if(c&&c.colour&&typeof c.colour==='object')COLOUR_ON=c.colour.on!==false;const IX={monthly:0,yearly:1,lifetime:2};(c.plans||[]).forEach(p=>{const i=IX[String(p.name||'').toLowerCase()];if(i!=null&&PLANS[i]){if(p.title)PLANS[i][0]=p.title;if('note'in p)PLANS[i][1]=p.note||'';if(p.price)PLANS[i][2]=p.price}});
+function applySettings(c){if(c&&c.colour&&typeof c.colour==='object'){COLOUR_ON=c.colour.on!==false;COLOV=colov(c.colour)}const IX={monthly:0,yearly:1,lifetime:2};(c.plans||[]).forEach(p=>{const i=IX[String(p.name||'').toLowerCase()];if(i!=null&&PLANS[i]){if(p.title)PLANS[i][0]=p.title;if('note'in p)PLANS[i][1]=p.note||'';if(p.price)PLANS[i][2]=p.price}});
 if(c.ads){ADS.feed=(c.ads.feed&&typeof c.ads.feed==='object')?{first:Math.round(+c.ads.feed.first)||0,every:Math.round(+c.ads.feed.every)||0}:{};ADS.slots.b.html=c.ads.b||'';ADS.slots.md.html=c.ads.md||'';ADS.scripts=Array.isArray(c.ads.scripts)?c.ads.scripts:[];
 ADS.items=[];Object.keys(ADS.slots).forEach(k=>{if(k.slice(0,3)==='bn_')delete ADS.slots[k]});
 (Array.isArray(c.ads.items)?c.ads.items:[]).forEach(it=>{if(!it||!/^[\w-]+$/.test(String(it.id||''))||it.on===false)return;const w=Math.round(+it.w),h=Math.round(+it.h),html=String(it.html||'').trim(),pl=(Array.isArray(it.place)?it.place:[]).filter(x=>x==='list'||x==='viewer'||x==='home'||x==='cats'||x==='favs'||x==='search'||x==='me'||x==='dl'||x==='col'||x==='author'||x==='notifs'||x==='setwp');if(!(w>=20&&h>=20&&w<=2000&&h<=2000)||!html||!pl.length)return;ADS.items.push({id:it.id,w,h,place:pl,dev:/^(phone|tablet|desktop)$/.test(it.dev)?it.dev:'all',html});ADS.slots['bn_'+it.id]={html}})}

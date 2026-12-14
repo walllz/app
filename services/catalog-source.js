@@ -17,5 +17,5 @@ async fromContent(f){const r=await fetch('content.js'+(f?'?r='+Date.now():''),{c
 async fromAdmin(){const db=await new Promise((res,rej)=>{const q=indexedDB.open('walls-admin',1);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onupgradeneeded=()=>{q.transaction.abort();rej(new Error('no admin data'))}});
 const get=(st,k)=>new Promise((res,rej)=>{const q=db.transaction(st).objectStore(st).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 const C=await get('kv','content');if(!C)throw new Error('no admin data');const R={img:['cover'],video:['video','cover'],'24h':['day','night'],dual:['lock','home'],battery:['cover']},walls=[];
-for(const w of C.walls||[]){const f={};let miss=0;for(const k of R[w.type]||['cover']){const b=await get('blobs',w.id+'/'+k);if(b)f[k]=URL.createObjectURL(b);else miss=1}if(!miss)walls.push({id:w.id,type:w.type,cat:w.cat,cats:w.cats,author:w.author,title:w.title,pop:w.pop,files:f})}
+for(const w of C.walls||[]){const f={};let miss=0;for(const k of R[w.type]||['cover']){const b=await get('blobs',w.id+'/'+k);if(b)f[k]=URL.createObjectURL(b);else miss=1}if(!miss)walls.push({id:w.id,type:w.type,cat:w.cat,cats:w.cats,author:w.author,title:w.title,pop:w.pop,dom:w.dom||'',files:f})}
 db.close();return Object.assign({},C,{walls,notifications:C.notifications||[]})}};
