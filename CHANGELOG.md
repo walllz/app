@@ -1,5 +1,6 @@
 # Changelog
 
+- **Admin 2.43.0** (no app change): category covers follow the image quality score. A wallpaper scoring under 60 cannot be chosen as a cover (greyed out in the cover picker, refused from the wallpaper editor's cover tick; not measured stays allowed). The picker lists the highest scores first. With no valid choice, the cover is the highest-scoring wallpaper of the category (not measured ranks below any score; if no wallpaper has a score, the first one as before). An earlier manual choice that now scores under 60 is not used. `content.js` and the cloud get the resolved cover id.
 - **Admin 2.42.0** with app 1.9.177: new page **Colour collections** (Content group). It lists the automatic colour groups (same `smartGroups` code as the app), each with an on/off switch and an *Edit wallpapers* grid to add or remove wallpapers by hand; *Reset* returns a group to automatic. Only your changes are stored, in `C.colour` = `{on, off, add, rm}`, and they go to `content.js` (`colour`), the cloud settings (publish and pull) and the admin preview. The colour on/off switch no longer wipes these changes. *Measure colours* fills in wallpapers that have no colour yet.
 ## 1.9.177 - 2026-12-14 (admin controls for colour collections)
 
