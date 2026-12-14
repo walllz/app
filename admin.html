@@ -119,7 +119,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{b:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.37.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.39.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>DB.set('kv','content',C),uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -130,7 +130,12 @@ const missing=w=>[...ROLES[w.type].filter(r=>!(w.files||{})[r[0]]||LOST.has(w.id
 async function fit(file){if(!file.type.startsWith('image/'))return file;const im=await createImageBitmap(file),k=Math.min(1,1080/im.width,1920/im.height);if(k===1&&file.size<600e3&&/jpeg|webp/.test(file.type))return file;
  const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.88))}
 const ext=(blob,name)=>blob.type==='image/jpeg'?'jpg':blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':blob.type==='image/avif'?'avif':blob.type==='video/webm'?'webm':blob.type==='video/mp4'?'mp4':(name.split('.').pop()||'bin').toLowerCase();
-async function putFile(w,role,file){const src=await mediaMeta(file);const b=await fit(file);const old=(w.files||{})[role];if(old)drop(w.id+'/'+role);await DB.set('blobs',w.id+'/'+role,b);(w.files=w.files||{})[role]={ext:ext(b,file.name)};(w.qo=w.qo||{})[role]=src;}
+/* v2.39.0: a file is prepared once (resized copy, measurements, SHA-256 and size of the stored copy) and then stored.
+   The hash lets the import find the same picture again, even under another name. */
+async function digestHex(b){if(!(window.crypto&&crypto.subtle))return '';const d=await crypto.subtle.digest('SHA-256',await b.arrayBuffer());return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function prepFile(file){const src=await mediaMeta(file);const b=await fit(file);return {b,src,name:file.name||'file',size:b.size,sha:await digestHex(b)}}
+async function storeFile(w,role,p){const old=(w.files||{})[role];if(old)drop(w.id+'/'+role);await DB.set('blobs',w.id+'/'+role,p.b);(w.files=w.files||{})[role]={ext:ext(p.b,p.name),sha:p.sha,size:p.size};(w.qo=w.qo||{})[role]=p.src}
+async function putFile(w,role,file){await storeFile(w,role,await prepFile(file))}
 async function delFile(w,role){await DB.del('blobs',w.id+'/'+role);drop(w.id+'/'+role);delete w.files[role]}
 
 /* ---------- v2.37.0: crop and rotate for image files in the wallpaper editor (admin only) ----------
@@ -592,6 +597,10 @@ async function doImport(f){try{if(/\.js$/i.test(f.name)){const j=contentFromText
 
 /* ---------- cloud (Supabase): publish / pull ---------- */
 const CL=window.SB||{on:()=>false,signedIn:()=>false};let CB=null;
+/* v2.38.0: the server returns at most db-max-rows (1000) rows per request, whatever limit= asks for. Reading with limit=5000
+   or 20000 silently dropped the rest, so media files and categories went missing for most wallpapers. Every table the admin
+   reads is now fetched page by page with a stable order (order must name a unique key so no row is skipped or repeated). */
+async function pageAll(t,sel,ord){const out=[];for(let off=0;off<1e6;off+=1000){const part=await CL.rest.get(t,'select='+sel+'&order='+ord+'&limit=1000&offset='+off);if(!Array.isArray(part))throw new Error('read failed: '+t);out.push(...part);if(part.length<1000)break}return out}
 const CPAL=['#e8893a','#4f7cff','#b44cff','#ff4c5c','#2ecc71','#8aa0b8','#ff6fa5','#f5b800'];
 const hue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h%360};
 const qin=a=>encodeURIComponent('in.('+a.map(x=>'"'+String(x).replace(/["\\]/g,'')+'"').join(',')+')');
@@ -625,7 +634,7 @@ async function mkVariants(blob){if(!CAN_WEBP)return null;const im=await createIm
    thumbnail the small thumbnail is fetched first, so an old wallpaper does not download its full original just for its colour. */
 async function colourOf(w,prim){const pick=b=>b&&/^image\//.test(b.type)?b:null;const th=async()=>w.thumb?pick(await fetch(w.thumb).then(r=>r.ok?r.blob():null).catch(()=>null)):null;let b=!prim?await th():null;if(!b)b=pick(await blobOf(w,PRIM[w.type]));if(!b)b=await th();if(!b)return '';const im=await createImageBitmap(b);try{const s=48,c=document.createElement('canvas');c.width=s;c.height=s;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,s,s);return WZColor.dominant(x.getImageData(0,0,s,s).data,s,s)}finally{if(im.close)im.close()}}
 async function cloudPull(){const R=CL.rest,g=(t,q)=>R.get(t,q);
- const[cat,au,co,cw,wl,md,nt,st,wc]=await Promise.all([g('categories','select=id,slug,name,name_en,sort,cover_wallpaper_id&order=sort.asc,name.asc').catch(()=>g('categories','select=id,slug,name,sort,cover_wallpaper_id&order=sort.asc,name.asc')).catch(()=>g('categories','select=id,slug,name,sort&order=sort.asc,name.asc')),g('authors','select=id,slug,name,verified&order=name.asc'),g('collections','select=id,slug,title,emoji,author_id&order=sort.asc,created_at.asc'),g('collection_wallpapers','select=collection_id,wallpaper_id,position&order=position.asc'),g('wallpapers','select=id,slug,title,type,category_id,author_id,likes_all,status,dominant_color&order=created_at.desc&limit=5000').catch(()=>g('wallpapers','select=id,slug,title,type,category_id,author_id,likes_all,status&order=created_at.desc&limit=5000')),g('wallpaper_media','select=wallpaper_id,role,url&limit=20000'),g('notifications','select=*&order=show_from.desc'),g('app_settings','select=key,value'),g('wallpaper_categories','select=wallpaper_id,category_id,position&order=position.asc&limit=20000').catch(()=>[])]);
+ const[cat,au,co,cw,wl,md,nt,st,wc]=await Promise.all([g('categories','select=id,slug,name,name_en,sort,cover_wallpaper_id&order=sort.asc,name.asc').catch(()=>g('categories','select=id,slug,name,sort,cover_wallpaper_id&order=sort.asc,name.asc')).catch(()=>g('categories','select=id,slug,name,sort&order=sort.asc,name.asc')),g('authors','select=id,slug,name,verified&order=name.asc'),g('collections','select=id,slug,title,emoji,author_id&order=sort.asc,created_at.asc'),pageAll('collection_wallpapers','collection_id,wallpaper_id,position','collection_id.asc,wallpaper_id.asc'),pageAll('wallpapers','id,slug,title,type,category_id,author_id,likes_all,status,dominant_color','created_at.desc,id.asc').catch(()=>pageAll('wallpapers','id,slug,title,type,category_id,author_id,likes_all,status','created_at.desc,id.asc')),pageAll('wallpaper_media','wallpaper_id,role,url','id.asc'),g('notifications','select=*&order=show_from.desc'),g('app_settings','select=key,value'),pageAll('wallpaper_categories','wallpaper_id,category_id,position','wallpaper_id.asc,category_id.asc').catch(()=>[])]);
  const cs={},as={},ws={},mb={},set={};cat.forEach(c=>cs[c.id]=c.slug);au.forEach(a=>as[a.id]=a.slug);wl.forEach(w=>ws[w.id]=w.slug);md.forEach(m=>(mb[m.wallpaper_id]=mb[m.wallpaper_id]||[]).push(m));st.forEach(x=>set[x.key]=x.value);const wcm={};(wc||[]).forEach(x=>(wcm[x.wallpaper_id]=wcm[x.wallpaper_id]||[]).push(x.category_id));
  const D=DEF();
  const N={categories:cat.map(c=>({slug:c.slug,name:c.name,nameEn:c.name_en||'',cover:ws[c.cover_wallpaper_id]||''})),authors:au.map(a=>({id:a.slug,name:a.name,verified:!!a.verified})),
@@ -657,7 +666,7 @@ async function cloudPublish(P){const R=CL.rest,old=CB||EMPTYB,cur=SNAP(),D=dif(c
    const media=Object.entries(w.files).map(([k,m])=>({wallpaper_id:row.id,role:cRole(w.type,k),url:m.url,mime:m.mime||null}));if(w.thumb)media.push({wallpaper_id:row.id,role:'thumb',url:w.thumb,mime:isVarThumb(w.thumb)?'image/webp':'image/jpeg'});
   await R.upsert('wallpaper_media',media,'wallpaper_id,role');await save()}
  if(D.walls.del.length){P('Removing deleted wallpapers…');for(const sl of D.walls.del){try{const l=await CL.list('wallpapers',sl+'/');(l||[]).forEach(o=>gone.push(sl+'/'+o.name))}catch(e){}}await R.del('wallpapers','slug='+qin(D.walls.del))}
- const wid={};(await R.get('wallpapers','select=id,slug&limit=5000')).forEach(x=>wid[x.slug]=x.id);
+ const wid={};(await pageAll('wallpapers','id,slug','id.asc')).forEach(x=>wid[x.slug]=x.id);
   {const todo=C.walls.filter(w=>!w.dom&&!D.walls.up.includes(w.id)&&!D.walls.del.includes(w.id)&&wid[w.id]&&!missing(w).length);if(todo.length){P('Colours for '+todo.length+' wallpapers…');for(const w of todo){let cd='';try{cd=await colourOf(w,false)}catch(e){}if(cd){w.dom=cd;try{await R.patch('wallpapers','id=eq.'+wid[w.id],{dominant_color:cd})}catch(er){throw new Error('Colours need supabase/migrations/018_wallpaper_color.sql (run it once in the Supabase SQL editor). '+er.message)}}}}}
   {const cvUp=D.cats.up.filter(sl=>{const c=C.categories.find(x=>x.slug===sl),o=old.cats[sl];return c&&(c.cover||(o&&JSON.parse(o).cover))});if(cvUp.length){P('Category covers…');try{await R.upsert('categories',cvUp.map(sl=>{const i=C.categories.findIndex(x=>x.slug===sl),c=C.categories[i];return{slug:sl,name:c.name,sort:i,h1:hue(sl),h2:(hue(sl)+45)%360,cover_wallpaper_id:c.cover?(wid[c.cover]||null):null}}),'slug')}catch(er){throw new Error('Category covers need the updated supabase/schema.sql (run it once in the Supabase SQL editor). '+er.message)}}}
  {const enUp=D.cats.up.filter(sl=>{const c=C.categories.find(x=>x.slug===sl),o=old.cats[sl];return (c&&c.nameEn)||(o&&JSON.parse(o).nameEn)});if(enUp.length){P('Category English names…');try{await R.upsert('categories',enUp.map(sl=>({slug:sl,name_en:(C.categories.find(c=>c.slug===sl).nameEn||'')})),'slug')}catch(er){throw new Error('Category English names need the updated supabase/schema.sql (run it once in the Supabase SQL editor). '+er.message)}}}
@@ -850,16 +859,76 @@ function openBulk(){const o=document.getElementById('bov')||Object.assign(docume
  <div class="row"><label></label><label class="sub" style="width:auto;flex:1"><input type="checkbox" id="bu_s" checked> Short automatic names (like 2MJO03). Untick to use the file names as display names</label></div><label class="dz" id="bdz"><span><b>Choose or drop images / videos here</b><span id="bu_m"></span></span><input type="file" id="bulkf" multiple accept="image/*,video/*" hidden></label>
  <div class="bar" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="bclose">Close</button></div></div>`;
  if(Q.cat&&Q.cat!=='__u')$('#bu_c').value=Q.cat}
-async function bulkImport(fs){fs=fs.filter(f=>/^(image|video)\//.test(f.type));if(!fs.length)return;const cs=$('#bu_c').value,au=$('#bu_a').value,ft=($('#bu_t')||{}).value||'auto',useName=!($('#bu_s')||{checked:true}).checked,msg=$('#bu_m'),items=fs.map(f=>({f,name:f.name.replace(/\.[^.]+$/,''),vid:f.type.startsWith('video/')})),groups=new Map();let n=0,un=0;
+/* v2.39.0: duplicate check on adding. Same picture (SHA-256 of the stored copy) or same file name as a wallpaper
+   already in the library, or the same picture twice in this batch: both pictures are shown and you choose
+   keep both / keep the old / replace the old with the new. "Apply to all" repeats the choice for the rest of the batch. */
+function baseName(s){return String(s||'').split(' + ')[0].toLowerCase().replace(/\.[^.]+$/,'').replace(/[-_. ]+(lock|home|day|night|cover|main)$/i,'').replace(/[\s\-_.]+/g,'')}
+const PREVIEW_ROLE=w=>w.type==='dual'?'lock':w.type==='24h'?'day':'cover';
+/* a stored file's hash and size, computed once from the stored copy and kept on the file record */
+async function fileSig(w,role){const f=(w.files||{})[role];if(!f)return null;if(f.sha&&f.size)return f;const b=await DB.get('blobs',w.id+'/'+role);if(!b)return null;f.size=b.size;f.sha=await digestHex(b);return f}
+async function sameInLibrary(parts){for(const w of C.walls)for(const k of Object.keys(w.files||{})){const s=await fileSig(w,k);if(s&&s.sha&&parts.some(x=>x.p.sha===s.sha))return {w,kind:'same'}}return null}
+async function planUnit(it,pair,ft){
+  if(pair){const by=Object.fromEntries(pair.map(x=>[x.role,x.f]));const origName=pair.map(x=>x.f.name).join(' + ');
+    return by.lock?{type:'dual',base:it.base,origName,parts:[{role:'lock',file:by.lock},{role:'home',file:by.home}]}
+                  :{type:'24h',base:it.base,origName,parts:[{role:'day',file:by.day},{role:'night',file:by.night}]}}
+  if(it.vid){const ps=await poster(it.f);const parts=[{role:'video',file:it.f}];if(ps)parts.push({role:'cover',file:ps});return {type:'video',base:it.base,origName:it.f.name,parts}}
+  if(ft!=='auto')return {type:ft,base:it.base,origName:it.f.name,parts:[{role:PRIM[ft]||'cover',file:it.f}]};
+  return {type:'img',base:it.base,origName:it.f.name,parts:[{role:'cover',file:it.f}]};
+}
+function fmtMB(b){return b>=1048576?(b/1048576).toFixed(2)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
+async function previewUrl(blob){return blob&&/^image\//.test(blob.type)?URL.createObjectURL(blob):''}
+/* shows both pictures and asks what to do; resolves to {act:'both'|'skip'|'replace', all:boolean} */
+function askDup(hit,parts,it,oldUrl,newUrl){return new Promise(res=>{
+  const old=hit.w,title=old?(old.title||autoTitle(old.id)):'',canRep=!!old&&hit.kind!=='batch';
+  const why=hit.kind==='same'?'این تصویر از قبل در کتابخانه است (کاملاً یکسان).':hit.kind==='name'?'نام این فایل با یک والپیپر موجود یکی است؛ تصویرها ممکن است متفاوت باشند.':'همین تصویر همین الان در همین افزودن اضافه شده است.';
+  const newSize=parts.reduce((t,x)=>t+(x.p.size||0),0);
+  const el=document.createElement('div');el.id='dupov';
+  el.setAttribute('style','position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px');
+  el.innerHTML=`<div class="card" style="max-width:720px;width:100%;max-height:92vh;overflow:auto"><h2 style="margin-top:0">تصویر تکراری</h2><p class="sub">${esc(why)}</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0">
+   <div><b>${hit.kind==='batch'?'مورد قبلی در همین افزودن':'موجود در کتابخانه'}</b>${oldUrl?`<img alt="" src="${oldUrl}" style="width:100%;border-radius:12px;margin-top:6px">`:'<div class="sub">پیش‌نمایش نیست</div>'}<div class="sub" dir="auto">${esc(title)}${old?' · '+esc(old.id):''}</div></div>
+   <div><b>فایل جدید</b>${newUrl?`<img alt="" src="${newUrl}" style="width:100%;border-radius:12px;margin-top:6px">`:'<div class="sub">پیش‌نمایش نیست</div>'}<div class="sub" dir="ltr">${esc(it.f.name)} · ${fmtMB(newSize)}</div></div>
+  </div>
+  <label class="row" style="gap:8px"><input type="checkbox" id="dupall"> برای همه‌ی موارد تکراری در این افزودن</label>
+  <div class="bar" style="flex-wrap:wrap">
+   <button class="btn p" data-dup="both">نگه داشتن هر دو</button>
+   <button class="btn" data-dup="skip">${canRep?'نگه داشتن قدیمی و رد جدید':'رد کردن این مورد'}</button>
+   ${canRep?'<button class="btn d" data-dup="replace">جایگزین کردن قدیمی با جدید</button>':''}
+  </div></div>`;
+  document.body.appendChild(el);
+  el.querySelectorAll('[data-dup]').forEach(b=>b.onclick=()=>{const all=!!el.querySelector('#dupall').checked;el.remove();res({act:b.dataset.dup,all})});
+})}
+async function replaceWall(w,plan,parts){const want=new Set(parts.map(x=>x.role));for(const k of Object.keys(w.files||{}))if(!want.has(k))await delFile(w,k);for(const x of parts)await storeFile(w,x.role,x.p);w.type=plan.type;w.origName=plan.origName}
+async function bulkImport(fs){fs=fs.filter(f=>/^(image|video)\//.test(f.type));if(!fs.length)return;const cs=$('#bu_c').value,au=$('#bu_a').value,ft=($('#bu_t')||{}).value||'auto',useName=!($('#bu_s')||{checked:true}).checked,msg=$('#bu_m'),items=fs.map(f=>({f,name:f.name.replace(/\.[^.]+$/,''),vid:f.type.startsWith('video/')})),groups=new Map();
  items.forEach(it=>{const m=!it.vid&&it.name.match(/^(.*?)[-_. ]*(lock|home|day|night)$/i);it.role=m?m[2].toLowerCase():null;it.base=m?m[1]:it.name;it.key=m?m[1].toLowerCase()+'|'+(/lock|home/i.test(m[2])?'d':'n'):null;if(it.key){if(!groups.has(it.key))groups.set(it.key,[]);groups.get(it.key).push(it)}});
- for(const it of items){if(it.done)continue;msg&&(msg.textContent=' Working… '+(n+1)+'/'+items.length);
-  const g=it.key&&groups.get(it.key),pair=ft==='auto'&&g&&g.length===2&&g[0].role!==g[1].role?g:null,gs=guess(it.base),w={id:newWid(),type:'img',cat:cs==='auto'?gs.cat:cs==='__u'?'':cs,author:au,title:'',pop:0,files:{},origName:(pair?pair.map(x=>x.f.name):[it.f.name]).join(' + ')};setCats(w,[w.cat]);w.title=useName&&gs.title?gs.title:autoTitle(w.id);
-  if(pair){const by=Object.fromEntries(pair.map(x=>[x.role,x.f]));pair.forEach(x=>x.done=1);if(by.lock){w.type='dual';await putFile(w,'lock',by.lock);await putFile(w,'home',by.home)}else{w.type='24h';await putFile(w,'day',by.day);await putFile(w,'night',by.night)}}
-  else if(it.vid){w.type='video';await putFile(w,'video',it.f);const ps=await poster(it.f);if(ps)await putFile(w,'cover',ps)}
-  else if(ft!=='auto'&&!it.vid){w.type=ft;await putFile(w,PRIM[ft]||'cover',it.f)}
-  else await putFile(w,'cover',it.f);
-  it.done=1;C.walls.push(w);n++;if(U_(w))un++}
- await save();const o=$('#bov');o&&o.remove();if(un)Q.seg='u';toast(n+' wallpapers added · '+un+' unassigned');draw()}
+ let n=0,un=0,skipped=0,replaced=0,applyAll=null;const added=[];
+ for(const it of items){if(it.done)continue;msg&&(msg.textContent=' Working… '+(n+skipped+replaced+1)+'/'+items.length);
+  const g=it.key&&groups.get(it.key),pair=ft==='auto'&&g&&g.length===2&&g[0].role!==g[1].role?g:null;
+  const plan=await planUnit(it,pair,ft);(pair||[it]).forEach(x=>x.done=1);
+  const parts=[];for(const pt of plan.parts)parts.push({role:pt.role,p:await prepFile(pt.file)});
+  /* find a duplicate: the library by hash, then the batch by hash, then the library by file name */
+  let hit=await sameInLibrary(parts);
+  if(!hit){const sh=parts.map(x=>x.p.sha);const b=added.find(a=>a.shas.some(x=>sh.includes(x)));if(b)hit={w:b.w,kind:'batch'}}
+  if(!hit){const nm=baseName(it.f.name);const w=nm?C.walls.find(x=>baseName(x.origName)===nm):null;if(w)hit={w,kind:'name'}}
+  if(hit){
+    let act=applyAll;
+    if(!act||(act==='replace'&&(!hit.w||hit.kind==='batch'))){
+      const oldW=hit.w,oldUrl=oldW?await previewUrl(await blobOf(oldW,PREVIEW_ROLE(oldW))):'';
+      const pv=(parts.find(x=>/^(cover|lock|day|main)$/.test(x.role))||parts[0]).p.b;
+      const newUrl=await previewUrl(pv);
+      const r=await askDup(hit,parts,it,oldUrl,newUrl);
+      if(oldUrl)URL.revokeObjectURL(oldUrl);if(newUrl)URL.revokeObjectURL(newUrl);
+      act=r.act;if(r.all)applyAll=act;
+    }
+    if(act==='skip'){skipped++;continue}
+    if(act==='replace'&&hit.w&&hit.kind!=='batch'){await replaceWall(hit.w,plan,parts);replaced++;continue}
+  }
+  const gs=guess(plan.base),w={id:newWid(),type:plan.type,cat:cs==='auto'?gs.cat:cs==='__u'?'':cs,author:au,title:'',pop:0,files:{},origName:plan.origName};
+  setCats(w,[w.cat]);w.title=useName&&gs.title?gs.title:autoTitle(w.id);
+  for(const x of parts)await storeFile(w,x.role,x.p);
+  C.walls.push(w);added.push({w,shas:parts.map(x=>x.p.sha)});n++;if(U_(w))un++}
+ await save();const o=$('#bov');o&&o.remove();if(un)Q.seg='u';
+ toast(n+' wallpapers added'+(skipped?' · '+skipped+' skipped':'')+(replaced?' · '+replaced+' replaced':'')+' · '+un+' unassigned');draw()}
 ['dragover','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('#bdz');if(!z)return;e.preventDefault();if(ev==='drop')bulkImport([...e.dataTransfer.files])}));
 let DRG=null;
 document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('[data-crow]');if(r){DRG=+r.dataset.crow;e.dataTransfer.effectAllowed='move'}});

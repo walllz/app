@@ -1,5 +1,7 @@
 # Changelog
 
+- **Admin 2.39.0** (no app change): duplicate check when adding images. A new file is compared with the library by picture (SHA-256 of the stored copy, computed once per file and kept on its record) and by file name, and with the other files of the same batch. A match shows both pictures with three choices: keep both, keep the old one (skip the new), or replace the old one with the new (wallpaper id, categories and author kept). "Apply to all" repeats the choice for the rest of the batch. Files stored before this version get their hash on the first import. `putFile` is split into `prepFile` (resize, measure, hash) and `storeFile`.
+- **Admin 2.38.0** (no app change): the admin reads every table page by page. The server returns at most 1000 rows per request, so reads with a larger `limit` silently lost the rest: media files and category links went missing for most wallpapers. `pageAll()` now pages through wallpapers, wallpaper_media, wallpaper_categories and collection_wallpapers with stable orders.
 ## 1.9.175 - 2026-12-14 (smart colour collections; share link preview image)
 
 - **Colour collections are built automatically.** The collections page lists groups made from each wallpaper's dominant colour (`services/color.js`, `smartGroups`). A group needs at least 6 wallpapers (`SMART_MIN`). A colour bucket is split into tone groups (`blue-dark`, `blue-light`, `blue-soft`, `blue-vivid`) only when at least two of its tones are big enough; otherwise the whole bucket is one group. Neutral colours (black, white, gray) are never split.
