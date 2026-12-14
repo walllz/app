@@ -236,6 +236,12 @@ def day(s):
     return m.group(1) if m else datetime.now(timezone.utc).strftime('%Y-%m-%d')
 
 
+def newest(ws):
+    """lastmod of a listing = the newest wallpaper it shows (the list order is not a date order)."""
+    vals = [str(w.get('added') or '') for w in ws]
+    return max(vals) if vals and max(vals) else None
+
+
 def jsonld(obj):
     # SEO step 5: JSON inside <script> must not contain <, > or & in raw form, otherwise a title such as
     # '</script>' or '<!--' can end or confuse the script element. \u003c etc. parse back to the same text.
@@ -431,7 +437,7 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
             emit(path, '%s | Wallzz' % (h1 if n == 1 else '%s - صفحه %d' % (h1, n)),
                  ('%d والپیپر %s برای موبایل در Wallzz.' % (len(members), c['name'])) + ('' if n == 1 else ' - صفحه %d' % n),
                  body, [home, (c['name'], '/c/%s/' % slug)] if n == 1 else [home, (c['name'], '/c/%s/' % slug), ('صفحه %d' % n, path)],
-                 day(chunk[0]['added']), image=chunk[0]['main'],
+                 day(newest(chunk)), image=chunk[0]['main'],
                  ld=item_list_ld(base + path, h1, chunk, base), images=[{'loc': w['main'], 'title': w['title']} for w in chunk])
 
     # 3) author pages
@@ -447,7 +453,7 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
             emit(path, '%s | والپیپرهای Wallzz' % (a['name'] if n == 1 else '%s - صفحه %d' % (a['name'], n)),
                  ('%d والپیپر از %s در Wallzz.' % (len(members), a['name'])) + ('' if n == 1 else ' - صفحه %d' % n), body,
                  [home, (a['name'], '/a/%s/' % slug)] if n == 1 else [home, (a['name'], '/a/%s/' % slug), ('صفحه %d' % n, path)],
-                 day(chunk[0]['added']), image=chunk[0]['main'],
+                 day(newest(chunk)), image=chunk[0]['main'],
                  ld=item_list_ld(base + path, a['name'], chunk, base),
                  images=[{'loc': w['main'], 'title': w['title']} for w in chunk])
 
@@ -470,7 +476,7 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
             esc(title), len(members), grid([card(w, cats) for w in members]))
         emit(path, '%s | مجموعه والپیپر | %s' % (title, SITE_NAME),
              'مجموعه %s: %d والپیپر موبایل در Wallzz.' % (title, len(members)), body,
-             [home, (title, path)], day(members[0]['added']), image=members[0]['main'],
+             [home, (title, path)], day(newest(members)), image=members[0]['main'],
              ld=item_list_ld(base + path, title, members, base),
              images=[{'loc': w['main'], 'title': w['title']} for w in members])
 

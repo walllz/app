@@ -127,6 +127,12 @@ function applyTheme(){const r=document.documentElement;if(S.theme==='dark'||S.th
 const ui={cs:{},sh:null,fcol:null,ntab:'all',tab:'home',sub:null,hist:[],htab:'all',cat:null,q:'',range:'month',pcat:null,d:null,pv:'',plan:2};
 let cur=[];
 const isFav=w=>S.favs.includes(w.id),likes=(w,r)=>w.likes[r]+(isFav(w)?1:0)-(w.own||0);
+/* v1.9.174: popularity. Ordering by likes only makes sense when the catalog really has popularity numbers (popReal, set in applyCatalog). Without them every popular list is shuffled: the order is random on each visit, stays the same while the screen is open, and is shuffled again when the time-range tab changes (ui.rrev). */
+const SEED0=Math.random();
+const hkey=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const popReal=()=>walls.some(w=>w.popReal);
+const byPop=(list,range,key,score)=>{if(popReal()){const f=score||(w=>w.likes[range]);return list.slice().sort((a,b)=>f(b)-f(a))}const r=rng(hkey(SEED0+'|'+key)),a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const setRange=r=>{if(ui.range!==r){ui.range=r;ui.rrev=(ui.rrev||0)+1}};
 const dls=w=>Math.round(w.likes.all*1.7+w.seed%50)+(S.dl.includes(w.id)?1:0);
 const wdate=w=>Date.now()-(w.seed%120+1)*864e5;
 const wuid=w=>{const r=rng(w.seed*7+3),h=n=>Math.floor(r()*16**n).toString(16).padStart(n,'0');return h(8)+'-'+h(4)+'-'+h(4)+'-'+h(4)};
@@ -269,7 +275,7 @@ if(!q)h+=colourBar(ty);
 if(q){ui.pl=null;cur=walls.filter(w=>T(w)&&(w.title.includes(q)||w.tags[0].includes(q)||w.author.includes(q)||tl(w.title).toLowerCase().includes(q.toLowerCase())||tl(w.tags[0]).toLowerCase().includes(q.toLowerCase())||tl(w.author).toLowerCase().includes(q.toLowerCase())));cur=byPref(cur);return cur.length?grid(cur):emp('search','نتیجه‌ای برای «'+esc(q)+'» پیدا نشد','چیز دیگری جستجو کنید یا نوع والپیپر را عوض کنید.',['پاک کردن جستجو','clearq'])}
 if(ty==='all')h+=bdBan()+`<div class="hrow zr">${catsOrdered().map(wide).join('')}</div>`+(COL.length?sh('مجموعه‌های محبوب','cpop')+`<div class="hrow">${colOrder().map(i=>tall(i)).join('')}</div>`:'')+AD(1)+`<div class="sh"><h3>${hasPrefs()?'برای شما':'محبوب'}</h3></div>`;
 else h+=typeHead(ty);
-cur=personalize(walls.filter(w=>T(w)&&(ty==='all'||!ui.cat||inCat(w,ui.cat))).sort((a,b)=>b.likes.week-a.likes.week));const k=ty+'|'+(ui.cat||'')+'|'+(ui.color||'');if(ui.pk!==k){ui.pk=k;ui.n=18}ui.pl=cur;cur=cur.slice(0,ui.n);
+cur=personalize(byPop(walls.filter(w=>T(w)&&(ty==='all'||!ui.cat||inCat(w,ui.cat))),'week','feed|'+ty+'|'+(ui.cat||'')+'|'+(ui.color||'')));const k=ty+'|'+(ui.cat||'')+'|'+(ui.color||'');if(ui.pk!==k){ui.pk=k;ui.n=18}ui.pl=cur;cur=cur.slice(0,ui.n);
 return h+(cur.length?grid(cur)+(ui.pl.length>cur.length?'<div id="more" class="mr"></div>':''):ty!=='all'&&!walls.some(w=>w.type===ty)?emp(TIC[ty]||'image',EMT[ty],'به‌زودی والپیپرهای تازه اضافه می‌شود.'):emp('image','هنوز موردی در این دسته نیست','به‌زودی والپیپرهای تازه اضافه می‌شود.',['نمایش همه','clearcat']))}
 function themeBlock(){const dk=matchMedia('(prefers-color-scheme: dark)').matches;const O=[['light','روشن','sun'],['dark','تیره','moon'],['system','خودکار','monitor']];
 return `<b>پوسته‌ی برنامه</b><div class="seg" style="display:flex;margin:8px 0">${O.map(o=>`<button style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px" class="${S.theme===o[0]?'on':''}" data-theme-set="${o[0]}">${ic(o[2])}${o[1]}</button>`).join('')}</div><p class="sub" style="margin-bottom:18px">${S.theme==='system'?'پوسته با تنظیمات دستگاه همگام است و خودکار عوض می‌شود. اکنون: '+(dk?'تیره':'روشن'):'پوسته‌ی انتخابی شما ثابت می‌ماند.'}</p>`}
@@ -345,7 +351,7 @@ let DEVX='',OSV='';
 try{const ud=navigator.userAgentData;if(ud&&ud.getHighEntropyValues)ud.getHighEntropyValues(['model','platformVersion']).then(v=>{if(v.model)DEVX=v.model;if(v.platformVersion&&/android/i.test(navigator.userAgent)){const mj=String(v.platformVersion).split('.')[0];if(+mj)OSV=mj}if(WZME)document.querySelectorAll('.dv').forEach(e=>e.textContent=WZME.devName())}).catch(()=>{})}catch(e){}
 const PG={
 home:()=>`<div class="bar-top"><button class="sr sfld" data-act="opensearch" aria-label="جستجو در والز">${ic('search')}<span>جستجو در والز</span></button>${NT.bell()}${prem()?'':`<button class="pill" data-go="premium">${ic('crown')}والز+</button>`}</div><div class="tabs">${HT.map(t=>`<button class="tab ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span>${t[1]}</button>`).join('')}<i class="tind"></i></div><div id="hb" class="zg">${homeBody()}</div>`,
-popular:()=>{cur=walls.slice().sort((a,b)=>likes(b,ui.range)-likes(a,ui.range)).slice(0,27);
+popular:()=>{cur=byPop(walls,ui.range,'pop|'+ui.range+'|'+(ui.rrev||0),w=>likes(w,ui.range)).slice(0,27);
 return `<div class="ph pr"><h1>محبوب‌ترین‌ها</h1><div class="seg">${RANGES.map(r=>`<button class="${ui.range===r[0]?'on':''}" data-range="${r[0]}">${r[1]}</button>`).join('')}</div></div><p class="sub">${SUB[ui.range]}</p>${cur.length?grid(cur,1):emp('popular','هنوز والپیپر محبوبی نیست','وقتی کاربران والپیپرها را بپسندند، اینجا نمایش داده می‌شوند.')}`},
 categories:()=>`<div class="ph"><h1>دسته‌بندی‌ها</h1></div><div class="cats">${catsOrdered().map(wide).join('')}</div>${ADP('cats')}`,
 me:()=>{const u=S.user;cur=S.recent.map(byId).filter(Boolean);
@@ -355,7 +361,7 @@ return (u?'':`<div class="ph phm"><h1>من</h1>${NT.meBell()}</div>`)+(u?`<div c
 +ADP('me')+WZME.settingsBody()},
 notifs:()=>NT.page(),
 cat:a=>{cur=walls.filter(w=>inCat(w,a));return hdr(cname(a))+grid(cur)},
-color:a=>{const c=CLR(),l=c&&c.label(a);cur=walls.filter(w=>colourOf(w)===a).sort((x,y)=>y.likes.week-x.likes.week);return hdr(l?tl(l.fa):a)+`<div style="padding:0 16px 8px"><button class="btn o sm" data-act="colfrom" data-c="${esc(a)}">${tl('ساخت مجموعه از این رنگ')}</button></div>`+(cur.length?grid(cur):emp('image',tl('هنوز والپیپری با این رنگ نیست'),tl('با افزوده شدن والپیپرهای تازه، این فهرست پر می‌شود.')))},
+color:a=>{const c=CLR(),l=c&&c.label(a);cur=byPop(walls.filter(w=>colourOf(w)===a),'week','color|'+a);return hdr(l?tl(l.fa):a)+`<div style="padding:0 16px 8px"><button class="btn o sm" data-act="colfrom" data-c="${esc(a)}">${tl('ساخت مجموعه از این رنگ')}</button></div>`+(cur.length?grid(cur):emp('image',tl('هنوز والپیپری با این رنگ نیست'),tl('با افزوده شدن والپیپرهای تازه، این فهرست پر می‌شود.')))},
 col:a=>{const i=+a,c=COL[i],X=COLX[i],k=AU.indexOf(X[1]);cur=colWalls(i);const nv=cur.filter(w=>w.type==='video').length,sv=S.cfav.includes(i);
 return `<div class="cph"><button class="ib2" data-act="back" aria-label="بازگشت">${ic('back')}</button><button class="cb" data-act="cauthor" data-k="${k}"><span class="av2 pav">${AVLOGO}</span><b>${X[1]}</b>${verK(k)?`<span class="vf">${ic('check')}</span>`:''}</button><button class="ib2 ${sv?'on':''}" data-act="cfav" data-c="${i}" aria-label="ذخیره‌ی مجموعه">${ic('favorites')}</button><button class="ib2" data-act="cmenu" data-c="${i}" aria-label="بیشتر">${ic('morev')}</button></div>
 <div class="chd"><span class="cov" style="${cc(i)}"><img alt=""${IMGP.flat()} src="${esc(art(cur[0]))}"></span><h1>${c[0]} <span class="em">${X[0]}</span></h1><div class="cst"><span>${ic('image')}${fa(cur.length-nv)} تصویر</span>${nv?`<span>${ic('video')}${fa(nv)} ویدیو</span>`:''}</div></div>
@@ -374,7 +380,7 @@ prefs:()=>{const d=ui.pd||(ui.pd=[...S.prefs]),pc=ui.pc||(ui.pc=[...(S.pcustom||
 return `<div class="cp"><div class="cx"><button class="ib2" data-act="prefno" aria-label="بستن">${ic('x')}</button><h1>ترجیحات محتوا</h1></div><div class="ct"><h2>دسته‌های موردعلاقه‌تان را انتخاب کنید</h2><p class="cpn">دسته‌های انتخابی اول نشان داده می‌شوند؛ اگر چیزی انتخاب نکنید، همه‌ی دسته‌ها نمایش داده می‌شوند.</p><div class="pw">${CATS.map(c=>{const w=catCover(c[0]),on=d.includes(c[0]);return `<button class="pp ${w?'pi ':''}${on?'on':''}" aria-pressed="${on}" data-pref="${c[0]}">${w?`<img alt=""${IMGP.flat()} src="${esc(art(w))}">`:''}<span>${c[1]}</span>${w?`<i class="ck">${ic('check')}</i>`:''}</button>`}).join('')+pc.map((t,i)=>`<button class="pp on cu" aria-label="${esc(t)}" data-act="pcdel" data-k="${i}"><span>${esc(t)}</span><i>${ic('x')}</i></button>`).join('')}</div><div class="pa2"><input id="pcin" class="inp" maxlength="24" autocomplete="off" placeholder="دسته‌ی دلخواه را بنویسید"><button class="btn" data-act="pcadd">افزودن</button></div></div><div class="bt2"><button class="pbtn" data-act="prefok">ذخیره</button><button class="tbtn" data-act="prefno">بعداً</button></div></div>`},
 
 search:()=>`<div class="pgw" style="padding-top:0">${srchBar(ui.sv||'')}<div id="sl">${histList(ui.sv||'')}</div></div>`,
-sres:()=>{const q=ui.rq||'',m=walls.filter(w=>wMatch(w,q)),ty=ui.rt||'all',L=m.filter(w=>ty==='all'||w.type===ty).sort((a,b)=>b.likes.week-a.likes.week);cur=L;
+sres:()=>{const q=ui.rq||'',m=walls.filter(w=>wMatch(w,q)),ty=ui.rt||'all',L=byPop(m.filter(w=>ty==='all'||w.type===ty),'week','search|'+q+'|'+ty);cur=L;
 const cnt=t=>t==='all'?m.length:m.filter(w=>w.type===t).length,CAP=HT.map(h=>[h[0],h[1],h[2]]);
 return `<div class="pgw" style="padding-top:0"><div class="srb has"><button class="ib2" data-act="sback" aria-label="بازگشت">${ic('back')}</button><button class="sf" data-act="sedit" style="text-align:start;height:44px;font-size:17px"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q)}</span></button><button class="ib2 go" data-act="sedit" aria-label="جستجوی تازه">${ic('search')}</button></div>
 <div class="rt">${m.length?'نتایج جستجو':'نتیجه‌ای پیدا نشد'}</div>
@@ -644,7 +650,7 @@ function withShare(fn){if(WZSHM)return fn(WZSHM);return lzShare().then(fn,()=>to
 const push=()=>ui.hist.push(ui.sub);
 /* v1.9.20: the Wallzz+ button label is shared by the page template and the in-place plan switch */
 function planCta(){return active()&&S.sub&&ui.plan===S.sub.plan?'عضو والز+ هستید':'خرید به‌زودی'}
-function go(g){if(g==='notifs')ui.ntab='all';if(g==='premium'){ui.mos=null;ui.plan=2}if(g==='prefs'){ui.pd=[...S.prefs];ui.pc=[...(S.pcustom||[])]}if(g==='profile'&&S.user)ui.pf={name:S.user.name,birth:S.user.birth||'',news:S.user.news!==false,email:S.user.email||'',phone:S.user.phone||'',av:S.user.avatar||''};if(['home','popular','categories','favs','me'].includes(g)){ui.tab=g;ui.sub=null;ui.hist=[];if(g==='popular')ui.range='month'}else{push();ui.sub=g}}
+function go(g){if(g==='notifs')ui.ntab='all';if(g==='premium'){ui.mos=null;ui.plan=2}if(g==='prefs'){ui.pd=[...S.prefs];ui.pc=[...(S.pcustom||[])]}if(g==='profile'&&S.user)ui.pf={name:S.user.name,birth:S.user.birth||'',news:S.user.news!==false,email:S.user.email||'',phone:S.user.phone||'',av:S.user.avatar||''};if(['home','popular','categories','favs','me'].includes(g)){ui.tab=g;ui.sub=null;ui.hist=[];if(g==='popular')setRange('month')}else{push();ui.sub=g}}
 
 const SEL='[data-tab],[data-cat],[data-pcat],[data-range],[data-open],[data-act],[data-plan],[data-plansel],[data-pick],[data-theme-set],[data-lang-set],[data-fcol],[data-ntab],[data-fc],[data-go],[data-col],[data-htab],[data-pref],[data-tpick],[data-sq],[data-sfill],[data-rt],[data-nopen],[data-ndel]';
 document.addEventListener('click',e=>{const t=e.target.closest(SEL);if(!t)return;const D=t.dataset,w=cur[ui.d],a=D.act;let sc=0;
@@ -739,7 +745,7 @@ else if(a==='autotoggle'){if(!S.sub)return;S.sub.auto=!S.sub.auto;save();toast(S
 else if(a==='simsub'||a==='simcycle'){let v=D.v;if(a==='simcycle'){const u=S.sub,n=Date.now();const cur=!u?'none':(u.end&&u.end<=n)?'expired':(u.end&&left(u)<=7)?'soon':'active';v={none:'active',active:'soon',soon:'expired',expired:'none'}[cur]}const n=Date.now();if(v==='none'){S.premium=false;S.sub=null}else{S.premium=true;S.sub={plan:v==='active'?1:0,start:n-(v==='active'?20:v==='soon'?26:35)*DAY,end:v==='active'?n+345*DAY:v==='soon'?n+4*DAY:n-3*DAY,auto:v!=='expired'}}save();toast('وضعیت اشتراک تغییر کرد');render();if(ui.sh&&ui.sh.type==='sub')sheet()}
 return}
 if('open'in D){ui.src='';ui.d=+D.open;const v=cur[ui.d];S.recent=[v.id,...S.recent.filter(x=>x!==v.id)].slice(0,10);S.seen[v.id]=art(v).length;save();detail();return}
-if('tab'in D){const same=ui.tab===D.tab,root=same&&!ui.sub&&tabIsRoot(D.tab);ui.tab=D.tab;ui.sub=null;ui.hist=[];if(same)tabRoot(D.tab);if(D.tab==='popular')ui.range='month';if(root){scrollTo({top:0,behavior:'smooth'});return}sc=1}
+if('tab'in D){const same=ui.tab===D.tab,root=same&&!ui.sub&&tabIsRoot(D.tab);ui.tab=D.tab;ui.sub=null;ui.hist=[];if(same)tabRoot(D.tab);if(D.tab==='popular')setRange('month');if(root){scrollTo({top:0,behavior:'smooth'});return}sc=1}
 else if('go'in D){go(D.go);sc=1}
 else if('sq'in D){doSearch(D.sq);return}
 else if('sfill'in D){ui.sv=D.sfill;const i=$('#sq');if(i){i.value=D.sfill;i.focus();i.setSelectionRange(i.value.length,i.value.length);i.closest('.srb').classList.add('has')}$('#sl').innerHTML=histList(D.sfill);return}
@@ -753,7 +759,7 @@ else if('htab'in D){const o=HT.findIndex(t=>t[0]===ui.htab),n=HT.findIndex(t=>t[
 else if('color'in D)ui.color=D.color||'';
 else if('cat'in D)ui.cat=D.cat||null;
 else if('pcat'in D)ui.pcat=D.pcat||null;
-else if('range'in D)ui.range=D.range;
+else if('range'in D)setRange(D.range);
 else if('fcol'in D)ui.fcol=D.fcol||null;
 else if('ntab'in D)ui.ntab=D.ntab==='unread'?'unread':'all';
 else if('pref'in D){ui.pd=ui.pd||[...S.prefs];ui.pd=ui.pd.includes(D.pref)?ui.pd.filter(x=>x!==D.pref):[...ui.pd,D.pref]}
@@ -1075,7 +1081,7 @@ const pos=e=>e.offsetLeft+(e.offsetWidth-44)/2,x=pos(a),pv=!k&&ui.tixk&&ui.tixk!
 i.style.transition='none';i.style.transform='translateX('+(pv?pos(pv):x)+'px)';void i.offsetWidth;i.style.transition='';i.style.transform='translateX('+x+'px)';ui.tixk=ui.htab}
 addEventListener('resize',()=>tind(1));
 function swapIn(){if(!ui.sw)return;ui.sw=0;const h=$('#hb');if(!h)return;h.style.setProperty('--sx',ui.sx+'px');h.classList.remove('swap');void h.offsetWidth;h.classList.add('swap');if(scrollY>0)scrollTo({top:0,behavior:'smooth'})}
-PG.tcat=a=>{const[ty,sl]=a.split(':');cur=walls.filter(w=>w.type===ty&&inCat(w,sl)).sort((x,y)=>y.likes.week-x.likes.week);return hdr(cname(sl)+' · '+TL[ty])+`<div class="zg"><p class="sub tch">${ic(BD[ty])}${fa(cur.length)} والپیپر ${TL[ty]}</p>${cur.length?grid(cur):emp('image','هنوز موردی نیست','به‌زودی اضافه می‌شود.')}</div>`};
+PG.tcat=a=>{const[ty,sl]=a.split(':');cur=byPop(walls.filter(w=>w.type===ty&&inCat(w,sl)),'week','tcat|'+ty+'|'+sl);return hdr(cname(sl)+' · '+TL[ty])+`<div class="zg"><p class="sub tch">${ic(BD[ty])}${fa(cur.length)} والپیپر ${TL[ty]}</p>${cur.length?grid(cur):emp('image','هنوز موردی نیست','به‌زودی اضافه می‌شود.')}</div>`};
 const cc=i=>'--c:hsl('+((i*47+23)%360)+',70%,60%)';
 function domCol(im){try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0,w=0;
 for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),sa=(mx-mn)/(mx||1),k=.05+sa*sa;r+=d[i]*k;g+=d[i+1]*k;b+=d[i+2]*k;w+=k}
@@ -1089,19 +1095,22 @@ setTimeout(()=>{if(!S.tourSeen&&!T&&ui.tab==='home'&&!ui.sub&&ui.d==null)startTo
 
 /* ===== v5 runtime ===== */
 /* v1.9.115: splash progress from real steps (catalog, first images, update check). SP.set only moves forward. */
-const SP={p:0,set(v,label){if(v<=this.p&&!label)return;this.p=Math.max(this.p,Math.min(100,v));const s=document.getElementById('splash');if(!s)return;const i=s.querySelector('.sp-pg i');if(i)i.style.transform='scaleX('+(this.p/100)+')';if(label){const t=s.querySelector('.sp-st');if(t){const fa2=document.documentElement.lang==='fa';t.textContent=fa2?label[0]:label[1];t.classList.remove('tick');void t.offsetWidth;t.classList.add('tick')}}}};
+const SP={p:0,target:0,raf:0,
+  /* the bar is drawn every frame: it eases toward the last real step and, while a step is still running, creeps forward slowly (never past target+8), so it does not freeze */
+  set(v,label){if(v>this.target)this.target=Math.min(100,v);const s=document.getElementById('splash');if(!s)return;if(label){const t=s.querySelector('.sp-st');if(t){const fa2=document.documentElement.lang==='fa';t.textContent=fa2?label[0]:label[1];t.classList.remove('tick');void t.offsetWidth;t.classList.add('tick')}}if(!this.raf)this.raf=requestAnimationFrame(()=>this.frame())},
+  frame(){const s=document.getElementById('splash');if(!s){this.raf=0;return}const T=this.target;if(this.p<T)this.p=Math.min(T,this.p+Math.max(0.25,(T-this.p)*0.08));else if(T<100&&this.p<T+8)this.p=Math.min(T+8,this.p+0.06);const i=s.querySelector('.sp-pg i');if(i)i.style.transform='scaleX('+(this.p/100).toFixed(4)+')';const cap=T>=100?100:Math.min(100,T+8);this.raf=this.p<cap?requestAnimationFrame(()=>this.frame()):0}};
 /* home is ready when the images the user can see have loaded or failed (lazy images below the fold are not counted). Times out, so the splash can never wait forever. */
-function homeWait(){const t0=performance.now(),isFa=document.documentElement.lang==='fa',num=n=>isFa?fa(n):String(n);return new Promise(res=>{const finish=()=>{SP.set(100,['آماده','Ready']);dispatchEvent(new Event('walls:homeready'));res()};const tick=()=>{const V=document.getElementById('view');if(!V)return finish();const el=performance.now()-t0,loading=!!V.querySelector('.sk');const vis=[...V.querySelectorAll('img')].filter(im=>!im.closest('.ad,.abi,.nx')&&!im.classList.contains('nx')&&im.getBoundingClientRect().top<innerHeight&&im.getBoundingClientRect().bottom>0);const ok=vis.filter(im=>(im.complete&&!im.hasAttribute('data-src'))||im.classList.contains('ld')).length;SP.set(40+Math.round(55*(vis.length?ok/vis.length:0)),['تصاویر صفحه‌ی اصلی '+num(ok)+' از '+num(vis.length),'Home images '+num(ok)+' of '+num(vis.length)]);const ready=!loading&&(vis.length?ok>=vis.length:el>2500);if(ready||el>6000)return finish();setTimeout(tick,120)};tick()})}
+function homeWait(){const t0=performance.now(),isFa=document.documentElement.lang==='fa',num=n=>isFa?fa(n):String(n);return new Promise(res=>{const finish=()=>{SP.set(100,['آماده','Ready']);dispatchEvent(new Event('walls:homeready'));res()};const tick=()=>{const V=document.getElementById('view');if(!V)return finish();const el=performance.now()-t0,loading=!!V.querySelector('.sk');const vis=[...V.querySelectorAll('img')].filter(im=>!im.closest('.ad,.abi,.nx')&&!im.classList.contains('nx')&&im.getBoundingClientRect().top<innerHeight&&im.getBoundingClientRect().bottom>0);const ok=vis.filter(im=>(im.complete&&!im.hasAttribute('data-src'))||im.classList.contains('ld')).length;SP.set(40+Math.round(55*(vis.length?ok/vis.length:0)),['تصاویر صفحه‌ی اصلی '+num(ok)+' از '+num(vis.length),'Home images '+num(ok)+' of '+num(vis.length)]);const ready=!loading&&(vis.length?ok>=vis.length:el>1500);if(ready||el>2500)return finish();setTimeout(tick,120)};tick()})}
 /* splash: first load + resume after a long absence (installed app) */
 (()=>{const s=document.getElementById('splash');if(!s)return;{const vv=s.querySelector('.sp-v');if(vv)vv.textContent='v'+APP_VER}const html=s.outerHTML;let hid=0;
-const hide=(el,min,t0)=>{const w=Math.max(0,min-(performance.now()-t0));setTimeout(()=>{BOOT.done=1;el.classList.add('out');dispatchEvent(new Event('walls:splashgone'));setTimeout(()=>el.remove(),1000)},w)};
-/* v1.4.7: while the splash is up the app looks for a new version and for new notifications (BOOT.run, defined further down); the splash stays until both finished (4 s at most) */
-const checks=f=>Promise.race([Promise.resolve().then(()=>BOOT.run&&BOOT.run(f)).catch(()=>0),new Promise(r=>setTimeout(r,4000))]);
-const HOME=new Promise(r=>addEventListener('walls:homeready',r,{once:true})),cap=new Promise(r=>setTimeout(r,6500));
-const first=()=>{if(hid)return;hid=1;SP.set(12,['در حال بررسی به‌روزرسانی…','Checking for updates…']);Promise.all([checks(1).then(()=>SP.set(30,['در حال آماده‌سازی…','Preparing…'])),Promise.race([HOME,cap])]).then(()=>{SP.set(100,['آماده','Ready']);hide(s,1600,0)})};document.readyState==='complete'?first():addEventListener('load',first);setTimeout(first,6000);
+const hide=(el,min,t0)=>{const w=Math.max(0,min-(performance.now()-t0));setTimeout(()=>{BOOT.done=1;el.classList.add('out');dispatchEvent(new Event('walls:splashgone'));setTimeout(()=>el.remove(),650)},w)};
+/* v1.4.7: while the splash is up the app looks for a new version and for new notifications (BOOT.run, defined further down); the splash stays until both finished (1.5 s at most) */
+const checks=f=>Promise.race([Promise.resolve().then(()=>BOOT.run&&BOOT.run(f)).catch(()=>0),new Promise(r=>setTimeout(r,1500))]);
+const HOME=new Promise(r=>addEventListener('walls:homeready',r,{once:true})),cap=new Promise(r=>setTimeout(r,3000));
+const first=()=>{if(hid)return;hid=1;SP.set(12,['در حال بررسی به‌روزرسانی…','Checking for updates…']);Promise.all([checks(1).then(()=>SP.set(30,['در حال آماده‌سازی…','Preparing…'])),Promise.race([HOME,cap])]).then(()=>{SP.set(100,['آماده','Ready']);hide(s,1100,0)})};document.readyState==='complete'?first():addEventListener('load',first);setTimeout(first,3500);
 let away=0,lastUc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}
 if(Date.now()-lastUc>3e5&&window.REGP&&!PREVIEW){lastUc=Date.now();REGP.then(r=>r&&r.update()).catch(()=>0)}
-if(away&&Date.now()-away>10*60*1000&&matchMedia('(display-mode: standalone)').matches){document.body.insertAdjacentHTML('afterbegin',html);BOOT.done=0;const e=document.getElementById('splash'),a=performance.now();SP.set(30,['در حال بررسی به‌روزرسانی…','Checking for updates…']);checks(0).then(()=>{SP.set(100,['آماده','Ready']);hide(e,1200,a)})}away=0})})();
+if(away&&Date.now()-away>10*60*1000&&matchMedia('(display-mode: standalone)').matches){document.body.insertAdjacentHTML('afterbegin',html);BOOT.done=0;const e=document.getElementById('splash'),a=performance.now();SP.set(30,['در حال بررسی به‌روزرسانی…','Checking for updates…']);checks(0).then(()=>{SP.set(100,['آماده','Ready']);hide(e,600,a)})}away=0})})();
 /* service worker (needed for real install on https) */
 let SWERR='';if('serviceWorker'in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)))(window.REGP=navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})).then(r=>{REG=r}).catch(e=>{SWERR=String(e&&e.message||e);window.WZERR&&WZERR.report('sw','Service worker registration failed: '+SWERR)});
 /* ---- ads: panel-agnostic slot standard ----
@@ -1265,7 +1274,7 @@ const TYPES=['img','video','24h','dual','battery'];
 Object.keys(MEDIA).forEach(k=>delete MEDIA[k]);Object.keys(cache).forEach(k=>delete cache[k]);
 const W=[];c.wallpapers.forEach((x,i)=>{const xl=(Array.isArray(x.categories)&&x.categories.length?x.categories:[x.category]).filter(s=>cm[s]),ct=cm[x.category]||cm[xl[0]]||cm[OTH];if(!ct)return;const cl=[...new Set([ct.slug,...xl])];const m=x.media||{},a=aN[x.author]||(au.find(z=>z.name===UA.name)||UA),id=String(x.id||x.slug||'w'+(i+1)),ty=TYPES.includes(x.type)?x.type:'img',L=x.likes||{};
 MEDIA[id]={video:m.video||undefined,day:m.day||m.main,night:m.night||undefined,lock:m.lock||m.main,home:m.home||undefined};
-const t={id,cat:ct.slug,cats:cl,type:ty,dom:x.dom||'',author:a.name,ver:!!a.verified,title:x.title||ct.name+' '+fa(i+1),tags:[ct.name],seed:i+1,h:[ct.h1==null?200:ct.h1,ct.h2==null?260:ct.h2],likes:{week:+L.week||0,month:+L.month||0,all:+L.all||0}};
+const t={id,cat:ct.slug,cats:cl,type:ty,dom:x.dom||'',author:a.name,ver:!!a.verified,title:x.title||ct.name+' '+fa(i+1),tags:[ct.name],seed:i+1,h:[ct.h1==null?200:ct.h1,ct.h2==null?260:ct.h2],likes:{week:+L.week||0,month:+L.month||0,all:+L.all||0},popReal:!!(+L.week||+L.month||+L.all)};
 const s=m.thumb||m.main||m.day||m.lock||m.poster||'',f=m.main||m.day||m.lock||m.thumb||'';if(s)t.src=s;if(f)t.full=f;if(x.added)t.date=x.added;if(x.uid)t.uid=x.uid;if(c._cloud&&window.__own&&window.__own(id))t.own=1;W.push(t)});
 if(!W.length)return false;
 walls.splice(0,walls.length,...W);Object.keys(CCOV).forEach(k=>delete CCOV[k]);c.categories.forEach(x=>{if(x.cover)CCOV[x.slug]=x.cover});

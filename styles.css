@@ -439,11 +439,11 @@ button.sh{width:100%;text-align:start;padding:6px 0}.sh .i{color:var(--mu)}
 .tall,.cli .ct,.cov{transition:border-color .6s}
 
 /* ===== v5: splash, tour, ads, share sheet, previews, shine, 24h ===== */
-#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#000;transition:opacity .8s ease,visibility .8s,transform 1s cubic-bezier(.2,.7,.2,1)}
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#000;transition:opacity .45s ease,visibility .45s,transform .6s cubic-bezier(.2,.7,.2,1)}
 #splash.out{opacity:0;visibility:hidden;transform:scale(1.05)}
 .sp-in{display:flex;flex-direction:column;align-items:center;gap:14px;padding-bottom:0}
 #splash svg{width:132px;height:auto;overflow:visible;filter:none}.sp-v{margin-top:0;font-size:12px;color:#8d8d93;opacity:0;animation:spw .45s ease .35s forwards}
-.sp-d{stroke-dasharray:1;stroke-dashoffset:1;animation:spd 1.3s cubic-bezier(.55,0,.2,1) forwards}.sp-d.s2{animation-delay:.35s}.sp-d.s3{animation-delay:.65s}.sp-d.s4{animation-delay:1s}
+.sp-d{stroke-dasharray:1;stroke-dashoffset:1;animation:spd .9s cubic-bezier(.55,0,.2,1) forwards}.sp-d.s2{animation-delay:.15s}.sp-d.s3{animation-delay:.3s}.sp-d.s4{animation-delay:.45s}
 @keyframes spd{to{stroke-dashoffset:0}}
 .sp-w{font-size:20px;font-weight:600;letter-spacing:.5px;color:#fff;opacity:0;animation:spw .45s ease .2s forwards}
 @keyframes spw{to{opacity:1}}@keyframes spsh{to{background-position:-120% 0}}
@@ -455,7 +455,7 @@ button.sh{width:100%;text-align:start;padding:6px 0}.sh .i{color:var(--mu)}
 .sp-v{position:absolute;left:0;right:0;display:block;text-align:center;bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 /* v1.9.115: real loading progress and a status line (set by app.js SP) */
 .sp-pg{position:absolute;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:min(180px,52vw);height:4px;transform:translateX(-50%);border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;opacity:0;animation:spw .5s ease .5s forwards}
-.sp-pg i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);border-radius:inherit;background:var(--wpg,linear-gradient(100deg,#ffb347,#ff5fa2 28%,#b388ff 52%,#4cc9f0 76%,#7dffb2));background-size:220% 100%;animation:pgr 7s ease-in-out infinite alternate;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.sp-pg i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);border-radius:inherit;background:var(--wpg,linear-gradient(100deg,#ffb347,#ff5fa2 28%,#b388ff 52%,#4cc9f0 76%,#7dffb2));background-size:220% 100%;animation:pgr 7s ease-in-out infinite alternate;will-change:transform}
 .sp-st{position:absolute;left:0;right:0;text-align:center;bottom:calc(100px + env(safe-area-inset-bottom,0px));font-size:11.5px;color:#9a9aa3;opacity:0;animation:spw .5s ease .5s forwards;font-variant-numeric:tabular-nums}
 .sp-st.tick{animation:sptk .35s ease both}@keyframes sptk{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 #splash.out .sp-pg,#splash.out .sp-st{opacity:0;transition:opacity .3s}
