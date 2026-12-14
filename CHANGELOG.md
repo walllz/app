@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.9.186 - 2026-12-15 (loading: a real blurred base)
+
+- **Audit.** The viewer already had a real blurred base (its own 360 thumbnail under the big picture, `.lq`). The grid cards did not: until the picture had decoded, a card showed a grey moving shimmer, and the "blur" was only a transition on an invisible image.
+- **Cards now load over a real blur.** `.fc` gets `--bc` (the wallpaper's dominant colour, `w.dom`); until `.imok`, a layer under the picture paints that colour with two lighter / darker blobs and a real `filter: blur(22px)`. No shimmer animation on those cards. Wallpapers without a dominant colour keep the old shimmer. Weak phones (`html.lite`) get the same base without the filter.
+- **Mobile memory.** Loaded images drop `will-change`, so a long grid no longer keeps one compositor layer per picture.
+
+## 1.9.185 - 2026-12-15 (Me page: three labels renamed)
+
+- On the Me page the section **"والپیپر"** is now **"تصویر"**, **"ترجیحات محتوا"** is **"اولویت دلخواه"** and **"تغییر خودکار والپیپر"** is **"پیشنهاد تغییر پس‌زمینه"**. The sheets these rows open, the help (FAQ) answers that point to them, and the English texts (*Preferred content*, *Background change suggestion*) follow the new names. Toasts and the privacy/terms pages keep their wording.
+
+## 1.9.184 - 2026-12-15 (lighter, shorter header blur)
+
+- **Header glass is half as tall and much lighter.** The blur layer under the page headers (`.ph`, `.cph`, `.srb`, `#mh`) used to reach 56px below the header and fade over 76px with a 76% / 70% tint, which read as two layers with a visible step. It now reaches 28px below the header and fades over 38px along a 20-stop smootherstep curve (no flat spots), the tint is 38% (light) / 34% (dark) and the blur is 12px (was 14px).
+
 ## 1.9.183 - 2026-12-14 (smart local notifications: new wallpapers + come-back reminder)
 
 - **New-wallpaper notification, no server needed.** `NW` in `app.js` compares the ids of every catalog the app loads (cloud, saved copy, `content.js`, `data/catalog.json`) with the ids this device already knows (`walls:nw` in localStorage, never more than 6000). Unknown ids become "fresh": a toast ("N new wallpapers", *See*), an item in the notifications list (bell badge) and, when the app is in the background, a system notification with the first new picture. A tap (`#new`, or the in-app button) opens the sliding viewer on exactly those wallpapers and clears the count. Rules: first run learns silently; a half-loaded cloud catalog (`_partial`) is ignored; known ids are only added, so a briefly smaller catalog never makes old wallpapers new again; a switch between cloud and local source re-learns silently.
