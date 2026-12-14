@@ -50,7 +50,7 @@ test('offline starter is capped at 60 wallpapers while SEO output uses the full 
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
-test('service worker requires and copies the offline catalog into the data cache', () => {
+test('service worker precaches (best effort since 1.9.188) and copies the offline catalog into the data cache', () => {
   const sw = read('sw.js');
   assert(/const CORE=\[[^\]]*'data\/catalog\.json'/.test(sw), 'data/catalog.json is not in the service-worker install core');
   assert(/put\(DATA,U\('data\/catalog\.json'\),seed\.clone\(\)\)/.test(sw), 'offline catalog is not seeded into the data cache');

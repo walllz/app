@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.188 - 2026-12-15 (update installs without data/catalog.json; reset of the whole app cache)
+
+- **Why "new version found but not installed".** The service worker precached its whole list with one `cache.addAll`, which rejects when any single file fails. `data/catalog.json` was in that list but is not part of the source archive (a deployment built without it answers 404), so the new worker never installed and the update check could only say it had found a version and not installed it. Now only the app shell is required (and retried once); `data/catalog.json`, `cloud-config.js` and `supabase-lite.js` are best effort, like the icons and fonts. Test: `quality/tests/sw-install-soft.test.js` runs the install handler with a 404 for the optional files.
+- **Reset of the whole app cache.** Me > Stored space has a new button *Reset app cache* (also offered as an action on the "found but not installed" toast). After a confirmation sheet it clears the saved pictures, viewed / downloaded lists, every browser cache of the app (the notification bookkeeping cache stays), the saved catalog copy and the service worker, and reloads so a fresh worker installs the newest version. Favourites, collections, account and settings are kept. It needs internet and says so when offline.
+
 ## 1.9.187 - 2026-12-15 (home: colour collections shown with the popular collections)
 
 - **Cause.** The "popular collections" row of the home tab was built from the curated list (`COL`) only and was left out when that list was empty. A catalog whose collections are the automatic colour ones (the admin's Collections page lists them together with the curated ones, but they are stored apart in `colour`) therefore showed no collections on the home tab.

@@ -404,7 +404,7 @@ cache:()=>{const sm=seenMap(),sv=sumv(sm),sn=Object.keys(sm).length,dz=sumv(S.dl
 return hdr('فضای ذخیره‌شده')+`<p class="sub">حجم تصاویری که دیده یا دانلود کرده‌اید را ببینید و هرکدام را جدا پاک کنید. علاقه‌مندی‌ها و مجموعه‌هایتان پاک نمی‌شوند.</p><div class="stc"><b class="big">${fsz(t)}</b><small>مجموع فضای اشغال‌شده</small><div class="sbar"><i style="width:${pv}%;background:var(--ac)"></i><i style="width:${t?100-pv:0}%;background:#8b7bff"></i></div></div>
 <div class="srow"><span class="dotc" style="background:var(--ac)"></span><span style="flex:1"><b>تصاویر دیده‌شده</b><small>${fa(sn)} تصویر · ${fsz(sv)}</small></span><button class="chip" data-act="clrask" data-w="seen" ${sn?'':'disabled'}>${ic('trash')}پاک‌کردن</button></div>
 <div class="srow"><span class="dotc" style="background:#8b7bff"></span><span style="flex:1"><b>تصاویر دانلودشده</b><small>${fa(dn)} تصویر · ${fsz(dz)}</small></span><button class="chip" data-act="clrask" data-w="dl" ${dn?'':'disabled'}>${ic('trash')}پاک‌کردن</button></div>
-<button class="btn" data-act="clrask" data-w="all" style="width:100%;margin-top:18px" ${sn||dn?'':'disabled'}>${ic('trash')}پاک‌کردن همه</button><p id="sest" class="sub" style="margin-top:14px"></p>`},
+<button class="btn" data-act="clrask" data-w="all" style="width:100%;margin-top:18px" ${sn||dn?'':'disabled'}>${ic('trash')}پاک‌کردن همه</button><button class="btn o dg" data-act="rstask" style="width:100%;margin-top:10px">${ic('refresh')}ریست کلی کش برنامه</button><p class="sub" style="margin-top:8px">اگر بروزرسانی نصب نمی‌شود یا برنامه تصاویر و محتوای قدیمی نشان می‌دهد، کش را کامل پاک کنید.</p><p id="sest" class="sub" style="margin-top:14px"></p>`},
 auto:()=>hdr('پیشنهاد تغییر پس‌زمینه',WZME.autoTog())+WZME.autoForm(),
 faq:()=>hdr('سوالات متداول')+WZME.FQ.map(([h,it])=>`<div class="sh" style="margin-top:18px"><h3>${h}</h3></div>`+it.map(q=>`<details class="acc"><summary>${q[0]}</summary><div>${q[1]}</div></details>`).join('')).join(''),
 profile:()=>{const u=S.user;if(!u)return hdr('ویرایش مشخصات')+emp('user','وارد نشده‌اید','برای ویرایش مشخصات ابتدا وارد شوید.',['ورود','golog']);
@@ -594,7 +594,8 @@ const WHATS={
   '1.9.184':["پس‌زمینه‌ی بلر بالای صفحه‌ها سبک‌تر، کوتاه‌تر و نرم‌تر شد و پله‌ی دیده‌شده‌اش از بین رفت."],
   '1.9.185':["در صفحه‌ی «من» نام‌ها تغییر کرد: «تصویر»، «اولویت دلخواه» و «پیشنهاد تغییر پس‌زمینه»."],
   '1.9.186':["هنگام بارگذاری، کارت‌ها روی یک پایه‌ی بلر واقعی از رنگ خود والپیپر نمایش داده می‌شوند و بعد تصویر شفاف می‌شود. مصرف حافظه‌ی گوشی هم در فهرست‌های بلند کمتر شد."],
-  '1.9.187':["مجموعه‌های رنگی خودکار حالا کنار مجموعه‌های محبوب در خانه نمایش داده می‌شوند، حتی وقتی مجموعه‌ی دستی وجود ندارد."]
+  '1.9.187':["مجموعه‌های رنگی خودکار حالا کنار مجموعه‌های محبوب در خانه نمایش داده می‌شوند، حتی وقتی مجموعه‌ی دستی وجود ندارد."],
+  '1.9.188':["بروزرسانی حالا حتی وقتی یکی از فایل‌های اختیاری روی سرور نباشد نصب می‌شود.","در «من ← فضای ذخیره‌شده» گزینه‌ی «ریست کلی کش برنامه» اضافه شد؛ با تأیید، کش پاک و برنامه دوباره راه‌اندازی می‌شود."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -635,6 +636,7 @@ else if(s.type==='inst')b=`<b>نصب والز روی دستگاه</b><p class="s
 else if(s.type==='setwp')b=`<b>تنظیم والپیپر</b><button data-act="setwp1">${ic('phone')}صفحه‌ی اصلی</button><button data-act="setwp2">${ic('lock')}صفحه‌ی قفل</button><button data-act="setwp3">${ic('layers')}هر دو صفحه</button>${ADP('setwp')}`;
 else if(s.type==='pvsel')b=`<b>پیش‌نمایش والپیپر</b><button data-act="pvhome">${ic('phone')}پیش‌نمایش صفحه‌ی اصلی</button><button data-act="pvlock">${ic('lock')}پیش‌نمایش صفحه‌ی قفل</button>`;
 else if(s.type==='clr'){const T={seen:['پاک‌کردن تصاویر دیده‌شده؟','تصاویر ذخیره‌شده و سابقه‌ی بازدیدها پاک می‌شود. در صورت نیاز، تصاویر دوباره بارگذاری می‌شوند.'],dl:['پاک‌کردن تصاویر دانلودشده؟','فهرست دانلودها پاک می‌شود. فایل‌هایی که در گالری گوشی‌تان ذخیره کرده‌اید پاک نمی‌شوند.'],all:['پاک‌کردن همه؟','تصاویر ذخیره‌شده، سابقه‌ی بازدیدها و فهرست دانلودها پاک می‌شود. علاقه‌مندی‌ها و مجموعه‌ها می‌مانند.']}[s.what];b=`<b>${T[0]}</b><p class="sub" style="padding:0 16px 12px">${T[1]}</p><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="clrok" data-w="${s.what}" style="flex:1">پاک‌کردن</button></div>`}
+else if(s.type==='rst')b=`<b>ریست کلی کش برنامه؟</b><p class="sub" style="padding:0 16px 12px">تصاویر ذخیره‌شده، سابقه‌ی بازدیدها، فهرست دانلودها، فایل‌های ذخیره‌شده‌ی برنامه و نسخه‌ی آفلاین محتوا پاک می‌شود و برنامه دوباره باز می‌شود تا آخرین نسخه نصب شود. علاقه‌مندی‌ها، مجموعه‌ها، حساب و تنظیمات می‌مانند. تا پایان بارگذاری دوباره به اینترنت نیاز دارید.</p><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="rstok" style="flex:1">پاک‌کردن و راه‌اندازی دوباره</button></div>`
 else if(s.type==='more'){const w=byId(s.wid);b=`<div class="si"><h3 class="stl">${esc(w.title)}</h3><div class="sdl">${ic('download')}${fa(dls(w))}</div><p class="sds" style="margin-top:6px">${wdesc(w)}</p><div class="sft2" data-date="${new Date(w.date||wdate(w)).toISOString()}"><div class="stg tg2">${wtags(w).map(t=>`<span class="chip">${t}</span>`).join('')}</div><button class="chip rpb" data-act="report">${ic('flag')}گزارش</button></div><button class="btn big" data-act="addcol" style="margin-top:18px">${ic('plus')}افزودن به مجموعه</button></div>`}
 else if(s.type==='report'){const c=s.what==='col',R=RPT[c?'col':'wall'],sel=s.sel||[];b=`<b>${c?'گزارش این مجموعه؟':'گزارش این والپیپر؟'}</b><p class="sub" style="padding:0 16px 8px">پس از تأیید شما، برای بررسی به تیم والز ارسال می‌شود. اگر دوست دارید، نوع مشکل را هم انتخاب کنید (اختیاری، فقط یک گزینه).</p><div class="stg" style="padding:0 16px 14px">${R.map((t,i)=>`<button class="chip ${sel.includes(i)?'on':''}" data-act="rptsel" data-k="${i}">${t}</button>`).join('')}</div><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="rptok" style="flex:1">ارسال برای بررسی</button></div>${!c&&byId(s.ref)?`<div dir="ltr" class="uid rid">ID: ${byId(s.ref).uid||wuid(byId(s.ref))}</div>`:''}`}
 else if(s.type==='whatsnew')b=whatsHtml(s.v,s.from);
@@ -765,7 +767,7 @@ else if(a==='prefnone'){ui.pd=[];render()}
 else if(a==='prefok'){S.prefs=(ui.pd||[]).slice();const pc=(ui.pc||[]).slice(),sent=(S.psug||[]).map(x=>x.text),fresh=pc.filter(t=>!sent.includes(t));S.pcustom=pc;if(fresh.length){S.psug=(S.psug||[]).concat(fresh.map(t=>({text:t,at:Date.now()})));/* TODO(backend): POST /api/category-suggestions {texts} */}ui.pd=null;ui.pc=null;save();goBack();toast(fresh.length?'ذخیره شد؛ دسته‌ی شما ارسال شد':(S.prefs.length||pc.length?'ذخیره شد':'ذخیره شد؛ همه‌ی دسته‌ها نمایش داده می‌شوند'));return}
 else if(a==='prefno'){ui.pd=null;ui.pc=null;goBack();return}
 else if(a==='clrask'){ui.sh={type:'clr',what:D.w};sheet();return}
-else if(a==='clrok'){clr(D.w);ui.sh=null;sheet();render();toast('پاک شد');return}
+else if(a==='clrok'){clr(D.w);ui.sh=null;sheet();render();toast('پاک شد');return} else if(a==='rstask'){ui.sh={type:'rst'};sheet();return} else if(a==='rstok'){appCacheReset();return}
 else if(a==='liveset'){S.live=S.live===false;save();document.body.classList.toggle('nolive',S.live===false);render()}
 else if(a==='autoset'){const A=ui.ad;if(!A)return;if(D.v==='t')A[D.k]=!A[D.k];else A[D.k]=D.v;if(ui.sh&&ui.sh.type==='auto')sheet()}
 else if(a==='autosave'){const N=ui.ad;if(!N)return;const O=S.auto,onCh=!!N.on!==!!O.on,evCh=N.every!==O.every;['on','every','src','col','wifi','lock'].forEach(k=>O[k]=N[k]);O.wv=1;O.lv=1;save();if(O.on&&(onCh||evCh))AUTON.arm();else AUTON.toSW();ui.ad=null;ui.sh=null;sheet();if(ui.d==null)render();toast(onCh?(O.on?'تغییر خودکار والپیپر فعال شد':'تغییر خودکار والپیپر خاموش شد'):'تنظیمات تغییر خودکار ذخیره شد');if(onCh&&O.on)AUTON.ask();return}
@@ -1103,6 +1105,15 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();PW=e;maybeIb()});
 try{matchMedia('(display-mode: standalone)').addEventListener('change',e=>{if(e.matches)ib(0)})}catch(e){}
 addEventListener('appinstalled',()=>{PW=null;S.inst.never=true;save();ib(0);toast('والز نصب شد');setTimeout(()=>AUTON.ask(),1200)});
 async function doInstall(){if(PW){const p=PW;PW=null;try{await p.prompt();await p.userChoice}catch(e){}}else{ui.sh={type:'inst'};sheet()}}
+/* v1.9.188: full reset of the app cache (Me > stored space). Clears the saved pictures, the viewed / downloaded lists, every browser cache of the app (shell, data, pages, pictures; the notification bookkeeping cache stays), the saved catalog copy and the service worker, then reloads so a fresh worker installs the newest version. Favourites, collections, account and settings are not touched. Needs internet, because the offline copies are gone until the reload has downloaded them again. */
+async function appCacheReset(){
+ if(navigator.onLine===false){ui.sh=null;sheet();toast('برای ریست کلی کش باید به اینترنت وصل باشید',null,null,1);return}
+ ui.sh=null;sheet();toast('در حال پاک‌کردن کش برنامه…');
+ try{clr('all')}catch(e){}
+ try{localStorage.removeItem('wz-seen-img');localStorage.removeItem('walls:cat')}catch(e){}
+ try{if(window.caches)for(const k of await caches.keys())if(k!=='walls-known')await caches.delete(k)}catch(e){}
+ try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}}catch(e){}
+ setTimeout(()=>location.reload(),500)}
 async function chkUpd(){if(!('serviceWorker'in navigator)||!REG){toast('بروزرسانی فقط روی اتصال امن (HTTPS) یا برنامه‌ی نصب‌شده کار می‌کند',null,null,1);return}
 ui.upd='checking';render();
 try{await REG.update()}catch(e){
@@ -1111,7 +1122,7 @@ try{console.warn('[update]',e)}catch(x){}
 let sv='',reach=false;
 if(navigator.onLine!==false){try{const r=await fetch('sw.js?_='+Date.now(),{cache:'no-store'});if(r.ok){reach=true;const m=(await r.text()).match(/const VER='([^']+)'/);sv=m?m[1]:''}}catch(x){}}
 if(!reach){ui.upd='idle';render();toast('بررسی انجام نشد؛ اتصال اینترنت را ببینید',null,null,1);return}
-if(!(REG.installing||REG.waiting)&&sv&&sv!==APP_VER){ui.upd='idle';render();toast('نسخه‌ی جدید پیدا شد ولی نصب نشد؛ کمی بعد دوباره تلاش کنید',null,null,1);return}
+if(!(REG.installing||REG.waiting)&&sv&&sv!==APP_VER){ui.upd='idle';render();toast('نسخه‌ی جدید پیدا شد ولی نصب نشد؛ کمی بعد دوباره تلاش کنید','ریست کش','rstask',1);return}
 /* server reachable and same version (or a new worker is already coming): carry on with the normal check below */}
 await new Promise(r=>setTimeout(r,1500));
 const nwk=REG.installing||REG.waiting;if(nwk&&nwk.state!=='activated'&&ui.upd!=='new'){await new Promise(r=>{const tm=setTimeout(r,8000);nwk.addEventListener('statechange',()=>{if(nwk.state==='activated'||nwk.state==='redundant'){clearTimeout(tm);r()}})})}

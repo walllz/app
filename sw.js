@@ -14,7 +14,7 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
                everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
                Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
    Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
-const VER='1.9.187',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const VER='1.9.188',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
 const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
@@ -24,7 +24,10 @@ const SBH=(()=>{try{return new URL(self.WALLS_CLOUD.url).hostname}catch(e){retur
 
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(V),rq=p=>new Request(U(p),{cache:'reload'}); /* 'reload' = never fill the new cache from a stale HTTP cache */
-  await c.addAll(CORE.map(rq));
+  /* v1.9.188: only the app shell must be there. data/catalog.json, cloud-config.js and supabase-lite.js are best effort: a missing one (for example a deployment without data/catalog.json) used to make addAll reject, so the new worker never installed and the update check said "new version found but not installed". A failed shell download is retried once before the install gives up. */
+  const SOFT=['data/catalog.json','cloud-config.js','supabase-lite.js'],MUST=CORE.filter(p=>!SOFT.includes(p.split('?')[0])).map(rq);
+  try{await c.addAll(MUST)}catch(err){await wait(1500);await c.addAll(CORE.filter(p=>!SOFT.includes(p.split('?')[0])).map(rq))}
+  await Promise.allSettled(SOFT.map(p=>c.add(rq(p))));
   await Promise.allSettled(MORE.map(p=>c.add(rq(p))));
   // data/catalog.json is also stored in the dedicated data cache because data requests use net-first there.
   const seed=await c.match(U('data/catalog.json'));
