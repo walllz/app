@@ -152,3 +152,76 @@ test('card: markup matches NT.card for read, unread and typed items', () => {
     assert.equal(mine, NT.card(n), n.id);
   }
 });
+
+/* ---- v1.9.183: smart local notifications ---- */
+import { AWAY_STEPS, isQuietHour, awayStep, planNewWalls } from '../src/features/notifications/logic.js';
+const DAY = 864e5;
+const base = () => ({ init: 0, kind: '', ids: [], fresh: [] });
+
+test('awayStep: 3 / 7 / 14 / 30 days, one reminder per step, highest step wins', () => {
+  assert.deepEqual(AWAY_STEPS, [3, 7, 14, 30]);
+  const last = 1e12;
+  assert.equal(awayStep(last, last + 2.9 * DAY), -1);
+  assert.equal(awayStep(last, last + 3 * DAY), 0);
+  assert.equal(awayStep(last, last + 3 * DAY, [0]), -1, 'already shown');
+  assert.equal(awayStep(last, last + 8 * DAY, [0]), 1);
+  assert.equal(awayStep(last, last + 8 * DAY, []), 1, 'skipped step 0 while offline: only the latest is shown');
+  assert.equal(awayStep(last, last + 40 * DAY, [0, 1, 2, 3]), -1, 'nothing after the last step');
+  assert.equal(awayStep(0, last), -1, 'no last-use time yet');
+});
+
+test('isQuietHour: silent from 22:00 to 09:00', () => {
+  for (const h of [22, 23, 0, 3, 8]) assert.equal(isQuietHour(h), true, String(h));
+  for (const h of [9, 12, 21]) assert.equal(isQuietHour(h), false, String(h));
+});
+
+test('planNewWalls: first run learns silently, later loads report only unseen ids', () => {
+  const a = planNewWalls(base(), ['a', 'b', 'c'], 'local');
+  assert.equal(a.mode, 'init');
+  assert.deepEqual(a.st.fresh, []);
+  const b = planNewWalls(a.st, ['a', 'b', 'c'], 'local');
+  assert.equal(b.mode, 'none');
+  const c = planNewWalls(b.st, ['a', 'b', 'c', 'd', 'e'], 'local');
+  assert.equal(c.mode, 'fresh');
+  assert.deepEqual(c.nu, ['d', 'e']);
+  assert.deepEqual(c.st.fresh, ['d', 'e']);
+  const d = planNewWalls(c.st, ['a', 'b', 'c', 'd', 'e', 'f'], 'local');
+  assert.deepEqual(d.st.fresh, ['d', 'e', 'f'], 'unseen ones accumulate until the user opens them');
+});
+
+test('planNewWalls: a briefly smaller catalog does not make old wallpapers new again', () => {
+  const a = planNewWalls(base(), ['a', 'b', 'c'], 'cloud');
+  const small = planNewWalls(a.st, ['a'], 'cloud');
+  assert.equal(small.mode, 'none');
+  const back = planNewWalls(small.st, ['a', 'b', 'c'], 'cloud');
+  assert.equal(back.mode, 'none');
+  assert.deepEqual(back.st.fresh, []);
+});
+
+test('planNewWalls: a change of source kind (cloud <-> content.js) re-learns silently', () => {
+  const a = planNewWalls(base(), ['a', 'b'], 'local');
+  const b = planNewWalls(a.st, ['x1', 'x2', 'x3'], 'cloud');
+  assert.equal(b.mode, 'init');
+  assert.deepEqual(b.st.fresh, []);
+  assert.equal(b.st.kind, 'cloud');
+});
+
+test('planNewWalls: fresh ids that no longer exist are dropped; input is not changed', () => {
+  const a = planNewWalls(base(), ['a'], 'local');
+  const frozen = JSON.stringify(a.st);
+  const b = planNewWalls(a.st, ['a', 'b', 'c'], 'local', (id) => id !== 'b');
+  assert.deepEqual(b.st.fresh, ['c']);
+  assert.equal(JSON.stringify(a.st), frozen);
+});
+
+test('app.js and sw.js carry the same rules (steps, quiet hours, 12 h gap, tags)', () => {
+  const app = readFileSync(join(here, '..', 'app.js'), 'utf8');
+  const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
+  assert.ok(sw.includes('AWAY=[3,7,14,30]'));
+  assert.ok(sw.includes('h<9||h>=22'));
+  assert.ok(sw.includes('432e5'), '12 h between two of these notifications');
+  for (const tag of ["'walls-new'", "'walls-back'"]) {
+    assert.ok(sw.includes(tag) && app.includes(tag), tag);
+  }
+  assert.ok(app.includes("s.ids.slice(-6000)") || app.includes('ids.slice(-6000)'));
+});

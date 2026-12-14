@@ -181,21 +181,21 @@ const NT={raw:[],ring:0,sig:'',pend:null,
 NTY:[['info','اطلاعیه'],['update','بروزرسانی'],['promo','پیشنهاد'],['wallpaper','والپیپر جدید'],['premium','والز+']],
 tyOf(n){return this.NTY.some(t=>t[0]===n.type)?n.type:'info'},
 set(a){this.raw=Array.isArray(a)?a.filter(n=>n&&n.id&&(n.title||n.body)).map(n=>Object.assign({},n,{id:String(n.id)})):[];this.raw.forEach(n=>{if(!window.catNameEn)return;if(n.titleEn&&n.title)window.catNameEn(n.title,n.titleEn);if(n.bodyEn&&n.body)window.catNameEn(n.body,n.bodyEn)});const c=this.sync();if(this.pend&&this.raw.some(n=>n.id===this.pend)){const p=this.pend;this.pend=null;this.open(p)}return c},
-vis(){const now=Date.now(),R=S.nr;return this.raw.filter(n=>{const d=n.date?Date.parse(n.date):0;if(d&&d>now)return false;if(n.exp&&Date.parse(n.exp)<now)return false;if(n.aud==='premium'&&!prem())return false;if(n.aud==='free'&&prem())return false;return !R.del.includes(n.id)}).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0))},
+vis(){const now=Date.now(),R=S.nr;return this.raw.concat(typeof NW!=='undefined'?NW.items():[]).filter(n=>{const d=n.date?Date.parse(n.date):0;if(d&&d>now)return false;if(n.exp&&Date.parse(n.exp)<now)return false;if(n.aud==='premium'&&!prem())return false;if(n.aud==='free'&&prem())return false;return !R.del.includes(n.id)}).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0))},
 unread(){return this.vis().filter(n=>!S.nr.read.includes(n.id)).length},
-show(){return this.raw.length>0||S.nr.known.length>0},
-sync(){const R=S.nr,v=this.vis(),fresh=v.filter(n=>!R.known.includes(n.id));
+show(){return this.raw.length>0||S.nr.known.length>0||(typeof NW!=='undefined'&&NW.items().length>0)},
+sync(){const R=S.nr,v=this.vis(),fresh=v.filter(n=>!n.loc&&!R.known.includes(n.id));
 if(this.raw.length){const all=new Set(this.raw.map(n=>n.id));R.read=R.read.filter(i=>all.has(i));R.del=R.del.filter(i=>all.has(i))}
 if(!R.init){R.init=true;const lim=Date.now()-14*864e5;fresh.forEach(n=>{if((Date.parse(n.date)||0)<lim&&!R.read.includes(n.id))R.read.push(n.id)});R.known=[...new Set([...R.known,...fresh.map(n=>n.id)])];save();this.toSW()}
 else if(fresh.length){R.known=[...new Set([...R.known,...fresh.map(n=>n.id)])];save();this.ring=1;{const m=fresh.length>1?fa(fresh.length)+' اعلان جدید':(fresh[0].title||fresh[0].body),sp=()=>toast(m,'مشاهده','notifs');BOOT.done?sp():addEventListener('walls:splashgone',()=>setTimeout(sp,500),{once:true})}fresh.filter(n=>n.sys!==false).slice(0,3).forEach(n=>this.sys(n));this.toSW()}
 const sig=v.map(n=>n.id).join()+'|'+this.unread()+'|'+this.show();const ch=sig!==this.sig;this.sig=sig;return ch},
 sys(n){if(!document.hidden||S.nr.sys===false||!('Notification'in window)||Notification.permission!=='granted'||!navigator.serviceWorker)return;navigator.serviceWorker.ready.then(r=>r.showNotification(n.title||'Wallzz',{body:n.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-'+n.id,data:{id:n.id}})).catch(()=>{})},
 toSW(){try{const c=navigator.serviceWorker&&navigator.serviceWorker.controller;c&&c.postMessage({t:'known',ids:S.nr.known})}catch(e){}},
-periodic(){try{navigator.serviceWorker.ready.then(r=>r.periodicSync&&r.periodicSync.register('walls-notifs',{minInterval:36e5})).catch(()=>{})}catch(e){}},
+periodic(){try{navigator.serviceWorker.ready.then(r=>r.periodicSync&&r.periodicSync.register('walls-notifs',{minInterval:36e5})).catch(()=>{})}catch(e){}if(typeof NW!=='undefined')NW.toSW()},
 read(id){if(!S.nr.read.includes(id)){S.nr.read.push(id);save()}},
 readAll(){this.vis().forEach(n=>{if(!S.nr.read.includes(n.id))S.nr.read.push(n.id)});save();render()},
 del(id){if(!S.nr.del.includes(id))S.nr.del.push(id);save();toast('اعلان حذف شد');render()},
-open(id){const n=this.raw.find(x=>x.id===id);if(!n){this.pend=id;return}this.read(id);const l=n.link||{},w=l.k==='wall'?byId(l.v):null;
+open(id){const n=this.raw.concat(NW.items()).find(x=>x.id===id);if(!n){this.pend=id;return}if(!n.loc)this.read(id);const l=n.link||{},w=l.k==='wall'?byId(l.v):null;if(l.k==='new'){NW.open();return}
 if(w){openWall([w],0,'اعلان‌ها');return}
 if(l.k==='cat'&&CATS.some(c=>c[0]===l.v)){ui.d=null;ui.sh=null;ui.pv='';detail();push();ui.sub='cat:'+l.v;render(1);scrollTo(0,0);return}
 if(l.k==='premium'){ui.d=null;ui.sh=null;detail();go('premium');render(1);return}
@@ -211,7 +211,7 @@ async toggleSys(){if(!this.canSys())return;const on=Notification.permission==='g
 page(){const A=this.vis(),U=A.filter(n=>!S.nr.read.includes(n.id)),cur=ui.ntab==='unread'?'unread':'all';ui.ntab=cur;const L=cur==='unread'?U:A;
 const bar=`<div class="fbar"><div class="chips" style="padding-top:0"><button class="chip ${cur==='all'?'on':''}" data-ntab="all">همه <span class="nb">${fa(A.length)}</span></button><button class="chip ${cur==='unread'?'on':''}" data-ntab="unread">خوانده نشده <span class="nb">${fa(U.length)}</span></button></div></div>`;
 const mark=U.length?`<button class="ib2" data-act="nreadall" aria-label="علامت‌زدن همه به‌عنوان خوانده‌شده" title="علامت‌زدن همه به‌عنوان خوانده‌شده">${ic('checks')}</button>`:'';
-return hdr('اعلان‌ها',mark)+(A.length?bar+(L.length?`<div class="nl">${L.map(n=>this.card(n)).join('')}</div>`:emp('checks','خوانده‌نشده‌ای ندارید','همه‌ی اعلان‌ها را دیده‌اید.'))+ADP('notifs'):emp('bell','اعلانی ندارید','وقتی خبر یا پیام تازه‌ای باشد اینجا نمایش داده می‌شود.'))},
+return hdr('اعلان‌ها',mark)+NW.rows()+(A.length?bar+(L.length?`<div class="nl">${L.map(n=>this.card(n)).join('')}</div>`:emp('checks','خوانده‌نشده‌ای ندارید','همه‌ی اعلان‌ها را دیده‌اید.'))+ADP('notifs'):emp('bell','اعلانی ندارید','وقتی خبر یا پیام تازه‌ای باشد اینجا نمایش داده می‌شود.'))},
 async poll(){if(PREVIEW)return;try{const c=await DB.notifSrc();if(this.set(c.notifications)&&ui.d==null&&(ui.sub==='notifs'||(!ui.sub&&ui.tab==='home')))render()}catch(e){}}};
 const left=u=>Math.max(0,Math.ceil((u.end-Date.now())/DAY));
 const active=()=>prem()&&!(S.sub&&S.sub.end&&left(S.sub)<=7);
@@ -521,7 +521,7 @@ slots.forEach(sl=>{const p=as[sl[0]];p.style.setProperty('--o',sl[2]);if(sl[0]==
 const fab=car.querySelector('.fab');if(fab)fab.classList.remove('on');
 return true}
 
-function tIcon(m,er,k){if(er)return 'alert';if(k==='notifs'||k==='autonext')return 'bell';const R=[[/برای خروج/,'info'],[/تولدت مبارک/,'gift'],[/اینترنت وصل شد/,'wifion'],[/اعلان.*(روشن|فعال)/,'bell'],[/HTTPS|امن/,'lock'],[/اینترنت|آفلاین|اتصال/,'wifi'],[/نشد|معتبر نیست|نمی.?تواند|ممکن/,'alert'],[/خارج شدید/,'logout'],[/وارد/,'user'],[/اشتراک|والز\+|Wallzz\+|ارتقا|تبلیغ|رایگان/,'crown'],[/کپی|پیوند/,'copy'],[/گزارش/,'flag'],[/تور/,'compass'],[/علاقه/,'favorites'],[/حذف|پاک/,'trash'],[/تغییر کرد/,'edit'],[/مجموعه/,'layers'],[/بازیابی/,'refresh'],[/هدیه|تولد/,'gift'],[/نصب/,'phone'],[/دانلود|تصویر|Save Image/,'download'],[/بروزرسانی|نسخه.?ی جدید/,'refresh'],[/تنظیم والپیپر|گالری/,'phone'],[/تلاش|دوباره/,'refresh']];for(const[r,n]of R)if(r.test(m))return n;return 'check'}
+function tIcon(m,er,k){if(er)return 'alert';if(k==='notifs'||k==='autonext')return 'bell';if(k==='newws')return 'image';const R=[[/برای خروج/,'info'],[/تولدت مبارک/,'gift'],[/اینترنت وصل شد/,'wifion'],[/اعلان.*(روشن|فعال)/,'bell'],[/HTTPS|امن/,'lock'],[/اینترنت|آفلاین|اتصال/,'wifi'],[/نشد|معتبر نیست|نمی.?تواند|ممکن/,'alert'],[/خارج شدید/,'logout'],[/وارد/,'user'],[/اشتراک|والز\+|Wallzz\+|ارتقا|تبلیغ|رایگان/,'crown'],[/کپی|پیوند/,'copy'],[/گزارش/,'flag'],[/تور/,'compass'],[/علاقه/,'favorites'],[/حذف|پاک/,'trash'],[/تغییر کرد/,'edit'],[/مجموعه/,'layers'],[/بازیابی/,'refresh'],[/هدیه|تولد/,'gift'],[/نصب/,'phone'],[/دانلود|تصویر|Save Image/,'download'],[/بروزرسانی|نسخه.?ی جدید/,'refresh'],[/تنظیم والپیپر|گالری/,'phone'],[/تلاش|دوباره/,'refresh']];for(const[r,n]of R)if(r.test(m))return n;return 'check'}
 /* v1.6.5: toast icon colour follows what the toast means (data-tone, styled in the CSS block at the end) */
 function tTone(m,er,n){if(er)return 'er';if(/خاموش شد/.test(m))return 'mu';if(n==='favorites')return /اضافه/.test(m)?'fav':'mu';return({crown:'pro',gift:'gift',trash:'del',logout:'warn',lock:'warn',wifi:'warn',flag:'warn',alert:'er',bell:'info',info:'info',compass:'info',refresh:'info'})[n]||'ok'}
 function toast(m,a,k,er){const t=$('#toast');if(toast.abort)toast.abort();const ni=tIcon(m,er,k);t.dataset.tone=tTone(m,er,ni);hapToast(t.dataset.tone,m);t.innerHTML=ic(ni).replace('class="i ',/اضافه شد/.test(m)&&/علاقه/.test(m)?'class="i fillh ':'class="i ')+`<span style="flex:1">${esc(m)}</span>`+(a?`<button class="tact" data-act="${k||'addcol'}">${a}</button>`:'');t.classList.toggle('er',!!er);t.classList.add('on');t.classList.toggle('act',!!a);clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),a?5000:2600)}
@@ -585,7 +585,8 @@ const WHATS={
   '1.9.179':["با زدن روی کارت، نمایشگر عادی باز می‌شود و می‌توانید بین عکس‌ها اسلاید کنید.","در حالت تمام‌صفحه، نگه‌داشتن انگشت روی عکس مثل دکمه‌ی چشم دکمه‌ها را پنهان می‌کند و با رها کردن برمی‌گردند."],
   '1.9.180':["لیست‌های افقی حالا تمام‌عرض نمایش داده می‌شوند و فقط اول و آخر لیست حاشیه دارند.","در رایانه می‌توانید لیست‌های افقی را با ماوس بکشید و اسکرول کنید."],
   '1.9.181':["متن اشتراک‌گذاری والپیپر تازه شد: نوع و دسته‌ی همان والپیپر در متن می‌آید و پیوند با ایموجی مناسب دسته در خط بعد قرار می‌گیرد."],
-  '1.9.182':["کنار زدن پیام‌های پایین صفحه و نوار «اینترنت وصل نیست» روان‌تر شد: فقط به یک جهت کشیده می‌شوند، با یک حرکت سریع هم کنار می‌روند و در صورت رها کردن زود، نرم برمی‌گردند."]
+  '1.9.182':["کنار زدن پیام‌های پایین صفحه و نوار «اینترنت وصل نیست» روان‌تر شد: فقط به یک جهت کشیده می‌شوند، با یک حرکت سریع هم کنار می‌روند و در صورت رها کردن زود، نرم برمی‌گردند."],
+  '1.9.183':["اعلان هوشمند والپیپر جدید: وقتی والپیپر تازه‌ای اضافه شود، تعداد آن‌ها را اعلام می‌کند و با یک لمس همان‌ها را باز می‌کند. این اعلان روی خود دستگاه ساخته می‌شود و به سرور اعلان نیاز ندارد.","یادآوری دوری: اگر چند روز سر نزنید (۳، ۷، ۱۴ و ۳۰ روز) یک اعلان دوستانه می‌گیرید. هر دو را از صفحه‌ی اعلان‌ها می‌توانید خاموش کنید."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -696,7 +697,7 @@ if(a==='legal'){e.preventDefault();const d=D.d==='privacy'?'privacy':'terms';if(
 if(a==='legalang'){if(ui.sh&&ui.sh.type==='legal'){ui.sh.l=D.l==='en'?'en':'fa';sheet()}return}
 if(a==='close'){if(ui.fs){fsGo(0);return}ui.d=null;ui.sh=null;ui.pv='';detail();render();if(ui.ab){ui.ab=0;ui.sh={type:'auto'};sheet()}else setTimeout(maybeIb,600)}
 else if(a==='back'){ui.sub=ui.hist.pop()||null;render(1);scrollTo(0,0)}
-else if(a==='nreadall')NT.readAll();else if(a==='nsys')NT.toggleSys();else if(a==='admin'){S.adm=true;save();location.href='admin.html'}else if(a==='notifs'){go('notifs');render(1);scrollTo(0,0)}
+else if(a==='nreadall')NT.readAll();else if(a==='nsys')NT.toggleSys();else if(a==='newws'){$('#toast').classList.remove('on');NW.open()}else if(a==='nwtog')NW.tog('nw');else if(a==='lotog')NW.tog('lo');else if(a==='admin'){S.adm=true;save();location.href='admin.html'}else if(a==='notifs'){go('notifs');render(1);scrollTo(0,0)}
 else if(a==='next')slide(1);else if(a==='prev')slide(-1);
 else if(a==='unpv'){ui.pv='';detail()}
 else if(a==='like'){if(isFav(w)){S.favs=S.favs.filter(x=>x!==w.id);S.cols.forEach(c=>c.ids=c.ids.filter(x=>x!==w.id));toast('از علاقه‌مندی‌ها حذف شد')}else{S.favs=[...S.favs,w.id]}save();detail();if(isFav(w)){const x=$('#dt [data-act=like] .i');x&&x.classList.add('pop');likeFx();heart()}/* v1.9.20: the page behind the viewer is not rebuilt on like (its list stays stable while the viewer is open); it refreshes when the viewer closes */return}
@@ -950,6 +951,51 @@ const AUTON={
   S.nr.ask=Date.now();save();ui.sh={type:'nask'};sheet()}};
 setTimeout(()=>{AUTON.tick();AUTON.toSW();AUTON.maybeAsk()},5000);setInterval(()=>AUTON.tick(),6e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)AUTON.tick()});
+/* v1.9.183: smart local notifications. They are built on the device, so they work with Supabase off or unreachable (the catalog may come from the cloud, the saved copy, content.js or data/catalog.json).
+   1) New wallpapers: the ids of the catalog the app just loaded are compared with the ids this device already knows. The difference is announced ("N new wallpapers": toast, bell item and, in the background, a system notification) and a tap opens the sliding viewer on exactly those wallpapers.
+   2) Come-back reminder: the page tells the service worker when the app was last used; Periodic Background Sync shows one reminder after 3 / 7 / 14 / 30 days away (never at night, never twice in 12 h, nothing after 30 days).
+   Both need the system-notification switch; each has its own switch on the notifications page. Pure rules are mirrored in src/features/notifications/logic.js (planNewWalls, awayStep). sw.js holds the background half (checkWalls, checkLife). */
+const NW={K:'walls:nw',st:null,pend:'',pat:0,done:0,away:0,src:[],tot:0,cloud:0,tm:0,
+en(){return LANG==='en'},
+s(){if(this.st)return this.st;let o=null;try{o=JSON.parse(localStorage.getItem(this.K)||'null')}catch(e){}const s=this.st=Object.assign({init:0,kind:'',ids:[],fresh:[],at:0,last:Date.now(),nw:true,lo:true,sent:''},o&&typeof o==='object'?o:{});if(!Array.isArray(s.ids))s.ids=[];if(!Array.isArray(s.fresh))s.fresh=[];return s},
+put(){if(PREVIEW)return;try{localStorage.setItem(this.K,JSON.stringify(this.s()))}catch(e){}},
+title(n){return this.en()?(n===1?'1 new wallpaper':n+' new wallpapers'):(n===1?'یک والپیپر جدید':fa(n)+' والپیپر جدید')},
+list(){return this.s().fresh.map(byId).filter(Boolean).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0))},
+items(){const s=this.s(),n=s.nw===false?0:this.list().length;return n?[{id:'nw-new',type:'wallpaper',title:this.title(n),body:this.en()?'Tap to see them':'برای دیدن لمس کنید',date:new Date(s.at||Date.now()).toISOString(),link:{k:'new'},loc:1}]:[]},
+/* called by applyCatalog with the catalog as it came in; a half-loaded cloud catalog (_partial) is ignored until the last page is in */
+soon(c){if(!c||!Array.isArray(c.wallpapers)||c._partial)return;this.src=c.wallpapers.map((x,i)=>String(x.id||x.slug||'w'+(i+1)));this.cloud=c._cloud?1:0;this.tot=c._cloud?(+c._total||this.src.length):0;clearTimeout(this.tm);this.tm=setTimeout(()=>this.check(),1500)},
+check(){if(PREVIEW||!this.src.length||!walls.length)return;const s=this.s(),kind=this.cloud?'cloud':'local',ids=this.src;let nu=[];
+ /* first run, or the catalog came from another kind of source (ids differ): learn the ids silently */
+ if(!s.init||s.kind!==kind){s.init=1;s.kind=kind;s.ids=ids.slice(-6000);s.fresh=[]}
+ else{const k=new Set(s.ids);nu=ids.filter(i=>!k.has(i));if(nu.length){s.ids=[...s.ids,...nu].slice(-6000);s.fresh=[...new Set([...s.fresh,...nu])];s.at=Date.now()}}
+ s.fresh=s.fresh.filter(i=>byId(i));
+ const n=s.fresh.length,away=this.away;this.away=0;this.done=1;this.put();this.toSW(1);
+ /* a tap on the notification can arrive before the catalog is in: it waits here (20 s) */
+ if(this.pend&&Date.now()-this.pat<2e4){const h=this.pend;this.pend='';if(n)this.open();else if(h==='back'&&walls.length)todayWall();return}
+ if(s.nw!==false&&n&&(nu.length||away))this.say(n,away);
+ if(nu.length&&ui.d==null&&!ui.sh&&(ui.sub==='notifs'||(!ui.sub&&ui.tab==='home')))render()},
+say(n,away){const m=(away?(this.en()?'Welcome back! ':'خوش برگشتید! '):'')+this.title(n),sp=()=>{if(document.hidden){this.sys(n);return}toast(m,this.en()?'See':'دیدن','newws')};BOOT.done?sp():addEventListener('walls:splashgone',()=>setTimeout(sp,500),{once:true})},
+sys(n){if(!AUTON.sysOk())return;const w=this.list()[0],o={body:this.en()?'Fresh wallpapers just landed. Tap to see them':'والپیپرهای تازه اضافه شد؛ برای دیدن لمس کنید',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-new',dir:'auto',data:{go:'new'}};if(w&&typeof w.src==='string'&&!/^data:/.test(w.src)){try{o.image=new URL(w.src,location.href).href}catch(e){}}navigator.serviceWorker.ready.then(r=>r.showNotification(this.title(n),o)).catch(()=>{})},
+open(){const L=this.list();if(!L.length)return false;const s=this.s();s.fresh=[];this.put();ui.sh=null;ui.pv='';openWall(L,0,this.en()?'New wallpapers':'والپیپرهای جدید');return true},
+/* #new / #back (notification tap): open the new wallpapers; with none, #back shows today's wallpaper */
+go(h){if(!this.done&&!this.list().length){this.pend=h;this.pat=Date.now();return}if(!this.open()&&h==='back'&&walls.length)todayWall()},
+tog(k){const s=this.s();s[k]=s[k]===false;this.put();this.toSW();toast(k==='nw'?(s.nw?'خبر والپیپر جدید روشن شد':'خبر والپیپر جدید خاموش شد'):(s.lo?'یادآوری روشن شد':'یادآوری خاموش شد'));render()},
+rows(){if(!NT.canSys())return'';const s=this.s(),r=(a,i,l,on)=>`<button class="li lm" data-act="${a}">${ic(i)}<b>${l}</b><span class="sw ${on?'on':''}" style="margin-inline-start:auto"><i></i></span></button>`;return `<div class="nsr">${NT.sysRow()}${r('nwtog','image','خبر والپیپرهای جدید',s.nw!==false)}${r('lotog','refresh','یادآوری وقتی مدتی سر نمی‌زنم',s.lo!==false)}</div>`},
+/* texts for the four come-back steps, written in the app language because the service worker cannot translate; {n} is the count of new wallpapers when there are any */
+tx(){return this.en()?[
+ {t:'We miss you',b:"You haven't dropped by in a few days. Come and see what is waiting",bn:'{n} new wallpapers are waiting for you. Come and take a look'},
+ {t:'It has been a week',b:"See today's wallpaper and give your phone a fresh look",bn:'{n} new wallpapers have been added. Come and take a look'},
+ {t:'Still the same wallpaper?',b:'It has been two weeks. Come and pick something new',bn:'{n} new wallpapers have been added. Come and pick one'},
+ {t:'We are still here',b:'It has been a month. New wallpapers are waiting whenever you are ready',bn:'{n} new wallpapers are waiting whenever you are ready'}]:[
+ {t:'دلمان برایتان تنگ شده',b:'چند روزی است سر نزده‌اید؛ بیایید ببینید چه والپیپرهایی منتظر شماست',bn:'{n} والپیپر جدید منتظر شماست؛ بیایید ببینید'},
+ {t:'یک هفته شد',b:'والپیپر امروز را ببینید و صفحه‌ی گوشی‌تان را تازه کنید',bn:'{n} والپیپر جدید اضافه شده؛ بیایید ببینید'},
+ {t:'والپیپر گوشی‌تان هنوز همان است؟',b:'دو هفته گذشت؛ یک سر بزنید و چیز تازه‌ای انتخاب کنید',bn:'{n} والپیپر جدید اضافه شده؛ بیایید یکی انتخاب کنید'},
+ {t:'هنوز اینجا هستیم',b:'یک ماه گذشت. هر وقت خواستید، والپیپرهای تازه منتظر شماست',bn:'{n} والپیپر جدید هر وقت خواستید منتظر شماست'}]},
+toSW(ids){try{const s=this.s(),k=s.ids.length+'|'+s.ids[0]+'|'+s.ids[s.ids.length-1]+'|'+this.tot+'|'+this.cloud,m={t:'life',last:s.last,nw:s.nw!==false,lo:s.lo!==false,sys:S.nr.sys!==false,lang:LANG,tx:this.tx()},w=ids&&s.init&&k!==s.sent?{t:'wids',ids:s.ids,tot:this.tot,cloud:this.cloud}:null;if(w){s.sent=k;this.put()}navigator.serviceWorker.ready.then(r=>{if(r.active){r.active.postMessage(m);if(w)r.active.postMessage(w)}}).catch(()=>{})}catch(e){}},
+visit(){const s=this.s(),now=Date.now(),d=now-(s.last||now);this.away=s.init&&d>=3*864e5?d:0;s.last=now;this.put();this.clear();this.toSW()},
+leave(){const s=this.s();s.last=Date.now();this.put();this.toSW()},
+clear(){try{navigator.serviceWorker.ready.then(r=>['walls-back','walls-new'].forEach(g=>r.getNotifications({tag:g}).then(l=>l.forEach(n=>n.close())).catch(()=>{}))).catch(()=>{})}catch(e){}}};
+document.addEventListener('visibilitychange',()=>{document.hidden?NW.leave():NW.visit()});addEventListener('pagehide',()=>NW.leave());NW.visit();setInterval(()=>{if(!document.hidden){NW.s().last=Date.now();NW.put()}},3e5);
 function pickWall(skip){const A=S.auto,B=(ui.ab&&ui.ad)||A;let p=B.src==='favs'?S.favs.map(byId):B.src==='col'&&S.cols.find(c=>c.id===B.col)?colIds(S.cols.find(c=>c.id===B.col)).map(byId):[];p=p.filter(Boolean);if(!p.length){const pp=walls.filter(w=>prefScore(w)>0);p=pp.length&&Math.random()<.8?pp:walls}if(p.length>1)p=p.filter(w=>w.id!==A.last&&w.id!==skip);return p[Math.floor(Math.random()*p.length)]}
 function nextWall(pv,wid){const A=S.auto;let w=wid&&byId(wid)||(!pv&&A.cur&&byId(A.cur))||pickWall();if(!pv&&A.cur){A.cur=null}A.last=w.id;ui.pv=pv||'';openWall([w],0,'والپیپر بعدی');if(!pv)requestAnimationFrame(showFab)}
 /* v1.9.53: the next auto wallpaper is chosen ahead of time, so the notification can name/show it and offer a Download button */
@@ -980,7 +1026,7 @@ const DL={
   if(!l){const m=((q.get('url')||'')+' '+(q.get('text')||'')).match(/(?:https?:\/\/|web\+wallzz:)[^\s]+/i);if(m)l=m[0]} /* Web Share Target: a link shared into the app */
   if(!l&&!q.has('share'))return;['link','url','text','title','share'].forEach(k=>q.delete(k));const qs=q.toString(),h=l?this.hash(l):'';
   history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+(h||location.hash))}catch(e){}}};
-function route(){const h=location.hash.slice(1);if(/^(next|dl)(-.+)?$/.test(h)){const m=h.match(/^(next|dl)(?:-(.+))?$/);autoOpen(m[1],m[2])}else if(h==='today'){S.tourSeen=true;todayWall()}else if(/^w-/.test(h)&&byId(h.slice(2))){S.tourSeen=true;openWall([byId(h.slice(2))],0)}else if(/^col-\d+/.test(h)){const m=h.match(/^col-(\d+)(?:-(.*))?$/);let t='';try{t=decodeURIComponent(m[2]||'')}catch(e){}let i=t?COL.findIndex(c=>c[0]===t):-1;if(i<0)i=+m[1];if(COL[i]){S.tourSeen=true;ui.d=null;ui.sh=null;ui.tab='home';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^c-./.test(h)){const s=DL.dec(h.slice(2));if(CATS.some(c=>c[0]===s)){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.sub='cat:'+s;render(1);scrollTo(0,0)}}else if(/^a-./.test(h)){const s=DL.dec(h.slice(2));let k=AUS.indexOf(s);if(k<0)k=AU.indexOf(s);if(k>=0){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.ab=0;ui.sub='author:'+k;render(1);scrollTo(0,0)}}else if(/^cs-./.test(h)){const s=DL.dec(h.slice(3)),i=COLX.findIndex(x=>x[3]===s);if(i>=0){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^(popular|categories|favs|me)$/.test(h)){ui.tab=h;render(1)}else if(h==='notifs'){ui.d=null;go('notifs');render(1)}else if(/^n-/.test(h)){NT.open(h.slice(2))}else if(h==='admin'){S.adm=true;save();location.href='admin.html';return}if(h){DL.recent={h:'#'+h,t:Date.now()};try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){}}}
+function route(){const h=location.hash.slice(1);if(/^(next|dl)(-.+)?$/.test(h)){const m=h.match(/^(next|dl)(?:-(.+))?$/);autoOpen(m[1],m[2])}else if(h==='new'||h==='back'){S.tourSeen=true;NW.go(h)}else if(h==='today'){S.tourSeen=true;todayWall()}else if(/^w-/.test(h)&&byId(h.slice(2))){S.tourSeen=true;openWall([byId(h.slice(2))],0)}else if(/^col-\d+/.test(h)){const m=h.match(/^col-(\d+)(?:-(.*))?$/);let t='';try{t=decodeURIComponent(m[2]||'')}catch(e){}let i=t?COL.findIndex(c=>c[0]===t):-1;if(i<0)i=+m[1];if(COL[i]){S.tourSeen=true;ui.d=null;ui.sh=null;ui.tab='home';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^c-./.test(h)){const s=DL.dec(h.slice(2));if(CATS.some(c=>c[0]===s)){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.sub='cat:'+s;render(1);scrollTo(0,0)}}else if(/^a-./.test(h)){const s=DL.dec(h.slice(2));let k=AUS.indexOf(s);if(k<0)k=AU.indexOf(s);if(k>=0){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.ab=0;ui.sub='author:'+k;render(1);scrollTo(0,0)}}else if(/^cs-./.test(h)){const s=DL.dec(h.slice(3)),i=COLX.findIndex(x=>x[3]===s);if(i>=0){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^(popular|categories|favs|me)$/.test(h)){ui.tab=h;render(1)}else if(h==='notifs'){ui.d=null;go('notifs');render(1)}else if(/^n-/.test(h)){NT.open(h.slice(2))}else if(h==='admin'){S.adm=true;save();location.href='admin.html';return}if(h){DL.recent={h:'#'+h,t:Date.now()};try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){}}}
 addEventListener('hashchange',route);
 /* v1.4.7: update + notification check during the splash.
    If a newer version exists it is downloaded and activated while the splash is shown, then the page reloads once (no "update" toast).
@@ -1363,6 +1409,8 @@ COL.splice(0,COL.length,...cols.map(o=>o.c));COLX.splice(0,COLX.length,...cols.m
 const ok=id=>W.some(w=>w.id===id);
 S.favs=S.favs.filter(ok);S.cols.forEach(x=>x.ids=x.ids.filter(ok));S.dl=S.dl.filter(ok);S.recent=S.recent.filter(ok);S.cfav=S.cfav.filter(i=>COL[i]);S.prefs=S.prefs.filter(s=>used.has(s));if(S.auto.last&&!ok(S.auto.last))S.auto.last='';
 save();return true}
+/* v1.9.183: every catalog that was applied is handed to NW (new-wallpaper detection); wrapped here so applyCatalog itself stays as it was */
+{const ac0=applyCatalog;applyCatalog=function(c){const ok=ac0(c);if(ok)NW.soon(c);return ok}}
 const DIAG={src:'',err:[]};
 /* v1.9.154 speed: the catalog never blocks the first paint for longer than needed.
    - a saved copy (walls:cat) is shown at once on normal starts, and the cloud is refreshed in the background (BOOT.bg);
@@ -1403,7 +1451,7 @@ const ok=applyCatalog(c);if(ok){ui.pk=null;ui.mos=null}
 NT.set(ad&&ad.notifications);if((ok||ad)&&ui.d==null)render();SP.set(40,['کاتالوگ آماده شد','Catalog ready']);homeWait();if(DB.cloudOn()&&DIAG.src!=='cloud')window.BOOT.bg();if(c&&c._partial)window.BOOT.more(c);
 if(PREVIEW)document.body.insertAdjacentHTML('beforeend','<div class="prvb">پیش‌نمایش پنل مدیریت</div>');
 if(/[?&]diag=1(&|$)/.test(location.search))setTimeout(showDiag,1200);
-if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='nopen'){if(e.data.go==='next'||e.data.go==='dl')autoOpen(e.data.go,e.data.wid);else NT.open(e.data.id)}});if(window.Notification&&Notification.permission==='granted'&&S.nr.sys!==false)NT.periodic()}
+if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='nopen'){if(e.data.go==='next'||e.data.go==='dl')autoOpen(e.data.go,e.data.wid);else if(e.data.go==='new'||e.data.go==='back')NW.go(e.data.go);else NT.open(e.data.id)}});if(window.Notification&&Notification.permission==='granted'&&S.nr.sys!==false)NT.periodic()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)NT.poll()});setInterval(()=>{if(!document.hidden)NT.poll()},6e5)})();
 /* v1.9.137: re-read the admin content. f = bypass every cache (pull to refresh), q = quiet (resume / timer: nothing is touched unless the content really changed and the screen is idle).
    Returns {changed, fail}: fail = the server could not be reached (only a saved copy came back). */

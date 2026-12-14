@@ -1146,3 +1146,5 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 #toast{transform:translate(calc(-50% + var(--dx,0px)),calc(24px + var(--dy,0px)))}#toast.on{transform:translate(calc(-50% + var(--dx,0px)),var(--dy,0px))}#toast.act:not(.on){pointer-events:none}
 #off{transform:translate(var(--dx,0px),calc(-110% + var(--dy,0px)));transition:transform .35s,opacity .25s}#off.on{transform:translate(var(--dx,0px),var(--dy,0px))}#off.dis,#off.on.dis{transform:translate(var(--dx,0px),calc(-110% + var(--dy,0px)))}
 #toast.sw,#off.sw{transition:none}
+/* v1.9.183: notification switches at the top of the notifications page */
+.nsr{margin:0 0 10px;border-bottom:1px solid var(--ln)}

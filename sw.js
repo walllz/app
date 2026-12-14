@@ -14,7 +14,7 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
                everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
                Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
    Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
-const VER='1.9.182',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const VER='1.9.183',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
 const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
@@ -171,7 +171,42 @@ async function checkNew(){
   const known=await getKnown(),now=Date.now(),fresh=c.notifications.filter(n=>n&&n.id&&!known.includes(String(n.id))&&n.sys!==false&&(!n.aud||n.aud==='all')&&(!n.date||Date.parse(n.date)<=now)&&(!n.exp||Date.parse(n.exp)>now));
   for(const n of fresh.slice(0,3))await self.registration.showNotification(n.title||'Wallzz',{body:n.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-'+n.id,data:{id:String(n.id)}});
   await setKnown([...known,...c.notifications.map(n=>String(n.id))])}
-self.addEventListener('periodicsync',e=>{if(e.tag==='walls-notifs')e.waitUntil(Promise.all([checkNew(),checkAuto()]))});
+/* v1.9.183: smart local notifications that need no server (the page half is NW in app.js).
+   The page keeps two small records in the 'walls-known' cache: '/__life' (when the app was last used, the on/off switches, the texts) and '/__wids' (ids of the wallpapers this device already knows).
+   Periodic Background Sync (installed Chromium apps) runs checkWalls() and checkLife(). Nothing is shown while a window of the app is visible, at night (22:00-09:00), or twice within 12 h. */
+const LIFE='/__life',WIDS='/__wids',AWAY=[3,7,14,30];
+async function getJ(k){try{const c=await caches.open(KNOWN),r=await c.match(k);return r?await r.json():null}catch(e){return null}}
+async function putJ(k,v){try{const c=await caches.open(KNOWN);await c.put(k,new Response(JSON.stringify(v)))}catch(e){}}
+self.addEventListener('message',e=>{const d=e.data||{};
+  if(d.t==='life')e.waitUntil((async()=>{const o=(await getJ(LIFE))||{},n=Object.assign({},o,{last:d.last,nw:d.nw,lo:d.lo,sys:d.sys,lang:d.lang,tx:d.tx});if(!o.last||d.last>o.last+1000)n.sent=[];await putJ(LIFE,n)})());
+  if(d.t==='wids'&&Array.isArray(d.ids))e.waitUntil(putJ(WIDS,{ids:d.ids.slice(-6000),tot:+d.tot||0,cloud:!!d.cloud,at:Date.now()}))});
+const quietNow=()=>{const h=new Date().getHours();return h<9||h>=22};
+async function appVisible(){try{return(await clients.matchAll({type:'window',includeUncontrolled:true})).some(c=>c.visibilityState==='visible')}catch(e){return false}}
+const fmtN=(n,l)=>{try{return n.toLocaleString(l==='en'?'en':'fa')}catch(e){return String(n)}};
+/* ids of the local catalog, read the way the page reads it: content.js (admin export) first, data/catalog.json when that has no wallpapers */
+async function localIds(){
+  try{const r=await fetch('content.js',{cache:'no-cache'});if(r.ok){const x=await r.text(),k='window.WALLS_CONTENT=',i=x.indexOf(k);if(i>=0){const c=JSON.parse(x.slice(i+k.length).trim().replace(/;\s*$/,''));if(c&&Array.isArray(c.walls)&&c.walls.length)return c.walls.map(w=>String(w.id))}}}catch(e){}
+  try{const r=await fetch('data/catalog.json',{cache:'no-cache'});if(r.ok){const c=await r.json();if(c&&Array.isArray(c.wallpapers)&&c.wallpapers.length)return c.wallpapers.map((w,i)=>String(w.id||w.slug||'w'+(i+1)))}}catch(e){}
+  return null}
+async function checkWalls(){
+  const L=await getJ(LIFE),W=await getJ(WIDS);
+  if(!L||!W||L.nw===false||L.sys===false||Notification.permission!=='granted'||!Array.isArray(W.ids)||!W.ids.length)return;
+  let n=0;
+  if(W.cloud){const cl=self.WALLS_CLOUD;if(!cl||!cl.url||!cl.anonKey||!W.tot)return;try{const r=await rpcAnon('catalog_light',{});if(!r.ok)return;const j=await r.json();n=Math.max(0,(+j.wallCount||0)-W.tot)}catch(e){return}}
+  else{const ids=await localIds();if(!ids)return;const k=new Set(W.ids);n=ids.filter(i=>!k.has(i)).length}
+  W.nu=n;await putJ(WIDS,W);
+  if(!n||n<=(W.told||0)||quietNow()||Date.now()-(L.shown||0)<432e5||await appVisible())return;
+  const en=L.lang==='en',N=fmtN(n,L.lang);
+  await self.registration.showNotification(en?(n===1?'1 new wallpaper':N+' new wallpapers'):(n===1?'یک والپیپر جدید':N+' والپیپر جدید'),{body:en?'Fresh wallpapers just landed. Tap to see them':'والپیپرهای تازه اضافه شد؛ برای دیدن لمس کنید',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-new',dir:'auto',data:{go:'new'}});
+  W.told=n;await putJ(WIDS,W);L.shown=Date.now();await putJ(LIFE,L)}
+async function checkLife(){
+  const L=await getJ(LIFE);if(!L||L.lo===false||L.sys===false||Notification.permission!=='granted'||!L.last||!Array.isArray(L.tx))return;
+  const d=(Date.now()-L.last)/864e5;let k=-1;AWAY.forEach((x,i)=>{if(d>=x)k=i});
+  if(k<0||(L.sent||[]).includes(k)||quietNow()||Date.now()-(L.shown||0)<432e5||await appVisible())return;
+  const t=L.tx[k];if(!t)return;const W=await getJ(WIDS),nu=W&&W.nu>0?W.nu:0;
+  await self.registration.showNotification(t.t,{body:nu&&t.bn?t.bn.replace('{n}',fmtN(nu,L.lang)):t.b,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-back',dir:'auto',data:{go:'back'}});
+  L.sent=AWAY.map((x,i)=>i).filter(i=>i<=k);L.shown=Date.now();await putJ(LIFE,L)}
+self.addEventListener('periodicsync',e=>{if(e.tag==='walls-notifs')e.waitUntil(Promise.all([checkNew(),checkAuto(),(async()=>{await checkWalls();await checkLife()})()]))});
 /* Web Push (v1.9.82). Payload from the send-push Edge Function: {id,title,body,type,link}. A tap opens the notification (#n-<id>) like the in-app list does.
    Chrome lets a push pass without a visible notification only while a window of the app is visible and focused - then the page just refreshes its list. */
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data&&e.data.text()}}
@@ -194,7 +229,7 @@ self.addEventListener('pushsubscriptionchange',e=>e.waitUntil((async()=>{const c
 self.addEventListener('notificationclick',e=>{e.notification.close();const dt=e.notification.data||{},id=dt.id||'',wid=dt.wid||'',go=(e.action==='dl'&&dt.go==='next')?'dl':(dt.go||'');
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{const c=l.find(x=>x.url.startsWith(self.registration.scope));
     if(c){c.focus();if(go)c.postMessage({t:'nopen',go,wid});else if(id)c.postMessage({t:'nopen',id});return}
-    return clients.openWindow('./index.html#'+((go==='next'||go==='dl')?go+(wid?'-'+wid:''):id?'n-'+id:'notifs'))}))});
+    return clients.openWindow('./index.html#'+((go==='next'||go==='dl')?go+(wid?'-'+wid:''):(go==='new'||go==='back')?go:id?'n-'+id:'notifs'))}))});
 
 /* ---------- background sync (outbox) ----------
    What is queued: user reports (table 'reports'). The page hands the row over ({t:'queue'}), it is kept in IndexedDB ('walls-outbox')
