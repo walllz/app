@@ -3,7 +3,7 @@
 const SHF={};
 async function prepShare(w){if(SHF[w.id]!==undefined)return;SHF[w.id]=null;try{const im=new Image();im.crossOrigin='anonymous';im.src=fullUrl(w);await im.decode();const c=document.createElement('canvas');c.width=720;c.height=1280;c.getContext('2d').drawImage(im,0,0,720,1280);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(b)SHF[w.id]=new File([b],'wallzz-'+w.id+'.jpg',{type:'image/jpeg'})}catch(e){}}
 const canNative=()=>{try{if(typeof navigator.share!=='function')return false;if(window.isSecureContext===false)return false;return true}catch(e){return false}};
-async function shareAny(o){const http=/^https?:/i.test(o.url),mobile=PLAT.ios||PLAT.android,body=(o.text||o.title)+(http?'\n'+o.url:'');
+async function shareAny(o){const http=/^https?:/i.test(o.url),mobile=PLAT.ios||PLAT.android,body=(o.text||o.title)+(http?'\n'+(o.pre?o.pre+' ':'')+o.url:'');
 if(canNative()){const d={title:o.title,text:body};
 try{if(mobile&&o.file&&navigator.canShare&&navigator.canShare({files:[o.file]})){await navigator.share({files:[o.file],title:o.title,text:body});return}
 if(!navigator.canShare||navigator.canShare(d)){await navigator.share(d);return}}catch(e){if(e&&e.name==='AbortError')return}}

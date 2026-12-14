@@ -582,7 +582,9 @@ const WHATS={
   '1.9.176':["مجموعه‌های رنگی هوشمند حالا با محتوای خروجی ادمین هم درست کار می‌کنند."],
   '1.9.177':["ادمین حالا می‌تواند مجموعه‌های رنگی هوشمند را خاموش و روشن کند و والپیپرهای هر مجموعه را کم و زیاد کند."],
   '1.9.178':["مجموعه‌های رنگی حالا نام، نام انگلیسی و ایموجی مثل بقیه‌ی مجموعه‌ها دارند."],
-  '1.9.179':["با زدن روی کارت، نمایشگر عادی باز می‌شود و می‌توانید بین عکس‌ها اسلاید کنید.","در حالت تمام‌صفحه، نگه‌داشتن انگشت روی عکس مثل دکمه‌ی چشم دکمه‌ها را پنهان می‌کند و با رها کردن برمی‌گردند."]
+  '1.9.179':["با زدن روی کارت، نمایشگر عادی باز می‌شود و می‌توانید بین عکس‌ها اسلاید کنید.","در حالت تمام‌صفحه، نگه‌داشتن انگشت روی عکس مثل دکمه‌ی چشم دکمه‌ها را پنهان می‌کند و با رها کردن برمی‌گردند."],
+  '1.9.180':["لیست‌های افقی حالا تمام‌عرض نمایش داده می‌شوند و فقط اول و آخر لیست حاشیه دارند.","در رایانه می‌توانید لیست‌های افقی را با ماوس بکشید و اسکرول کنید."],
+  '1.9.181':["متن اشتراک‌گذاری والپیپر تازه شد: نوع و دسته‌ی همان والپیپر در متن می‌آید و پیوند با ایموجی مناسب دسته در خط بعد قرار می‌گیرد."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -664,10 +666,17 @@ function siteRoot(){try{return new URL('./',baseUrl()).href.split('#')[0].split(
 function wallLink(id){return siteRoot()+'w/'+encodeURIComponent(String(id))+'/'}
 function collLink(c){const sl=COLX[c]&&COLX[c][3];return sl?siteRoot()+'collection/'+encodeURIComponent(sl)+'/':siteRoot()+'#col-'+c+'-'+encodeURIComponent(COL[c][0])}
 /* v1.9.174: share texts are laid out on lines with an emoji each. The link is passed separately (the share sheet puts it on its own line). */
-const wallShareText=w=>'✨  '+tl(w.title)+' '+tl('در والز:');
+/* v1.9.181: wallpaper share text, filled from the wallpaper itself:
+   "پس‌زمینه طبیعت مناسب موبایل در والز ✨" + a second line "🌄 <link>". The noun comes from the type (image / video / 24-hour / dual / battery), the subject from its
+   category (left out when the category name is already in the noun, or for "other"), the emoji from the category, else from the type. */
+const WSHE={nature:'🌄',girls:'🌸',boys:'😎','3d':'🧊',live:'🎞️',couple:'💞',car:'🏎️',football:'⚽',messi:'🐐',ronaldo:'⚽',game:'🎮',gta:'🌆',abstract:'🎨',space:'🌌',minimal:'◽',neon:'💜',sunset:'🌅'},WSHT={img:'🖼️',video:'🎬','24h':'🕒',dual:'🌗',battery:'🔋'},
+WSHN={img:'پس‌زمینه',video:'والپیپر زنده','24h':'پس‌زمینه ۲۴ ساعته',dual:'پس‌زمینه دوتایی',battery:'پس‌زمینه باتری‌نما'},WSHNE={img:'background',video:'live wallpaper','24h':'24-hour background',dual:'dual background',battery:'battery background'};
+const wallShareEmoji=w=>WSHE[w.cat]||WSHT[w.type]||'✨';
+const wallShareText=w=>{const ty=WSHN[w.type]?w.type:'img';let nm='';try{nm=w.cat&&w.cat!=='_other'?cname(w.cat):''}catch(e){}if(nm&&WSHN[ty].includes(nm))nm='';
+ return LANG==='en'?(nm?tl(nm)+' ':'')+WSHNE[ty]+' for mobile on Wallzz ✨':WSHN[ty]+(nm?' '+nm:'')+' مناسب موبایل در والز ✨'};
 const colShareText=c=>{const nm=COL[c][0]+(COLX[c]&&COLX[c][0]?' '+COLX[c][0]:'');return '📚 '+tl('مجموعه‌ی')+' '+nm+' '+tl('در والز:')};
 function share(w){wzEv('share');withShare(SH=>shareWith(SH,w))}
-async function shareWith(SH,w){const url=wallLink(w.id),base={title:tl(w.title)+' · '+'Wallzz',text:wallShareText(w),url};if(!(PLAT.ios||PLAT.android)){SH.shareAny(base);return}SH.prepShare(w);let f=SH.SHF[w.id];if(!f&&!PLAT.ios){await Promise.race([SH.prepShare(w),new Promise(r=>setTimeout(r,900))]);f=SH.SHF[w.id]}SH.shareAny({title:tl(w.title)+' · '+'Wallzz',text:wallShareText(w),url:wallLink(w.id),file:f||undefined})}
+async function shareWith(SH,w){const url=wallLink(w.id),base={title:tl(w.title)+' · '+'Wallzz',text:wallShareText(w),url,pre:wallShareEmoji(w)};if(!(PLAT.ios||PLAT.android)){SH.shareAny(base);return}SH.prepShare(w);let f=SH.SHF[w.id];if(!f&&!PLAT.ios){await Promise.race([SH.prepShare(w),new Promise(r=>setTimeout(r,900))]);f=SH.SHF[w.id]}SH.shareAny({title:tl(w.title)+' · '+'Wallzz',text:wallShareText(w),url:wallLink(w.id),pre:wallShareEmoji(w),file:f||undefined})}
 /* v1.9.159: the share code is a chunk. withShare() runs at once when it is loaded (keeps the tap's user activation for navigator.share), otherwise loads it first. */
 let WZSHM=null,WZSHP=null,WZCM=null,WZCP=null;
 function lzShare(){if(WZSHM)return Promise.resolve(WZSHM);return WZSHP||(WZSHP=import('./chunks/share.js?v='+APP_VER).then(m=>(WZSHM=m,m)).catch(e=>{WZSHP=null;throw e}))}
@@ -1586,3 +1595,12 @@ document.addEventListener('click',e=>{if(fired&&Date.now()-fired<5000){fired=0;e
 let on=false,raf=0;const place=()=>{const n=document.querySelector('nav');if(innerWidth>=860||document.body.classList.contains('nonav')||!n||!n.getClientRects().length){b.style.bottom='';return}const t=n.getBoundingClientRect().top;if(t>0)b.style.bottom=Math.round(innerHeight-t+12)+'px'};const upd=()=>{raf=0;place();const y=window.scrollY||document.documentElement.scrollTop||0,v=y>Math.max(700,(window.innerHeight||700)*1.5);if(v!==on){on=v;b.classList.toggle('on',v)}};
 addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);
 b.addEventListener('click',()=>{let rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}scrollTo({top:0,behavior:rm?'auto':'smooth'})});upd()})();
+/* v1.9.180: a mouse can drag the horizontal lists (touch scrolls them natively). Capture starts only after 5 px, so a plain click still opens the card; the click that ends a drag is swallowed. */
+(function(){const SEL='.hrow,.chips,.rchips,.crow';let d=null,moved=false;
+const end=()=>{if(!d)return;const el=d.el;el.classList.remove('dragging');try{if(d.cap)el.releasePointerCapture(d.id)}catch(e){}d=null};
+document.addEventListener('pointerdown',e=>{moved=false;if(e.pointerType!=='mouse'||e.button!==0)return;const el=e.target.closest&&e.target.closest(SEL);if(!el||el.scrollWidth<=el.clientWidth+1)return;d={el,x:e.clientX,s:el.scrollLeft,id:e.pointerId,on:false,cap:false}},true);
+document.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x;if(!d.on){if(Math.abs(dx)<5)return;d.on=true;moved=true;d.el.classList.add('dragging');try{d.el.setPointerCapture(d.id);d.cap=true}catch(_){}}d.el.scrollLeft=d.s-dx;e.preventDefault()},true);
+document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+document.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest(SEL))e.preventDefault()},true);
+})();

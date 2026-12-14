@@ -119,7 +119,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{b:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.45.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.45.1';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=async()=>{await keepScores();return DB.set('kv','content',C)},uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -150,10 +150,13 @@ const cropMime=blob=>blob.type==='image/png'?'image/png':'image/jpeg';
 function cropFit(a){const W=CR.nw,H=CR.nh;if(!a)return{x:0,y:0,w:W,h:H};let w,h;if(W/H>a){h=H;w=H*a}else{w=W;h=W/a}return{x:Math.round((W-w)/2),y:Math.round((H-h)/2),w:Math.round(w),h:Math.round(h)}}
 function cropDraw(){const im=document.getElementById('cri'),b=document.getElementById('crb');if(!im||!b||!CR.nw)return;const s=im.clientWidth/CR.nw,r=CR.rect;Object.assign(b.style,{left:r.x*s+'px',top:r.y*s+'px',width:r.w*s+'px',height:r.h*s+'px'});document.getElementById('crinfo').textContent=r.w+' × '+r.h+' px'}
 function cropLoad(blob){if(CR.url)URL.revokeObjectURL(CR.url);CR.blob=blob;CR.url=URL.createObjectURL(blob);const im=document.getElementById('cri');im.onload=()=>{CR.nw=im.naturalWidth;CR.nh=im.naturalHeight;CR.rect=cropFit(CR.aspect);cropDraw()};im.src=CR.url}
-async function cropTransform(blob,fn){const im=await createImageBitmap(blob),c=document.createElement('canvas');fn(c,im);return new Promise(res=>c.toBlob(res,cropMime(blob),.92))}
+/* v2.45.1: rotate/flip steps are kept lossless (PNG) so the picture is JPEG-encoded only ONCE, when Apply is pressed (before, every step and the final save each re-compressed it). */
+async function cropTransform(blob,fn){const im=await createImageBitmap(blob),c=document.createElement('canvas');fn(c,im);if(im.close)im.close();return new Promise(res=>c.toBlob(res,'image/png'))}
+/* v2.45.1: the quality score belongs to the ORIGINAL upload (w.qo). The crop works on the smaller stored copy, so the new measurement is the old one scaled by the part that is kept (fx, fy = kept share of width / height; odd = rotated a quarter turn). A crop that keeps the whole picture therefore keeps its score. */
+function cropMeta(s,fx,fy,odd){const W=odd?s.h:s.w,H=odd?s.w:s.h;return{...s,w:Math.max(1,Math.round(W*fx)),h:Math.max(1,Math.round(H*fy)),bytes:Math.max(1,Math.round(s.bytes*fx*fy))}}
 function cropClose(){if(CR&&CR.url)URL.revokeObjectURL(CR.url);document.getElementById('crv')?.remove();CR=null}
 async function openCrop(k){const w=ED;if(!w||!(w.files||{})[k])return;const blob=(w._p&&w._p[k])||await DB.get('blobs',w.id+'/'+k);if(!blob)return toast('File not found');
- CR={k,blob,aspect:9/16,nw:0,nh:0,rect:null,url:null};
+ CR={k,blob,aspect:9/16,nw:0,nh:0,rect:null,url:null,mime:cropMime(blob),src:(w.qo&&w.qo[k]&&w.qo[k].w)?w.qo[k]:null,odd:false,moves:0};
  let o=document.getElementById('crv');if(!o){o=Object.assign(document.createElement('div'),{id:'crv',className:'ov'});document.body.append(o)}
  o.innerHTML=`<div class="card" style="max-width:760px;width:94vw"><h2>Crop &amp; rotate</h2>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${CROP_PRESETS.map(([id,l])=>`<button class="btn${id==='9:16'?' p':''}" data-crp-a="${id}">${l}</button>`).join('')}<button class="btn" data-crp-r="-90">↺ 90°</button><button class="btn" data-crp-r="90">↻ 90°</button><button class="btn" data-crp-f="1">⇋ Flip</button></div>
@@ -164,10 +167,15 @@ async function openCrop(k){const w=ED;if(!w||!(w.files||{})[k])return;const blob
  const setAspect=id=>{const p=CROP_PRESETS.find(x=>x[0]===id);CR.aspect=p[2];o.querySelectorAll('[data-crp-a]').forEach(x=>x.classList.toggle('p',x.dataset.crpA===id));CR.rect=cropFit(CR.aspect);cropDraw()};
  o.onclick=async e=>{const t=e.target.closest('[data-crp-a],[data-crp-r],[data-crp-f],[data-crp-c]');if(!t)return;const d=t.dataset;
   if(d.crpA)return setAspect(d.crpA);
-  if(d.crpR||d.crpF){const rot=+(d.crpR||0);const nb=await cropTransform(CR.blob,(c,im)=>{if(rot){c.width=im.height;c.height=im.width;const g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(rot*Math.PI/180);g.drawImage(im,-im.width/2,-im.height/2)}else{c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(im,0,0)}});cropLoad(nb);return}
+  if(d.crpR||d.crpF){const rot=+(d.crpR||0);const nb=await cropTransform(CR.blob,(c,im)=>{const W=im.width,H=im.height;if(rot){c.width=H;c.height=W;const g=c.getContext('2d');if(rot>0)g.setTransform(0,1,-1,0,H,0);else g.setTransform(0,-1,1,0,0,W);g.drawImage(im,0,0)}else{c.width=W;c.height=H;const g=c.getContext('2d');g.setTransform(-1,0,0,1,W,0);g.drawImage(im,0,0)}});if(rot)CR.odd=!CR.odd;CR.moves++;cropLoad(nb);return}
   if(d.crpC==='0')return cropClose();
-  if(d.crpC==='1'){const r=CR.rect,im=await createImageBitmap(CR.blob),c=document.createElement('canvas');c.width=r.w;c.height=r.h;c.getContext('2d').drawImage(im,r.x,r.y,r.w,r.h,0,0,r.w,r.h);const out=await new Promise(res=>c.toBlob(res,cropMime(CR.blob),.92)),k=CR.k;
-   ED._p[k]=await fit(out);ED.files[k]={ext:ext(ED._p[k],'crop.jpg')};(ED.qo=ED.qo||{})[k]=await mediaMeta(out);cropClose();readEd();paintEd();toast('Cropped - press Save to keep it')}
+  if(d.crpC==='1'){const r=CR.rect,k=CR.k;if(!r.x&&!r.y&&r.w===CR.nw&&r.h===CR.nh&&!CR.moves)return cropClose();/* nothing changed: the stored file stays as it is */
+   const im=await createImageBitmap(CR.blob),c=document.createElement('canvas');c.width=r.w;c.height=r.h;c.getContext('2d').drawImage(im,r.x,r.y,r.w,r.h,0,0,r.w,r.h);if(im.close)im.close();
+   const out=await new Promise(res=>c.toBlob(res,CR.mime,.92));
+   /* a crop of the stored copy is never larger than 1080x1920, so it is stored as encoded (fit() would compress it a second time) */
+   ED._p[k]=(out.type==='image/jpeg'&&r.w<=1080&&r.h<=1920)?out:await fit(out);ED.files[k]={ext:ext(ED._p[k],'crop.jpg')};
+   if(CR.src)(ED.qo=ED.qo||{})[k]=cropMeta(CR.src,r.w/CR.nw,r.h/CR.nh,CR.odd);
+   cropClose();readEd();paintEd();toast('Cropped - press Save to keep it')}
  };
  /* drag: move the box, or resize from the bottom-right corner (keeps the aspect when one is set) */
  const box=document.getElementById('crb'),hd=document.getElementById('crh');let drag=null;

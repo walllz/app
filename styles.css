@@ -1135,3 +1135,10 @@ body.nonav #tt{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 .sheet.lgs>div{height:calc(100% - 16px);width:min(720px,100%)}
 .lgh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:4px 12px 8px;background:var(--sf)}.lgh .sp{flex:1}.lgh .ib2{width:40px;height:40px;flex:none;padding:0;justify-content:center}.lgt{display:flex;gap:6px}
 .lgb{padding:0 18px 12px;font-size:14.5px;line-height:1.85}.lgb h1{font-size:22px;line-height:1.4;margin:6px 0 2px}.lgb h1 span{color:var(--ac)}.lgb h2{font-size:16.5px;margin:22px 0 4px}.lgb p,.lgb li{margin:6px 0}.lgb ul,.lgb ol{padding-inline-start:20px}.lgb .meta{color:var(--mu);font-size:13px}.lgb .note{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:10px 0}.lgb a{color:var(--ac)}.lgb b,.lgb strong{display:inline;padding:0}
+/* v1.9.180: horizontal lists run edge to edge. The page margin (--gx) is padding inside the list, so the first and the last card keep it
+   while the cards slide out under the screen edge instead of stopping at a margin. --gx is 0 where the list is not in the page column (sheets, the row next to the filter button). */
+main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{--gx:0px}
+.hrow,.chips,.rchips,.crow{margin-inline:calc(var(--gx,0px)*-1);padding-inline:var(--gx,0px);scroll-padding-inline:var(--gx,0px);overscroll-behavior-x:contain}
+.hrow img,.crow img,.chips img,.rchips img{-webkit-user-drag:none}
+@media(hover:hover) and (pointer:fine){.hrow,.chips,.rchips,.crow{cursor:grab}.hrow>*,.chips>*,.rchips>*,.crow>*{cursor:pointer}}
+.hrow.dragging,.chips.dragging,.rchips.dragging,.crow.dragging,.dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none;scroll-snap-type:none}
