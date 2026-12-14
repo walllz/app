@@ -119,7 +119,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{b:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.39.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.40.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>DB.set('kv','content',C),uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -134,7 +134,7 @@ const ext=(blob,name)=>blob.type==='image/jpeg'?'jpg':blob.type==='image/png'?'p
    The hash lets the import find the same picture again, even under another name. */
 async function digestHex(b){if(!(window.crypto&&crypto.subtle))return '';const d=await crypto.subtle.digest('SHA-256',await b.arrayBuffer());return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function prepFile(file){const src=await mediaMeta(file);const b=await fit(file);return {b,src,name:file.name||'file',size:b.size,sha:await digestHex(b)}}
-async function storeFile(w,role,p){const old=(w.files||{})[role];if(old)drop(w.id+'/'+role);await DB.set('blobs',w.id+'/'+role,p.b);(w.files=w.files||{})[role]={ext:ext(p.b,p.name),sha:p.sha,size:p.size};(w.qo=w.qo||{})[role]=p.src}
+async function storeFile(w,role,p){const old=(w.files||{})[role];if(old)drop(w.id+'/'+role);await DB.set('blobs',w.id+'/'+role,p.b);(w.files=w.files||{})[role]={ext:ext(p.b,p.name),sha:p.sha,size:p.size,name:p.name};(w.qo=w.qo||{})[role]=p.src}
 async function putFile(w,role,file){await storeFile(w,role,await prepFile(file))}
 async function delFile(w,role){await DB.del('blobs',w.id+'/'+role);drop(w.id+'/'+role);delete w.files[role]}
 
@@ -866,7 +866,11 @@ function baseName(s){return String(s||'').split(' + ')[0].toLowerCase().replace(
 const PREVIEW_ROLE=w=>w.type==='dual'?'lock':w.type==='24h'?'day':'cover';
 /* a stored file's hash and size, computed once from the stored copy and kept on the file record */
 async function fileSig(w,role){const f=(w.files||{})[role];if(!f)return null;if(f.sha&&f.size)return f;const b=await DB.get('blobs',w.id+'/'+role);if(!b)return null;f.size=b.size;f.sha=await digestHex(b);return f}
-async function sameInLibrary(parts){for(const w of C.walls)for(const k of Object.keys(w.files||{})){const s=await fileSig(w,k);if(s&&s.sha&&parts.some(x=>x.p.sha===s.sha))return {w,kind:'same'}}return null}
+/* original file name of each stored file (v2.40.0): the name the file had when it was added */
+function sameNameInLibrary(parts){const want=parts.map(x=>String(x.p.name||'').toLowerCase()).filter(Boolean);
+  for(const w of C.walls)for(const k of Object.keys(w.files||{})){const n=String((w.files[k]||{}).name||'').toLowerCase();if(n&&want.includes(n))return {w,kind:'name',role:k}}
+  return null}
+async function sameInLibrary(parts){for(const w of C.walls)for(const k of Object.keys(w.files||{})){const s=await fileSig(w,k);if(s&&s.sha&&parts.some(x=>x.p.sha===s.sha))return {w,kind:'same',role:k}}return null}
 async function planUnit(it,pair,ft){
   if(pair){const by=Object.fromEntries(pair.map(x=>[x.role,x.f]));const origName=pair.map(x=>x.f.name).join(' + ');
     return by.lock?{type:'dual',base:it.base,origName,parts:[{role:'lock',file:by.lock},{role:'home',file:by.home}]}
@@ -880,13 +884,14 @@ async function previewUrl(blob){return blob&&/^image\//.test(blob.type)?URL.crea
 /* shows both pictures and asks what to do; resolves to {act:'both'|'skip'|'replace', all:boolean} */
 function askDup(hit,parts,it,oldUrl,newUrl){return new Promise(res=>{
   const old=hit.w,title=old?(old.title||autoTitle(old.id)):'',canRep=!!old&&hit.kind!=='batch';
-  const why=hit.kind==='same'?'این تصویر از قبل در کتابخانه است (کاملاً یکسان).':hit.kind==='name'?'نام این فایل با یک والپیپر موجود یکی است؛ تصویرها ممکن است متفاوت باشند.':'همین تصویر همین الان در همین افزودن اضافه شده است.';
+  const why=hit.kind==='same'?'این تصویر از قبل در کتابخانه است (کاملاً یکسان).':hit.kind==='name'?'نام اصلی این فایل با یک فایل موجود یکی است؛ تصویرها ممکن است متفاوت باشند.':'همین تصویر همین الان در همین افزودن اضافه شده است.';
   const newSize=parts.reduce((t,x)=>t+(x.p.size||0),0);
+  const oldName=old?(((old.files||{})[hit.role]||{}).name||old.origName||''):'';
   const el=document.createElement('div');el.id='dupov';
   el.setAttribute('style','position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px');
   el.innerHTML=`<div class="card" style="max-width:720px;width:100%;max-height:92vh;overflow:auto"><h2 style="margin-top:0">تصویر تکراری</h2><p class="sub">${esc(why)}</p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0">
-   <div><b>${hit.kind==='batch'?'مورد قبلی در همین افزودن':'موجود در کتابخانه'}</b>${oldUrl?`<img alt="" src="${oldUrl}" style="width:100%;border-radius:12px;margin-top:6px">`:'<div class="sub">پیش‌نمایش نیست</div>'}<div class="sub" dir="auto">${esc(title)}${old?' · '+esc(old.id):''}</div></div>
+   <div><b>${hit.kind==='batch'?'مورد قبلی در همین افزودن':'موجود در کتابخانه'}</b>${oldUrl?`<img alt="" src="${oldUrl}" style="width:100%;border-radius:12px;margin-top:6px">`:'<div class="sub">پیش‌نمایش نیست</div>'}<div class="sub" dir="auto">${esc(title)}${old?' · '+esc(old.id):''}</div><div class="sub" dir="ltr">${esc(oldName)}</div></div>
    <div><b>فایل جدید</b>${newUrl?`<img alt="" src="${newUrl}" style="width:100%;border-radius:12px;margin-top:6px">`:'<div class="sub">پیش‌نمایش نیست</div>'}<div class="sub" dir="ltr">${esc(it.f.name)} · ${fmtMB(newSize)}</div></div>
   </div>
   <label class="row" style="gap:8px"><input type="checkbox" id="dupall"> برای همه‌ی موارد تکراری در این افزودن</label>
@@ -909,7 +914,8 @@ async function bulkImport(fs){fs=fs.filter(f=>/^(image|video)\//.test(f.type));i
   /* find a duplicate: the library by hash, then the batch by hash, then the library by file name */
   let hit=await sameInLibrary(parts);
   if(!hit){const sh=parts.map(x=>x.p.sha);const b=added.find(a=>a.shas.some(x=>sh.includes(x)));if(b)hit={w:b.w,kind:'batch'}}
-  if(!hit){const nm=baseName(it.f.name);const w=nm?C.walls.find(x=>baseName(x.origName)===nm):null;if(w)hit={w,kind:'name'}}
+  if(!hit)hit=sameNameInLibrary(parts);
+  if(!hit){const nm=baseName(it.f.name);const w=nm?C.walls.find(x=>!Object.values(x.files||{}).some(f=>f&&f.name)&&baseName(x.origName)===nm):null;if(w)hit={w,kind:'name'}}
   if(hit){
     let act=applyAll;
     if(!act||(act==='replace'&&(!hit.w||hit.kind==='batch'))){
