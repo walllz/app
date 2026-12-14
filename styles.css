@@ -1046,11 +1046,11 @@ nav button.on .nl{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overf
 .cp .tbtn{flex:1 1 0;height:52px;background:transparent;border:1px solid var(--ln);color:var(--tx);font-weight:600}
 /* v1.9.139: bottom navigation (mobile) - standard height (items at least 56 px tall, bar about 72 px, was about 46 px) and wider: it takes the screen width minus 10 px per side (max 520 px) instead of minus 20 px (max 410 px). */
 @media(max-width:859px){
-nav{width:min(calc(100% - 20px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),520px);padding:8px;border-radius:34px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-nav button,nav button.on{min-height:56px;border-radius:26px;padding:6px 4px}
+nav{width:min(calc(100% - 20px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),520px);padding:5px;border-radius:29px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+nav button,nav button.on{min-height:46px;border-radius:23px;padding:4px 4px}
 nav button.on{padding:6px 10px}
-main{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}}
-@media(max-width:360px){nav{padding:6px}nav button,nav button.on{min-height:52px}}
+main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:360px){nav{padding:5px}nav button,nav button.on{min-height:44px}}
 /* v1.9.140: Wallzz+ status card - no fixed height any more: the active and lifetime cards lose their empty space, the ending-soon card gets a renew button. */
 .subc{height:auto;min-height:0}
 .subc .rows{margin:10px 0 10px}

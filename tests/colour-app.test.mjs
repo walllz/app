@@ -50,23 +50,6 @@ test('colourCounts: counts only walls that have a colour', () => {
   assert.equal(Object.keys(n).length, 2);
 });
 
-test('colourBar: one chip per colour present, plus "all"; marks the active colour', () => {
-  const c = load(walls, { color: 'red' });
-  const html = vm.runInContext("colourBar('all')", c);
-  assert.match(html, /data-color=""/);
-  assert.match(html, /data-color="red"[^>]*class="chip on"|class="chip on"[^>]*data-color="red"/);
-  assert.match(html, /data-color="black"/);
-  assert.doesNotMatch(html, /data-color="blue"/);
-  assert.match(html, /<small>2<\/small>/);
-});
-
-test('colourBar: respects the wallpaper type tab (no colours in that type = no bar)', () => {
-  const typed = walls.map((w) => ({ ...w, type: 'img' }));
-  const c = load(typed);
-  assert.equal(vm.runInContext("colourBar('video')", c), '');
-  assert.notEqual(vm.runInContext("colourBar('img')", c), '');
-});
-
 test('colourSection: smart groups only, each with at least SMART_MIN wallpapers', () => {
   const many = [];
   for (let i = 0; i < 7; i++) many.push({ id: 'r' + i, dom: '#e5484d', likes: { all: i } });
@@ -96,10 +79,9 @@ test('colIds: a colour collection with a family or mood key follows that group',
   assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext("colIds({ colour: 'red', ids: [] })", c))), ['x']);
 });
 
-test('without the colour script (WZColor missing) nothing breaks and the bars are empty', () => {
+test('without the colour script (WZColor missing) nothing breaks and the lists are empty', () => {
   const c = load(walls);
   vm.runInContext('window.WZColor = null', c);
-  assert.equal(vm.runInContext('colourBar("all")', c), '');
   assert.equal(vm.runInContext('colourSection()', c), '');
   assert.equal(vm.runInContext('colourOf(walls[0])', c), '');
 });
@@ -111,11 +93,10 @@ test('colIds: a colour collection follows its colour; a normal collection keeps 
   assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext("colIds({ colour: 'blue', ids: [] })", c))), []);
 });
 
-test('the admin switch off hides every colour, bar and dynamic list at once', () => {
+test('the admin switch off hides every colour and dynamic list at once', () => {
   const c = load(walls);
   vm.runInContext('COLOUR_ON = false', c);
   assert.equal(vm.runInContext("colourOf(walls[0])", c), '');
-  assert.equal(vm.runInContext("colourBar('all')", c), '');
   assert.equal(vm.runInContext("colourSection()", c), '');
   assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext("colIds({ colour: 'red', ids: [] })", c))), []);
   vm.runInContext('COLOUR_ON = true', c);

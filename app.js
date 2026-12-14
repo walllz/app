@@ -152,8 +152,6 @@ const inKey=(w,k)=>{const c=CLR();if(!(c&&COLOUR_ON))return false;if((COLOV.rm[k
 /* a colour collection has no stored list: its wallpapers are the ones of its colour right now; a normal one keeps its ids */
 const colIds=c=>c.colour?(colourOn()?walls.filter(w=>inKey(w,c.colour)).map(w=>w.id):[]):(c.ids||[]);
 const colourCounts=list=>{const cnt={};list.forEach(w=>{const k=colourOf(w);if(k)cnt[k]=(cnt[k]||0)+1});return cnt};
-function colourBar(ty){const c=CLR();if(!c||!colourOn())return '';const cnt=colourCounts(walls.filter(w=>ty==='all'||w.type===ty)),keys=c.BUCKETS.filter(b=>cnt[b.k]);if(!keys.length)return '';
- return `<div class="chips colour-chips" role="group" aria-label="${tl('فیلتر بر اساس رنگ')}" style="padding-top:0"><button class="chip ${ui.color?'':'on'}" data-color="">${tl('همه‌ی رنگ‌ها')}</button>${keys.map(b=>`<button class="chip ${ui.color===b.k?'on':''}" data-color="${b.k}"><i aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${b.hex};margin-inline-end:6px;vertical-align:middle"></i>${tl(b.fa)} <small>${fa(cnt[b.k])}</small></button>`).join('')}</div>`}
 /* v1.9.175: smart colour groups, built from each wallpaper's dominant colour (services/color.js smartGroups).
    Biggest group first; groups with the most of the user's favourites come before the others. */
 function smartGroupsNow(){const c=CLR();if(!c||!colourOn())return [];const fav=new Set(S.favs);
@@ -284,7 +282,6 @@ const li=(i,l,g,s)=>`<button class="li" data-go="${g}">${ic(i)}<span><b>${l}</b>
 
 const EMT={video:'هنوز والپیپر ویدیویی اضافه نشده','24h':'هنوز والپیپر ۲۴ ساعته اضافه نشده',dual:'هنوز والپیپر دوتایی اضافه نشده',battery:'هنوز والپیپر باتری اضافه نشده'};
 function homeBody(){const q=ui.q.trim(),ty=ui.htab,T=w=>(ty==='all'||w.type===ty)&&(!ui.color||!colourOn()||colourOf(w)===ui.color);let h='';
-if(!q)h+=colourBar(ty);
 if(q){ui.pl=null;cur=walls.filter(w=>T(w)&&(w.title.includes(q)||w.tags[0].includes(q)||w.author.includes(q)||tl(w.title).toLowerCase().includes(q.toLowerCase())||tl(w.tags[0]).toLowerCase().includes(q.toLowerCase())||tl(w.author).toLowerCase().includes(q.toLowerCase())));cur=byPref(cur);return cur.length?grid(cur):emp('search','نتیجه‌ای برای «'+esc(q)+'» پیدا نشد','چیز دیگری جستجو کنید یا نوع والپیپر را عوض کنید.',['پاک کردن جستجو','clearq'])}
 if(ty==='all')h+=bdBan()+`<div class="hrow zr">${catsOrdered().map(wide).join('')}</div>`+(COL.length?sh('مجموعه‌های محبوب','cpop')+`<div class="hrow">${colOrder().map(i=>tall(i)).join('')}</div>`:'')+AD(1)+`<div class="sh"><h3>${hasPrefs()?'برای شما':'محبوب'}</h3></div>`;
 else h+=typeHead(ty);
@@ -666,7 +663,7 @@ function siteRoot(){try{return new URL('./',baseUrl()).href.split('#')[0].split(
 function wallLink(id){return siteRoot()+'w/'+encodeURIComponent(String(id))+'/'}
 function collLink(c){const sl=COLX[c]&&COLX[c][3];return sl?siteRoot()+'collection/'+encodeURIComponent(sl)+'/':siteRoot()+'#col-'+c+'-'+encodeURIComponent(COL[c][0])}
 /* v1.9.174: share texts are laid out on lines with an emoji each. The link is passed separately (the share sheet puts it on its own line). */
-const wallShareText=w=>{let c='';try{c=cname(w.cat)||''}catch(e){}return ['🖼 '+tl('یک والپیپر زیبا در والز:'),'✨ '+tl(w.title)].concat(c?['📂 '+tl(c)]:[]).join('\n')};
+const wallShareText=w=>'✨  '+tl(w.title)+' '+tl('در والز:');
 const colShareText=c=>{const nm=COL[c][0]+(COLX[c]&&COLX[c][0]?' '+COLX[c][0]:'');return '📚 '+tl('مجموعه‌ی')+' '+nm+' '+tl('در والز:')};
 function share(w){wzEv('share');withShare(SH=>shareWith(SH,w))}
 async function shareWith(SH,w){const url=wallLink(w.id),base={title:tl(w.title)+' · '+'Wallzz',text:wallShareText(w),url};if(!(PLAT.ios||PLAT.android)){SH.shareAny(base);return}SH.prepShare(w);let f=SH.SHF[w.id];if(!f&&!PLAT.ios){await Promise.race([SH.prepShare(w),new Promise(r=>setTimeout(r,900))]);f=SH.SHF[w.id]}SH.shareAny({title:tl(w.title)+' · '+'Wallzz',text:wallShareText(w),url:wallLink(w.id),file:f||undefined})}
@@ -772,7 +769,7 @@ else if(a==='subplan'){ui.sh=null;sheet();go('premium');render(1);scrollTo(0,0)}
 else if(a==='autotoggle'){if(!S.sub)return;S.sub.auto=!S.sub.auto;save();toast(S.sub.auto?'تمدید خودکار فعال شد':'تمدید خودکار خاموش شد؛ تا '+dstr(S.sub.end)+' فعال می‌مانید',S.sub.auto?null:'بازگرداندن','autotoggle');if(ui.sh)sheet();render()}
 else if(a==='simsub'||a==='simcycle'){let v=D.v;if(a==='simcycle'){const u=S.sub,n=Date.now();const cur=!u?'none':(u.end&&u.end<=n)?'expired':(u.end&&left(u)<=7)?'soon':'active';v={none:'active',active:'soon',soon:'expired',expired:'none'}[cur]}const n=Date.now();if(v==='none'){S.premium=false;S.sub=null}else{S.premium=true;S.sub={plan:v==='active'?1:0,start:n-(v==='active'?20:v==='soon'?26:35)*DAY,end:v==='active'?n+345*DAY:v==='soon'?n+4*DAY:n-3*DAY,auto:v!=='expired'}}save();toast('وضعیت اشتراک تغییر کرد');render();if(ui.sh&&ui.sh.type==='sub')sheet()}
 return}
-if('open'in D){ui.src='';ui.d=+D.open;const v=cur[ui.d];S.recent=[v.id,...S.recent.filter(x=>x!==v.id)].slice(0,10);S.seen[v.id]=art(v).length;save();detail();return}
+if('open'in D){ui.src='';ui.d=+D.open;const v=cur[ui.d];S.recent=[v.id,...S.recent.filter(x=>x!==v.id)].slice(0,10);S.seen[v.id]=art(v).length;save();detail();growIn();return}
 if('tab'in D){const same=ui.tab===D.tab,root=same&&!ui.sub&&tabIsRoot(D.tab);ui.tab=D.tab;ui.sub=null;ui.hist=[];if(same)tabRoot(D.tab);if(D.tab==='popular')setRange('month');if(root){scrollTo({top:0,behavior:'smooth'});return}sc=1}
 else if('go'in D){go(D.go);sc=1}
 else if('sq'in D){doSearch(D.sq);return}
@@ -877,6 +874,8 @@ const t0=performance.now(),T=170+d*190,step=t=>{if(fx!==g)return;const k=fxC((t-
 function fsGo(on){const o=$('#dt');if(!o||fx)return;on=on?1:0;if(on===(ui.fs?1:0))return;
 if(fxRM()||!fxBegin(on?0:1)){ui.fs=on;if(!on)ui.fh=0;o.classList.toggle('fs',!!ui.fs);o.classList.toggle('fh',!!ui.fh);const cb=o.querySelector('.fsc input');if(cb)cb.checked=!!ui.fh;lay(0);hap('soft');return}
 hap('soft');fxAnim(on,()=>fxEnd(on))}
+/* card tap: the picture grows to full screen with the same animation as the swipe down (fxAnim 0 -> 1); reduced motion or a busy state just opens it */
+function growIn(){requestAnimationFrame(()=>{if(ui.d==null||ui.fs||fx||ui.sh||ui.pv||busy||fxRM())return;const o=$('#dt');if(!o||!fxBegin(0))return;hap('soft');fxAnim(1,()=>fxEnd(1))})}
 /* gesture: swipe DOWN (normal view) = the picture grows with the finger; in full screen a swipe in ANY direction shrinks it back. Release past ~40% (or a quick flick) completes it, otherwise it springs back. */
 let vg=null;
 document.addEventListener('pointerdown',e=>{if(e.isPrimary===false||fx||ui.d==null||ui.sh||ui.pv||busy||!e.target.closest('#dt')||e.target.closest('button,label,input,a,.dad'))return;vg={x:e.clientX,y:e.clientY,id:e.pointerId,m:0,lt:e.timeStamp,mt:0,h:[]}});
