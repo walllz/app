@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.187 - 2026-12-15 (home: colour collections shown with the popular collections)
+
+- **Cause.** The "popular collections" row of the home tab was built from the curated list (`COL`) only and was left out when that list was empty. A catalog whose collections are the automatic colour ones (the admin's Collections page lists them together with the curated ones, but they are stored apart in `colour`) therefore showed no collections on the home tab.
+- **Fix.** `homeColRow()` shows the curated collections first and then the automatic colour collections (`smartGroupsNow()`, same switches, names, emoji and hand-edits as before) as cards of the same shape; a tap opens the colour page. The row appears when either kind exists. The "popular collections" page lists the colour ones under the curated ones, so its header link is never empty.
+
 ## 1.9.186 - 2026-12-15 (loading: a real blurred base)
 
 - **Audit.** The viewer already had a real blurred base (its own 360 thumbnail under the big picture, `.lq`). The grid cards did not: until the picture had decoded, a card showed a grey moving shimmer, and the "blur" was only a transition on an invisible image.
