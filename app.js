@@ -524,7 +524,7 @@ return true}
 function tIcon(m,er,k){if(er)return 'alert';if(k==='notifs'||k==='autonext')return 'bell';const R=[[/برای خروج/,'info'],[/تولدت مبارک/,'gift'],[/اینترنت وصل شد/,'wifion'],[/اعلان.*(روشن|فعال)/,'bell'],[/HTTPS|امن/,'lock'],[/اینترنت|آفلاین|اتصال/,'wifi'],[/نشد|معتبر نیست|نمی.?تواند|ممکن/,'alert'],[/خارج شدید/,'logout'],[/وارد/,'user'],[/اشتراک|والز\+|Wallzz\+|ارتقا|تبلیغ|رایگان/,'crown'],[/کپی|پیوند/,'copy'],[/گزارش/,'flag'],[/تور/,'compass'],[/علاقه/,'favorites'],[/حذف|پاک/,'trash'],[/تغییر کرد/,'edit'],[/مجموعه/,'layers'],[/بازیابی/,'refresh'],[/هدیه|تولد/,'gift'],[/نصب/,'phone'],[/دانلود|تصویر|Save Image/,'download'],[/بروزرسانی|نسخه.?ی جدید/,'refresh'],[/تنظیم والپیپر|گالری/,'phone'],[/تلاش|دوباره/,'refresh']];for(const[r,n]of R)if(r.test(m))return n;return 'check'}
 /* v1.6.5: toast icon colour follows what the toast means (data-tone, styled in the CSS block at the end) */
 function tTone(m,er,n){if(er)return 'er';if(/خاموش شد/.test(m))return 'mu';if(n==='favorites')return /اضافه/.test(m)?'fav':'mu';return({crown:'pro',gift:'gift',trash:'del',logout:'warn',lock:'warn',wifi:'warn',flag:'warn',alert:'er',bell:'info',info:'info',compass:'info',refresh:'info'})[n]||'ok'}
-function toast(m,a,k,er){const t=$('#toast');t.style.transform='';t.style.opacity='';t.style.width='';t.style.maxWidth='';t.style.flex='';const ni=tIcon(m,er,k);t.dataset.tone=tTone(m,er,ni);hapToast(t.dataset.tone,m);t.innerHTML=ic(ni).replace('class="i ',/اضافه شد/.test(m)&&/علاقه/.test(m)?'class="i fillh ':'class="i ')+`<span style="flex:1">${esc(m)}</span>`+(a?`<button class="tact" data-act="${k||'addcol'}">${a}</button>`:'');t.classList.toggle('er',!!er);t.classList.add('on');t.classList.toggle('act',!!a);clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),a?5000:2600)}
+function toast(m,a,k,er){const t=$('#toast');if(toast.abort)toast.abort();const ni=tIcon(m,er,k);t.dataset.tone=tTone(m,er,ni);hapToast(t.dataset.tone,m);t.innerHTML=ic(ni).replace('class="i ',/اضافه شد/.test(m)&&/علاقه/.test(m)?'class="i fillh ':'class="i ')+`<span style="flex:1">${esc(m)}</span>`+(a?`<button class="tact" data-act="${k||'addcol'}">${a}</button>`:'');t.classList.toggle('er',!!er);t.classList.add('on');t.classList.toggle('act',!!a);clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),a?5000:2600)}
 /* v1.9.108: "what's new". Each release lists what the user will notice. After an update, the first start of the new version shows the list once. */
 const WHATS={
  '1.9.105':["بهبود نمایش کارت‌ها و نام دسته‌ها در حالت انگلیسی."],
@@ -584,7 +584,8 @@ const WHATS={
   '1.9.178':["مجموعه‌های رنگی حالا نام، نام انگلیسی و ایموجی مثل بقیه‌ی مجموعه‌ها دارند."],
   '1.9.179':["با زدن روی کارت، نمایشگر عادی باز می‌شود و می‌توانید بین عکس‌ها اسلاید کنید.","در حالت تمام‌صفحه، نگه‌داشتن انگشت روی عکس مثل دکمه‌ی چشم دکمه‌ها را پنهان می‌کند و با رها کردن برمی‌گردند."],
   '1.9.180':["لیست‌های افقی حالا تمام‌عرض نمایش داده می‌شوند و فقط اول و آخر لیست حاشیه دارند.","در رایانه می‌توانید لیست‌های افقی را با ماوس بکشید و اسکرول کنید."],
-  '1.9.181':["متن اشتراک‌گذاری والپیپر تازه شد: نوع و دسته‌ی همان والپیپر در متن می‌آید و پیوند با ایموجی مناسب دسته در خط بعد قرار می‌گیرد."]
+  '1.9.181':["متن اشتراک‌گذاری والپیپر تازه شد: نوع و دسته‌ی همان والپیپر در متن می‌آید و پیوند با ایموجی مناسب دسته در خط بعد قرار می‌گیرد."],
+  '1.9.182':["کنار زدن پیام‌های پایین صفحه و نوار «اینترنت وصل نیست» روان‌تر شد: فقط به یک جهت کشیده می‌شوند، با یک حرکت سریع هم کنار می‌روند و در صورت رها کردن زود، نرم برمی‌گردند."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -809,12 +810,6 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if
 /* v1.9.72: page pinch-zoom is allowed (accessibility); it stays blocked only while the wallpaper viewer or a sheet is open (the v1.9.37 behaviour) */
 ['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>{if(ui.d!=null||ui.sh)e.preventDefault()},{passive:false}));
 document.addEventListener('touchmove',e=>{if((ui.d!=null||ui.sh)&&e.touches&&e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
-/* v1.9.39: swipe the offline banner away */
-(()=>{const o=$('#off');if(!o)return;let on=0,x0=0,y0=0,dx=0,dy=0,mv=0;
-o.addEventListener('pointerdown',e=>{if(!o.classList.contains('on'))return;on=1;mv=0;x0=e.clientX;y0=e.clientY;dx=dy=0});
-o.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=Math.min(0,e.clientY-y0);if(!mv&&Math.hypot(dx,dy)>10){mv=1;o.classList.add('sw');try{o.setPointerCapture(e.pointerId)}catch(_){}}if(mv){o.style.transform='translate('+dx+'px,'+dy+'px)';o.style.opacity=Math.max(.2,1-Math.max(Math.abs(dx)/260,-dy/60))}});
-const end=()=>{if(!on)return;on=0;o.classList.remove('sw');const go=mv&&(Math.abs(dx)>70||dy<-24);if(go)o.classList.add('dis');o.style.transform='';o.style.opacity='';mv=0};
-o.addEventListener('pointerup',end);o.addEventListener('pointercancel',end)})();
 /* v1.9.41: drag a bottom menu down to close it */
 (()=>{const o=$('#sh');if(!o)return;let P=null,Sh=null,y0=0,dy=0,on=0,mv=0,ly=0,lt=0,vy=0,kind='';
 const base=()=>Sh.classList.contains('info')?.32:.55;
@@ -1251,15 +1246,38 @@ if(PLAT.edge)return 'در Edge آیکون نصب (مانیتور با علامت
 if(PLAT.chrome&&PLAT.mac)return 'در Chrome آیکون نصب (مانیتور با فلش) را در سمت راست نوار آدرس بزنید، یا منوی ⋮ ← «Save and share» ← «Install page as app». والز در پنجره‌ی جداگانه باز می‌شود و در Dock و Launchpad می‌آید.';
 return 'آیکون نصب (مانیتور با فلش) در سمت راست نوار آدرس یا منوی ⋮ ← «Install والز» را بزنید؛ برنامه در پنجره‌ی جداگانه و بدون نوار مرورگر باز می‌شود.'}
 
-/* ---- toast: swipe sideways or down to dismiss ---- */
-(()=>{const t=document.getElementById('toast');let x0,y0,dx=0,dy=0,on=0,mv=0;
-const set=()=>{t.style.transform='translate(calc(-50% + '+dx+'px),'+dy+'px)';t.style.opacity=Math.max(.2,1-Math.max(Math.abs(dx)/260,Math.abs(dy)/120))};
-t.addEventListener('pointerdown',e=>{if(!t.classList.contains('on'))return;on=1;mv=0;x0=e.clientX;y0=e.clientY;dx=dy=0;clearTimeout(toast.t)});
-t.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;if(!mv&&Math.hypot(dx,dy)>(e.target.closest&&e.target.closest('.tact')?22:12)){mv=1;const w0=t.getBoundingClientRect().width;t.style.width=w0+'px';t.style.maxWidth='none';t.style.flex='none';t.classList.add('sw');try{t.setPointerCapture(e.pointerId)}catch(_){}}if(mv)set()});
-const end=()=>{if(!on)return;on=0;t.classList.remove('sw');if(mv&&(Math.abs(dx)>70||Math.abs(dy)>40)){t.style.transition='opacity .2s,transform .25s ease-in';t.style.transform='translate(calc(-50% + '+(dx*3)+'px),'+(dy>40?120:dy<-40?-120:dy)+'px)';t.style.opacity='0';t.classList.remove('on');setTimeout(()=>{t.style.transition='';t.style.transform='';t.style.opacity='';t.style.width='';t.style.maxWidth='';t.style.flex=''},300)}
-else{t.style.transform='';t.style.opacity='';t.style.width='';t.style.maxWidth='';t.style.flex='';if(t.classList.contains('on'))toast.t=setTimeout(()=>t.classList.remove('on'),t.classList.contains('act')?5000:2600)}};
-t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end);
-t.addEventListener('click',e=>{if(mv){e.preventDefault();e.stopPropagation();mv=0}},true)})();
+/* ---- v1.9.182: swipe a toast or the offline banner away ----
+   One gesture for both. It locks to one axis after 10 px: sideways (either way) or away from the screen edge the bar sits on (the toast down, the banner up); pushing the
+   other way does nothing, so the bar never wanders diagonally or into the middle of the screen. The bar follows the finger through --dx / --dy (the CSS builds its transform from them),
+   fades a little, and on release either goes (past 72 px sideways / 40 px away, or a quick flick) or springs back. The click that ends a drag is swallowed. */
+function swipeAway(el,o){let on=0,mv=0,ax='',x0=0,y0=0,dx=0,dy=0,lx=0,ly=0,lt=0,vx=0,vy=0,pid=0,sup=0;const sgn=o.up?-1:1;
+ const clear=()=>{el.style.removeProperty('--dx');el.style.removeProperty('--dy');el.style.removeProperty('opacity')};
+ const put=()=>{el.style.setProperty('--dx',dx+'px');el.style.setProperty('--dy',dy+'px');el.style.opacity=Math.max(.3,1-Math.max(Math.abs(dx)/260,Math.abs(dy)/100)).toFixed(2)};
+ const stop=()=>{on=0;mv=0;el.classList.remove('sw')};
+ el.addEventListener('pointerdown',e=>{sup=0;if(e.button>0||!o.active())return;on=1;mv=0;ax='';x0=lx=e.clientX;y0=ly=e.clientY;lt=e.timeStamp;dx=dy=vx=vy=0;pid=e.pointerId;if(o.hold)o.hold()});
+ el.addEventListener('pointermove',e=>{if(!on||e.pointerId!==pid)return;const mx=e.clientX-x0,my=e.clientY-y0;
+  if(!mv){if(Math.hypot(mx,my)<(e.target.closest&&e.target.closest('.tact')?20:10))return;
+   if(Math.abs(mx)>=Math.abs(my))ax='x';else if(my*sgn>0)ax='y';else{stop();if(o.release)o.release();return}
+   mv=1;el.classList.add('sw');try{el.setPointerCapture(pid)}catch(_){}}
+  if(e.timeStamp>lt){vx=(e.clientX-lx)/(e.timeStamp-lt);vy=(e.clientY-ly)/(e.timeStamp-lt);lx=e.clientX;ly=e.clientY;lt=e.timeStamp}
+  dx=ax==='x'?mx:0;dy=ax==='y'?sgn*Math.max(0,my*sgn):0;put()});
+ const end=()=>{if(!on)return;const moved=mv;stop();if(!moved){if(o.release)o.release();return}
+  sup=1;setTimeout(()=>{sup=0},400);
+  const far=ax==='x'?Math.abs(dx):Math.abs(dy),v=ax==='x'?Math.abs(vx):vy*sgn;
+  if(far>(ax==='x'?72:40)||(far>14&&v>.5)){
+   if(ax==='x'){const d=dx||vx;dx+=(d<0?-1:1)*Math.max(240,el.offsetWidth||0)}else dy+=sgn*80;
+   el.style.setProperty('--dx',dx+'px');el.style.setProperty('--dy',dy+'px');el.style.removeProperty('opacity');o.dismiss();
+   setTimeout(()=>{if(o.hidden())clear()},450)}
+  else{clear();if(o.release)o.release()}};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+ el.addEventListener('click',e=>{if(sup){sup=0;e.preventDefault();e.stopPropagation()}},true);
+ return{abort(){stop();clear()}}}
+(()=>{const t=document.getElementById('toast'),f=document.getElementById('off');
+ const hide=()=>t.classList.remove('on');
+ if(t)toast.abort=swipeAway(t,{active:()=>t.classList.contains('on'),hold:()=>clearTimeout(toast.t),
+  release:()=>{clearTimeout(toast.t);if(t.classList.contains('on'))toast.t=setTimeout(hide,t.classList.contains('act')?5000:2600)},
+  dismiss:()=>{clearTimeout(toast.t);hide()},hidden:()=>!t.classList.contains('on')}).abort;
+ if(f)swipeAway(f,{up:true,active:()=>f.classList.contains('on')&&!f.classList.contains('dis'),dismiss:()=>f.classList.add('dis'),hidden:()=>f.classList.contains('dis')||!f.classList.contains('on')})})();
 /* ---- performance: pause what is off-screen or hidden, lighter mode on weak devices ---- */
 (()=>{const de=document.documentElement,weak=(navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||(navigator.connection&&navigator.connection.saveData);if(weak)de.classList.add('lite');
 document.addEventListener('visibilitychange',()=>de.classList.toggle('paused',document.hidden));
