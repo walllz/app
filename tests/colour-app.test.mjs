@@ -121,3 +121,14 @@ test('the admin switch off hides every colour, bar and dynamic list at once', ()
   vm.runInContext('COLOUR_ON = true', c);
   assert.equal(vm.runInContext("colourOf(walls[0])", c), 'red');
 });
+
+test('colourSection: uses the name and emoji the admin set; defaults get the colour emoji (v1.9.178)', () => {
+  const ws = Array.from({ length: 6 }, (_, i) => ({ id: 'r' + i, dom: '#e5484d' }));
+  const c = load(ws);
+  let html = vm.runInContext('colourSection()', c);
+  assert.match(html, /<b>🔴 قرمز<\/b>/);
+  vm.runInContext("COLOV=colov({names:{red:{n:'قرمزهای من',e:'My reds',m:'🍎'}}})", c);
+  html = vm.runInContext('colourSection()', c);
+  assert.match(html, /<b>🍎 قرمزهای من<\/b>/);
+  assert.equal(vm.runInContext("colov({names:{red:{n:'  ',m:5}}}).names.red", c), undefined);
+});

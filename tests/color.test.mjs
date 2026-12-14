@@ -54,3 +54,18 @@ test('dominant: large images are sampled (about 4096 pixels), result is still ri
   for (let i = 0; i < w * h; i++) { d[i * 4 + 2] = 255; d[i * 4 + 3] = 255; }
   assert.equal(C.dominant(d, w, h), '#0000ff');
 });
+
+// v1.9.178: names + emoji of a group (the admin can change them)
+import { createRequire as _cr } from 'node:module';
+const _C = _cr(import.meta.url)('../services/color.js');
+test('emoji: one per colour bucket, tones share their bucket emoji, moods have their own', () => {
+  assert.equal(_C.emoji('red'), '🔴'); assert.equal(_C.emoji('blue-dark'), '🔵');
+  assert.equal(_C.emoji('mood:warm'), '🔥'); assert.equal(_C.emoji('nope'), ''); assert.equal(_C.emoji(''), '');
+  for (const b of _C.BUCKETS) assert.ok(_C.emoji(b.k), b.k);
+});
+test('names: the admin override (n, e, m) goes on top of the defaults; empty overrides are ignored', () => {
+  assert.deepEqual(_C.names('blue-dark'), { fa: 'آبی تیره', en: 'Blue Dark', emoji: '🔵' });
+  assert.deepEqual(_C.names('red', { n: 'قرمزها', e: 'Reds', m: '🍎' }), { fa: 'قرمزها', en: 'Reds', emoji: '🍎' });
+  assert.deepEqual(_C.names('red', { n: '  ', e: 5, m: '' }), { fa: 'قرمز', en: 'Red', emoji: '🔴' });
+  assert.equal(_C.names('xx'), null);
+});

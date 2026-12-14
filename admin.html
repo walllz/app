@@ -103,7 +103,7 @@ details.dflt{margin:20px 0}details.dflt>summary{cursor:pointer;font-weight:600;p
 .ng.open::after{transform:rotate(45deg)}
 .ng.has{opacity:1;color:var(--ac)}
 .npk{flex:1 1 100%;max-height:230px;margin-top:6px}
-</style><script src="services/color.js"></script></head><body>
+</style><script src="services/color.js"></script><script src="services/dupes.js"></script></head><body>
 <aside id="nav"></aside><main id="main"></main><div id="toast"></div>
 <script src="cloud-config.js"></script><script src="supabase-lite.js"></script>
 <script>
@@ -119,7 +119,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{b:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.43.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.44.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>DB.set('kv','content',C),uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -133,8 +133,12 @@ const ext=(blob,name)=>blob.type==='image/jpeg'?'jpg':blob.type==='image/png'?'p
 /* v2.39.0: a file is prepared once (resized copy, measurements, SHA-256 and size of the stored copy) and then stored.
    The hash lets the import find the same picture again, even under another name. */
 async function digestHex(b){if(!(window.crypto&&crypto.subtle))return '';const d=await crypto.subtle.digest('SHA-256',await b.arrayBuffer());return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function prepFile(file){const src=await mediaMeta(file);const b=await fit(file);return {b,src,name:file.name||'file',size:b.size,sha:await digestHex(b)}}
-async function storeFile(w,role,p){const old=(w.files||{})[role];if(old)drop(w.id+'/'+role);if(role===PRIM[w.type])w.dom='';await DB.set('blobs',w.id+'/'+role,p.b);(w.files=w.files||{})[role]={ext:ext(p.b,p.name),sha:p.sha,size:p.size,name:p.name};(w.qo=w.qo||{})[role]=p.src}
+/* v2.44.0: look-alike hash (dHash): the picture is shrunk to 9x8 grey pixels and each pixel is compared with its right neighbour: 64 bits, as 16 hex digits.
+   The same photo resized, re-saved or re-compressed gives (almost) the same bits. '' for video or when the picture cannot be read. */
+async function dhash(b){try{if(!b||!/^image\//.test(b.type))return '';const im=await createImageBitmap(b),mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},c1=mk(64,64),x1=c1.getContext('2d');x1.imageSmoothingQuality='high';x1.drawImage(im,0,0,64,64);if(im.close)im.close();
+ const c2=mk(9,8),x2=c2.getContext('2d',{willReadFrequently:true});x2.imageSmoothingQuality='high';x2.drawImage(c1,0,0,9,8);const d=x2.getImageData(0,0,9,8).data,g=i=>d[i]*.299+d[i+1]*.587+d[i+2]*.114;let bits='';for(let y=0;y<8;y++)for(let x=0;x<8;x++)bits+=g((y*9+x)*4)>g((y*9+x+1)*4)?'1':'0';let h='';for(let i=0;i<64;i+=4)h+=parseInt(bits.slice(i,i+4),2).toString(16);return h}catch(e){return ''}}
+async function prepFile(file){const src=await mediaMeta(file);const b=await fit(file);return {b,src,name:file.name||'file',size:b.size,sha:await digestHex(b),osize:file.size,w:src.w||0,h:src.h||0,ph:await dhash(b)}}
+async function storeFile(w,role,p){const old=(w.files||{})[role];if(old)drop(w.id+'/'+role);if(role===PRIM[w.type])w.dom='';await DB.set('blobs',w.id+'/'+role,p.b);(w.files=w.files||{})[role]={ext:ext(p.b,p.name),sha:p.sha,size:p.size,name:p.name,osize:p.osize,w:p.w,h:p.h,ph:p.ph};(w.qo=w.qo||{})[role]=p.src}
 async function putFile(w,role,file){await storeFile(w,role,await prepFile(file))}
 async function delFile(w,role){await DB.del('blobs',w.id+'/'+role);drop(w.id+'/'+role);delete w.files[role]}
 
@@ -189,10 +193,21 @@ function cgSet(g,id,on){const o=C.colour,inBase=g.ids.includes(id),rm=new Set(o.
  const put=(m,s)=>{if(s.size)m[g.key]=[...s];else delete m[g.key]};put(o.rm,rm);put(o.add,ad)}
 function cgNText(g){const n=cgIds(g).size,d=n!==g.ids.length;return n+' wallpaper'+(n===1?'':'s')+(d?' (automatic: '+g.ids.length+')':'')}
 async function cgMeasure(){let n=0;toast('Measuring colours...');for(const w of C.walls){if(w.dom||missing(w).length)continue;try{const cd=await colourOf(w,false);if(cd){w.dom=cd;n++}}catch(e){}}await save();toast('Measured '+n+' colour(s)');draw()}
+/* v2.44.0: colour collections live on the Collections page and have the same fields as the others: name, English name, emoji.
+   What you type is stored as C.colour.names = {key:{n:name, e:English name, m:emoji}} (only what differs from the default) and goes to content.js and the cloud settings with the rest. */
+function cgNm(k){const E=window.WZColor;return E?E.names(k,(C.colour.names||{})[k]):null}
+function cgSetName(k,f,v){const E=window.WZColor,d=E&&E.defaults(k);if(!d)return;const o=C.colour,m=o.names=o.names||{},x=Object.assign({},m[k]),dv={n:d.fa,e:d.en,m:d.emoji};v=String(v||'').trim();if(v&&v!==dv[f])x[f]=v;else delete x[f];if(Object.keys(x).length)m[k]=x;else delete m[k];
+ const nn=cgNm(k),el=document.querySelector('[data-cgp="'+k+'"]');if(el)el.textContent=(nn.emoji?nn.emoji+' ':'')+nn.fa}
+function cgCard(g,ths){const E=window.WZColor,o=C.colour,l=E.label(g.key)||{hex:'#888'},d=E.defaults(g.key),nn=cgNm(g.key),k=esc(g.key),off=o.off.includes(g.key),set=cgIds(g),open=CG_OPEN===g.key,ov=!!((o.add[g.key]||[]).length||(o.rm[g.key]||[]).length||(o.names||{})[g.key]);
+ const th=id=>ths[id]?`background-image:url(${ths[id]})`:'';
+ return `<div class="card" style="${off?'opacity:.6':''}"><div class="row"><span style="width:18px;height:18px;border-radius:50%;flex:none;background:${esc(l.hex)}"></span><input dir="auto" data-cgname="${k}" value="${esc(nn.fa)}" placeholder="${esc(d.fa)}"><input dir="ltr" data-cgnen="${k}" value="${esc(nn.en)}" placeholder="${esc(d.en)}"><input data-cge="${k}" value="${esc(nn.emoji)}" placeholder="${esc(d.emoji)}" style="max-width:90px;flex:none"><span class="pill">Automatic colour</span>
+  <label style="display:flex;gap:6px;align-items:center;flex:none">${off?'Off':'On'} <input type="checkbox" data-cgon="${k}" ${off?'':'checked'}></label><button class="btn" data-cgopen="${k}">${open?'Close':'Edit wallpapers'}</button>${ov?`<button class="btn" data-cgreset="${k}">Reset</button>`:''}</div>
+  ${open?`<div class="pick">${C.walls.map(w=>`<label title="${esc(w.title||w.id)}"><input type="checkbox" data-cgw="${k}|${w.id}" ${set.has(w.id)?'checked':''}><span class="im" style="${th(w.id)}"></span></label>`).join('')||'<span class="sub">Add wallpapers first.</span>'}</div>`:''}
+  <div class="pvl" style="margin-top:8px">Preview in the app</div><div class="strip"><b data-cgp="${k}">${esc((nn.emoji?nn.emoji+' ':'')+nn.fa)}</b><span class="sub" data-cgn="${k}">${cgNText(g)}</span><div>${[...set].slice(0,10).map(id=>`<span class="rc" style="${th(id)}"></span>`).join('')||'<span class="sub">Empty</span>'}</div></div></div>`}
 /* ---------- navigation ---------- */
-const NAV=[['overview','Overview'],['walls','Wallpapers',()=>C.walls.length],['categories','Categories',()=>C.categories.length],['collections','Collections',()=>C.collections.length],['colours','Colour collections',()=>cgCount()],['authors','Authors',()=>C.authors.length],['notifications','Notifications',()=>C.notifications.length],['ads','Ads',()=>(C.ads.items||[]).length||''],['plans','Wallzz+ plans'],['cloud','Cloud (Supabase)',()=>CL.on()&&CB?(nDiff(dif(SNAP(),CB))||''):''],['analytics','Analytics'],['quality','Speed & errors'],['exits','Where people leave'],['adperf','Ads & Wallzz+'],['visitors','Visitors'],['errors','Errors'],['audit','Audit log'],['publish','Publish & backup']];
+const NAV=[['overview','Overview'],['walls','Wallpapers',()=>C.walls.length],['categories','Categories',()=>C.categories.length],['collections','Collections',()=>C.collections.length+(+cgCount()||0)],['authors','Authors',()=>C.authors.length],['notifications','Notifications',()=>C.notifications.length],['ads','Ads',()=>(C.ads.items||[]).length||''],['plans','Wallzz+ plans'],['cloud','Cloud (Supabase)',()=>CL.on()&&CB?(nDiff(dif(SNAP(),CB))||''):''],['analytics','Analytics'],['quality','Speed & errors'],['exits','Where people leave'],['adperf','Ads & Wallzz+'],['visitors','Visitors'],['errors','Errors'],['audit','Audit log'],['publish','Publish & backup']];
 /* v2.31.0: sidebar options grouped by job */
-const NAVG=[[null,['overview']],['Content',['walls','categories','collections','colours','authors','notifications','ads','plans']],['Analytics',['analytics','exits','adperf','visitors']],['System',['quality','errors','audit']],['Publish',['cloud','publish']]];
+const NAVG=[[null,['overview']],['Content',['walls','categories','collections','authors','notifications','ads','plans']],['Analytics',['analytics','exits','adperf','visitors']],['System',['quality','errors','audit']],['Publish',['cloud','publish']]];
 /* v2.9.0: theme switch - Auto (follows the device) / Light / Dark, remembered in this browser */
 let THEME='auto';try{THEME=localStorage.getItem('walls-admin-theme')||'auto'}catch(e){}if(THEME!=='light'&&THEME!=='dark')THEME='auto';
 function themeLabel(){const fa=typeof LANG!=='undefined'&&LANG==='fa';return THEME==='light'?'☀️ '+(fa?'تم: روشن':'Theme: Light'):THEME==='dark'?'🌙 '+(fa?'تم: تیره':'Theme: Dark'):'🌓 '+(fa?'تم: خودکار':'Theme: Auto')}
@@ -206,7 +221,7 @@ function navBtn(k){const it=NAV.find(x=>x[0]===k);if(!it)return '';const[kk,l,n]
 function nav(){$('#nav').innerHTML='<h1>Wallzz <b>Admin</b><small class="ver">v'+ADMIN_VER+'</small></h1>'+NAVG.map(([t,ks])=>{if(!t)return ks.map(navBtn).join('');const open=ngOpen(t),has=ks.includes(V);return `<button class="ng${open?' open':''}${has&&!open?' has':''}" data-ng="${t}" aria-expanded="${open}">${t}</button>`+(open?ks.map(navBtn).join(''):'')}).join('')+'<button class="nv sv" data-act="save">💾 '+(typeof TR==='function'?TR('Save to folder'):'Save to folder')+'</button>'+'<button class="nv th" data-theme-sw="1" aria-label="'+(LANG==='fa'?'تم':'Theme')+'">'+themeLabel()+'</button>'+'<button class="nv lg" data-lang="1">🌐 '+(LANG==='fa'?'English':'فارسی')+'</button>'+'<a class="nv lk" href="index.html?preview=1" target="_blank" rel="noopener">Preview in app ↗</a>'}
 let DS=0;/* v2.31.4: empty dashboard -> one big button to load the app's content.js (then it is saved here) */
 const SETUP_HTML=()=>`<div class="card" data-setupdrop="1" style="border:2px dashed var(--ac,#7c5cff);text-align:center;padding:28px 18px;margin-bottom:16px"><h2 style="margin:0 0 8px">Set up your content</h2><p class="sub" style="margin:0 auto 16px;max-width:560px">Drop the file here, or use the button. This dashboard has no wallpapers yet. Choose the <code>content.js</code> file of your app. Keep <code>media/</code> next to this page so images show. It is saved in this browser, so you only need to do this once.</p><button class="btn p" data-act="setup" style="font-size:17px;padding:14px 26px">📂 Set up content (content.js)</button></div>`;
-async function draw(){nav();const s=++DS,m=$('#main'),ae=document.activeElement,fid=ae&&m.contains(ae)&&ae.id==='fq'?'fq':'',ss=fid?ae.selectionStart:0,h=await VIEW[V]();if(s!==DS)return;m.innerHTML=(!(C.walls||[]).length?SETUP_HTML():'')+h;after[V]&&after[V]();if(fid){const e=document.getElementById(fid);if(e){e.focus();try{e.setSelectionRange(ss,ss)}catch(er){}}}}
+async function draw(){if(V==='colours')V='collections';nav();const s=++DS,m=$('#main'),ae=document.activeElement,fid=ae&&m.contains(ae)&&ae.id==='fq'?'fq':'',ss=fid?ae.selectionStart:0,h=await VIEW[V]();if(s!==DS)return;m.innerHTML=(!(C.walls||[]).length?SETUP_HTML():'')+h;after[V]&&after[V]();if(fid){const e=document.getElementById(fid);if(e){e.focus();try{e.setSelectionRange(ss,ss)}catch(er){}}}}
 const catName=s=>(C.categories.find(c=>c.slug===s)||{}).name||s,authName=id=>(C.authors.find(a=>a.id===id)||{}).name||'—';
 /* v2.10.0: several categories per wallpaper (w.cats; w.cat = the first one, kept for the app / cloud), a cover wallpaper per category (c.cover), short automatic names */
 const validCat=s=>C.categories.some(c=>c.slug===s);
@@ -250,22 +265,15 @@ async categories(){const cw=C.categories.map(c=>effCover(c)||C.walls.find(w=>inC
   <div class="bar"><input id="ncs" placeholder="slug (latin, e.g. anime)"><input id="ncn" dir="auto" placeholder="Name"><input id="ncne" dir="ltr" placeholder="English (optional)"><button class="btn p" data-act="addcat">Add category</button></div>`},
 async authors(){return `<h2>Authors</h2><p class="sub">Shown on wallpapers and collections. Verified authors get the check badge.</p><div class="card"><table><tr><th>Name</th><th>English name</th><th>Verified</th><th>Wallpapers</th><th></th></tr>${C.authors.map((a,i)=>`<tr><td><input dir="auto" data-an="${i}" value="${esc(a.name)}"></td><td><input dir="ltr" data-anen="${i}" value="${esc(a.nameEn||'')}" placeholder="English (optional)"></td><td><input type="checkbox" data-av="${i}" ${a.verified?'checked':''}></td><td>${C.walls.filter(w=>w.author===a.id).length}</td><td><button class="btn d" data-delauth="${i}">Delete</button></td></tr>`).join('')}</table></div><button class="btn p" data-act="addauth">+ Add author</button>`},
 async collections(){const ths={};await Promise.all(C.walls.map(async w=>ths[w.id]=await url(w.id+'/'+(w.type==='24h'?'day':w.type==='dual'?'lock':'cover'))));
- return `<h2>Popular collections</h2><p class="sub">Curated sets shown on the home page. Pick the wallpapers each one contains.</p>${C.collections.map((c,i)=>`<div class="card"><div class="row"><input dir="auto" data-cn="${i}" value="${esc(c.name)}" placeholder="Name"><input dir="ltr" data-cnen="${i}" value="${esc(c.nameEn||'')}" placeholder="English (optional)"><input data-ce="${i}" value="${esc(c.emoji||'')}" placeholder="Emoji" style="max-width:90px;flex:none"><select data-ca="${i}">${C.authors.map(a=>`<option value="${a.id}" ${c.author===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select><button class="btn d" data-delcol="${i}">Delete</button></div>
- <div class="pick">${C.walls.map(w=>`<label title="${esc(w.title||w.id)}"><input type="checkbox" data-cw="${i}|${w.id}" ${(c.walls||[]).includes(w.id)?'checked':''}><span class="im" style="${ths[w.id]?`background-image:url(${ths[w.id]})`:''}"></span></label>`).join('')||'<span class="sub">Add wallpapers first.</span>'}</div><div class="pvl" style="margin-top:8px">Preview in the app</div><div class="strip"><b>${esc(c.emoji||'')} ${esc(c.name)}</b><span class="sub">${esc(authName(c.author))}</span><div>${(c.walls||[]).slice(0,10).map(id=>`<span class="rc" style="${ths[id]?`background-image:url(${ths[id]})`:''}"></span>`).join('')||'<span class="sub">Empty</span>'}</div></div></div>`).join('')}<button class="btn p" data-act="addcol">+ New collection</button>`},
-async colours(){const E=window.WZColor;if(!E)return '<h2>Colour collections</h2><p class="bad">services/color.js was not found next to admin.html.</p>';
- const gs=cgBase(),o=C.colour,noDom=C.walls.filter(w=>!w.dom&&!missing(w).length).length,byId={};C.walls.forEach(w=>byId[w.id]=w);
- const thk=w=>w.id+'/'+(w.type==='24h'?'day':w.type==='dual'?'lock':'cover'),need=new Set();
- gs.forEach(g=>{if(CG_OPEN===g.key)C.walls.forEach(w=>need.add(w.id));else[...cgIds(g)].slice(0,10).forEach(id=>need.add(id))});
- const ths={};await Promise.all([...need].map(async id=>{const w=byId[id];if(w)ths[id]=await url(thk(w))}));
- const card=g=>{const l=E.label(g.key)||{fa:g.key,en:g.key,hex:'#888'},off=o.off.includes(g.key),set=cgIds(g),open=CG_OPEN===g.key,ov=!!((o.add[g.key]||[]).length||(o.rm[g.key]||[]).length);
-  return `<div class="card" style="${off?'opacity:.6':''}"><div class="row"><span style="width:18px;height:18px;border-radius:50%;flex:none;background:${esc(l.hex)}"></span><b>${esc(l.en)} <span class="sub">${esc(l.fa)}</span></b><span class="sub" data-cgn="${esc(g.key)}">${cgNText(g)}</span>
-  <label style="margin-inline-start:auto;display:flex;gap:6px;align-items:center;flex:none">${off?'Off':'On'} <input type="checkbox" data-cgon="${esc(g.key)}" ${off?'':'checked'}></label><button class="btn" data-cgopen="${esc(g.key)}">${open?'Close':'Edit wallpapers'}</button>${ov?`<button class="btn" data-cgreset="${esc(g.key)}">Reset</button>`:''}</div>
-  ${open?`<div class="pick">${C.walls.map(w=>`<label title="${esc(w.title||w.id)}"><input type="checkbox" data-cgw="${esc(g.key)}|${w.id}" ${set.has(w.id)?'checked':''}><span class="im" style="${ths[w.id]?`background-image:url(${ths[w.id]})`:''}"></span></label>`).join('')}</div>`:`<div class="strip"><div>${[...set].slice(0,10).map(id=>`<span class="rc" style="${ths[id]?`background-image:url(${ths[id]})`:''}"></span>`).join('')||'<span class="sub">Empty</span>'}</div></div>`}</div>`};
- return `<h2>Colour collections</h2><p class="sub">Made automatically from each wallpaper's dominant colour (a group needs at least ${E.SMART_MIN} wallpapers). Switch a collection off to hide it in the app, or press <b>Edit wallpapers</b> to add or remove wallpapers by hand. Your changes are kept when colours are measured again and go out with <b>Save to folder</b> / Export and the cloud Publish.</p>
- <div class="card"><div class="row"><label>Colour filter &amp; colour collections</label><input type="checkbox" id="colouron" ${o.on!==false?'checked':''}></div></div>
+ const E=window.WZColor,o=C.colour,gs=E?cgBase():[],noDom=E?C.walls.filter(w=>!w.dom&&!missing(w).length).length:0;
+ const manual=C.collections.map((c,i)=>`<div class="card"><div class="row"><input dir="auto" data-cn="${i}" value="${esc(c.name)}" placeholder="Name"><input dir="ltr" data-cnen="${i}" value="${esc(c.nameEn||'')}" placeholder="English (optional)"><input data-ce="${i}" value="${esc(c.emoji||'')}" placeholder="Emoji" style="max-width:90px;flex:none"><select data-ca="${i}">${C.authors.map(a=>`<option value="${a.id}" ${c.author===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select><button class="btn d" data-delcol="${i}">Delete</button></div>
+ <div class="pick">${C.walls.map(w=>`<label title="${esc(w.title||w.id)}"><input type="checkbox" data-cw="${i}|${w.id}" ${(c.walls||[]).includes(w.id)?'checked':''}><span class="im" style="${ths[w.id]?`background-image:url(${ths[w.id]})`:''}"></span></label>`).join('')||'<span class="sub">Add wallpapers first.</span>'}</div><div class="pvl" style="margin-top:8px">Preview in the app</div><div class="strip"><b>${esc(c.emoji||'')} ${esc(c.name)}</b><span class="sub">${esc(authName(c.author))}</span><div>${(c.walls||[]).slice(0,10).map(id=>`<span class="rc" style="${ths[id]?`background-image:url(${ths[id]})`:''}"></span>`).join('')||'<span class="sub">Empty</span>'}</div></div></div>`).join('');
+ const auto=gs.map(g=>cgCard(g,ths)).join('');
+ return `<h2>Popular collections</h2><p class="sub">Curated sets shown on the home page. Pick the wallpapers each one contains. Collections marked <b>Automatic colour</b> are made from each wallpaper's dominant colour (a group needs at least ${E?E.SMART_MIN:6} wallpapers); they have the same name, English name and emoji as the others. Switch one off to hide it in the app, or press <b>Edit wallpapers</b> to add or remove wallpapers by hand. Your changes are kept when colours are measured again.</p>
+ <div class="bar"><button class="btn p" data-act="addcol">+ New collection</button>${E?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="colouron" ${o.on!==false?'checked':''}> Colour filter &amp; colour collections</label>`:'<span class="bad">services/color.js was not found next to admin.html.</span>'}</div>
  ${noDom?`<div class="card"><p class="bad">${noDom} wallpaper(s) have no colour yet.</p><button class="btn p" data-act="cgmeasure">Measure colours</button></div>`:''}
- ${gs.map(card).join('')||'<p class="sub">No colour collection yet: a colour needs enough wallpapers.</p>'}`},
-async notifications(){const now=Date.now(),st=n=>n.off?['Disabled','']:Date.parse(n.date)>now?['Scheduled','']:n.exp&&Date.parse(n.exp)<now?['Expired','bad']:['Live','ok'],L=[...C.notifications].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
+ ${manual}${auto}${manual||auto?'':'<p class="sub">Nothing here yet.</p>'}`},
+ async notifications(){const now=Date.now(),st=n=>n.off?['Disabled','']:Date.parse(n.date)>now?['Scheduled','']:n.exp&&Date.parse(n.exp)<now?['Expired','bad']:['Live','ok'],L=[...C.notifications].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
  return `<h2>Notifications</h2><p class="sub">Messages users see under the bell in the app (and as a system notification if they allowed it). They are exported with the rest in <code>content.js</code>; the app checks for new ones while it is open.</p>
  <div class="bar"><button class="btn p" data-act="newn">+ New notification</button></div>
  ${L.map(n=>NCARD(n,st(n))).join('')||'<p class="sub">No notifications yet.</p>'}`}, async plans(){return `<h2>Wallzz+ plans</h2><p class="sub">Press <b>Edit</b> on a plan, change its texts, then <b>Confirm</b> to save. Nothing is saved until you confirm.</p>
@@ -521,7 +529,7 @@ async function paintEd(){const U={},w=ED,o=document.getElementById('ov')||Object
  <div class="dzs">${zs.join('')}</div><div id="e_q" class="qbox"></div>${PV(w,U)}
  <div class="bar" style="justify-content:space-between"><span>${ED._new?'':'<button class="btn d" data-act="delw">Delete</button>'}</span><span><button class="btn" data-act="cancel">Cancel</button> <button class="btn p" data-act="savew">Save</button></span></div></div>`;fillQuality()}
 function readEd(){const w=ED;w.title=$('#e_t').value.trim();if($('#e_o'))w.origName=$('#e_o').value.trim();w.type=$('#e_ty').value;const cs=[...document.querySelectorAll('#ov [data-ecat]')];if(cs.length){setCats(w,cs.filter(x=>x.checked).map(x=>x.dataset.ecat));const cv=[...document.querySelectorAll('#ov [data-ecov]')];if(cv.length)w.cov=cv.filter(x=>x.checked).map(x=>x.dataset.ecov)}w.cov=(w.cov||[]).filter(s=>(w.cats||[]).includes(s));w.author=$('#e_a').value;w.pop=+$('#e_p').value||0}
-async function setFile(k,f){if(!f)return;const src=await mediaMeta(f);ED._p[k]=await fit(f);ED.files[k]={ext:ext(ED._p[k],f.name)};(ED.qo=ED.qo||{})[k]=src;readEd();paintEd()}
+async function setFile(k,f){if(!f)return;if(/^image\//.test(f.type)){const p0=await prepFile(f),h0=await findDup([{role:k,p:p0}],ED&&ED.id);if(h0&&!confirm(dupMsg(h0)))return}const src=await mediaMeta(f);ED._p[k]=await fit(f);ED.files[k]={ext:ext(ED._p[k],f.name)};(ED.qo=ED.qo||{})[k]=src;readEd();paintEd()}
 async function saveEd(){readEd();const w=ED,cov=w.cov||[];if(!w.title)w.title=autoTitle(w.id);setCats(w,w.cats);
  for(const[k,b]of Object.entries(w._p)){await DB.set('blobs',w.id+'/'+k,b);drop(w.id+'/'+k)}
  for(const k of Object.keys((C.walls.find(x=>x.id===w.id)||{files:{}}).files))if(!w.files[k]){await DB.del('blobs',w.id+'/'+k);drop(w.id+'/'+k)}
@@ -587,7 +595,7 @@ async function heal(){return await scanLost()}
 async function findLost(){const i=document.createElement('input');i.type='file';i.webkitdirectory=true;i.multiple=true;i.onchange=async()=>{const L=[...i.files];let got=0;const only=Q.seg==='m'&&SELM&&SEL.size;for(const key of[...LOST].filter(k=>!only||SEL.has(k.split('/')[0]))){const[id,k]=key.split('/'),w=C.walls.find(x=>x.id===id),m=w&&(w.files||{})[k];if(!m)continue;const tail='/'+id+'/'+k+'.'+m.ext,f=L.find(x=>('/'+(x.webkitRelativePath||x.name)).endsWith(tail));if(f){await DB.set('blobs',key,new Blob([f],{type:MIME[m.ext]||f.type}));got++}}await scanLost();toast(got+' file(s) found'+(LOST.size?', '+LOST.size+' still not found':''));draw()};i.click()}
 const lostCard=()=>`<div class="card"><b class="bad">${LOST.size} file(s) not found</b><p class="sub">These files are listed in the dashboard but are not stored in this browser. Nothing was deleted. Choose: find them in a folder (the one that contains <code>media/</code>), open the wallpaper and upload the file again, or remove the entries yourself.</p><ul class="iss">${[...LOST].slice(0,30).map(k=>{const[id,r]=k.split('/'),w=C.walls.find(x=>x.id===id);return `<li class="bad"><a href="#" data-edit="${esc(id)}">${esc(w&&w.title||id)}</a> · ${esc(r)}</li>`}).join('')}</ul><div class="bar"><button class="btn p" data-act="findlost">Find in a folder…</button><button class="btn" data-act="rescan">Check again</button><button class="btn d" data-act="droplost">Remove these entries…</button></div></div>`
 function norm(){const D=DEF();C.tomb=Array.isArray(C.tomb)?C.tomb:[];C.colour=Object.assign({on:true},C.colour);for(const k of['categories','authors','collections','walls','plans','notifications'])if(!Array.isArray(C[k]))C[k]=D[k];
- {const o=C.colour,ids=new Set(C.walls.map(w=>w.id)),ar=x=>Array.isArray(x)?x.filter(y=>typeof y==='string'):[],mp=x=>{const r={};if(x&&typeof x==='object')for(const k of Object.keys(x)){const a=ar(x[k]).filter(id=>ids.has(id));if(a.length)r[k]=a}return r};o.on=o.on!==false;o.off=ar(o.off);o.add=mp(o.add);o.rm=mp(o.rm)}C.ads=Object.assign({b:'',md:'',scripts:[],feed:{}},C.ads);{const f=C.ads.feed&&typeof C.ads.feed==='object'?C.ads.feed:{},n=v=>{v=Math.round(+v);return v>0?Math.min(60,v):0};C.ads.feed={first:n(f.first),every:n(f.every)}}C.ads.items=(Array.isArray(C.ads.items)?C.ads.items:[]).map(bnNorm).filter(Boolean);C.appUrl=C.appUrl||'';C.notifications.forEach(n=>{n.link=n.link||{k:'none',v:''};n.aud=n.aud||'all'});C.collections.forEach(c=>{if(!c.id)c.id=uid('c')});C.walls.forEach(w=>setCats(w,wCats(w)));C.categories.forEach(c=>{if(typeof c.cover!=='string')c.cover=''});fixCovers()}
+ {const o=C.colour,ids=new Set(C.walls.map(w=>w.id)),ar=x=>Array.isArray(x)?x.filter(y=>typeof y==='string'):[],mp=x=>{const r={};if(x&&typeof x==='object')for(const k of Object.keys(x)){const a=ar(x[k]).filter(id=>ids.has(id));if(a.length)r[k]=a}return r};o.on=o.on!==false;o.off=ar(o.off);o.add=mp(o.add);o.rm=mp(o.rm);o.names=(()=>{const r={},m=o.names&&typeof o.names==='object'?o.names:{},t=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):'';for(const k of Object.keys(m)){const v=m[k]||{},x={},n=t(v.n,60),e=t(v.e,60),em=t(v.m,8);if(n)x.n=n;if(e)x.e=e;if(em)x.m=em;if(Object.keys(x).length)r[k]=x}return r})()}C.ads=Object.assign({b:'',md:'',scripts:[],feed:{}},C.ads);{const f=C.ads.feed&&typeof C.ads.feed==='object'?C.ads.feed:{},n=v=>{v=Math.round(+v);return v>0?Math.min(60,v):0};C.ads.feed={first:n(f.first),every:n(f.every)}}C.ads.items=(Array.isArray(C.ads.items)?C.ads.items:[]).map(bnNorm).filter(Boolean);C.appUrl=C.appUrl||'';C.notifications.forEach(n=>{n.link=n.link||{k:'none',v:''};n.aud=n.aud||'all'});C.collections.forEach(c=>{if(!c.id)c.id=uid('c')});C.walls.forEach(w=>setCats(w,wCats(w)));C.categories.forEach(c=>{if(typeof c.cover!=='string')c.cover=''});fixCovers()}
 
 /* ---------- zip (stored) writer / reader ---------- */
 const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -682,7 +690,7 @@ async function cloudPull(){const R=CL.rest,g=(t,q)=>R.get(t,q);
   collections:co.map(c=>({id:c.slug,name:c.title,emoji:c.emoji,author:as[c.author_id]||'',walls:cw.filter(x=>x.collection_id===c.id).map(x=>ws[x.wallpaper_id]).filter(Boolean)})),
   walls:wl.map(w=>{const f={};let thumb='';(mb[w.id]||[]).forEach(m=>{if(m.role==='thumb'){thumb=m.url;return}const k=aRole(w.type,m.role);if(k)f[k]={ext:(m.url.split('?')[0].split('.').pop()||'jpg').toLowerCase(),url:m.url}});return {id:w.slug,type:w.type,cat:cs[w.category_id]||'',cats:[...new Set([cs[w.category_id],...(wcm[w.id]||[]).map(i=>cs[i])].filter(Boolean))],author:as[w.author_id]||'',title:w.title,pop:w.likes_all,st:w.status,files:f,thumb,dom:w.dominant_color||''}}),
   notifications:nt.map(n=>({id:n.id,title:n.title,body:n.body,type:n.type,link:{k:n.link_kind,v:n.link_value},aud:n.audience,date:n.show_from,exp:n.hide_after||'',sys:n.system})),
-  plans:Array.isArray(set.plans)&&set.plans.length?set.plans:D.plans,ads:Object.assign({b:'',md:'',scripts:[],items:[]},set.ads),appUrl:typeof set.app_url==='string'?set.app_url:'',colour:set.colour&&typeof set.colour==='object'?{on:set.colour.on!==false,off:set.colour.off,add:set.colour.add,rm:set.colour.rm}:{on:true}};
+  plans:Array.isArray(set.plans)&&set.plans.length?set.plans:D.plans,ads:Object.assign({b:'',md:'',scripts:[],items:[]},set.ads),appUrl:typeof set.app_url==='string'?set.app_url:'',colour:set.colour&&typeof set.colour==='object'?{on:set.colour.on!==false,off:set.colour.off,add:set.colour.add,rm:set.colour.rm,names:set.colour.names}:{on:true}};
  await DB.clear('blobs');Object.keys(URLS).forEach(drop);C=N;norm();await save();CB=SNAP();await DB.set('kv','cloudBase',CB)}
 async function cloudPublish(P){const R=CL.rest,old=CB||EMPTYB,cur=SNAP(),D=dif(cur,old),skipped=[],gone=[],stamp=Date.now().toString(36);{const TB=new Set(C.tomb||[]);D.walls.del=D.walls.del.filter(x=>TB.has(x))}
  try{
@@ -719,7 +727,7 @@ for(const id of D.cols.up){P('Collections…');const c=C.collections.find(x=>x.i
  if(D.auth.del.length)await R.del('authors','slug='+qin(D.auth.del));
  if(D.notifs.up.length){P('Notifications…');await R.upsert('notifications',D.notifs.up.map(id=>{const x=C.notifications.find(y=>y.id===id);return{id,title:x.title||'',body:x.body||'',type:x.type||'info',link_kind:x.link.k||'none',link_value:x.link.v||'',audience:x.aud||'all',show_from:x.date||new Date().toISOString(),hide_after:x.exp||null,system:x.sys!==false}}),'id')}
  if(D.notifs.del.length)await R.del('notifications','id='+qin(D.notifs.del));
- if(D.set){P('Settings…');await R.upsert('app_settings',[{key:'plans',value:C.plans},{key:'ads',value:C.ads},{key:'app_url',value:C.appUrl||''},{key:'colour',value:{on:!!C.colour.on,off:C.colour.off||[],add:C.colour.add||{},rm:C.colour.rm||{}}}],'key')}
+ if(D.set){P('Settings…');await R.upsert('app_settings',[{key:'plans',value:C.plans},{key:'ads',value:C.ads},{key:'app_url',value:C.appUrl||''},{key:'colour',value:{on:!!C.colour.on,off:C.colour.off||[],add:C.colour.add||{},rm:C.colour.rm||{},names:C.colour.names||{}}}],'key')}
  /* v2.33.1: old / replaced files are never removed from the cloud storage automatically */
  C.tomb=(C.tomb||[]).filter(x=>!D.walls.del.includes(x));await save();const nb=SNAP();skipped.forEach(id=>{if(old.walls[id])nb.walls[id]=old.walls[id];else delete nb.walls[id]});CB=nb;await DB.set('kv','cloudBase',nb);
  }finally{await save()}
@@ -883,7 +891,7 @@ VIEW.walls=async function(){const L=wList(),th=await Promise.all(L.map(w=>url(w.
  <div class="seg"><button class="${Q.seg!=='u'?'on':''}" data-seg="a">All <small>${C.walls.length}</small></button><button class="${Q.seg==='u'?'on':''}" data-seg="u">Unassigned <small>${nu}</small></button>${nm||Q.seg==='m'?`<button class="${Q.seg==='m'?'on':''}" data-seg="m">Missing files <small>${nm}</small></button>`:''}</div>
  ${Q.seg==='m'?`<div class="bar"><span class="sub" style="margin:0">Wallpapers whose files are missing or were not found. Nothing is deleted automatically: find the files in a folder, open a wallpaper to upload again, or use Select to remove the lost files (or the wallpapers) of several at once.</span><button class="btn p" data-act="findlost">Find in a folder…</button><button class="btn" data-act="rescan">Check again</button></div>`:''}
  ${Q.seg==='u'?`<div class="bar"><span class="sub" style="margin:0">Wallpapers without a category or author. They still show in the app (under “Other” / “Wallzz”) until you fill them in.</span><button class="btn" data-act="autocat">Auto-detect categories</button></div>`:''}
- <div class="bar"><button class="btn p" data-act="new">+ New wallpaper</button><button class="btn" data-act="bulk">Bulk upload images…</button><button class="btn ${SELM?'p':''}" data-act="selm">${SELM?'✓ Selecting':'☑ Select'}</button>
+ <div class="bar"><button class="btn p" data-act="new">+ New wallpaper</button><button class="btn" data-act="bulk">Bulk upload images…</button><button class="btn" data-act="dups">Find duplicates…</button><button class="btn ${SELM?'p':''}" data-act="selm">${SELM?'✓ Selecting':'☑ Select'}</button>
  <input id="fq" placeholder="Search title" value="${esc(Q.q)}"><select id="fc"><option value="">All categories</option><option value="__u" ${Q.cat==='__u'?'selected':''}>Unassigned</option>${C.categories.map(c=>`<option value="${c.slug}" ${Q.cat===c.slug?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
  <select id="ft"><option value="">All types</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${Q.type===k?'selected':''}>${v}</option>`).join('')}</select><select id="fs"><option value="">${qt('All scores')}</option>${SCORE_BANDS.map(([k,v])=>`<option value="${k}" ${Q.score===k?'selected':''}>${qt(v)}</option>`).join('')}</select></div>${bar}
  <div class="grid">${L.map((w,i)=>`<div class="w ${SEL.has(w.id)?'sel':''}" data-wid="${w.id}" ${SELM?`data-sel="${w.id}"`:`data-edit="${w.id}" draggable="true"`}><div class="im" style="${th[i]?`background-image:url(${th[i]})`:''}">${th[i]?'':'no image'}</div><span class="tag">${TYPES[w.type].split(' ')[0]}</span>${!SELM&&C.categories.some(c=>c.cover===w.id)?'<span class="cvs" title="Category cover">★</span>':''}${U_(w)?`<span class="un">${!w.cat?'No category':'No author'}</span>`:''}${SELM?`<span class="ck ${SEL.has(w.id)?'on':''}"></span>`:`${mfiles(w).length?'<span class="warn" title="Missing files">!</span>':''}<div class="acts"><button class="ab" data-edit="${w.id}">✎ Edit</button><button class="ab d" data-delw="${w.id}">🗑 Delete</button></div>`}<div class="t"><div class="tr">${scoreBadge(w)}<b>${esc(w.title||w.id)}</b></div><span>${esc(catsLabel(w))}</span></div></div>`).join('')||'<p class="sub">Nothing here yet.</p>'}</div>`};
@@ -905,13 +913,31 @@ function openBulk(){const o=document.getElementById('bov')||Object.assign(docume
    keep both / keep the old / replace the old with the new. "Apply to all" repeats the choice for the rest of the batch. */
 function baseName(s){return String(s||'').split(' + ')[0].toLowerCase().replace(/\.[^.]+$/,'').replace(/[-_. ]+(lock|home|day|night|cover|main)$/i,'').replace(/[\s\-_.]+/g,'')}
 const PREVIEW_ROLE=w=>w.type==='dual'?'lock':w.type==='24h'?'day':'cover';
-/* a stored file's hash and size, computed once from the stored copy and kept on the file record */
-async function fileSig(w,role){const f=(w.files||{})[role];if(!f)return null;if(f.sha&&f.size)return f;const b=await DB.get('blobs',w.id+'/'+role);if(!b)return null;f.size=b.size;f.sha=await digestHex(b);return f}
-/* original file name of each stored file (v2.40.0): the name the file had when it was added */
-function sameNameInLibrary(parts){const want=parts.map(x=>String(x.p.name||'').toLowerCase()).filter(Boolean);
-  for(const w of C.walls)for(const k of Object.keys(w.files||{})){const n=String((w.files[k]||{}).name||'').toLowerCase();if(n&&want.includes(n))return {w,kind:'name',role:k}}
-  return null}
-async function sameInLibrary(parts){for(const w of C.walls)for(const k of Object.keys(w.files||{})){const s=await fileSig(w,k);if(s&&s.sha&&parts.some(x=>x.p.sha===s.sha))return {w,kind:'same',role:k}}return null}
+/* v2.44.0: what the duplicate check knows about a stored file: hash, original size, original name, pixel size and the look-alike hash.
+   Rules (services/dupes.js): identical picture, look-alike picture (resized / re-saved), same size + same pixel size, same name.
+   Records made before 2.44.0 get what is missing from the stored copy once and keep it. */
+const DUP=window.WZDupes;
+function recOf(w,role){const f=(w.files||{})[role];if(!f)return null;const q=(w.qo||{})[role]||{};return {sha:f.sha||'',size:f.size||0,osize:f.osize||q.bytes||0,name:f.name||'',w:f.w||q.w||0,h:f.h||q.h||0,ph:f.ph||''}}
+async function sigOf(w,role){const f=(w.files||{})[role];if(!f)return null;
+  if(!f.sha||!f.size||f.ph===undefined){const b=await DB.get('blobs',w.id+'/'+role);if(b){if(!f.sha)f.sha=await digestHex(b);if(!f.size)f.size=b.size;if(f.ph===undefined)f.ph=await dhash(b)}}
+  return recOf(w,role)}
+/* the files of a wallpaper that count: a video wallpaper only by its video (its poster is the first frame, which often looks like another video's) */
+async function wallRecs(w){const o=[];for(const k of Object.keys(w.files||{})){if(w.type==='video'?k!=='video':k==='video')continue;const r=await sigOf(w,k);if(r)o.push({role:k,rec:r})}return o}
+/* the best match of the new parts in the library; skipId = a wallpaper to leave out (the one being edited) */
+async function findDup(parts,skipId){
+  const use=parts.some(x=>x.role==='video')?parts.filter(x=>x.role==='video'):parts.filter(x=>x.role!=='video'),
+    nr=use.map(x=>({sha:x.p.sha,size:x.p.size,osize:x.p.osize,name:x.p.name,w:x.p.w,h:x.p.h,ph:x.p.ph||''}));
+  let best=null;
+  for(const w of C.walls){if(w.id===skipId)continue;
+    for(const o of await wallRecs(w))for(const n of nr){const c=DUP.compare(n,o.rec);if(c.rank&&(!best||c.rank>best.rank))best={w,role:o.role,kind:c.kind,rank:c.rank,sig:c.sig,reasons:DUP.reasons(c.sig),rec:o.rec,nrec:n}}
+    if(best&&best.rank===4)break}
+  return best}
+const dupMsg=h=>'این فایل شبیه «'+(h.w.title||autoTitle(h.w.id))+'» ('+h.w.id+') است: '+(h.reasons||[]).join('، ')+'.\n\nبه‌هرحال استفاده شود؟';
+/* asks what to do with a duplicate; resolves 'add' | 'skip' | 'replace'. st.all remembers "apply to all" for the rest of the batch */
+async function dupDecide(hit,parts,f,st){let act=st.all;
+  if(!act||(act==='replace'&&(!hit.w||hit.batch))){const oldUrl=hit.w?await previewUrl(await blobOf(hit.w,PREVIEW_ROLE(hit.w))):'',pv=(parts.find(x=>/^(cover|lock|day|main)$/.test(x.role))||parts[0]).p.b,newUrl=await previewUrl(pv);
+    const r=await askDup(hit,parts,{f},oldUrl,newUrl);if(oldUrl)URL.revokeObjectURL(oldUrl);if(newUrl)URL.revokeObjectURL(newUrl);act=r.act;if(r.all)st.all=act}
+  return act==='both'?'add':act}
 async function planUnit(it,pair,ft){
   if(pair){const by=Object.fromEntries(pair.map(x=>[x.role,x.f]));const origName=pair.map(x=>x.f.name).join(' + ');
     return by.lock?{type:'dual',base:it.base,origName,parts:[{role:'lock',file:by.lock},{role:'home',file:by.home}]}
@@ -924,16 +950,18 @@ function fmtMB(b){return b>=1048576?(b/1048576).toFixed(2)+' MB':Math.max(1,Math
 async function previewUrl(blob){return blob&&/^image\//.test(blob.type)?URL.createObjectURL(blob):''}
 /* shows both pictures and asks what to do; resolves to {act:'both'|'skip'|'replace', all:boolean} */
 function askDup(hit,parts,it,oldUrl,newUrl){return new Promise(res=>{
-  const old=hit.w,title=old?(old.title||autoTitle(old.id)):'',canRep=!!old&&hit.kind!=='batch';
-  const why=hit.kind==='same'?'این تصویر از قبل در کتابخانه است (کاملاً یکسان).':hit.kind==='name'?'نام اصلی این فایل با یک فایل موجود یکی است؛ تصویرها ممکن است متفاوت باشند.':'همین تصویر همین الان در همین افزودن اضافه شده است.';
-  const newSize=parts.reduce((t,x)=>t+(x.p.size||0),0);
+  const old=hit.w,title=old?(old.title||autoTitle(old.id)):'',canRep=!!old&&!hit.batch;
+  const WHY={same:'این تصویر از قبل در کتابخانه است (کاملاً یکسان).',similar:'تصویری بسیار شبیه به این از قبل در کتابخانه هست؛ احتمالاً همان تصویر با اندازه یا کیفیت دیگر.',size:'فایلی با همین حجم و ابعاد از قبل در کتابخانه هست؛ احتمالاً همان فایل است.',name:'نام اصلی این فایل با یک فایل موجود یکی است؛ تصویرها ممکن است متفاوت باشند.'};
+  const why=(hit.batch?'در همین افزودن: ':'')+(WHY[hit.kind]||WHY.name),rs=(hit.reasons||[]).join(' · ');
+  const info=r=>esc((r.name||'')+(r.osize||r.size?' · '+fmtMB(r.osize||r.size):'')+(r.w?' · '+r.w+'×'+r.h:''));
+  const newSize=parts.reduce((t,x)=>t+(x.p.osize||x.p.size||0),0);
   const oldName=old?(((old.files||{})[hit.role]||{}).name||old.origName||''):'';
   const el=document.createElement('div');el.id='dupov';
   el.setAttribute('style','position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px');
-  el.innerHTML=`<div class="card" style="max-width:720px;width:100%;max-height:92vh;overflow:auto"><h2 style="margin-top:0">تصویر تکراری</h2><p class="sub">${esc(why)}</p>
+  el.innerHTML=`<div class="card" style="max-width:720px;width:100%;max-height:92vh;overflow:auto"><h2 style="margin-top:0">تصویر تکراری</h2><p class="sub">${esc(why)}</p>${rs?`<p class="sub" dir="auto"><b>${esc(rs)}</b></p>`:''}
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0">
-   <div><b>${hit.kind==='batch'?'مورد قبلی در همین افزودن':'موجود در کتابخانه'}</b>${oldUrl?`<img alt="" src="${oldUrl}" style="width:100%;border-radius:12px;margin-top:6px">`:'<div class="sub">پیش‌نمایش نیست</div>'}<div class="sub" dir="auto">${esc(title)}${old?' · '+esc(old.id):''}</div><div class="sub" dir="ltr">${esc(oldName)}</div></div>
-   <div><b>فایل جدید</b>${newUrl?`<img alt="" src="${newUrl}" style="width:100%;border-radius:12px;margin-top:6px">`:'<div class="sub">پیش‌نمایش نیست</div>'}<div class="sub" dir="ltr">${esc(it.f.name)} · ${fmtMB(newSize)}</div></div>
+   <div><b>${hit.batch?'مورد قبلی در همین افزودن':'موجود در کتابخانه'}</b>${oldUrl?`<img alt="" src="${oldUrl}" style="width:100%;border-radius:12px;margin-top:6px">`:'<div class="sub">پیش‌نمایش نیست</div>'}<div class="sub" dir="auto">${esc(title)}${old?' · '+esc(old.id):''}</div><div class="sub" dir="ltr">${hit.rec?info(hit.rec):esc(oldName)}</div></div>
+   <div><b>فایل جدید</b>${newUrl?`<img alt="" src="${newUrl}" style="width:100%;border-radius:12px;margin-top:6px">`:'<div class="sub">پیش‌نمایش نیست</div>'}<div class="sub" dir="ltr">${hit.nrec?info(hit.nrec):esc(it.f.name)+' · '+fmtMB(newSize)}</div></div>
   </div>
   <label class="row" style="gap:8px"><input type="checkbox" id="dupall"> برای همه‌ی موارد تکراری در این افزودن</label>
   <div class="bar" style="flex-wrap:wrap">
@@ -944,32 +972,52 @@ function askDup(hit,parts,it,oldUrl,newUrl){return new Promise(res=>{
   document.body.appendChild(el);
   el.querySelectorAll('[data-dup]').forEach(b=>b.onclick=()=>{const all=!!el.querySelector('#dupall').checked;el.remove();res({act:b.dataset.dup,all})});
 })}
+/* v2.44.0: scan the whole library for duplicates. A group is two or more wallpapers whose files match by picture, look-alike picture, or file size + pixel size
+   (tick "same name too" to include matches by name alone). The first one of each group is kept; tick the ones to delete. */
+let DUPI=null,DUPG=[],DUPN=false,DUPSEL=new Set();
+async function openDups(){
+  const o=document.getElementById('dupsv')||Object.assign(document.createElement('div'),{id:'dupsv',className:'ov'});document.body.append(o);
+  o.innerHTML='<div class="card"><h2>تصویرهای تکراری</h2><p class="sub">در حال بررسی '+C.walls.length+' والپیپر…</p></div>';
+  DUPI=[];for(const w of C.walls)DUPI.push({id:w.id,recs:(await wallRecs(w)).map(x=>x.rec)});
+  await save();DUPSEL=new Set();paintDups()}
+async function paintDups(){
+  const o=document.getElementById('dupsv');if(!o)return;
+  DUPG=DUP.groups(DUPI,{minRank:DUPN?1:2});
+  DUPSEL=new Set([...DUPSEL].filter(id=>C.walls.some(w=>w.id===id)));
+  DUPG.forEach(g=>g.ids.slice(1).forEach(id=>{if(!g._init)DUPSEL.add(id)}));DUPG.forEach(g=>g._init=1);
+  const ths={};for(const g of DUPG)for(const id of g.ids){const w=C.walls.find(x=>x.id===id);if(w)ths[id]=await url(w.id+'/'+PRIM[w.type])}
+  const info=r=>esc((r.name||'')+(r.osize||r.size?' · '+fmtMB(r.osize||r.size):'')+(r.w?' · '+r.w+'×'+r.h:''));
+  const card=(g,gi)=>{const why=[...new Set(g.links.flatMap(l=>DUP.reasons(l.sig)))].join(' · ');
+    return `<div class="card" style="margin:10px 0"><b>گروه ${gi+1}</b> <span class="sub" dir="auto">${esc(why)}</span><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">${g.ids.map((id,i)=>{const w=C.walls.find(x=>x.id===id);if(!w)return '';const rs=(DUPI.find(x=>x.id===id)||{recs:[]}).recs,r=rs[0];
+      return `<label style="width:150px;display:block"><div class="im" style="height:200px;border-radius:12px;background-size:cover;background-position:center;${ths[id]?`background-image:url(${ths[id]})`:''}"></div><div dir="auto"><b>${esc(w.title||autoTitle(w.id))}</b></div><div class="sub" dir="ltr">${esc(w.id)}</div>${r?`<div class="sub" dir="ltr">${info(r)}</div>`:''}<div class="row" style="gap:6px"><input type="checkbox" data-dupdel="${esc(id)}" ${DUPSEL.has(id)?'checked':''}> ${i===0?'(پیشنهاد: نگه داشتن) حذف':'حذف'}</div></label>`}).join('')}</div></div>`};
+  o.innerHTML=`<div class="card" style="max-width:900px;width:100%;max-height:92vh;overflow:auto"><h2 style="margin-top:0">تصویرهای تکراری</h2><p class="sub">${DUPG.length?DUPG.length+' گروه تکراری پیدا شد. از هر گروه اولی پیشنهاد می‌شود نگه داشته شود؛ مواردی که تیک دارند حذف می‌شوند. از هر گروه دست‌کم یکی نگه داشته می‌شود.':'تکراری پیدا نشد.'}</p>
+   <label class="row" style="gap:8px"><input type="checkbox" id="dupnm" ${DUPN?'checked':''}> هم‌نام بودن به‌تنهایی هم حساب شود</label>${DUPG.map(card).join('')}
+   <div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-dupx="1">بستن</button>${DUPG.length?`<button class="btn d" data-dupgo="1">حذف موارد تیک‌خورده (${DUPSEL.size})</button>`:''}</div></div>`;
+  o.querySelector('#dupnm').onchange=e=>{DUPN=e.target.checked;DUPSEL=new Set();paintDups()};
+  o.querySelectorAll('[data-dupdel]').forEach(c=>c.onchange=()=>{if(c.checked)DUPSEL.add(c.dataset.dupdel);else DUPSEL.delete(c.dataset.dupdel);const b=o.querySelector('[data-dupgo]');if(b)b.textContent='حذف موارد تیک‌خورده ('+DUPSEL.size+')'});
+  o.querySelector('[data-dupx]').onclick=()=>{o.remove();draw()};
+  const go=o.querySelector('[data-dupgo]');if(go)go.onclick=async()=>{
+    const del=[];DUPG.forEach(g=>{const rest=g.ids.filter(id=>!DUPSEL.has(id));const ds=g.ids.filter(id=>DUPSEL.has(id));if(!rest.length)ds.shift();del.push(...ds)});
+    if(!del.length)return toast('Nothing to delete');if(!confirm(del.length+' والپیپر تکراری و فایل‌هایشان حذف شود؟'))return;
+    for(const id of del){const w=C.walls.find(x=>x.id===id);if(!w)continue;for(const k of Object.keys(w.files||{})){await DB.del('blobs',w.id+'/'+k);drop(w.id+'/'+k)}C.walls=C.walls.filter(x=>x.id!==id);C.collections.forEach(c=>c.walls=(c.walls||[]).filter(i=>i!==id));unCover(id)}
+    await save();toast('Deleted '+del.length+' wallpaper(s)');DUPSEL=new Set();DUPI=DUPI.filter(x=>C.walls.some(w=>w.id===x.id));paintDups()}}
 async function replaceWall(w,plan,parts){const want=new Set(parts.map(x=>x.role));for(const k of Object.keys(w.files||{}))if(!want.has(k))await delFile(w,k);for(const x of parts)await storeFile(w,x.role,x.p);w.type=plan.type;w.origName=plan.origName}
 async function bulkImport(fs){fs=fs.filter(f=>/^(image|video)\//.test(f.type));if(!fs.length)return;const cs=$('#bu_c').value,au=$('#bu_a').value,ft=($('#bu_t')||{}).value||'auto',useName=!($('#bu_s')||{checked:true}).checked,msg=$('#bu_m'),items=fs.map(f=>({f,name:f.name.replace(/\.[^.]+$/,''),vid:f.type.startsWith('video/')})),groups=new Map();
  items.forEach(it=>{const m=!it.vid&&it.name.match(/^(.*?)[-_. ]*(lock|home|day|night)$/i);it.role=m?m[2].toLowerCase():null;it.base=m?m[1]:it.name;it.key=m?m[1].toLowerCase()+'|'+(/lock|home/i.test(m[2])?'d':'n'):null;if(it.key){if(!groups.has(it.key))groups.set(it.key,[]);groups.get(it.key).push(it)}});
- let n=0,un=0,skipped=0,replaced=0,applyAll=null;const added=[];
+ let n=0,un=0,skipped=0,replaced=0;const st={all:null},added=[];
  for(const it of items){if(it.done)continue;msg&&(msg.textContent=' Working… '+(n+skipped+replaced+1)+'/'+items.length);
   const g=it.key&&groups.get(it.key),pair=ft==='auto'&&g&&g.length===2&&g[0].role!==g[1].role?g:null;
   const plan=await planUnit(it,pair,ft);(pair||[it]).forEach(x=>x.done=1);
   const parts=[];for(const pt of plan.parts)parts.push({role:pt.role,p:await prepFile(pt.file)});
-  /* find a duplicate: the library by hash, then the batch by hash, then the library by file name */
-  let hit=await sameInLibrary(parts);
-  if(!hit){const sh=parts.map(x=>x.p.sha);const b=added.find(a=>a.shas.some(x=>sh.includes(x)));if(b)hit={w:b.w,kind:'batch'}}
-  if(!hit)hit=sameNameInLibrary(parts);
-  if(!hit){const nm=baseName(it.f.name);const w=nm?C.walls.find(x=>!Object.values(x.files||{}).some(f=>f&&f.name)&&baseName(x.origName)===nm):null;if(w)hit={w,kind:'name'}}
-  if(hit){
-    let act=applyAll;
-    if(!act||(act==='replace'&&(!hit.w||hit.kind==='batch'))){
-      const oldW=hit.w,oldUrl=oldW?await previewUrl(await blobOf(oldW,PREVIEW_ROLE(oldW))):'';
-      const pv=(parts.find(x=>/^(cover|lock|day|main)$/.test(x.role))||parts[0]).p.b;
-      const newUrl=await previewUrl(pv);
-      const r=await askDup(hit,parts,it,oldUrl,newUrl);
-      if(oldUrl)URL.revokeObjectURL(oldUrl);if(newUrl)URL.revokeObjectURL(newUrl);
-      act=r.act;if(r.all)applyAll=act;
-    }
-    if(act==='skip'){skipped++;continue}
-    if(act==='replace'&&hit.w&&hit.kind!=='batch'){await replaceWall(hit.w,plan,parts);replaced++;continue}
-  }
+  /* find a duplicate: identical picture, look-alike picture, same size + pixel size, same file name (services/dupes.js); the batch is already in the library */
+   let hit=await findDup(parts);
+   if(hit)hit.batch=added.some(a=>a.w===hit.w);
+   if(!hit){const nm=baseName(it.f.name);const w=nm?C.walls.find(x=>!Object.values(x.files||{}).some(f=>f&&f.name)&&baseName(x.origName)===nm):null;if(w)hit={w,kind:'name',rank:1,reasons:['نام فایل یکی است']}}
+   if(hit){
+     const act=await dupDecide(hit,parts,it.f,st);
+     if(act==='skip'){skipped++;continue}
+     if(act==='replace'&&hit.w&&!hit.batch){await replaceWall(hit.w,plan,parts);replaced++;continue}
+   }
   const gs=guess(plan.base),w={id:newWid(),type:plan.type,cat:cs==='auto'?gs.cat:cs==='__u'?'':cs,author:au,title:'',pop:0,files:{},origName:plan.origName};
   setCats(w,[w.cat]);w.title=useName&&gs.title?gs.title:autoTitle(w.id);
   for(const x of parts)await storeFile(w,x.role,x.p);
@@ -982,7 +1030,7 @@ document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.clo
 document.addEventListener('dragover',e=>{if(DRG!==null&&e.target.closest&&e.target.closest('[data-crow]'))e.preventDefault()});
 document.addEventListener('drop',async e=>{const r=e.target.closest&&e.target.closest('[data-crow]');if(DRG===null||!r)return;e.preventDefault();const to=+r.dataset.crow,[c]=C.categories.splice(DRG,1);C.categories.splice(to,0,c);DRG=null;await save();draw()});
 document.addEventListener('dragend',()=>{DRG=null});
-Object.assign(FA,{'Unassigned':'تعیین‌نشده','No category':'بدون دسته','No author':'بدون سازنده','All':'همه','selected':'انتخاب‌شده','Clear':'پاک‌کردن انتخاب','Move to category…':'انتقال به دسته…','Set author…':'تعیین سازنده…','🗑 Delete selected':'🗑 حذف انتخاب‌شده‌ها','☑ Select':'☑ انتخاب','✓ Selecting':'✓ در حال انتخاب','Wallpapers without a category or author. They still show in the app (under “Other” / “Wallzz”) until you fill them in.':'والپیپرهای بدون دسته یا سازنده. تا وقتی تکمیلشان نکنید در برنامه هم نمایش داده می‌شوند (زیر «سایر» / «Wallzz»).','Auto-detect categories':'تشخیص خودکار دسته','Bulk upload':'آپلود گروهی','Auto-detect (else Unassigned)':'تشخیص خودکار (وگرنه تعیین‌نشده)','Choose or drop images / videos here':'تصاویر / ویدیوها را انتخاب یا اینجا رها کنید','Close':'بستن','Select wallpapers first':'اول والپیپرها را انتخاب کنید','Drag ⠿ or use ▲▼ to change the order shown in the app.':'برای تغییر ترتیب نمایش در برنامه، ⠿ را بکشید یا از ▲▼ استفاده کنید.','Drag to reorder':'برای تغییر ترتیب بکشید',
+Object.assign(FA,{'Find duplicates…':'یافتن تصویرهای تکراری…','Automatic colour':'رنگی · خودکار','Nothing to delete':'چیزی برای حذف نیست','Collections marked':'مجموعه‌های دارای نشان','Unassigned':'تعیین‌نشده','No category':'بدون دسته','No author':'بدون سازنده','All':'همه','selected':'انتخاب‌شده','Clear':'پاک‌کردن انتخاب','Move to category…':'انتقال به دسته…','Set author…':'تعیین سازنده…','🗑 Delete selected':'🗑 حذف انتخاب‌شده‌ها','☑ Select':'☑ انتخاب','✓ Selecting':'✓ در حال انتخاب','Wallpapers without a category or author. They still show in the app (under “Other” / “Wallzz”) until you fill them in.':'والپیپرهای بدون دسته یا سازنده. تا وقتی تکمیلشان نکنید در برنامه هم نمایش داده می‌شوند (زیر «سایر» / «Wallzz»).','Auto-detect categories':'تشخیص خودکار دسته','Bulk upload':'آپلود گروهی','Auto-detect (else Unassigned)':'تشخیص خودکار (وگرنه تعیین‌نشده)','Choose or drop images / videos here':'تصاویر / ویدیوها را انتخاب یا اینجا رها کنید','Close':'بستن','Select wallpapers first':'اول والپیپرها را انتخاب کنید','Drag ⠿ or use ▲▼ to change the order shown in the app.':'برای تغییر ترتیب نمایش در برنامه، ⠿ را بکشید یا از ▲▼ استفاده کنید.','Drag to reorder':'برای تغییر ترتیب بکشید',
 'Auto-detect reads the file names: title, category (when the name contains a category name), videos (the poster is taken from the first frame) and pairs such as name-lock + name-home (Dual) or name-day + name-night (24-hour). Anything not detected stays Unassigned, so you can list it first and fill it in later.':'تشخیص خودکار از روی نام فایل: عنوان، دسته (اگر نام شامل نام یک دسته باشد)، ویدیو (پوستر از فریم اول گرفته می‌شود) و جفت‌هایی مثل name-lock + name-home (دوتایی) یا name-day + name-night (۲۴ ساعته). هرچه تشخیص داده نشود «تعیین‌نشده» می‌ماند تا اول لیستش کنید و بعداً تکمیلش کنید.'});
 RULES.push([/^Cover of “(.*)”$/,m=>'کاور «'+m[1]+'»'],[/^Categories for (\d+) wallpaper\(s\)$/,m=>'دسته‌ها برای '+m[1]+' والپیپر'],[/^Current cover: (.*)$/,m=>'کاور فعلی: '+m[1]],[/^Select all \((\d+)\)$/,m=>'انتخاب همه ('+m[1]+')'],[/^ Working… (\d+)\/(\d+)$/,m=>' در حال انجام… '+m[1]+'/'+m[2]],[/^(\d+) wallpapers added · (\d+) unassigned$/,m=>m[1]+' والپیپر اضافه شد · '+m[2]+' تعیین‌نشده'],[/^Detected a category for (\d+) wallpaper\(s\)$/,m=>'برای '+m[1]+' والپیپر دسته تشخیص داده شد'],[/^Updated (\d+) wallpaper\(s\)$/,m=>m[1]+' والپیپر به‌روز شد'],[/^Deleted (\d+) wallpaper\(s\)$/,m=>m[1]+' والپیپر حذف شد'],[/^Delete (\d+) selected wallpapers and their files\?$/,m=>m[1]+' والپیپر انتخاب‌شده و فایل‌هایشان حذف شود؟'],[/^(\d+) wallpaper\(s\) are incomplete \(files, category or author\) and will be left out of the export\.$/,m=>m[1]+' والپیپر ناقص است (فایل، دسته یا سازنده) و در خروجی نمی‌آید.']);
 /* ---------- notifications: enable/disable, Jalali dates, page title ---------- */
@@ -1074,11 +1122,11 @@ function openReview(fs){RV=fs;const o=document.getElementById('rvv')||Object.ass
  o.innerHTML=`<div class="card" style="max-width:820px"><h2>Add ${fs.length} wallpaper(s)</h2><p class="sub">Fill in the details, then confirm. Nothing is added until you confirm. Videos get their poster from the first frame.</p><div class="rvl">${fs.map((f,i)=>`<div class="rvr"><div class="rvth" style="${/^image\//.test(f.type)?`background-image:url(${URL.createObjectURL(f)})`:''}"></div><input dir="auto" data-rvt="${i}" value="" placeholder="Short automatic name (original: ${esc(f.name)})"><select data-rvc="${i}"><option value="">Unassigned</option>${cats}</select><select data-rva="${i}"><option value="">Unassigned</option>${auth}</select><select data-rvk="${i}">${typeOpts(f)}</select></div>`).join('')}</div><div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-rvx="1">Cancel</button><button class="btn p" data-rvok="1">Add ${fs.length}</button></div></div>`;
  const dc=Q.cat&&Q.cat!=='__u'?Q.cat:((C.categories[0]||{}).slug||'');o.querySelectorAll('[data-rvc]').forEach(s=>s.value=dc)}
 async function addWallFile(f,o){const t=o.type||(/^video\//.test(f.type)?'video':'img');const w={id:newWid(),type:t,cat:'',cats:[],author:o.author||'',title:o.title||'',pop:0,files:{},origName:f.name};
- if(t==='video'){await putFile(w,'video',f);const ps=await poster(f);if(ps)await putFile(w,'cover',ps)}else await putFile(w,PRIM[t]||'cover',f);
+ if(t==='video'){await putFile(w,'video',f);const ps=await poster(f);if(ps)await putFile(w,'cover',ps)}else{const role=PRIM[t]||'cover',p=await prepFile(f),parts=[{role,p}],hit=o.st?await findDup(parts):null;if(hit){hit.batch=o.st.added.has(hit.w.id);const act=await dupDecide(hit,parts,f,o.st);if(act==='skip')return null;if(act==='replace'&&!hit.batch){await replaceWall(hit.w,{type:t,origName:f.name},parts);hit.w._rep=1;return hit.w}}await storeFile(w,role,p)}
  setCats(w,o.cat?[o.cat]:[]);w.title=w.title||autoTitle(w.id);C.walls.push(w);return w}
-async function confirmReview(){const fs=RV||[];if(!fs.length)return;const rows=[...document.querySelectorAll('#rvv .rvr')];let un=0;
- for(let i=0;i<rows.length;i++){const t=rows[i].querySelector('[data-rvt]').value.trim(),c=rows[i].querySelector('[data-rvc]').value,a=rows[i].querySelector('[data-rva]').value;const k=rows[i].querySelector('[data-rvk]').value;const w=await addWallFile(fs[i],{title:t,cat:c,author:a,type:k});if(!w.cat||!w.author)un++}
- RV=null;document.getElementById('rvv')?.remove();if(un)Q.seg='u';await save();toast(fs.length+' wallpapers added'+(un?' · '+un+' unassigned':''));draw()}
+async function confirmReview(){const fs=RV||[];if(!fs.length)return;const rows=[...document.querySelectorAll('#rvv .rvr')];let un=0,skip=0,rep=0;const st={all:null,added:new Set()};
+ for(let i=0;i<rows.length;i++){const t=rows[i].querySelector('[data-rvt]').value.trim(),c=rows[i].querySelector('[data-rvc]').value,a=rows[i].querySelector('[data-rva]').value;const k=rows[i].querySelector('[data-rvk]').value;const w=await addWallFile(fs[i],{title:t,cat:c,author:a,type:k,st});if(!w){skip++;continue}if(w._rep){delete w._rep;rep++;continue}st.added.add(w.id);if(!w.cat||!w.author)un++}
+ RV=null;document.getElementById('rvv')?.remove();if(un)Q.seg='u';await save();toast((fs.length-skip-rep)+' wallpapers added'+(skip?' · '+skip+' skipped':'')+(rep?' · '+rep+' replaced':'')+(un?' · '+un+' unassigned':''));draw()}
 
 /* drag a rectangle over the grid to select every card it touches (Ctrl/Shift adds to the current selection) */
 document.head.insertAdjacentHTML('beforeend','<style>body.rbon{user-select:none;-webkit-user-select:none;cursor:crosshair}</style>');
@@ -1127,12 +1175,12 @@ document.addEventListener('click',async e=>{const t=e.target,g=s=>t.closest(s);l
  if(x=g('[data-dz]')){x.querySelector('input').click();return}
  if(x=g('[data-delcat]')){openDelCat(+x.dataset.delcat);return}if(x=g('[data-rvx]')){document.getElementById('rvv')?.remove();RV=null;return}if(x=g('[data-rvok]')){return confirmReview()}if(x=g('[data-dcclose]')){document.getElementById('dcv')?.remove();return}if(x=g('[data-dcdo]')){const i=+x.dataset.dcdo,img=!!document.getElementById('dc_img')?.checked;document.getElementById('dcv')?.remove();return delCat(i,img)}
  if(x=g('[data-delauth]')){const a=C.authors[+x.dataset.delauth];if(C.walls.some(w=>w.author===a.id)||C.collections.some(c=>c.author===a.id))return toast('This author is still in use');C.authors.splice(+x.dataset.delauth,1);await save();draw();return}
- if(x=g('[data-cgopen]')){CG_OPEN=CG_OPEN===x.dataset.cgopen?'':x.dataset.cgopen;draw();return}  if(x=g('[data-cgreset]')){const k=x.dataset.cgreset;delete C.colour.add[k];delete C.colour.rm[k];await save();draw();return}  if(x=g('[data-delcol]')){C.collections.splice(+x.dataset.delcol,1);await save();draw();return}
+ if(x=g('[data-cgopen]')){CG_OPEN=CG_OPEN===x.dataset.cgopen?'':x.dataset.cgopen;draw();return}  if(x=g('[data-cgreset]')){const k=x.dataset.cgreset;delete C.colour.add[k];delete C.colour.rm[k];if(C.colour.names)delete C.colour.names[k];await save();draw();return}  if(x=g('[data-delcol]')){C.collections.splice(+x.dataset.delcol,1);await save();draw();return}
  const ds=(g('[data-act]')||{}).dataset;if(!ds)return;const a=ds.act;
  if(a==='bn-add')bnAdd();else if(a==='cgmeasure'){await cgMeasure()}else if(a==='bn-run'){const b=bnGet(ds.i);if(!b)return;if(!String(b.html).trim())return toast('Snippet is empty');BNR[b.id]=!BNR[b.id];draw()}else if(a==='new')edit();else if(a==='bcats')openBcats();else if(a==='bcclose'){const o=$('#bcv');o&&o.remove()}else if(a==='bcadd')bcApply('add');else if(a==='bcrem')bcApply('rem');else if(a==='bcset')bcApply('set');else if(a==='cvclose'){const o=$('#cvv');o&&o.remove()}
   else if(a==='useorig'){const o=$('#e_o'),t=$('#e_t');if(o&&t&&o.value.trim()){t.value=o.value.trim().replace(/\.[^.]+$/,'');const q=document.querySelector('.pvt');q&&(q.textContent=t.value||'Untitled')}}
    else if(a==='copyid'){const id=ED&&ED.id,u=(C.appUrl||'').trim().split('#')[0].split('?')[0],link=(u||'https://wallzz.ir/').replace(/\/?$/,'/')+'w/'+encodeURIComponent(String(id))+'/';try{await navigator.clipboard.writeText(link);toast('Copied')}catch(er){const i=$('#e_id');i&&i.select();toast('Select and copy the address')}}
-  else if(a==='bulk')openBulk();else if(a==='cancel')closeEd();else if(a==='savew')saveEd();
+  else if(a==='bulk')openBulk();else if(a==='dups')openDups();else if(a==='cancel')closeEd();else if(a==='savew')saveEd();
  else if(a==='newn')editN();else if(a==='savn')saveN();else if(a==='canceln')closeN();
  else if(a==='deln'){if(!confirm('Delete this notification?'))return;C.notifications=C.notifications.filter(x=>x.id!==NE.id);await save();closeN();draw()}
  else if(a==='pushn'){if(!CL.on()||!CL.signedIn())return toast('Sign in to Cloud (Supabase) first');if(!confirm('Send this notification as a push to every device that allowed notifications?\nIt must already be published (Publish changes).'))return;
@@ -1190,7 +1238,7 @@ document.addEventListener('input',async e=>{const t=e.target,d=t.dataset;let ch=
  if(d.dn!==undefined||d.dp!==undefined||d.dt!==undefined){if(d.dt!==undefined)PE.title=t.value;else if(d.dn!==undefined)PE.note=t.value;else PE.price=t.value;$('#plv').innerHTML=PLV();return}
  if(t.id&&t.id.startsWith('n_')&&t.closest('#nov')){readN();{const a=$('#n_dj'),b=$('#n_ej');a&&(a.textContent=jal(NE.date));b&&(b.textContent=jal(NE.exp))}const q=$('#npvx');q&&(q.innerHTML=NCARD(NE,['Live','ok'],1));return}
  if(t.id==='e_t'){const q=document.querySelector('.pvt');q&&(q.textContent=t.value||'Untitled');return}
- if(d.cat)C.categories[+d.cat].name=t.value;else if(d.caten!==undefined)C.categories[+d.caten].nameEn=t.value.trim();else if(d.anen!==undefined)C.authors[+d.anen].nameEn=t.value.trim();else if(d.an)C.authors[+d.an].name=t.value;else if(d.cnen!==undefined)C.collections[+d.cnen].nameEn=t.value.trim();else if(d.cn)C.collections[+d.cn].name=t.value;else if(d.ce)C.collections[+d.ce].emoji=t.value;else if(d.pn)C.plans[+d.pn].note=t.value;else if(d.pp)C.plans[+d.pp].price=t.value;
+ if(d.cat)C.categories[+d.cat].name=t.value;else if(d.caten!==undefined)C.categories[+d.caten].nameEn=t.value.trim();else if(d.anen!==undefined)C.authors[+d.anen].nameEn=t.value.trim();else if(d.an)C.authors[+d.an].name=t.value;else if(d.cnen!==undefined)C.collections[+d.cnen].nameEn=t.value.trim();else if(d.cn)C.collections[+d.cn].name=t.value;else if(d.ce)C.collections[+d.ce].emoji=t.value;else if(d.cgname!==undefined)cgSetName(d.cgname,'n',t.value);else if(d.cgnen!==undefined)cgSetName(d.cgnen,'e',t.value);else if(d.cge!==undefined)cgSetName(d.cge,'m',t.value);else if(d.pn)C.plans[+d.pn].note=t.value;else if(d.pp)C.plans[+d.pp].price=t.value;
  else if(d.adf){C.ads.feed=C.ads.feed||{};C.ads.feed[d.adf]=Math.max(0,Math.min(60,Math.round(+t.value)||0))}else if(d.ad){C.ads[d.ad]=d.ad==='scripts'?parseScripts(t.value):t.value;if(d.ad==='b'||d.ad==='md')dfRowPatch(d.ad)}else if(t.id==='colouron')C.colour=Object.assign({},C.colour,{on:!!t.checked});else if(t.id==='appurl')C.appUrl=t.value.trim();else ch=0;if(ch){clearTimeout(input.t);input.t=setTimeout(save,300)}});
 const input={};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&input.t){clearTimeout(input.t);input.t=0;save()}});

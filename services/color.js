@@ -164,7 +164,28 @@ function label(k){
   return BY[k]||null;
 }
 
-const api={BUCKETS:BUCKETS,bucket:bucket,dominant:dominant,label:label,family:family,tone:tone,mood:mood,
+/* ---- v1.9.178: names + emoji of a group. The admin can change the Persian name, the English name and the emoji of each
+   group; these are the defaults (what the app and the admin show until something is changed). */
+const EMOJI={black:'⚫',white:'⚪',gray:'🩶',brown:'🤎',red:'🔴',orange:'🟠',yellow:'🟡',green:'🟢',teal:'🩵',blue:'🔵',purple:'🟣',pink:'🩷'};
+const MOOD_EMOJI={warm:'🔥',cool:'❄️',neutral:'☁️'};
+function emoji(k){
+  if(!k)return '';
+  if(k.indexOf('mood:')===0)return MOOD_EMOJI[k.slice(5)]||'';
+  const b=isFamily(k)?k.slice(0,k.indexOf('-')):k;
+  return EMOJI[b]||'';
+}
+/* defaults(k) -> {fa, en, emoji} or null for an unknown key */
+function defaults(k){const l=label(k);return l?{fa:l.fa,en:l.en,emoji:emoji(k)}:null}
+/* names(k, over) -> {fa, en, emoji}: the admin's override ({n, e, m}) on top of the defaults */
+function names(k,over){
+  const d=defaults(k);
+  if(!d)return null;
+  over=over&&typeof over==='object'?over:{};
+  const t=v=>typeof v==='string'&&v.trim()?v.trim():'';
+  return {fa:t(over.n)||d.fa,en:t(over.e)||d.en,emoji:t(over.m)||d.emoji};
+}
+
+const api={emoji:emoji,defaults:defaults,names:names,BUCKETS:BUCKETS,bucket:bucket,dominant:dominant,label:label,family:family,tone:tone,mood:mood,
   isFamily:isFamily,matches:matches,smartGroups:smartGroups,SMART_MIN:SMART_MIN,TONES:TONES,MOODS:MOODS};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(root)root.WZColor=api;
