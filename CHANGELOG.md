@@ -7,6 +7,12 @@
 - **Admin 2.34.0** (no app change): a stored file that cannot be found is no longer dropped silently. It is first looked up in `media/` next to admin.html; if still missing, the wallpaper is flagged and a card (Overview and Publish pages) offers: find the files in a folder, upload again from the wallpaper editor, or remove the entries yourself. Publish deletes online only the wallpapers you deleted yourself here; wallpapers that are merely absent from this browser stay online. Importing no longer clears the stored files.
 - **Admin 2.33.1** (no app change): the admin never deletes media by itself any more. Saving to the app folder no longer removes files from `media/`; publishing to the cloud no longer removes replaced files from storage or media rows; saving a wallpaper no longer drops stored files of other roles. Only the explicit Delete buttons (with a confirmation) still delete.
 
+## 1.9.174 - 2026-12-14 (Wallzz+ and login use pictures already on the device; share text)
+
+- Wallzz+ (premium) backdrop and the login screen now use only wallpapers whose picture is already on the device: the ones shown in a list or opened before. The set is kept in the app's own state (S.ld, up to 400 ids) and fills as images load. Until something is on the device, the choice falls back to all wallpapers.
+- Login screen: abstract wallpapers come first, then still images before video (the app has no pixel size, so still images stand in for quality).
+- Share text is laid out on lines with an emoji each (wallpaper: title and category; collection: name). The link is passed separately.
+
 ## 1.9.173 - 2026-12-13 (terms and privacy open inside the app)
 
 - **App**: "شرایط استفاده" and "حریم خصوصی" on the Wallzz+ page no longer open a new browser tab. They open in a full-height sheet inside the app, with a Persian / English switch and a close button; the system Back button closes it like any other sheet. The text comes from terms.html / privacy.html (cached by the service worker), so it works offline once opened. If it cannot load, a link to open the page in the browser is shown.

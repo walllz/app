@@ -406,11 +406,18 @@ return `<div class="pm"><div class="mos">${(()=>{const M=mosRows();return M.rows
 login:()=>`<div class="pm lg">${lgBg()}<button class="ib2 x" data-act="back" aria-label="بازگشت">${ic('back')}</button><div class="pb"><div class="lgl">${LGLOGO}<b class="lgw">Wallzz</b></div><div class="lgc"><h2>وارد شوید تا از همه‌ی امکانات استفاده کنید</h2><p class="sub c">امکانات تازه را زودتر ببینید. علاقه‌مندی‌ها و دانلودهایتان هم یک‌جا می‌ماند.</p><button class="lb w" data-act="login" data-m="google"><svg class="gl" viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>ورود با گوگل</button><button class="tbtn lgskip" data-act="demologin">ادامه بدون حساب</button><p class="sub c" style="font-size:12px;margin:12px 0 0">با ورود، اخبار والز برایتان ایمیل می‌شود. هر وقت خواستید از «ویرایش مشخصات» خاموشش کنید.</p></div></div></div>`};
 /* Wallzz+ backdrop: images already in the cache come first; if there are more than needed, a random subset in random order; the rest is topped up from uncached ones. Picked once per visit so re-renders (choosing a plan) don't reshuffle. */
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* v1.9.174: Wallzz+ and the login screen use only pictures already on this device (shown in a list or opened before), so they appear without a new download. LD is that set, kept in S.ld. The login screen puts abstract wallpapers first, then still images before video. */
+const LD=new Set(Array.isArray(S.ld)?S.ld:[]);
+const onDevice=()=>{const L=walls.filter(w=>LD.has(w.id));return L.length?L:walls};
+const byQuality=pool=>{const b=[[],[],[],[]];pool.forEach(w=>b[(w.cat==='abstract'?0:2)+(w.type==='img'?0:1)].push(w));return b.flatMap(x=>shuf(x))};
+/* the base address of a thumbnail (no size, no format) identifies the wallpaper, whatever variant the browser loaded */
+const thumbBase=u=>String(u||'').replace(/\?.*$/,'').replace(/-(av-)?w\d+\.\w+$/,'');
+document.addEventListener('load',e=>{const im=e.target;if(!(im instanceof HTMLImageElement))return;const s=im.getAttribute('src')||'';if(!s||s.startsWith('data:'))return;const b=thumbBase(s);const w=walls.find(x=>x.src&&thumbBase(x.src)===b);if(!w||LD.has(w.id))return;LD.add(w.id);S.ld=[...LD].slice(-400);save()},true);
 /* v1.9.1: login background - four of the app's own pictures, slow zoom + soft cross-fade (pure CSS, 9 s each) */
-const lgBg=()=>{if(!ui.lgb){const have=shuf(walls.filter(w=>cache[w.id])),rest=shuf(walls.filter(w=>!cache[w.id]));ui.lgb=have.concat(rest).slice(0,4).map(w=>w.id)}const pool=ui.lgb.map(byId).filter(Boolean);if(!pool.length)return'';return `<div class="lgbg" aria-hidden="true">${[0,1,2,3].map(i=>`<img alt="" src="${esc(art(pool[i%pool.length]))}" style="animation-delay:${i*9}s">`).join('')}</div>`};
+const lgBg=()=>{if(!ui.lgb)ui.lgb=byQuality(onDevice()).slice(0,4).map(w=>w.id);const pool=ui.lgb.map(byId).filter(Boolean);if(!pool.length)return'';return `<div class="lgbg" aria-hidden="true">${[0,1,2,3].map(i=>`<img alt="" src="${esc(art(pool[i%pool.length]))}" style="animation-delay:${i*9}s">`).join('')}</div>`};
 const LGLOGO='<svg class="lgm" viewBox="100 132 312 250" aria-hidden="true"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="sp-d" pathLength="1" stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path class="sp-d s2" pathLength="1" stroke-width="13" d="M202 334H310"/><path class="sp-d s3" pathLength="1" stroke-width="10" d="M228 368H284"/></g></svg>';
 function mosRows(){
- if(!ui.mos){const have=shuf(walls.filter(w=>cache[w.id])),rest=shuf(walls.filter(w=>!cache[w.id]));ui.mos=shuf(have.slice(0,32).concat(have.length<32?rest.slice(0,32-have.length):[])).map(w=>w.id)}
+ if(!ui.mos)ui.mos=shuf(onDevice()).slice(0,32).map(w=>w.id);
  const pool=ui.mos.map(byId).filter(Boolean),n=pool.length;if(!n)return {rows:[],cnt:0,stride:0};
  const W=innerWidth,H=innerHeight,m=Math.min(W,H),rowH=(.62*H+.14*W-10)/2,minRowH=(.62*m+.14*m-10)/2,
   stride=rowH*9/16+10,worst=Math.max(60,Math.min(rowH,minRowH)*9/16+10),
@@ -559,7 +566,8 @@ const WHATS={
  '1.9.170':["فاصله‌ی دکمه‌ی کارت اشتراک با نوار پیشرفت و جای دکمه‌ی رفتن به بالا اصلاح شد."],
  '1.9.171':["هدر صفحه‌ی اصلی هنگام اسکرول پس‌زمینه‌ی شیشه‌ای دارد و وقتی تب‌ها نیستند، نام Wallzz وسط آن نمایش داده می‌شود."],
   '1.9.172':["نام دسته‌ها، مجموعه‌ها، سازنده‌ها و متن اعلان‌ها در حالت انگلیسی، اگر ترجمه‌ی انگلیسی داشته باشند، به انگلیسی نمایش داده می‌شوند."],
-  '1.9.173':["شرایط استفاده و حریم خصوصی حالا داخل خود برنامه باز می‌شوند، نه در تب تازه."]
+  '1.9.173':["شرایط استفاده و حریم خصوصی حالا داخل خود برنامه باز می‌شوند، نه در تب تازه."],
+  '1.9.174':["صفحه‌ی والز+ و صفحه‌ی ورود فقط از تصاویری استفاده می‌کنند که از قبل روی دستگاه هستند؛ صفحه‌ی ورود تصاویر انتزاعی را اول نشان می‌دهد.","متن اشتراک‌گذاری مرتب‌تر شده و با ایموجی نمایش داده می‌شود."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
