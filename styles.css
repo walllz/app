@@ -856,6 +856,9 @@ nav button,nav button.on{font-weight:700}
 #dt.fh .dh .fsc{margin-inline-start:auto}
 #dt.fh .fab{opacity:0!important;pointer-events:none!important}
 #dt.fh .pk .bt,#dt.fh .pk .lk1,#dt.fh .pk .hm1,#dt.fh .pk .dk1,#dt.fh .pk .hmv,#dt.fh .pk .nt{display:none}
+/* v1.9.179: touch and hold the full-screen picture = the eye button while held. .lp (set with .fh by the hold) also hides the eye button itself; everything returns when the finger lifts. No callout / text selection from the long press. */
+#dt.lp .dh .fsc{opacity:0;pointer-events:none}
+#dt.fs .car,#dt.fs .pk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* v1.9.24: the full-screen preview follows the finger - the picture grows / shrinks in step with the swipe (box interpolated per frame by fxSet()),
    the header, buttons and ad slide away, the "Set wallpaper" button glides down. .fdrag = a gesture / settle animation is running. */
 #dt.fdrag .car{overflow:visible}

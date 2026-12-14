@@ -581,7 +581,8 @@ const WHATS={
   '1.9.175':["مجموعه‌های رنگی حالا خودکار و هوشمندترند: والپیپرها بر اساس رنگ غالب و تُن آن (تیره، روشن، پررنگ، ملایم) در مجموعه‌های جدا قرار می‌گیرند و مجموعه‌های گرم، سرد و خنثی هم ساخته می‌شوند.","لینک‌های اشتراک‌گذاری والپیپر حالا با تصویر پیش‌نمایش نمایش داده می‌شوند."],
   '1.9.176':["مجموعه‌های رنگی هوشمند حالا با محتوای خروجی ادمین هم درست کار می‌کنند."],
   '1.9.177':["ادمین حالا می‌تواند مجموعه‌های رنگی هوشمند را خاموش و روشن کند و والپیپرهای هر مجموعه را کم و زیاد کند."],
-  '1.9.178':["مجموعه‌های رنگی حالا نام، نام انگلیسی و ایموجی مثل بقیه‌ی مجموعه‌ها دارند."]
+  '1.9.178':["مجموعه‌های رنگی حالا نام، نام انگلیسی و ایموجی مثل بقیه‌ی مجموعه‌ها دارند."],
+  '1.9.179':["با زدن روی کارت، نمایشگر عادی باز می‌شود و می‌توانید بین عکس‌ها اسلاید کنید.","در حالت تمام‌صفحه، نگه‌داشتن انگشت روی عکس مثل دکمه‌ی چشم دکمه‌ها را پنهان می‌کند و با رها کردن برمی‌گردند."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -769,7 +770,7 @@ else if(a==='subplan'){ui.sh=null;sheet();go('premium');render(1);scrollTo(0,0)}
 else if(a==='autotoggle'){if(!S.sub)return;S.sub.auto=!S.sub.auto;save();toast(S.sub.auto?'تمدید خودکار فعال شد':'تمدید خودکار خاموش شد؛ تا '+dstr(S.sub.end)+' فعال می‌مانید',S.sub.auto?null:'بازگرداندن','autotoggle');if(ui.sh)sheet();render()}
 else if(a==='simsub'||a==='simcycle'){let v=D.v;if(a==='simcycle'){const u=S.sub,n=Date.now();const cur=!u?'none':(u.end&&u.end<=n)?'expired':(u.end&&left(u)<=7)?'soon':'active';v={none:'active',active:'soon',soon:'expired',expired:'none'}[cur]}const n=Date.now();if(v==='none'){S.premium=false;S.sub=null}else{S.premium=true;S.sub={plan:v==='active'?1:0,start:n-(v==='active'?20:v==='soon'?26:35)*DAY,end:v==='active'?n+345*DAY:v==='soon'?n+4*DAY:n-3*DAY,auto:v!=='expired'}}save();toast('وضعیت اشتراک تغییر کرد');render();if(ui.sh&&ui.sh.type==='sub')sheet()}
 return}
-if('open'in D){ui.src='';ui.d=+D.open;const v=cur[ui.d];S.recent=[v.id,...S.recent.filter(x=>x!==v.id)].slice(0,10);S.seen[v.id]=art(v).length;save();detail();growIn();return}
+if('open'in D){ui.src='';ui.d=+D.open;const v=cur[ui.d];S.recent=[v.id,...S.recent.filter(x=>x!==v.id)].slice(0,10);S.seen[v.id]=art(v).length;save();detail();/* v1.9.179: a card tap opens the normal viewer (neighbours can be slid); full size is reached by swiping down (growIn() is no longer called here) */return}
 if('tab'in D){const same=ui.tab===D.tab,root=same&&!ui.sub&&tabIsRoot(D.tab);ui.tab=D.tab;ui.sub=null;ui.hist=[];if(same)tabRoot(D.tab);if(D.tab==='popular')setRange('month');if(root){scrollTo({top:0,behavior:'smooth'});return}sc=1}
 else if('go'in D){go(D.go);sc=1}
 else if('sq'in D){doSearch(D.sq);return}
@@ -892,6 +893,18 @@ if(to!==g.from)hap('soft');fxAnim(to,()=>fxEnd(to))};
 document.addEventListener('pointerup',e=>fxRel(e,0));document.addEventListener('pointercancel',e=>fxRel(e,1));
 document.addEventListener('click',e=>{if(Date.now()<fxNoClick){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.matches||!t.matches('#dt .fsc input'))return;ui.fh=t.checked?1:0;const o=$('#dt');o&&o.classList.toggle('fh',!!ui.fh)});
+/* v1.9.179: full-screen viewer - touch and hold the picture = the eye button for as long as the finger stays down: the header, the buttons and the eye itself hide (class fh + lp);
+   they come back when the finger lifts (or the touch is cancelled). If the eye was already switched on by hand (ui.fh), it stays on after the release.
+   A move of more than 10px before the hold starts is a swipe (it shrinks the picture as before); once the hold has started the swipe gesture is dropped, so lifting the finger never closes full screen. */
+(function(){const HOLD=320,MOVE=10;let tm=0,sx=0,sy=0,pid=-1,on=0;
+const clr=()=>{clearTimeout(tm);tm=0};
+const rel=()=>{clr();if(!on)return;on=0;fxNoClick=Date.now()+350;const o=$('#dt');if(!o)return;o.classList.remove('lp');o.classList.toggle('fh',!!ui.fh)};
+document.addEventListener('pointerdown',e=>{if(on)return;clr();if(e.isPrimary===false||(e.pointerType==='mouse'&&e.button)||ui.d==null||!ui.fs||fx||ui.sh||ui.pv||busy)return;const t=e.target;if(!t||!t.closest||!t.closest('#dt .car')||t.closest('button,label,input,a,.fab,.dad'))return;
+sx=e.clientX;sy=e.clientY;pid=e.pointerId;
+tm=setTimeout(()=>{tm=0;if(ui.d==null||!ui.fs||fx||ui.sh||ui.pv)return;const o=$('#dt');if(!o)return;on=1;vg=null;o.classList.add('fh','lp');hap('soft')},HOLD)},true);
+document.addEventListener('pointermove',e=>{if(tm&&e.pointerId===pid&&(Math.abs(e.clientX-sx)>MOVE||Math.abs(e.clientY-sy)>MOVE))clr()},true);
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,e=>{if(e.pointerId===pid||!on)rel()},true));
+window.addEventListener('blur',rel);document.addEventListener('visibilitychange',()=>{if(document.hidden)rel()})})();
 document.addEventListener('keydown',e=>{if(ui.d==null||ui.sh||ui.pv||/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))return;if(ui.fs&&/^Arrow(Up|Down|Left|Right)$/.test(e.key))fsGo(0);else if(e.key==='ArrowDown'&&!ui.fs)fsGo(1)});
 let wl=0;document.addEventListener('wheel',e=>{if(ui.d==null||ui.sh||ui.pv||!e.target.closest('#dt'))return;e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(wl||Math.abs(d)<12)return;wl=1;setTimeout(()=>wl=0,500);if(ui.fs){fsGo(0);return}slide(d>0?1:-1)},{passive:false});
 const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.play().catch(()=>{});else v.pause()}),{threshold:.4});
@@ -1034,7 +1047,14 @@ addEventListener('appinstalled',()=>{PW=null;S.inst.never=true;save();ib(0);toas
 async function doInstall(){if(PW){const p=PW;PW=null;try{await p.prompt();await p.userChoice}catch(e){}}else{ui.sh={type:'inst'};sheet()}}
 async function chkUpd(){if(!('serviceWorker'in navigator)||!REG){toast('بروزرسانی فقط روی اتصال امن (HTTPS) یا برنامه‌ی نصب‌شده کار می‌کند',null,null,1);return}
 ui.upd='checking';render();
-try{await REG.update()}catch(e){ui.upd='idle';render();toast('بررسی انجام نشد؛ اتصال اینترنت را ببینید',null,null,1);return}
+try{await REG.update()}catch(e){
+/* REG.update() also rejects when the new worker fails to install or is already updating, not only when offline: find the real cause before blaming the connection */
+try{console.warn('[update]',e)}catch(x){}
+let sv='',reach=false;
+if(navigator.onLine!==false){try{const r=await fetch('sw.js?_='+Date.now(),{cache:'no-store'});if(r.ok){reach=true;const m=(await r.text()).match(/const VER='([^']+)'/);sv=m?m[1]:''}}catch(x){}}
+if(!reach){ui.upd='idle';render();toast('بررسی انجام نشد؛ اتصال اینترنت را ببینید',null,null,1);return}
+if(!(REG.installing||REG.waiting)&&sv&&sv!==APP_VER){ui.upd='idle';render();toast('نسخه‌ی جدید پیدا شد ولی نصب نشد؛ کمی بعد دوباره تلاش کنید',null,null,1);return}
+/* server reachable and same version (or a new worker is already coming): carry on with the normal check below */}
 await new Promise(r=>setTimeout(r,1500));
 const nwk=REG.installing||REG.waiting;if(nwk&&nwk.state!=='activated'&&ui.upd!=='new'){await new Promise(r=>{const tm=setTimeout(r,8000);nwk.addEventListener('statechange',()=>{if(nwk.state==='activated'||nwk.state==='redundant'){clearTimeout(tm);r()}})})}
 if(ui.upd!=='new'){ui.upd='latest';render();toast('نسخه‌ی شما به‌روز است')}}

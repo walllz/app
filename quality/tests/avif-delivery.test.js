@@ -215,8 +215,8 @@ test('CSP: WebAssembly is allowed on admin.html only, and never eval()', async (
 test('the public app never loads the encoder (no vendor/ in index.html, sw.js CORE or app.js)', () => {
   for (const [n, s] of [['index.html', read('index.html')], ['sw.js', sw], ['app.js', app]]) assert(!s.includes('vendor/avif'), n);
 });
-test('release stamps: 1.9.178 in index.html and sw.js, admin 2.44.0', () => {
-  assert(sw.includes("const VER='1.9.178'") && read('index.html').includes('window.APP_VER="1.9.178"'));
+test('release stamps: 1.9.179 in index.html and sw.js, admin 2.44.0', () => {
+  assert(sw.includes("const VER='1.9.179'") && read('index.html').includes('window.APP_VER="1.9.179"'));
   assert(admin.includes("const ADMIN_VER='2.44.0'"));
 });
 
