@@ -93,7 +93,10 @@ input[readonly]{opacity:.7;background:var(--bg)}
 .bne .row>label{text-align:start}.bne{min-width:0}.bne .two>div{min-width:0}.bne .row>select,.bne .row>input[type=text],.bne .row>input:not([type]){min-width:0;width:100%}.bne .row>select{width:100%}.bne textarea{width:100%;box-sizing:border-box}.bne .chips{min-width:0}@media(max-width:760px){.bne .row>label{width:100%}.bne .row>input[type=number]{flex:1 1 40%}}
 .bnc.off{opacity:.65}.bnt{display:flex;gap:4px;margin-inline-start:auto}.bnt .btn{padding:4px 9px}.bnw p{margin:4px 0;font-size:13px}.bnc .two{margin-bottom:8px}
 details.dflt{margin:20px 0}details.dflt>summary{cursor:pointer;font-weight:600;padding:8px 0}
-.qbox{margin:10px 0}.qh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.qo{color:#fff;font-weight:600;padding:2px 10px;border-radius:999px;font-size:12px}.qr{display:grid;grid-template-columns:110px 1fr auto;gap:4px 10px;font-size:12px;padding:6px 0;border-top:1px solid var(--ln)}.qr small{display:block;color:var(--mu)}.qs{font-weight:600;white-space:nowrap}.qn{font-size:12px;color:var(--mu);padding-inline-start:4px}.ng{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;color:inherit;font:inherit;font-size:11px;font-weight:700;opacity:.6;padding:12px 10px 4px;cursor:pointer;text-align:start;border-radius:8px;white-space:nowrap}
+.qbox{margin:10px 0}.qh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.qo{color:#fff;font-weight:600;padding:2px 10px;border-radius:999px;font-size:12px}.qr{display:grid;grid-template-columns:110px 1fr auto;gap:4px 10px;font-size:12px;padding:6px 0;border-top:1px solid var(--ln)}.qr small{display:block;color:var(--mu)}.qs{font-weight:600;white-space:nowrap}.qn{font-size:12px;color:var(--mu);padding-inline-start:4px}.tr{display:flex;align-items:center;gap:6px;min-width:0}.tr b{min-width:0;flex:1}.tr .qbg{position:static;flex:none;font-size:11px;padding:1px 7px;pointer-events:auto}
+.qbg{position:absolute;left:6px;bottom:6px;z-index:1;font-size:11px;font-weight:700;color:#fff;padding:2px 8px;border-radius:999px;line-height:1.5;pointer-events:none}
+.im{position:relative}
+.ng{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;color:inherit;font:inherit;font-size:11px;font-weight:700;opacity:.6;padding:12px 10px 4px;cursor:pointer;text-align:start;border-radius:8px;white-space:nowrap}
 .ng:hover{opacity:.9;background:var(--bg)}
 .ng:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
 .ng::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-inline-start:auto;margin-inline-end:4px;transition:transform .2s;flex:none}
@@ -116,7 +119,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{b:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.36.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.37.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>DB.set('kv','content',C),uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -129,6 +132,46 @@ async function fit(file){if(!file.type.startsWith('image/'))return file;const im
 const ext=(blob,name)=>blob.type==='image/jpeg'?'jpg':blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':blob.type==='image/avif'?'avif':blob.type==='video/webm'?'webm':blob.type==='video/mp4'?'mp4':(name.split('.').pop()||'bin').toLowerCase();
 async function putFile(w,role,file){const src=await mediaMeta(file);const b=await fit(file);const old=(w.files||{})[role];if(old)drop(w.id+'/'+role);await DB.set('blobs',w.id+'/'+role,b);(w.files=w.files||{})[role]={ext:ext(b,file.name)};(w.qo=w.qo||{})[role]=src;}
 async function delFile(w,role){await DB.del('blobs',w.id+'/'+role);drop(w.id+'/'+role);delete w.files[role]}
+
+/* ---------- v2.37.0: crop and rotate for image files in the wallpaper editor (admin only) ----------
+   The result replaces the file in this edit (like choosing a new file); Save stores it. The app changes only when you save. */
+const CROP_PRESETS=[['free','Free',null],['9:16','9:16 phone',9/16],['3:4','3:4',3/4],['1:1','1:1',1],['16:9','16:9',16/9]];
+let CR=null;
+const cropMime=blob=>blob.type==='image/png'?'image/png':'image/jpeg';
+function cropFit(a){const W=CR.nw,H=CR.nh;if(!a)return{x:0,y:0,w:W,h:H};let w,h;if(W/H>a){h=H;w=H*a}else{w=W;h=W/a}return{x:Math.round((W-w)/2),y:Math.round((H-h)/2),w:Math.round(w),h:Math.round(h)}}
+function cropDraw(){const im=document.getElementById('cri'),b=document.getElementById('crb');if(!im||!b||!CR.nw)return;const s=im.clientWidth/CR.nw,r=CR.rect;Object.assign(b.style,{left:r.x*s+'px',top:r.y*s+'px',width:r.w*s+'px',height:r.h*s+'px'});document.getElementById('crinfo').textContent=r.w+' × '+r.h+' px'}
+function cropLoad(blob){if(CR.url)URL.revokeObjectURL(CR.url);CR.blob=blob;CR.url=URL.createObjectURL(blob);const im=document.getElementById('cri');im.onload=()=>{CR.nw=im.naturalWidth;CR.nh=im.naturalHeight;CR.rect=cropFit(CR.aspect);cropDraw()};im.src=CR.url}
+async function cropTransform(blob,fn){const im=await createImageBitmap(blob),c=document.createElement('canvas');fn(c,im);return new Promise(res=>c.toBlob(res,cropMime(blob),.92))}
+function cropClose(){if(CR&&CR.url)URL.revokeObjectURL(CR.url);document.getElementById('crv')?.remove();CR=null}
+async function openCrop(k){const w=ED;if(!w||!(w.files||{})[k])return;const blob=(w._p&&w._p[k])||await DB.get('blobs',w.id+'/'+k);if(!blob)return toast('File not found');
+ CR={k,blob,aspect:9/16,nw:0,nh:0,rect:null,url:null};
+ let o=document.getElementById('crv');if(!o){o=Object.assign(document.createElement('div'),{id:'crv',className:'ov'});document.body.append(o)}
+ o.innerHTML=`<div class="card" style="max-width:760px;width:94vw"><h2>Crop &amp; rotate</h2>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${CROP_PRESETS.map(([id,l])=>`<button class="btn${id==='9:16'?' p':''}" data-crp-a="${id}">${l}</button>`).join('')}<button class="btn" data-crp-r="-90">↺ 90°</button><button class="btn" data-crp-r="90">↻ 90°</button><button class="btn" data-crp-f="1">⇋ Flip</button></div>
+ <div style="text-align:center"><div id="crs" style="position:relative;display:inline-block;max-width:100%;touch-action:none;user-select:none"><img id="cri" alt="" draggable="false" style="display:block;max-width:100%;max-height:62vh"><div id="crb" style="position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move;box-sizing:border-box"><i id="crh" style="position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#fff;border-radius:3px;cursor:nwse-resize"></i></div></div></div>
+ <p class="sub" id="crinfo"></p>
+ <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" data-crp-c="0">Cancel</button><button class="btn p" data-crp-c="1">Apply</button></div></div>`;
+ cropLoad(blob);
+ const setAspect=id=>{const p=CROP_PRESETS.find(x=>x[0]===id);CR.aspect=p[2];o.querySelectorAll('[data-crp-a]').forEach(x=>x.classList.toggle('p',x.dataset.crpA===id));CR.rect=cropFit(CR.aspect);cropDraw()};
+ o.onclick=async e=>{const t=e.target.closest('[data-crp-a],[data-crp-r],[data-crp-f],[data-crp-c]');if(!t)return;const d=t.dataset;
+  if(d.crpA)return setAspect(d.crpA);
+  if(d.crpR||d.crpF){const rot=+(d.crpR||0);const nb=await cropTransform(CR.blob,(c,im)=>{if(rot){c.width=im.height;c.height=im.width;const g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(rot*Math.PI/180);g.drawImage(im,-im.width/2,-im.height/2)}else{c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(im,0,0)}});cropLoad(nb);return}
+  if(d.crpC==='0')return cropClose();
+  if(d.crpC==='1'){const r=CR.rect,im=await createImageBitmap(CR.blob),c=document.createElement('canvas');c.width=r.w;c.height=r.h;c.getContext('2d').drawImage(im,r.x,r.y,r.w,r.h,0,0,r.w,r.h);const out=await new Promise(res=>c.toBlob(res,cropMime(CR.blob),.92)),k=CR.k;
+   ED._p[k]=await fit(out);ED.files[k]={ext:ext(ED._p[k],'crop.jpg')};(ED.qo=ED.qo||{})[k]=await mediaMeta(out);cropClose();readEd();paintEd();toast('Cropped - press Save to keep it')}
+ };
+ /* drag: move the box, or resize from the bottom-right corner (keeps the aspect when one is set) */
+ const box=document.getElementById('crb'),hd=document.getElementById('crh');let drag=null;
+ const move=e=>{if(!drag)return;const dx=Math.round((e.clientX-drag.x0)/drag.s),dy=Math.round((e.clientY-drag.y0)/drag.s),r0=drag.r0,W=CR.nw,H=CR.nh;
+  if(drag.mode==='move'){CR.rect={...r0,x:Math.max(0,Math.min(W-r0.w,r0.x+dx)),y:Math.max(0,Math.min(H-r0.h,r0.y+dy))}}
+  else{let w=Math.min(Math.max(40,r0.w+dx),W-r0.x),h=CR.aspect?Math.round(w/CR.aspect):Math.min(Math.max(40,r0.h+dy),H-r0.y);if(CR.aspect){h=Math.min(h,H-r0.y);w=Math.round(h*CR.aspect)}CR.rect={x:r0.x,y:r0.y,w:Math.round(w),h:Math.round(h)}}
+  cropDraw()};
+ const up=()=>{drag=null;document.removeEventListener('pointermove',move)};
+ const down=mode=>e=>{e.preventDefault();e.stopPropagation();drag={mode,x0:e.clientX,y0:e.clientY,r0:{...CR.rect},s:document.getElementById('cri').clientWidth/CR.nw};document.addEventListener('pointermove',move);document.addEventListener('pointerup',up,{once:true})};
+ box.addEventListener('pointerdown',e=>{if(e.target!==hd)down('move')(e)});
+ hd.addEventListener('pointerdown',down('resize'));
+};
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-crop]');if(c){e.preventDefault();e.stopPropagation();openCrop(c.dataset.crop)}},true);
 
 /* ---------- navigation ---------- */
 const NAV=[['overview','Overview'],['walls','Wallpapers',()=>C.walls.length],['categories','Categories',()=>C.categories.length],['collections','Collections',()=>C.collections.length],['authors','Authors',()=>C.authors.length],['notifications','Notifications',()=>C.notifications.length],['ads','Ads',()=>(C.ads.items||[]).length||''],['plans','Wallzz+ plans'],['cloud','Cloud (Supabase)',()=>CL.on()&&CB?(nDiff(dif(SNAP(),CB))||''):''],['analytics','Analytics'],['quality','Speed & errors'],['exits','Where people leave'],['adperf','Ads & Wallzz+'],['visitors','Visitors'],['errors','Errors'],['audit','Audit log'],['publish','Publish & backup']];
@@ -431,7 +474,7 @@ after.errors=function(){
 async function edit(id){if(id){ED=JSON.parse(JSON.stringify(C.walls.find(w=>w.id===id)));ED.cats=wCats(ED)}else{const nid=newWid(),c0=Q.cat&&Q.cat!=='__u'?Q.cat:(C.categories[0]||{}).slug;ED={id:nid,type:'img',cat:c0,cats:c0?[c0]:[],author:(C.authors[0]||{}).id,title:autoTitle(nid),pop:0,files:{}}}
  ED.cov=C.categories.filter(c=>c.cover===ED.id).map(c=>c.slug);ED._new=!id;ED._p={};await paintEd()}
 async function paintEd(){const U={},w=ED,o=document.getElementById('ov')||Object.assign(document.createElement('div'),{id:'ov',className:'ov'});document.body.append(o);
- const zs=await Promise.all(ROLES[w.type].map(async([k,l,kind])=>{const f=(w.files||{})[k],u=f&&(w._p[k]?URL.createObjectURL(w._p[k]):await url(w.id+'/'+k));U[k]=u;return `<div><div class="dz ${f?'has':''} ${f&&LOST.has(w.id+'/'+k)?'lost':''}" data-dz="${k}" style="${f&&!LOST.has(w.id+'/'+k)&&kind==='image'?`background-image:url(${u})`:''}">${f&&!LOST.has(w.id+'/'+k)&&kind==='video'?`<video src="${u}" muted loop autoplay playsinline></video>`:''}${f?'<button class="x" data-rm="'+k+'">×</button>':''}<span><b>${l}</b>${f?(LOST.has(w.id+'/'+k)?'File not found — click or drop to upload it again':'Click or drop to replace'):'Drop a file or click'}</span><input type="file" accept="${kind}/*" hidden data-fi="${k}"></div></div>`}));
+ const zs=await Promise.all(ROLES[w.type].map(async([k,l,kind])=>{const f=(w.files||{})[k],u=f&&(w._p[k]?URL.createObjectURL(w._p[k]):await url(w.id+'/'+k));U[k]=u;return `<div><div class="dz ${f?'has':''} ${f&&LOST.has(w.id+'/'+k)?'lost':''}" data-dz="${k}" style="${f&&!LOST.has(w.id+'/'+k)&&kind==='image'?`background-image:url(${u})`:''}">${f&&!LOST.has(w.id+'/'+k)&&kind==='video'?`<video src="${u}" muted loop autoplay playsinline></video>`:''}${f?'<button class="x" data-rm="'+k+'">×</button>':''}${f&&kind==='image'&&!LOST.has(w.id+'/'+k)?'<button class="x crp" data-crop="'+k+'" title="Crop / rotate">✂</button>':''}<span><b>${l}</b>${f?(LOST.has(w.id+'/'+k)?'File not found — click or drop to upload it again':'Click or drop to replace'):'Drop a file or click'}</span><input type="file" accept="${kind}/*" hidden data-fi="${k}"></div></div>`}));
  o.innerHTML=`<div class="card"><h2>${ED._new?'New wallpaper':'Edit wallpaper'}</h2>
  <div class="row"><label>Display name</label><input dir="auto" id="e_t" value="${esc(w.title)}" placeholder="${esc(autoTitle(w.id))}"></div>${w.origName?`<div class="row"><label>Original file name</label><input dir="ltr" id="e_o" value="${esc(w.origName)}"><button class="btn" data-act="useorig">Use as display name</button></div>`:''}
   <div class="row"><label>Share address</label><input id="e_id" dir="ltr" readonly value="${esc(w.id)}" data-select><button class="btn" data-act="copyid">Copy link</button><small class="sub" style="flex-basis:100%">Generated automatically and frozen. Only the display name can be changed.</small></div>
@@ -793,7 +836,7 @@ VIEW.walls=async function(){const L=wList(),th=await Promise.all(L.map(w=>url(w.
  <div class="bar"><button class="btn p" data-act="new">+ New wallpaper</button><button class="btn" data-act="bulk">Bulk upload images…</button><button class="btn ${SELM?'p':''}" data-act="selm">${SELM?'✓ Selecting':'☑ Select'}</button>
  <input id="fq" placeholder="Search title" value="${esc(Q.q)}"><select id="fc"><option value="">All categories</option><option value="__u" ${Q.cat==='__u'?'selected':''}>Unassigned</option>${C.categories.map(c=>`<option value="${c.slug}" ${Q.cat===c.slug?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
  <select id="ft"><option value="">All types</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${Q.type===k?'selected':''}>${v}</option>`).join('')}</select><select id="fs"><option value="">${qt('All scores')}</option>${SCORE_BANDS.map(([k,v])=>`<option value="${k}" ${Q.score===k?'selected':''}>${qt(v)}</option>`).join('')}</select></div>${bar}
- <div class="grid">${L.map((w,i)=>`<div class="w ${SEL.has(w.id)?'sel':''}" data-wid="${w.id}" ${SELM?`data-sel="${w.id}"`:`data-edit="${w.id}" draggable="true"`}><div class="im" style="${th[i]?`background-image:url(${th[i]})`:''}">${th[i]?'':'no image'}</div><span class="tag">${TYPES[w.type].split(' ')[0]}</span>${!SELM&&C.categories.some(c=>c.cover===w.id)?'<span class="cvs" title="Category cover">★</span>':''}${U_(w)?`<span class="un">${!w.cat?'No category':'No author'}</span>`:''}${SELM?`<span class="ck ${SEL.has(w.id)?'on':''}"></span>`:`${mfiles(w).length?'<span class="warn" title="Missing files">!</span>':''}<div class="acts"><button class="ab" data-edit="${w.id}">✎ Edit</button><button class="ab d" data-delw="${w.id}">🗑 Delete</button></div>`}<div class="t"><b>${esc(w.title||w.id)}</b><span>${esc(catsLabel(w))}</span></div></div>`).join('')||'<p class="sub">Nothing here yet.</p>'}</div>`};
+ <div class="grid">${L.map((w,i)=>`<div class="w ${SEL.has(w.id)?'sel':''}" data-wid="${w.id}" ${SELM?`data-sel="${w.id}"`:`data-edit="${w.id}" draggable="true"`}><div class="im" style="${th[i]?`background-image:url(${th[i]})`:''}">${th[i]?'':'no image'}</div><span class="tag">${TYPES[w.type].split(' ')[0]}</span>${!SELM&&C.categories.some(c=>c.cover===w.id)?'<span class="cvs" title="Category cover">★</span>':''}${U_(w)?`<span class="un">${!w.cat?'No category':'No author'}</span>`:''}${SELM?`<span class="ck ${SEL.has(w.id)?'on':''}"></span>`:`${mfiles(w).length?'<span class="warn" title="Missing files">!</span>':''}<div class="acts"><button class="ab" data-edit="${w.id}">✎ Edit</button><button class="ab d" data-delw="${w.id}">🗑 Delete</button></div>`}<div class="t"><div class="tr">${scoreBadge(w)}<b>${esc(w.title||w.id)}</b></div><span>${esc(catsLabel(w))}</span></div></div>`).join('')||'<p class="sub">Nothing here yet.</p>'}</div>`};
 after.walls=function(){$('#fq').oninput=e=>{Q.q=e.target.value;clearTimeout(after.t);after.t=setTimeout(draw,200)};$('#fc').onchange=e=>{Q.cat=e.target.value;draw()};$('#ft').onchange=e=>{Q.type=e.target.value;draw()};$('#fs').onchange=e=>{Q.score=e.target.value;draw()}};
 /* guess title + category from a file name */
 function guess(name){const raw=String(name||'').replace(/[-_.]+/g,' ').trim(),junk=!raw||/^(img|dsc|image|photo|screenshot|wp|wallpaper|pxl|vid|video)?[\s-]*\d[\d\s]*$/i.test(raw),low=raw.toLowerCase();let cat='';
@@ -866,6 +909,7 @@ const qCol=n=>n>=80?'#2ecc71':n>=60?'#e8a33a':'#e5484d';
 const SCORE_BANDS=[['hi','Score 80+'],['mid','Score 60–79'],['lo','Score under 60'],['none','Not measured']];
 function wScore(w){const s=(ROLES[w.type]||[]).filter(r=>(w.files||{})[r[0]]&&w.qo&&w.qo[r[0]]).map(r=>qScore(w.qo[r[0]]).score);return s.length?Math.min(...s):null}
 function scoreBand(s){return s==null?'none':s>=80?'hi':s>=60?'mid':'lo'}
+function scoreBadge(w){const s=wScore(w);return s==null?'<span class="qbg" style="background:#6b6b75" title="Not measured">—</span>':`<span class="qbg" style="background:${qCol(s)}" title="Image quality score">${s}</span>`}
 async function fillQuality(){const box=document.getElementById('e_q');if(!box||!ED)return;const w=ED,tok=(w._qt=(w._qt||0)+1);
  const rows=[];for(const[k,l] of ROLES[w.type]){
   if(!(w.files||{})[k]){rows.push({k,l,missing:1});continue}
