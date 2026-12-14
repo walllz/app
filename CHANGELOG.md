@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.9.175 - 2026-12-14 (smart colour collections; share link preview image)
+
+- **Colour collections are built automatically.** The collections page lists groups made from each wallpaper's dominant colour (`services/color.js`, `smartGroups`). A group needs at least 6 wallpapers (`SMART_MIN`). A colour bucket is split into tone groups (`blue-dark`, `blue-light`, `blue-soft`, `blue-vivid`) only when at least two of its tones are big enough; otherwise the whole bucket is one group. Neutral colours (black, white, gray) are never split.
+- **Mood groups.** Warm (red, orange, yellow, brown, pink), cool (green, teal, blue, purple) and neutral (black, white, gray) groups are added as a second, overlapping list (`mood:warm`, ...).
+- **Order.** Groups with more of the user's favourites come first, then colour groups before mood groups, then by size. Each card shows its cover (the most liked wallpaper in the group), the count and the number of favourites in it.
+- **Saving a group.** "Make a collection from this colour" works with family and mood keys too. A saved colour collection follows its key, as before.
+- **Colour filter unchanged.** The home colour chips still use the 12 buckets, so every wallpaper with a colour can still be filtered.
+- **Share link preview (server side).** Each wallpaper page's `og:image` and `twitter:image` point to a 1200×630 JPEG card (`/share/<id>.jpg`) made by `tools/build-share-cards.py` in the Pages workflow (Pillow). Full-size originals were often several MB, portrait or AVIF, which link-preview crawlers skip. A wallpaper whose image cannot be read gets the default card.
+- Tests: `tests/smart-colour.test.mjs` (families, tones, moods, grouping rules); `tests/colour-app.test.mjs` updated for the collections page.
+- App version 1.9.175 (`sw.js`, `index.html`, What's New entry).
+
 - **Admin 2.37.0** (no app change): wallpaper list shows each image's quality score at its bottom-left corner (grey dash when not measured); the Wallpapers page has a score filter (80+, 60–79, under 60, not measured); the wallpaper editor has a crop and rotate tool (aspect presets: free, 9:16, 3:4, 1:1, 16:9; rotate 90°, flip) for image files. Crop only changes the file in the edit until you save.
 - **Admin 2.36.0** (no app change): Ads page. The two default banners (Banner 320×100, Medium rectangle 300×250) are now two pinned rows at the bottom of the banner table ("Default" group, shown in All devices) and open the same way as other banners; the separate "Default banners" block and its big placements table are gone (Coverage still shows where defaults apply). Feed density moved into a collapsed section. Shorter texts in the script step, the banner list and the notes. Stored data is unchanged.
 - **Admin 2.35.0** (no app change): on the Wallpapers page the selection rectangle can now start anywhere on empty space (beside, below or between the cards), like an Explorer window, not only in the thin gaps between cards. The page scrolls by itself near the top / bottom edge while dragging; Ctrl / Shift adds to the selection.

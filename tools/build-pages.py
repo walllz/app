@@ -291,6 +291,8 @@ def page(base, path, title, desc, body, crumbs, image=None, ld=None):
         '<meta property="og:description" content="%(desc)s">\n'
         '<meta property="og:url" content="%(url)s">\n'
         '<meta property="og:image" content="%(img)s">\n'
+        '<meta property="og:image:width" content="1200">\n'
+        '<meta property="og:image:height" content="630">\n'
         '<meta property="og:image:alt" content="%(title)s">\n'
         '<meta name="twitter:card" content="summary_large_image">\n'
         '<meta name="twitter:title" content="%(title)s">\n'
@@ -357,6 +359,9 @@ def seo_clip(text, limit):
     return cut.rstrip(' ،,؛;:-—|') + '…'
 
 
+SHARE_JOBS = []  # one entry per wallpaper page: input for tools/build-share-cards.py
+
+
 def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
     global PREFIX
     PREFIX = urlsplit(base).path.rstrip('/')
@@ -416,8 +421,11 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
         if author:
             ld['author'] = {'@type': 'Organization', 'name': author['name']}
         ld['publisher'] = {'@type': 'Organization', 'name': SITE_NAME, 'url': base + '/'}   # SEO step 5
+        # link preview: a small landscape JPEG made by build-share-cards.py (the full image is often MBs, portrait, or AVIF)
+        share = base + '/share/%s.jpg' % w['id']
+        SHARE_JOBS.append({'id': w['id'], 'thumb': w['thumb'], 'main': w['main']})
         emit('/w/%s/' % w['id'], '%s | والپیپر %s | %s' % (seo_title, cat_name or 'موبایل', SITE_NAME), desc, body,
-             crumbs, day(w['added']), image=w['main'], ld=ld,
+             crumbs, day(w['added']), image=share, ld=ld,
              images=[{'loc': w['main'], 'title': title}])
 
     # 2) category listings, paginated
@@ -637,6 +645,7 @@ def main():
     ap.add_argument('--from-content', nargs='?', const=os.path.join(ROOT, 'content.js'), default=None, metavar='PATH', help='read the admin export (default path: content.js)')
     ap.add_argument('--patch-index', action='store_true', help='write category and collection links into the noscript fallback of out/index.html')
     ap.add_argument('--allow-empty', action='store_true', help='build even when the catalog has no wallpapers')
+    ap.add_argument('--share-manifest', default='', metavar='PATH', help='write the share-card job list (JSON) for build-share-cards.py')
     ap.add_argument('--sitemap-max', type=int, default=SITEMAP_CHUNK, help='URLs per sitemap file before splitting (default %d)' % SITEMAP_CHUNK)
     a = ap.parse_args()
 
@@ -652,6 +661,9 @@ def main():
     for d in GENERATED_DIRS:  # remove stale generated pages, never anything else
         shutil.rmtree(os.path.join(out, d), ignore_errors=True)
     urls, walls, nav_links = build(cat, out, base, a.sitemap_max)
+    if a.share_manifest:
+        with open(a.share_manifest, 'w', encoding='utf-8') as f:
+            json.dump(SHARE_JOBS, f, ensure_ascii=False)
     if a.patch_index:
         patch_index(out, base, nav_links)
     pairs = load_redirects(out)

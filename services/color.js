@@ -81,7 +81,91 @@ function dominant(data,w,h){
   return '#'+[best.r,best.g,best.b].map(v=>Math.round(v/best.n).toString(16).padStart(2,'0')).join('');
 }
 
-const api={BUCKETS:BUCKETS,bucket:bucket,dominant:dominant,label:function(k){return BY[k]||null}};
+/* ---- v1.9.175: smart colour groups ----
+   A colour family is a hue bucket plus a tone for the chromatic colours: 'blue-dark', 'red-vivid', 'teal-soft' ...
+   Neutral colours (black, white, gray) have no tone and stay one bucket each.
+   A colour collection is built only when there are enough wallpapers (SMART_MIN). A bucket with two or more big
+   enough tones is split into those tones; otherwise the whole bucket is one group. Moods (warm, cool, neutral)
+   are a second, overlapping dimension. */
+const SMART_MIN=6;
+const TONES={dark:{fa:'تیره',en:'Dark'},light:{fa:'روشن',en:'Light'},soft:{fa:'ملایم',en:'Soft'},vivid:{fa:'پررنگ',en:'Vivid'}};
+const NEUTRAL={black:1,white:1,gray:1};
+const MOODS={
+  warm:{fa:'گرم',en:'Warm',hex:'#f76b15',b:['red','orange','yellow','brown','pink']},
+  cool:{fa:'سرد',en:'Cool',hex:'#3e63dd',b:['green','teal','blue','purple']},
+  neutral:{fa:'خنثی',en:'Neutral',hex:'#8a8f98',b:['black','white','gray']}
+};
+const FAMILY_RE=/^[a-z]+-(dark|light|soft|vivid)$/;
+
+function tone(hex){
+  const rgb=parseHex(hex);
+  if(!rgb)return '';
+  const b=bucket(hex);
+  if(!b||NEUTRAL[b])return '';
+  const c=hsl(rgb[0],rgb[1],rgb[2]);
+  if(c.l<0.4)return 'dark';
+  if(c.l>0.72)return 'light';
+  if(c.s<0.35)return 'soft';
+  return 'vivid';
+}
+
+function family(hex){
+  const b=bucket(hex);
+  if(!b)return '';
+  if(NEUTRAL[b])return b;
+  return b+'-'+tone(hex);
+}
+
+function isFamily(k){return FAMILY_RE.test(String(k||''))}
+
+function mood(b){
+  for(const m in MOODS)if(MOODS[m].b.indexOf(b)>=0)return m;
+  return '';
+}
+
+/* does a wallpaper colour (hex) belong to a key: a bucket ('red'), a family ('red-dark') or a mood ('mood:warm') */
+function matches(hex,key){
+  if(!key||!bucket(hex))return false;
+  if(key.indexOf('mood:')===0)return mood(bucket(hex))===key.slice(5);
+  if(isFamily(key))return family(hex)===key;
+  return bucket(hex)===key;
+}
+
+/* items: [{id, dom}] -> [{key, kind:'colour'|'mood', ids:[...]}] (only groups with at least `min` wallpapers) */
+function smartGroups(items,min){
+  min=min||SMART_MIN;
+  const byB={},byF={},byM={};
+  for(const it of items||[]){
+    const b=bucket(it&&it.dom);
+    if(!b)continue;
+    const f=family(it.dom),m=mood(b);
+    (byB[b]=byB[b]||[]).push(it.id);
+    (byF[f]=byF[f]||[]).push(it.id);
+    if(m)(byM[m]=byM[m]||[]).push(it.id);
+  }
+  const out=[];
+  for(const b of Object.keys(byB)){
+    if(byB[b].length<min)continue;
+    const fams=Object.keys(byF).filter(f=>f.indexOf(b+'-')===0&&isFamily(f)&&byF[f].length>=min);
+    if(NEUTRAL[b]||fams.length<2)out.push({key:b,kind:'colour',ids:byB[b]});
+    else fams.forEach(f=>out.push({key:f,kind:'colour',ids:byF[f]}));
+  }
+  Object.keys(byM).forEach(m=>{if(byM[m].length>=min)out.push({key:'mood:'+m,kind:'mood',ids:byM[m]})});
+  return out;
+}
+
+function label(k){
+  if(!k)return null;
+  if(k.indexOf('mood:')===0){const m=MOODS[k.slice(5)];return m?{fa:m.fa,en:m.en,hex:m.hex}:null}
+  if(isFamily(k)){
+    const i=k.indexOf('-'),b=BY[k.slice(0,i)],t=TONES[k.slice(i+1)];
+    return b&&t?{fa:b.fa+' '+t.fa,en:b.en+' '+t.en,hex:b.hex}:null;
+  }
+  return BY[k]||null;
+}
+
+const api={BUCKETS:BUCKETS,bucket:bucket,dominant:dominant,label:label,family:family,tone:tone,mood:mood,
+  isFamily:isFamily,matches:matches,smartGroups:smartGroups,SMART_MIN:SMART_MIN,TONES:TONES,MOODS:MOODS};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(root)root.WZColor=api;
 })(typeof window!=='undefined'?window:(typeof globalThis!=='undefined'?globalThis:this));

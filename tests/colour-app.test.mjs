@@ -12,7 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const app = readFileSync(join(root, 'app.js'), 'utf8');
 const start = app.indexOf('const CLR=()');
 const secStart = app.indexOf('function colourSection');
-const end = app.indexOf('\n', app.indexOf('return `<div class="sh"><h3>${tl', secStart));
+const end = app.indexOf('\nconst fmt=x=>', secStart);  // the block ends right before fmt (colourSection spans several lines)
 assert.ok(start > 0 && secStart > start && end > secStart, 'colour block found in app.js');
 const block = app.slice(start, end + 1);
 
@@ -21,7 +21,8 @@ const WZColor = createRequire(import.meta.url)('../services/color.js');
 function load(walls, ui = { color: '' }) {
   const ctx = {
     window: { WZColor }, walls, ui, tl: (s) => s, fa: (n) => String(n),
-    esc: (s) => String(s), console,
+    esc: (s) => String(s), console, S: { favs: [] }, art: (w) => 'img:' + w.id,
+    byId: (id) => walls.find((w) => w.id === id),
   };
   vm.createContext(ctx);
   vm.runInContext(block, ctx);
@@ -66,11 +67,33 @@ test('colourBar: respects the wallpaper type tab (no colours in that type = no b
   assert.notEqual(vm.runInContext("colourBar('img')", c), '');
 });
 
-test('colourSection: one chip per colour for the colour collections', () => {
-  const c = load(walls);
+test('colourSection: smart groups only, each with at least SMART_MIN wallpapers', () => {
+  const many = [];
+  for (let i = 0; i < 7; i++) many.push({ id: 'r' + i, dom: '#e5484d', likes: { all: i } });
+  many.push({ id: 'few', dom: '#00ff00' });
+  const c = load(many);
   const html = vm.runInContext('colourSection()', c);
   assert.match(html, /data-ccol="red"/);
-  assert.match(html, /data-ccol="black"/);
+  assert.doesNotMatch(html, /data-ccol="green"/);
+  assert.match(html, /<small>7 والپیپر<\/small>/);
+  assert.match(html, /img:r6/);
+});
+
+test('colourSection: empty when no group is big enough', () => {
+  const c = load(walls);
+  assert.equal(vm.runInContext('colourSection()', c), '');
+});
+
+test('colIds: a colour collection with a family or mood key follows that group', () => {
+  const many = [];
+  for (let i = 0; i < 6; i++) many.push({ id: 'd' + i, dom: '#1c2a9a' });
+  many.push({ id: 'x', dom: '#e5484d' });
+  const c = load(many);
+  const dark = JSON.parse(JSON.stringify(vm.runInContext("colIds({ colour: 'blue-dark', ids: [] })", c)));
+  assert.equal(dark.length, 6);
+  const cool = JSON.parse(JSON.stringify(vm.runInContext("colIds({ colour: 'mood:cool', ids: [] })", c)));
+  assert.equal(cool.length, 6);
+  assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext("colIds({ colour: 'red', ids: [] })", c))), ['x']);
 });
 
 test('without the colour script (WZColor missing) nothing breaks and the bars are empty', () => {
