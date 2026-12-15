@@ -14,6 +14,9 @@ test('sw.js has a version', () => assert(VER, 'VER not found in sw.js'));
 test('index.html APP_VER equals sw.js VER', () => {
   assert.strictEqual((html.match(/window\.APP_VER="([0-9.]+)"/) || [])[1], VER);
 });
+test('the splash shows the same version even if app.js never runs', () => {
+  assert.strictEqual((html.match(/<div class="sp-v">v([0-9.]+)<\/div>/) || [])[1], VER);
+});
 test('every app script tag uses the same ?v= (errlog, analytics, rum, app)', () => {
   const tags = {};
   for (const m of html.matchAll(/src="(errlog|analytics|rum|app)\.js\?v=([0-9.]+)"/g)) tags[m[1]] = m[2];

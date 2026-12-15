@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.203 - 2026-12-15 (splash version)
+
+- The splash markup in `index.html` still said v1.9.179 and was only corrected by `app.js`, so a failed start showed an old version. It now carries the release number, and `version-sync.test.js` checks it.
+
 ## 1.9.202 - 2026-12-15 (start-up crash, collection stats and colour tint)
 
 - **Fixed a start-up crash (also present in 1.9.201 - do not deploy that build).** The home feed reads `ADS` during the first render, before it was declared, so the app stayed on the splash screen for users without Wallzz+. The declaration now comes before the first render.
