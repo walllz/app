@@ -1094,7 +1094,7 @@ nav button.on .nl{animation:nvl .22s var(--nve) .04s both}
 @media(prefers-reduced-motion:reduce){[data-act="like"] .i{transition:none}[data-act="like"].lkh .i{transform:none}}
 /* v1.9.184: header glass halved - the layer reaches 28px below the header (was 56px) and fades along a 20-stop smootherstep over 38px (was 76px), tint 38% light / 34% dark (was 76% / 70%), blur 12px, so no visible step. */
 /* v1.9.145: header glass - softer and the colour of the page. The tint is now the page background (--bg) instead of the grey-blue glass tint (that read as darker than the page); blur only, no saturation boost, so nothing shifts colour. The layer reaches 56px below the header and fades to nothing along a smoothstep curve over 76px (it used to fade over ~47px), and it fades in over a longer scroll distance (56px, was 40px). The compact header (#mh) uses the same layer. */
-:root{--hd-bg:color-mix(in srgb,var(--bg) 70%,transparent);--hd-bf:blur(12px);--hg-ext:0px;--nv-bg:color-mix(in srgb,var(--bg) 31%,transparent)}
+:root{--hd-bg:color-mix(in srgb,var(--bg) 70%,transparent);--hd-bf:blur(13.2px);--hg-ext:0px;--nv-bg:color-mix(in srgb,var(--bg) 31%,transparent)}
 /* v1.9.216: light theme header background 10 points more opaque (70% -> 80% of the page colour). Dark theme unchanged. */
 @media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--hd-bg:color-mix(in srgb,var(--bg) 80%,transparent)}}
 :root[data-theme="light"]{--hd-bg:color-mix(in srgb,var(--bg) 80%,transparent)}
@@ -1188,6 +1188,6 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 .chd h1 .em{font-size:.85em;opacity:1}
 
 /* v1.9.210: glass behind the bottom navigation (phone layout). Same idea as the header glass, mirrored: it starts at the very bottom edge of the screen (no margin), reaches up past the floating bar and fades in a straight line to 0%, with a lower strength (36% of the page colour at the bottom, the header has 60% at the top). Not drawn where the navigation is hidden (login / premium / search / profile pages, the open viewer) or on the wide layout. */
-@media(max-width:859px){body:not(.nonav):not(.dtopen)::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom,0px));z-index:17;pointer-events:none;background:var(--nv-bg);-webkit-backdrop-filter:var(--hd-bf);backdrop-filter:var(--hd-bf);-webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent)}}
+/* v1.9.222: the glass layer under the bottom navigation (body::after, v1.9.210) is removed */
 
 /* v1.9.213: glass strength - header 70% at the top (was 60%), navigation glass 31% at the bottom (was 36%). Both still fade in a straight line to 0%. Change --hd-bg / --nv-bg in :root. */

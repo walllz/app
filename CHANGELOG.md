@@ -1,5 +1,19 @@
 # Changelog
 
+## Admin 2.52.0 + 1.9.224 - 2026-12-16 (order of the Wallzz+ plans)
+
+- **Admin > Wallzz+ plans:** ▲ ▼ buttons set the order the plans are listed in on the app's Wallzz+ page (top to bottom). The cards and the phone preview follow it. The order is saved as a `pos` number on each plan (inside the existing `plans` setting: no database change; it travels with Publish and content.js).
+- **App:** the Wallzz+ page lists the plans in that order (`PLORD`). Without `pos` on all three plans, or with repeated numbers, the default stays: lifetime, yearly, monthly. The plan that is selected when the page opens is still lifetime.
+
+## 1.9.223 - 2026-12-16 (double tap like)
+
+- Viewer: a slow double tap (second tap after more than 260 ms) was taken for a single tap, the picture grew to full screen and the like was lost. The wait before full screen is now 420 ms and the second tap likes by itself (the `dblclick` event is only a fallback, de-duplicated with a 600 ms guard).
+
+## 1.9.222 - 2026-12-16 (glass)
+
+- Removed the glass layer under the bottom navigation (`body::after`, `--nv-bg` is no longer used).
+- Header glass blur 13.2px (was 12px, +10%); `--hd-bf` in `:root`.
+
 ## 1.9.221 - 2026-12-16 (header cover outline)
 
 - Collection page: the small cover in the header has the same outline colour as the collection card (the colour set in the admin, else the automatic one). The `--c` variable was only set on the big header block, so the small cover fell back to the accent colour.
