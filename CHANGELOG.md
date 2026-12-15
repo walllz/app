@@ -1,5 +1,15 @@
 # Changelog
 
+## Admin 2.46.1 - 2026-12-15 (collections: the number of wallpapers no longer looks like it changes)
+
+- **Report:** "pressing Edit adds a lot of wallpapers, pressing Done brings back the old number". The data did not change (checked: the count text, `C.colour.add/rm` and `C.collections[].walls` are identical before, during and after). What changed was the view: the normal card shows only the first 10 wallpapers in *Preview in the app*, edit mode lists every member (35, 100 ...).
+- **Fix.** The preview strip ends with a `+N` chip when the collection has more than 10; in edit mode the strip is hidden and the member list starts with the line *N wallpapers in this collection*, so there is one view and one number.
+
+## Admin 2.46.0 - 2026-12-15 (editing the wallpapers of collections)
+
+- **Same editing flow for curated and automatic colour collections.** *Edit wallpapers* (now on both kinds; the curated list used to be always open) shows the wallpapers that are in the collection, each with a × remove button, and a first dashed **+ Add** card. The card opens the full list of wallpapers in a window with a count, *All* / *Selected only* and *Done*.
+- **Clear selection state.** A chosen wallpaper has a thick (4 px) accent frame, a second outer ring and a check mark; an unchosen one has a thin faint frame and is dimmed to 50 %. Nothing needed in the app: the data format (`walls` of a curated collection, `add` / `rm` of a colour one) is unchanged.
+
 ## 1.9.191 - 2026-12-15 (black & white = truly grayscale)
 
 - **Cause.** The "mono" (black & white) bucket accepted a picture when 96 % of its pixels were within 12 levels of grey, so a picture with a small coloured part, a lightly toned one, or a plain grey wallpaper could land in it; and a dark or bright grayscale photo was filed as black / white because those checks ran first.
