@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.205 - 2026-12-15 (tap the big picture = full screen)
+
+- **Tap / click on the big picture in the viewer** grows it to full screen with the same animation as the swipe down (`fsGo(1)`); in full screen a tap / click shrinks it back (`fsGo(0)`). Desktop shows a zoom-in / zoom-out cursor.
+- **Double tap still likes.** The grow waits 260 ms; a second click cancels it, so the double-tap like keeps working.
+- **Never triggered by** a swipe or a hold (the existing `fxNoClick` guard), the buttons, the eye checkbox, the Set wallpaper button, the ad slot or the neighbour pictures (those slide). Reduced motion opens it without animation.
+- The old "tap in full screen shows the Set wallpaper button" handler is removed: that button is always visible in full screen, and the handler only left it lingering after the exit.
+
 ## Admin 2.50.0 + 1.9.204 - 2026-12-15 (notification settings icon, admin master switch)
 
 - **Settings icon.** On the notifications page the settings are no longer a block of rows under the header. A settings icon sits at the left end of the header (next to *mark all as read*) and opens a small sheet with the two options that stay: *System notifications* and *New wallpaper news*.

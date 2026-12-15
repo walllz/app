@@ -638,7 +638,8 @@ const WHATS={
   '1.9.192':["تشخیص رنگ دقیق‌تر شد: یک رنگ حالا باید بخش واقعی از عکس را بگیرد (حداقل ۲۵٪ پیکسل‌ها)، پس عکسی که فقط یک لکه‌ی کوچک رنگی دارد دیگر در مجموعه‌ی آن رنگ نمی‌آید."],
   '1.9.193':["ترتیب نمایش مجموعه‌ها (هم دستی و هم هوشمند رنگ)، کاور هر مجموعه و ترتیب والپیپرهای داخل آن‌ها حالا از پنل ادمین قابل تنظیم است."],
   '1.9.194':["بنر پیش‌فرض فقط زیر پیش‌نمایش تصویر نمایش داده می‌شود؛ بقیه‌ی جاها فقط وقتی بنر دارند که از پنل ادمین برایشان بنر ساخته شده باشد."],
-  '1.9.204':["تنظیمات اعلان‌ها حالا با یک آیکن بالای صفحه‌ی اعلان‌ها باز می‌شود و گزینه‌ی یادآوری از آن برداشته شد.","روشن یا خاموش بودن کلی اعلان‌ها را مدیر برنامه تعیین می‌کند؛ تنظیمات شما فقط وقتی اثر دارد که اعلان‌ها روشن باشند."]
+  '1.9.204':["تنظیمات اعلان‌ها حالا با یک آیکن بالای صفحه‌ی اعلان‌ها باز می‌شود و گزینه‌ی یادآوری از آن برداشته شد.","روشن یا خاموش بودن کلی اعلان‌ها را مدیر برنامه تعیین می‌کند؛ تنظیمات شما فقط وقتی اثر دارد که اعلان‌ها روشن باشند."],
+  '1.9.205':["در صفحه‌ی نمایش والپیپر، لمس یا کلیک روی تصویر بزرگ آن را با همان انیمیشنِ کشیدن به پایین تمام‌صفحه می‌کند، و در حالت تمام‌صفحه لمس تصویر دوباره آن را کوچک می‌کند."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -882,7 +883,13 @@ o.addEventListener('mousedown',e=>{if(e.button===0)start(e.clientY,e.target,'m')
 document.addEventListener('mousemove',e=>{if(on&&kind==='m')move(e.clientY,e)});
 document.addEventListener('mouseup',()=>{if(kind==='m')end()})})();
 function showFab(){const f=$('#dt .fab');if(!f)return;f.classList.add('on');clearTimeout(showFab.t);showFab.t=setTimeout(()=>f.classList.remove('on'),4500)}
-document.addEventListener('click',e=>{if(ui.d==null||ui.sh||ui.pv||!ui.fs||!e.target.closest('[data-main]'))return;showFab()});
+/* v1.9.205: tap / click on the big picture. Normal view: it grows to full screen with the same animation as the swipe down (fsGo(1)).
+   Full screen: it shrinks back (fsGo(0)). The grow waits 260 ms so that a double tap (like) still works: a second click cancels it. A swipe, a hold or a button never counts (fxNoClick / closest). */
+let tapT=0;
+document.addEventListener('click',e=>{if(ui.d==null||ui.sh||ui.pv||busy||fx)return;const t=e.target;if(!t||!t.closest||!t.closest('[data-main]')||t.closest('button,label,input,a,.fab,.dad'))return;
+if(ui.fs){clearTimeout(tapT);tapT=0;fsGo(0);return}
+if(tapT){clearTimeout(tapT);tapT=0;return}
+tapT=setTimeout(()=>{tapT=0;if(ui.d!=null&&!ui.fs&&!fx&&!ui.sh&&!ui.pv&&!busy)fsGo(1)},260)});
 document.addEventListener('dblclick',e=>{if(ui.d==null||ui.sh||ui.fs||fx||!e.target.closest('[data-main]'))return;const w=cur[ui.d];if(!isFav(w)){S.favs=[...S.favs,w.id];save();detail();const x=$('#dt [data-act=like] .i');x&&x.classList.add('pop');likeFx()}heart()});
 document.addEventListener('pointerdown',e=>{const t=e.target.closest('.btn,.lb,.chip,.pill,.pl,.dlb');if(!t)return;const r=t.getBoundingClientRect(),z=Math.max(r.width,r.height),d=document.createElement('span');d.className='rp';d.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;t.appendChild(d);setTimeout(()=>d.remove(),600)});
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'){const p=t.closest('.card,.rc,.wide,.tall,.pk');p&&p.classList.add('err')}},true);

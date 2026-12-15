@@ -1171,3 +1171,6 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 .chd.tint::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:calc(-1*(65px + var(--hm,0px) + env(safe-area-inset-top,0px)));bottom:-40px;left:50%;width:100vw;transform:translateX(-50%);background:linear-gradient(to bottom,var(--c),transparent);opacity:.1}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chd.tint::before{opacity:.05}}
 :root[data-theme="dark"] .chd.tint::before{opacity:.05}
+
+/* v1.9.205: tap on the big picture = full screen / back */
+#dt:not(.fs) .pk[data-main]{cursor:zoom-in}#dt.fs .pk[data-main]{cursor:zoom-out}
