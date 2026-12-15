@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.201 - 2026-12-15 (home page medium rectangle 300x250 did not show)
+
+- **Cause.** `app.js` got the default 300x250 slot back in the home feed, but the release number stayed 1.9.194. The service worker serves `app.js?v=...` cache first, so browsers and installed apps kept the old file, which does not use the `md` snippet.
+- **Fix.** Release number raised in `sw.js` and `index.html`. No change to the ad logic or the database.
+
 ## Admin 2.49.0 + 1.9.194 - 2026-12-15 (default banner only under the wallpaper preview)
 
 - **One default banner, one new id.** The two old default slots (`b` = 320×100 and `md` = 300×250) were used in many places with the same snippet, so the same ad-network position id sat in the feeds, the home page, favourites, downloads, creator pages and the viewer at once. Now there is ONE default slot with a new id, `vw` (320×100), and it is used **only under the wallpaper preview** (viewer), below the control buttons. In the admin it is the single *Viewer banner* row under *Default*.
