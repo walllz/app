@@ -1183,7 +1183,8 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 /* v1.9.205: tap on the big picture = full screen / back */
 #dt:not(.fs) .pk[data-main]{cursor:zoom-in}#dt.fs .pk[data-main]{cursor:zoom-out}
 /* v1.9.212: the collection emoji is part of the title line again - first in the line, before the title, same size and full opacity like the title (it replaces the big faint emoji behind the title of v1.9.208). */
-.chd h1 .em{font-size:inherit;opacity:1}
+/* v1.9.217: the emoji before the title is one size smaller than the title */
+.chd h1 .em{font-size:.85em;opacity:1}
 
 /* v1.9.210: glass behind the bottom navigation (phone layout). Same idea as the header glass, mirrored: it starts at the very bottom edge of the screen (no margin), reaches up past the floating bar and fades in a straight line to 0%, with a lower strength (36% of the page colour at the bottom, the header has 60% at the top). Not drawn where the navigation is hidden (login / premium / search / profile pages, the open viewer) or on the wide layout. */
 @media(max-width:859px){body:not(.nonav):not(.dtopen)::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom,0px));z-index:17;pointer-events:none;background:var(--nv-bg);-webkit-backdrop-filter:var(--hd-bf);backdrop-filter:var(--hd-bf);-webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent)}}
