@@ -47,15 +47,18 @@ function hsl(r,g,b){
 
 /* v1.9.189: a black-and-white picture. dominant() returns an exact grey (r=g=b) for a picture with no colour in it, so a mid-tone
    colour whose channels differ by at most 3 is one. Near black and near white stay black / white (a plain dark wallpaper is not a photo). */
-function isMono(rgb){return Math.max(rgb[0],rgb[1],rgb[2])-Math.min(rgb[0],rgb[1],rgb[2])<=3}
+/* v1.9.191: black & white means a REAL grayscale picture. dominant() marks one with an exact grey (r=g=b) and never returns an exact grey
+   for anything else (see the nudge in its last step), so the test here is strict equality. It runs before the black / white checks, so a
+   dark or bright grayscale photo is still black & white; only the flat extremes (near black, near white) are not. */
+function isMono(rgb){return rgb[0]===rgb[1]&&rgb[1]===rgb[2]}
 
 function bucket(hex){
   const rgb=parseHex(hex);
   if(!rgb)return '';
   const c=hsl(rgb[0],rgb[1],rgb[2]),h=c.h,s=c.s,l=c.l;
+  if(isMono(rgb)&&l>0.08&&l<0.94)return 'mono';
   if(l<0.14)return 'black';
   if(l>0.9)return 'white';
-  if(isMono(rgb))return 'mono';
   if(s<0.14)return 'gray';
   if(h<15||h>=345)return 'red';
   if(h<45)return (l<0.4||(s<0.45&&l<0.55))?'brown':'orange';/* v1.9.189: a muted dark orange is brown */
@@ -73,11 +76,13 @@ function bucket(hex){
       wins and its weighted average colour is returned, even if black / grey / white pixels are more frequent (a dark picture with an orange glow is orange).
    2. A picture with no colour at all (96 % of the pixels within 12 levels of grey) returns its MEAN grey with r=g=b: bucket() reads that as black & white.
    3. Anything else keeps the old rule: the average colour of the most frequent 4-bit bin. */
-const HUE_BINS=24,CHROMA_MIN_SHARE=0.10,MONO_SHARE=0.96;
+/* v1.9.191: grayscale = at least 98.5 % of the pixels within 8 levels of grey AND a real tonal range (standard deviation of brightness >= 18),
+   so a flat black / white / grey wallpaper is not a "black & white picture" and a picture with a visible coloured part is not either. */
+const HUE_BINS=24,CHROMA_MIN_SHARE=0.10,MONO_SHARE=0.985,MONO_C=8,MONO_SD=18;
 function dominant(data,w,h){
   if(!data||!w||!h||data.length!==w*h*4)return '';
   const bins=new Map();
-  let total=0,sr=0,sg=0,sb=0,chroma=0,grey=0;
+  let total=0,sr=0,sg=0,sb=0,chroma=0,grey=0,sl=0,sl2=0;
   const hn=new Array(HUE_BINS).fill(0),hw=new Array(HUE_BINS).fill(0),hr=new Array(HUE_BINS).fill(0),hg=new Array(HUE_BINS).fill(0),hb=new Array(HUE_BINS).fill(0);
   const step=Math.max(1,Math.floor(Math.sqrt((w*h)/6400)));
   for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
@@ -90,7 +95,8 @@ function dominant(data,w,h){
     e.n++;e.r+=r;e.g+=g;e.b+=b;total++;
     sr+=r;sg+=g;sb+=b;
     const mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn;
-    if(c<=12)grey++;
+    if(c<=MONO_C)grey++;
+    {const lu=(r+g+b)/3;sl+=lu;sl2+=lu*lu}
     if(mx>=60&&c>=36&&c/mx>=0.28&&mn<=215){
       const hh=hsl(r,g,b).h,k=Math.min(HUE_BINS-1,Math.floor(hh/360*HUE_BINS));
       hn[k]++;hw[k]+=c;hr[k]+=r*c;hg[k]+=g*c;hb[k]+=b*c;chroma++;
@@ -105,10 +111,12 @@ function dominant(data,w,h){
     for(const k of [(bk+HUE_BINS-1)%HUE_BINS,bk,(bk+1)%HUE_BINS]){W+=hw[k];R+=hr[k];G+=hg[k];B+=hb[k]}
     if(W>0)return hex(R/W,G/W,B/W);
   }
-  if(grey/total>=MONO_SHARE){const m=(sr+sg+sb)/(3*total);return hex(m,m,m)}
+  if(grey/total>=MONO_SHARE){const mu=sl/total,sd=Math.sqrt(Math.max(0,sl2/total-mu*mu));if(sd>=MONO_SD){const m=(sr+sg+sb)/(3*total);return hex(m,m,m)}}
   let best=null;
   for(const e of bins.values())if(!best||e.n>best.n)best=e;
-  return hex(best.r/best.n,best.g/best.n,best.b/best.n);
+  let fr=Math.round(best.r/best.n),fg=Math.round(best.g/best.n),fb=Math.round(best.b/best.n);
+  if(fr===fg&&fg===fb)fb+=fb>=1?-1:1;/* never an exact grey: that is the mark of a grayscale picture */
+  return hex(fr,fg,fb);
 }
 
 /* ---- v1.9.175: smart colour groups ----

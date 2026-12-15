@@ -405,8 +405,8 @@ button.sh{width:100%;text-align:start;padding:6px 0}.sh .i{color:var(--mu)}
 .hrow .wide{width:clamp(158px,41vw,236px);height:auto;aspect-ratio:3/2;border-radius:22px}
 .hrow .tall{width:clamp(104px,27vw,160px);height:auto;aspect-ratio:.64;border-radius:22px}
 .zr{margin-top:12px}
-.hrow .bd{top:8px;inset-inline-start:auto;inset-inline-end:8px;width:32px;height:32px;min-width:32px;padding:0;border-radius:50%;background:rgba(0,0,0,.5);animation:bdf 4s ease-in-out infinite;animation-delay:calc(var(--k,0)*-.7s)}
-.hrow .bd .i{width:17px;height:17px}.hrow .bd .i:first-child:not(:last-child){display:none}@keyframes bdf{50%{transform:translateY(-2px)}}
+.hrow .bd,.tg3 .bd{top:8px;inset-inline-start:auto;inset-inline-end:8px;width:32px;height:32px;min-width:32px;padding:0;border-radius:50%;background:rgba(0,0,0,.5);animation:bdf 4s ease-in-out infinite;animation-delay:calc(var(--k,0)*-.7s)}
+.hrow .bd .i,.tg3 .bd .i{width:17px;height:17px}.hrow .bd .i:first-child:not(:last-child),.tg3 .bd .i:first-child:not(:last-child){display:none}@keyframes bdf{50%{transform:translateY(-2px)}}
 .sp2{position:absolute;inset:0;display:flex;gap:2px;background:#000}.wide .sp2 img{position:static;width:50%;height:100%;object-fit:cover}
 @keyframes kb{to{transform:scale(1.1) translate(-2%,-1%)}}
 .hrow .wide img,.hrow .tall img{animation:kb 14s ease-in-out .3s infinite alternate;animation-delay:calc(var(--k,0)*-1.7s)}
@@ -1159,3 +1159,9 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 
 /* v1.9.189: smart colour collection cards show icon + number instead of the words "والپیپر" / "علاقه‌مندی" */
 .wide small.cnt{display:flex;align-items:center;gap:10px;margin-top:2px}.wide small.cnt span{display:inline-flex;align-items:center;gap:4px}.wide small.cnt .i{width:14px;height:14px}
+/* v1.9.190: popular collections page - the home-page card (.tall) in a grid; same shape and size as on the home row */
+.tg3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 14px}
+@media(min-width:700px){.tg3{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+.tg3 .tall{width:100%;height:auto;aspect-ratio:.64;border-radius:22px;animation:pop .25s both}
+.tall small.cnt{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:12px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}.tall small.cnt span{display:inline-flex;align-items:center;gap:3px}.tall small.cnt .i{width:13px;height:13px}
+.cph .cb:is(span){cursor:default}

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.9.191 - 2026-12-15 (black & white = truly grayscale)
+
+- **Cause.** The "mono" (black & white) bucket accepted a picture when 96 % of its pixels were within 12 levels of grey, so a picture with a small coloured part, a lightly toned one, or a plain grey wallpaper could land in it; and a dark or bright grayscale photo was filed as black / white because those checks ran first.
+- **Fix (`services/color.js`).** `dominant()` marks a grayscale picture with an exact grey (r=g=b) only when at least 98.5 % of the pixels are within 8 levels of grey AND the brightness has a real spread (standard deviation >= 18, so a flat grey / black / white wallpaper is not a photo). Its last step never returns an exact grey for anything else (blue is moved by 1). `bucket()` now tests `r===g===b` strictly and before the black / white checks (lightness 0.08 - 0.94), so a dark grayscale photo is black & white while near-flat extremes stay black / white.
+- **Needed once.** Wallpapers measured before keep their old colour until they are measured again: admin > Collections > *Measure all colours again*. New tests in `tests/color.test.mjs`.
+
+## 1.9.190 - 2026-12-15 (popular collections as a card grid; colour collection page = normal collection page)
+
+- **Popular collections page.** The rows (`.cli`) are replaced by the home-page card (`.tall`) in a 3-column grid (`.tg3`, same aspect ratio and radius as the home row), curated and automatic colour collections together, an ad after every 6 cards. Each card carries the image-icon + number and heart-icon + number badge (`cstat()`); the heart counts the user's favourited wallpapers in that collection.
+- **Colour collection page.** Same layout as a curated collection: header with the save heart and the more menu, cover, title, counts, `.cg` card grid (shared `cgCards()`). The "make a collection from this colour" button is removed from the page (the `colfrom` handler stays but is unused). Saving a colour collection is kept in `S.cfavc` (local only, cleared on logout) and shows in Favorites > saved collections; the menu offers share and report.
+
 ## 1.9.189 - 2026-12-15 (home rows edge to edge, popular collections page tidy-up)
 
 - **Home rows now bleed to the screen edge.** `#hb` had `overflow-x:clip`, which cut the full-bleed `.hrow` rows 14px inside the screen (the Me page's recent row has no `#hb`, so it was fine). The rule is now `overflow-x:visible`; `main` still clips the page. Affects the categories row and the popular-collections row on every home tab.

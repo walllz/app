@@ -89,3 +89,30 @@ test('dominant: light and dark orange are both orange or brown, never split by t
   const h = C.dominant(_mk(40, (i) => (i % 2 ? [255, 180, 100] : [170, 70, 10])), 40, 40);
   assert.equal(C.bucket(h), 'orange');
 });
+
+// v1.9.191: black & white = a real grayscale picture, nothing else
+const _gray = (i) => { const v = 30 + ((i * 37) % 200); return [v, v, v] };
+test('mono: a real grayscale picture is black & white, also a dark one', () => {
+  assert.equal(C.bucket(C.dominant(_mk(40, _gray), 40, 40)), 'mono');
+  const dark = C.dominant(_mk(40, (i) => { const v = 10 + ((i * 37) % 70); return [v, v, v] }), 40, 40);
+  assert.equal(C.bucket(dark), 'mono');
+});
+test('mono: a grayscale picture with a visible coloured part is not black & white', () => {
+  const h = C.dominant(_mk(40, (i) => (i % 100 < 4 ? [220, 40, 40] : _gray(i))), 40, 40);
+  assert.notEqual(C.bucket(h), 'mono');
+});
+test('mono: a toned (sepia-like) picture is not black & white', () => {
+  const h = C.dominant(_mk(40, (i) => { const v = 40 + ((i * 37) % 180); return [v + 22, v + 10, v] }), 40, 40);
+  assert.notEqual(C.bucket(h), 'mono');
+});
+test('mono: a flat grey / black / white wallpaper is not a black & white picture', () => {
+  for (const v of [0, 128, 255]) {
+    const h = C.dominant(_mk(40, () => [v, v, v]), 40, 40);
+    assert.notEqual(C.bucket(h), 'mono');
+  }
+});
+test('mono: only dominant() can mark a grayscale picture (a plain mid-grey bin never comes out as exact grey)', () => {
+  const h = C.dominant(_mk(40, (i) => (i % 2 ? [128, 128, 128] : [200, 60, 60])), 40, 40);
+  const n = parseInt(h.slice(1), 16);
+  assert.ok(!(((n >> 16) & 255) === ((n >> 8) & 255) && ((n >> 8) & 255) === (n & 255)) || C.bucket(h) !== 'mono');
+});
