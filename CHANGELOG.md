@@ -1,5 +1,14 @@
 # Changelog
 
+## Admin 2.50.0 + 1.9.204 - 2026-12-15 (notification settings icon, admin master switch)
+
+- **Settings icon.** On the notifications page the settings are no longer a block of rows under the header. A settings icon sits at the left end of the header (next to *mark all as read*) and opens a small sheet with the two options that stay: *System notifications* and *New wallpaper news*.
+- **Reminder option removed.** The third option (*reminder when I have not visited for a while*) is gone from the page. The come-back reminder itself still follows *System notifications* and the admin switch.
+- **Admin master switch.** Admin > Notifications has a new on/off switch *Notifications in the app*. Off: the bell (home, Me) and the notifications page are hidden for everyone (the page shows "notifications are turned off"), nothing counts as unread, and the app sends no system notification, new-wallpaper news, come-back reminder, auto-change notice or push subscription. On: each user follows their own settings.
+- **Order of reading.** The app reads the admin switch first (from the saved copy at start, then from the catalog) and applies the user's own settings only while it is on: `sysOn()` = admin switch AND user switch. The service worker is told the combined value, so background notifications stop too.
+- **Storage.** `app_settings.notif` = `{"on": true|false}`, also in `content.js` as `notif` and in the admin's snapshot / Pull / Publish. New migration `025_notif_switch.sql` (re-creates `catalog_light()` with one more key). Without the migration the app treats notifications as on.
+- Tests: `tests/notif-switch.test.mjs` (new), master-switch case in `notifications-logic.test.mjs`. `check-migrations` now allows 025.
+
 ## 1.9.203 - 2026-12-15 (splash version)
 
 - The splash markup in `index.html` still said v1.9.179 and was only corrected by `app.js`, so a failed start showed an old version. It now carries the release number, and `version-sync.test.js` checks it.

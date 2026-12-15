@@ -189,19 +189,22 @@ const prem=()=>{const u=S.sub;return !!S.premium&&(!u||!u.end||u.end>Date.now())
 /* ===== notifications: messages written in the admin panel (content.js -> notifications[]) =====
    Item: {id,title,body,type:'info|update|promo|wallpaper|premium',link:{k:'none|wall|cat|premium|url',v},aud:'all|free|premium',date,exp,sys}
    Read/dismissed state lives in S.nr (this device only). New items raise an in-app toast and, when allowed, a system notification. */
+/* v1.9.204: the admin's master switch for notifications (app_settings 'notif' / content.js notif). It is read first (from the saved copy at start, then from the catalog); a user's own switches only count while it is on. */
+const NCFG={on:true};
+function sysOn(){return NCFG.on!==false&&S.nr.sys!==false}
 const NT={raw:[],ring:0,sig:'',pend:null,
 NTY:[['info','اطلاعیه'],['update','بروزرسانی'],['promo','پیشنهاد'],['wallpaper','والپیپر جدید'],['premium','والز+']],
 tyOf(n){return this.NTY.some(t=>t[0]===n.type)?n.type:'info'},
 set(a){this.raw=Array.isArray(a)?a.filter(n=>n&&n.id&&(n.title||n.body)).map(n=>Object.assign({},n,{id:String(n.id)})):[];this.raw.forEach(n=>{if(!window.catNameEn)return;if(n.titleEn&&n.title)window.catNameEn(n.title,n.titleEn);if(n.bodyEn&&n.body)window.catNameEn(n.body,n.bodyEn)});const c=this.sync();if(this.pend&&this.raw.some(n=>n.id===this.pend)){const p=this.pend;this.pend=null;this.open(p)}return c},
-vis(){const now=Date.now(),R=S.nr;return this.raw.concat(typeof NW!=='undefined'?NW.items():[]).filter(n=>{const d=n.date?Date.parse(n.date):0;if(d&&d>now)return false;if(n.exp&&Date.parse(n.exp)<now)return false;if(n.aud==='premium'&&!prem())return false;if(n.aud==='free'&&prem())return false;return !R.del.includes(n.id)}).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0))},
+vis(){if(!NCFG.on)return[];const now=Date.now(),R=S.nr;return this.raw.concat(typeof NW!=='undefined'?NW.items():[]).filter(n=>{const d=n.date?Date.parse(n.date):0;if(d&&d>now)return false;if(n.exp&&Date.parse(n.exp)<now)return false;if(n.aud==='premium'&&!prem())return false;if(n.aud==='free'&&prem())return false;return !R.del.includes(n.id)}).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0))},
 unread(){return this.vis().filter(n=>!S.nr.read.includes(n.id)).length},
-show(){return this.raw.length>0||S.nr.known.length>0||(typeof NW!=='undefined'&&NW.items().length>0)},
+show(){return NCFG.on&&(this.raw.length>0||S.nr.known.length>0||(typeof NW!=='undefined'&&NW.items().length>0))},
 sync(){const R=S.nr,v=this.vis(),fresh=v.filter(n=>!n.loc&&!R.known.includes(n.id));
 if(this.raw.length){const all=new Set(this.raw.map(n=>n.id));R.read=R.read.filter(i=>all.has(i));R.del=R.del.filter(i=>all.has(i))}
 if(!R.init){R.init=true;const lim=Date.now()-14*864e5;fresh.forEach(n=>{if((Date.parse(n.date)||0)<lim&&!R.read.includes(n.id))R.read.push(n.id)});R.known=[...new Set([...R.known,...fresh.map(n=>n.id)])];save();this.toSW()}
 else if(fresh.length){R.known=[...new Set([...R.known,...fresh.map(n=>n.id)])];save();this.ring=1;{const m=fresh.length>1?fa(fresh.length)+' اعلان جدید':(fresh[0].title||fresh[0].body),sp=()=>toast(m,'مشاهده','notifs');BOOT.done?sp():addEventListener('walls:splashgone',()=>setTimeout(sp,500),{once:true})}fresh.filter(n=>n.sys!==false).slice(0,3).forEach(n=>this.sys(n));this.toSW()}
 const sig=v.map(n=>n.id).join()+'|'+this.unread()+'|'+this.show();const ch=sig!==this.sig;this.sig=sig;return ch},
-sys(n){if(!document.hidden||S.nr.sys===false||!('Notification'in window)||Notification.permission!=='granted'||!navigator.serviceWorker)return;navigator.serviceWorker.ready.then(r=>r.showNotification(n.title||'Wallzz',{body:n.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-'+n.id,data:{id:n.id}})).catch(()=>{})},
+sys(n){if(!document.hidden||!sysOn()||!('Notification'in window)||Notification.permission!=='granted'||!navigator.serviceWorker)return;navigator.serviceWorker.ready.then(r=>r.showNotification(n.title||'Wallzz',{body:n.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-'+n.id,data:{id:n.id}})).catch(()=>{})},
 toSW(){try{const c=navigator.serviceWorker&&navigator.serviceWorker.controller;c&&c.postMessage({t:'known',ids:S.nr.known})}catch(e){}},
 periodic(){try{navigator.serviceWorker.ready.then(r=>r.periodicSync&&r.periodicSync.register('walls-notifs',{minInterval:36e5})).catch(()=>{})}catch(e){}if(typeof NW!=='undefined')NW.toSW()},
 read(id){if(!S.nr.read.includes(id)){S.nr.read.push(id);save()}},
@@ -213,17 +216,20 @@ if(l.k==='cat'&&CATS.some(c=>c[0]===l.v)){ui.d=null;ui.sh=null;ui.pv='';detail()
 if(l.k==='premium'){ui.d=null;ui.sh=null;detail();go('premium');render(1);return}
 if(l.k==='url'&&/^https:\/\//i.test(l.v||'')){window.open(l.v,'_blank','noopener,noreferrer')}
 render()},
-meBell(){const u=this.unread();return `<button class="bell ${u?'un':''}" data-go="notifs" aria-label="اعلان‌ها">${ic('bell')}${u?`<span class="bd dot"></span>`:''}</button>`},
+meBell(){if(!NCFG.on)return'';const u=this.unread();return `<button class="bell ${u?'un':''}" data-go="notifs" aria-label="اعلان‌ها">${ic('bell')}${u?`<span class="bd dot"></span>`:''}</button>`},
 bell(){if(!this.show())return'';const u=this.unread(),r=this.ring;this.ring=0;return `<button class="bell ${r?'rg':''} ${u?'un':''}" data-go="notifs" aria-label="اعلان‌ها">${ic('bell')}${u?`<span class="bd dot"></span>`:''}</button>`},
 ago(d){const t=Date.parse(d);if(!t)return'';const m=Math.floor((Date.now()-t)/6e4),en=LANG==='en';if(m<1)return en?'Just now':'همین الان';if(m<60)return en?m+'m ago':fa(m)+' دقیقه پیش';const h=Math.floor(m/60);if(h<24)return en?h+'h ago':fa(h)+' ساعت پیش';const dd=Math.floor(h/24);if(dd<7)return en?dd+'d ago':fa(dd)+' روز پیش';try{return new Date(t).toLocaleDateString(en?'en-US':'fa-IR',{year:'numeric',month:'long',day:'numeric'})}catch(e){return''}},
 card(n){const un=!S.nr.read.includes(n.id),i0={update:'refresh',promo:'gift',wallpaper:'image',premium:'crown'}[n.type]||'bell';return `<div class="nc ${un?'un':''}" data-nopen="${esc(n.id)}" role="button" tabindex="0"><span class="ni">${ic(i0)}</span><div class="nb2"><b>${esc(n.title||'')}</b>${n.body?`<p>${esc(n.body)}</p>`:''}<time>${this.ago(n.date)}</time></div>${un?'<i class="nu"></i>':`<button class="nx" data-ndel="${esc(n.id)}" aria-label="حذف">${ic('x')}</button>`}</div>`},
 canSys(){return 'Notification'in window&&'serviceWorker'in navigator},
-sysRow(){if(!this.canSys())return'';const on=Notification.permission==='granted'&&S.nr.sys!==false;return `<button class="li lm" data-act="nsys">${ic('bell')}<b>اعلان‌های سیستم</b><span class="sw ${on?'on':''}" style="margin-inline-start:auto"><i></i></span></button>`},
-async toggleSys(){if(!this.canSys())return;const on=Notification.permission==='granted'&&S.nr.sys!==false;if(on){S.nr.sys=false;save();PUSH.disable();toast('اعلان‌های سیستم خاموش شد');render();return}let p=Notification.permission;if(p==='default'){try{p=await Notification.requestPermission()}catch(e){}}if(p==='granted'){S.nr.sys=true;save();this.periodic();PUSH.enable();toast('اعلان‌های سیستم روشن شد')}else toast('مرورگر اعلان‌ها را مسدود کرده؛ در تنظیمات سایت اجازه بدهید.',null,null,true);render()},
+sysRow(){if(!this.canSys())return'';const on=Notification.permission==='granted'&&sysOn();return `<button class="li lm" data-act="nsys">${ic('bell')}<b>اعلان‌های سیستم</b><span class="sw ${on?'on':''}" style="margin-inline-start:auto"><i></i></span></button>`},
+async toggleSys(){if(!this.canSys()||!NCFG.on)return;const on=Notification.permission==='granted'&&sysOn();if(on){S.nr.sys=false;save();PUSH.disable();toast('اعلان‌های سیستم خاموش شد');this.again();return}let p=Notification.permission;if(p==='default'){try{p=await Notification.requestPermission()}catch(e){}}if(p==='granted'){S.nr.sys=true;save();this.periodic();PUSH.enable();toast('اعلان‌های سیستم روشن شد')}else toast('مرورگر اعلان‌ها را مسدود کرده؛ در تنظیمات سایت اجازه بدهید.',null,null,true);this.again()},
+again(){render();if(ui.sh&&ui.sh.type==='nset')sheet()},
+gear(){return NCFG.on?`<button class="ib2" data-act="nset" aria-label="تنظیمات اعلان‌ها" title="تنظیمات اعلان‌ها">${ic('settings')}</button>`:''},
 page(){const A=this.vis(),U=A.filter(n=>!S.nr.read.includes(n.id)),cur=ui.ntab==='unread'?'unread':'all';ui.ntab=cur;const L=cur==='unread'?U:A;
 const bar=`<div class="fbar"><div class="chips" style="padding-top:0"><button class="chip ${cur==='all'?'on':''}" data-ntab="all">همه <span class="nb">${fa(A.length)}</span></button><button class="chip ${cur==='unread'?'on':''}" data-ntab="unread">خوانده نشده <span class="nb">${fa(U.length)}</span></button></div></div>`;
 const mark=U.length?`<button class="ib2" data-act="nreadall" aria-label="علامت‌زدن همه به‌عنوان خوانده‌شده" title="علامت‌زدن همه به‌عنوان خوانده‌شده">${ic('checks')}</button>`:'';
-return hdr('اعلان‌ها',mark)+NW.rows()+(A.length?bar+(L.length?`<div class="nl">${L.map(n=>this.card(n)).join('')}</div>`:emp('checks','خوانده‌نشده‌ای ندارید','همه‌ی اعلان‌ها را دیده‌اید.'))+ADP('notifs'):emp('bell','اعلانی ندارید','وقتی خبر یا پیام تازه‌ای باشد اینجا نمایش داده می‌شود.'))},
+if(!NCFG.on)return hdr('اعلان‌ها','')+emp('bell','اعلان‌ها غیرفعال است','مدیر برنامه فعلاً اعلان‌ها را خاموش کرده است.');
+return hdr('اعلان‌ها',mark+this.gear())+(A.length?bar+(L.length?`<div class="nl">${L.map(n=>this.card(n)).join('')}</div>`:emp('checks','خوانده‌نشده‌ای ندارید','همه‌ی اعلان‌ها را دیده‌اید.'))+ADP('notifs'):emp('bell','اعلانی ندارید','وقتی خبر یا پیام تازه‌ای باشد اینجا نمایش داده می‌شود.'))},
 async poll(){if(PREVIEW)return;try{const c=await DB.notifSrc();if(this.set(c.notifications)&&ui.d==null&&(ui.sub==='notifs'||(!ui.sub&&ui.tab==='home')))render()}catch(e){}}};
 const left=u=>Math.max(0,Math.ceil((u.end-Date.now())/DAY));
 const active=()=>prem()&&!(S.sub&&S.sub.end&&left(S.sub)<=7);
@@ -631,7 +637,8 @@ const WHATS={
   '1.9.191':["مجموعه‌ی «سیاه و سفید» حالا فقط عکس‌های واقعاً سیاه‌وسفید (grayscale) را نشان می‌دهد؛ عکس‌هایی که فقط بخشی سیاه یا سفید دارند یا کمی رنگ دارند در آن نمی‌آیند."],
   '1.9.192':["تشخیص رنگ دقیق‌تر شد: یک رنگ حالا باید بخش واقعی از عکس را بگیرد (حداقل ۲۵٪ پیکسل‌ها)، پس عکسی که فقط یک لکه‌ی کوچک رنگی دارد دیگر در مجموعه‌ی آن رنگ نمی‌آید."],
   '1.9.193':["ترتیب نمایش مجموعه‌ها (هم دستی و هم هوشمند رنگ)، کاور هر مجموعه و ترتیب والپیپرهای داخل آن‌ها حالا از پنل ادمین قابل تنظیم است."],
-  '1.9.194':["بنر پیش‌فرض فقط زیر پیش‌نمایش تصویر نمایش داده می‌شود؛ بقیه‌ی جاها فقط وقتی بنر دارند که از پنل ادمین برایشان بنر ساخته شده باشد."]
+  '1.9.194':["بنر پیش‌فرض فقط زیر پیش‌نمایش تصویر نمایش داده می‌شود؛ بقیه‌ی جاها فقط وقتی بنر دارند که از پنل ادمین برایشان بنر ساخته شده باشد."],
+  '1.9.204':["تنظیمات اعلان‌ها حالا با یک آیکن بالای صفحه‌ی اعلان‌ها باز می‌شود و گزینه‌ی یادآوری از آن برداشته شد.","روشن یا خاموش بودن کلی اعلان‌ها را مدیر برنامه تعیین می‌کند؛ تنظیمات شما فقط وقتی اثر دارد که اعلان‌ها روشن باشند."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -684,6 +691,7 @@ else if(s.type==='cedit')b=`<b>ویرایش مجموعه</b><button data-act="rn
 else if(s.type==='rncol'){const c=S.cols.find(c=>c.id===ui.fcol);b=`<b>تغییر نام مجموعه</b><div style="padding:4px 16px 12px"><input id="cn" class="inp" maxlength="24" value="${c?esc(c.name):''}" placeholder="نام مجموعه"></div><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="rnsave" style="flex:1">ذخیره</button></div>`}
 else if(s.type==='delc'){const c=S.cols.find(c=>c.id===ui.fcol),on=!!ui.delfav;b=`<b>حذف مجموعه‌ی «${c?esc(c.name):''}»؟</b><p class="sub" style="padding:0 16px 8px">${on?'والپیپرهای این مجموعه از علاقه‌مندی‌ها هم پاک می‌شوند.':'والپیپرهای این مجموعه پاک نمی‌شوند و در «همه» می‌مانند.'}</p><button class="li lm" data-act="delfavt" style="padding:6px 16px 14px"><span class="ck${on?' on':''}">${on?ic('check'):''}</span><span style="flex:1;text-align:start">والپیپرها را از علاقه‌مندی‌ها هم حذف کن</span></button><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="delcolok" style="flex:1;background:#e5384f;color:#fff">حذف</button></div>`}
 else if(s.type==='cmenu')b=`<b>${s.ck!=null?(()=>{const c=CLR(),l=c&&c.names(s.ck,(COLOV.names||{})[s.ck]);return esc(l?(window.LANG==='en'?l.en:tl(l.fa)):s.ck)})():COL[s.c][0]}</b><button data-act="cshare">${ic('share')}اشتراک‌گذاری مجموعه</button><button data-act="report">${ic('flag')}گزارش مجموعه</button>`;
+else if(s.type==='nset')b=NW.sheetHtml();
 else if(s.type==='auto')b=`<div class="sthr"><b class="sht">پیشنهاد تغییر پس‌زمینه</b>${WZME.autoTog()}</div><div style="padding:0 16px 8px">${WZME.autoForm()}</div>`;
 else{const w=byId(s.wid);b=`<b>افزودن «${esc(w.title)}» به مجموعه</b>`+(S.cols.filter(c=>!c.colour).length?S.cols.filter(c=>!c.colour).map(c=>{const on=c.ids.includes(w.id);return `<button data-act="tcol" data-cid="${c.id}">${ic('folder')}<span style="flex:1">${esc(c.name)}</span><span class="ck ${on?'on':''}">${on?ic('check'):''}</span></button>`}).join(''):'<p class="sub" style="padding:0 16px">هنوز مجموعه‌ای نساخته‌اید. همه‌ی علاقه‌مندی‌ها در «همه» نگهداری می‌شوند.</p>')+`<button data-act="newcol">${ic('plus')}مجموعه‌ی جدید</button><div style="padding:8px 16px 0"><button class="btn" data-act="shx2" style="width:100%">تأیید</button></div>`}
 o.innerHTML=`<div class="sheet ${s.type==='more'?'info':s.type==='legal'?'lgs':''}" data-act="shx"><div><i class="gb"></i>${b}</div></div>`;if(s.type==='new'||s.type==='name'||s.type==='rncol')setTimeout(()=>{const i=$('#cn');i&&i.focus()},50);if(s.type==='inst')instDiag();requestAnimationFrame(()=>{const P=o.querySelector('.sheet>div');if(P&&s.type!=='legal'&&P.scrollHeight<=P.clientHeight+1)P.style.touchAction='none'})}
@@ -743,7 +751,7 @@ if(a==='legal'){e.preventDefault();const d=D.d==='privacy'?'privacy':'terms';if(
 if(a==='legalang'){if(ui.sh&&ui.sh.type==='legal'){ui.sh.l=D.l==='en'?'en':'fa';sheet()}return}
 if(a==='close'){if(ui.fs){fsGo(0);return}ui.d=null;ui.sh=null;ui.pv='';detail();render();if(ui.ab){ui.ab=0;ui.sh={type:'auto'};sheet()}else setTimeout(maybeIb,600)}
 else if(a==='back'){ui.sub=ui.hist.pop()||null;render(1);scrollTo(0,0)}
-else if(a==='nreadall')NT.readAll();else if(a==='nsys')NT.toggleSys();else if(a==='newws'){$('#toast').classList.remove('on');NW.open()}else if(a==='nwtog')NW.tog('nw');else if(a==='lotog')NW.tog('lo');else if(a==='admin'){S.adm=true;save();location.href='admin.html'}else if(a==='notifs'){go('notifs');render(1);scrollTo(0,0)}
+else if(a==='nreadall')NT.readAll();else if(a==='nsys')NT.toggleSys();else if(a==='newws'){$('#toast').classList.remove('on');NW.open()}else if(a==='nwtog')NW.tog('nw');else if(a==='nset'){if(NCFG.on){ui.sh={type:'nset'};sheet()}}else if(a==='admin'){S.adm=true;save();location.href='admin.html'}else if(a==='notifs'){go('notifs');render(1);scrollTo(0,0)}
 else if(a==='next')slide(1);else if(a==='prev')slide(-1);
 else if(a==='unpv'){ui.pv='';detail()}
 else if(a==='like'){if(isFav(w)){S.favs=S.favs.filter(x=>x!==w.id);S.cols.forEach(c=>c.ids=c.ids.filter(x=>x!==w.id));toast('از علاقه‌مندی‌ها حذف شد')}else{S.favs=[...S.favs,w.id]}save();detail();if(isFav(w)){const x=$('#dt [data-act=like] .i');x&&x.classList.add('pop');likeFx();heart()}/* v1.9.20: the page behind the viewer is not rebuilt on like (its list stays stable while the viewer is open); it refreshes when the viewer closes */return}
@@ -983,8 +991,8 @@ const AUTON={
  prep(){if(!walls.length)return;if(!S.auto.nid||!byId(S.auto.nid)){const w=pickWall();if(w)S.auto.nid=w.id}},
  txt(id){const w=byId(id||S.auto.nid),o={title:tl('والپیپر جدید شما آماده است'),body:tl('برای دیدن و تنظیم لمس کنید یا همین حالا دانلودش کنید'),wid:w?w.id:''};if(w){o.body=tl(w.title)+' · '+o.body;let u=w.src;if(typeof u==='string'&&!/^data:/.test(u)){try{o.img=new URL(u,location.href).href}catch(e){}}}o.dl=tl('دانلود');return o},
  netOk(){if(!S.auto.wifi)return true;try{const c=navigator.connection;return !(c&&c.type==='cellular')}catch(e){return true}},
- toSW(){try{this.prep();if(S.auto.on&&this.sysOk())NT.periodic();const m=Object.assign({t:'auto',on:!!S.auto.on,due:S.auto.due||0,every:this.ms(),wifi:!!S.auto.wifi,sys:S.nr.sys!==false},this.txt());navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage(m)).catch(()=>{})}catch(e){}},
- sysOk(){return 'Notification'in window&&Notification.permission==='granted'&&S.nr.sys!==false&&!!navigator.serviceWorker},
+ toSW(){try{this.prep();if(S.auto.on&&this.sysOk())NT.periodic();const m=Object.assign({t:'auto',on:!!S.auto.on,due:S.auto.due||0,every:this.ms(),wifi:!!S.auto.wifi,sys:sysOn()},this.txt());navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage(m)).catch(()=>{})}catch(e){}},
+ sysOk(){return 'Notification'in window&&Notification.permission==='granted'&&sysOn()&&!!navigator.serviceWorker},
  async tick(){if(!S.auto.on)return;if(!S.auto.due){this.arm();return}if(Date.now()<S.auto.due)return;if(!this.netOk())return;
   this.prep();const sid=S.auto.nid,x=this.txt(sid);S.auto.cur=sid;S.auto.nid=null;S.auto.due=Date.now()+this.ms();save();this.toSW();
   if(document.hidden){if(this.sysOk()){try{const r=await navigator.serviceWorker.ready,o={body:x.body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-auto',data:{go:'next',wid:x.wid},actions:[{action:'dl',title:x.dl}]};if(x.img)o.image=x.img;r.showNotification(x.title,o)}catch(e){}}return}
@@ -1008,7 +1016,7 @@ s(){if(this.st)return this.st;let o=null;try{o=JSON.parse(localStorage.getItem(t
 put(){if(PREVIEW)return;try{localStorage.setItem(this.K,JSON.stringify(this.s()))}catch(e){}},
 title(n){return this.en()?(n===1?'1 new wallpaper':n+' new wallpapers'):(n===1?'یک والپیپر جدید':fa(n)+' والپیپر جدید')},
 list(){return this.s().fresh.map(byId).filter(Boolean).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0))},
-items(){const s=this.s(),n=s.nw===false?0:this.list().length;return n?[{id:'nw-new',type:'wallpaper',title:this.title(n),body:this.en()?'Tap to see them':'برای دیدن لمس کنید',date:new Date(s.at||Date.now()).toISOString(),link:{k:'new'},loc:1}]:[]},
+items(){const s=this.s(),n=(s.nw===false||!NCFG.on)?0:this.list().length;return n?[{id:'nw-new',type:'wallpaper',title:this.title(n),body:this.en()?'Tap to see them':'برای دیدن لمس کنید',date:new Date(s.at||Date.now()).toISOString(),link:{k:'new'},loc:1}]:[]},
 /* called by applyCatalog with the catalog as it came in; a half-loaded cloud catalog (_partial) is ignored until the last page is in */
 soon(c){if(!c||!Array.isArray(c.wallpapers)||c._partial)return;this.src=c.wallpapers.map((x,i)=>String(x.id||x.slug||'w'+(i+1)));this.cloud=c._cloud?1:0;this.tot=c._cloud?(+c._total||this.src.length):0;clearTimeout(this.tm);this.tm=setTimeout(()=>this.check(),1500)},
 check(){if(PREVIEW||!this.src.length||!walls.length)return;const s=this.s(),kind=this.cloud?'cloud':'local',ids=this.src;let nu=[];
@@ -1019,15 +1027,15 @@ check(){if(PREVIEW||!this.src.length||!walls.length)return;const s=this.s(),kind
  const n=s.fresh.length,away=this.away;this.away=0;this.done=1;this.put();this.toSW(1);
  /* a tap on the notification can arrive before the catalog is in: it waits here (20 s) */
  if(this.pend&&Date.now()-this.pat<2e4){const h=this.pend;this.pend='';if(n)this.open();else if(h==='back'&&walls.length)todayWall();return}
- if(s.nw!==false&&n&&(nu.length||away))this.say(n,away);
+ if(NCFG.on&&s.nw!==false&&n&&(nu.length||away))this.say(n,away);
  if(nu.length&&ui.d==null&&!ui.sh&&(ui.sub==='notifs'||(!ui.sub&&ui.tab==='home')))render()},
 say(n,away){const m=(away?(this.en()?'Welcome back! ':'خوش برگشتید! '):'')+this.title(n),sp=()=>{if(document.hidden){this.sys(n);return}toast(m,this.en()?'See':'دیدن','newws')};BOOT.done?sp():addEventListener('walls:splashgone',()=>setTimeout(sp,500),{once:true})},
 sys(n){if(!AUTON.sysOk())return;const w=this.list()[0],o={body:this.en()?'Fresh wallpapers just landed. Tap to see them':'والپیپرهای تازه اضافه شد؛ برای دیدن لمس کنید',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-new',dir:'auto',data:{go:'new'}};if(w&&typeof w.src==='string'&&!/^data:/.test(w.src)){try{o.image=new URL(w.src,location.href).href}catch(e){}}navigator.serviceWorker.ready.then(r=>r.showNotification(this.title(n),o)).catch(()=>{})},
 open(){const L=this.list();if(!L.length)return false;const s=this.s();s.fresh=[];this.put();ui.sh=null;ui.pv='';openWall(L,0,this.en()?'New wallpapers':'والپیپرهای جدید');return true},
 /* #new / #back (notification tap): open the new wallpapers; with none, #back shows today's wallpaper */
 go(h){if(!this.done&&!this.list().length){this.pend=h;this.pat=Date.now();return}if(!this.open()&&h==='back'&&walls.length)todayWall()},
-tog(k){const s=this.s();s[k]=s[k]===false;this.put();this.toSW();toast(k==='nw'?(s.nw?'خبر والپیپر جدید روشن شد':'خبر والپیپر جدید خاموش شد'):(s.lo?'یادآوری روشن شد':'یادآوری خاموش شد'));render()},
-rows(){if(!NT.canSys())return'';const s=this.s(),r=(a,i,l,on)=>`<button class="li lm" data-act="${a}">${ic(i)}<b>${l}</b><span class="sw ${on?'on':''}" style="margin-inline-start:auto"><i></i></span></button>`;return `<div class="nsr">${NT.sysRow()}${r('nwtog','image','خبر والپیپرهای جدید',s.nw!==false)}${r('lotog','refresh','یادآوری وقتی مدتی سر نمی‌زنم',s.lo!==false)}</div>`},
+tog(k){const s=this.s();s[k]=s[k]===false;this.put();this.toSW();toast(s.nw?'خبر والپیپر جدید روشن شد':'خبر والپیپر جدید خاموش شد');NT.again()},
+sheetHtml(){const s=this.s(),r=(a,i,l,on)=>`<button data-act="${a}">${ic(i)}<span style="flex:1;text-align:start">${l}</span><span class="sw ${on?'on':''}"><i></i></span></button>`;return `<b>تنظیمات اعلان‌ها</b><p class="sub" style="padding:0 16px 8px">انتخاب کنید کدام اعلان‌ها را بگیرید.</p>${NT.canSys()?r('nsys','bell','اعلان‌های سیستم',Notification.permission==='granted'&&sysOn()):''}${r('nwtog','image','خبر والپیپرهای جدید',s.nw!==false)}<div style="padding:8px 16px 0"><button class="btn" data-act="shx2" style="width:100%">تمام</button></div>`},
 /* texts for the four come-back steps, written in the app language because the service worker cannot translate; {n} is the count of new wallpapers when there are any */
 tx(){return this.en()?[
  {t:'We miss you',b:"You haven't dropped by in a few days. Come and see what is waiting",bn:'{n} new wallpapers are waiting for you. Come and take a look'},
@@ -1038,7 +1046,7 @@ tx(){return this.en()?[
  {t:'یک هفته شد',b:'والپیپر امروز را ببینید و صفحه‌ی گوشی‌تان را تازه کنید',bn:'{n} والپیپر جدید اضافه شده؛ بیایید ببینید'},
  {t:'والپیپر گوشی‌تان هنوز همان است؟',b:'دو هفته گذشت؛ یک سر بزنید و چیز تازه‌ای انتخاب کنید',bn:'{n} والپیپر جدید اضافه شده؛ بیایید یکی انتخاب کنید'},
  {t:'هنوز اینجا هستیم',b:'یک ماه گذشت. هر وقت خواستید، والپیپرهای تازه منتظر شماست',bn:'{n} والپیپر جدید هر وقت خواستید منتظر شماست'}]},
-toSW(ids){try{const s=this.s(),k=s.ids.length+'|'+s.ids[0]+'|'+s.ids[s.ids.length-1]+'|'+this.tot+'|'+this.cloud,m={t:'life',last:s.last,nw:s.nw!==false,lo:s.lo!==false,sys:S.nr.sys!==false,lang:LANG,tx:this.tx()},w=ids&&s.init&&k!==s.sent?{t:'wids',ids:s.ids,tot:this.tot,cloud:this.cloud}:null;if(w){s.sent=k;this.put()}navigator.serviceWorker.ready.then(r=>{if(r.active){r.active.postMessage(m);if(w)r.active.postMessage(w)}}).catch(()=>{})}catch(e){}},
+toSW(ids){try{const s=this.s(),k=s.ids.length+'|'+s.ids[0]+'|'+s.ids[s.ids.length-1]+'|'+this.tot+'|'+this.cloud,m={t:'life',last:s.last,nw:NCFG.on!==false&&s.nw!==false,lo:NCFG.on!==false&&s.lo!==false,sys:sysOn(),lang:LANG,tx:this.tx()},w=ids&&s.init&&k!==s.sent?{t:'wids',ids:s.ids,tot:this.tot,cloud:this.cloud}:null;if(w){s.sent=k;this.put()}navigator.serviceWorker.ready.then(r=>{if(r.active){r.active.postMessage(m);if(w)r.active.postMessage(w)}}).catch(()=>{})}catch(e){}},
 visit(){const s=this.s(),now=Date.now(),d=now-(s.last||now);this.away=s.init&&d>=3*864e5?d:0;s.last=now;this.put();this.clear();this.toSW()},
 leave(){const s=this.s();s.last=Date.now();this.put();this.toSW()},
 clear(){try{navigator.serviceWorker.ready.then(r=>['walls-back','walls-new'].forEach(g=>r.getNotifications({tag:g}).then(l=>l.forEach(n=>n.close())).catch(()=>{}))).catch(()=>{})}catch(e){}}};
@@ -1429,12 +1437,13 @@ return {id:w.id,title:w.title||'',type:w.type,category:w.cat,categories:w.cats,a
 const ids=new Set(wallpapers.map(w=>w.id)),collections=(c.collections||[]).map((x,i)=>({title:x.name,titleEn:x.nameEn||'',emoji:x.emoji||'',color:COLORS[i%COLORS.length],author:x.author,cid:x.id||'',wallIds:(x.walls||[]).filter(id=>ids.has(id))}));
 return {categories:cats,authors,collections,wallpapers}}
 /* plans, ads, app URL and notifications from the admin */
-function applySettings(c){if(c&&c.colour&&typeof c.colour==='object'){COLOUR_ON=c.colour.on!==false;COLOV=colov(c.colour)}const IX={monthly:0,yearly:1,lifetime:2};(c.plans||[]).forEach(p=>{const i=IX[String(p.name||'').toLowerCase()];if(i!=null&&PLANS[i]){if(p.title)PLANS[i][0]=p.title;if('note'in p)PLANS[i][1]=p.note||'';if(p.price)PLANS[i][2]=p.price}});
+function applySettings(c){{const was=NCFG.on;NCFG.on=!(c&&c.notif&&c.notif.on===false);if(was!==NCFG.on)try{NW.toSW();PUSH.sync();NT.sig=''}catch(e){}}
+if(c&&c.colour&&typeof c.colour==='object'){COLOUR_ON=c.colour.on!==false;COLOV=colov(c.colour)}const IX={monthly:0,yearly:1,lifetime:2};(c.plans||[]).forEach(p=>{const i=IX[String(p.name||'').toLowerCase()];if(i!=null&&PLANS[i]){if(p.title)PLANS[i][0]=p.title;if('note'in p)PLANS[i][1]=p.note||'';if(p.price)PLANS[i][2]=p.price}});
 if(c.ads){ADS.feed=(c.ads.feed&&typeof c.ads.feed==='object')?{first:Math.round(+c.ads.feed.first)||0,every:Math.round(+c.ads.feed.every)||0}:{};ADS.slots.vw.html=c.ads.vw||c.ads.b||'';ADS.slots.md.html=c.ads.md||'';ADS.scripts=Array.isArray(c.ads.scripts)?c.ads.scripts:[];
 ADS.items=[];Object.keys(ADS.slots).forEach(k=>{if(k.slice(0,3)==='bn_')delete ADS.slots[k]});
 (Array.isArray(c.ads.items)?c.ads.items:[]).forEach(it=>{if(!it||!/^[\w-]+$/.test(String(it.id||''))||it.on===false)return;const w=Math.round(+it.w),h=Math.round(+it.h),html=String(it.html||'').trim(),pl=(Array.isArray(it.place)?it.place:[]).filter(x=>x==='list'||x==='viewer'||x==='home'||x==='cats'||x==='favs'||x==='search'||x==='me'||x==='dl'||x==='col'||x==='author'||x==='notifs'||x==='setwp');if(!(w>=20&&h>=20&&w<=2000&&h<=2000)||!html||!pl.length)return;ADS.items.push({id:it.id,w,h,place:pl,dev:/^(phone|tablet|desktop)$/.test(it.dev)?it.dev:'all',html});ADS.slots['bn_'+it.id]={html}})}
 if(c.appUrl&&!APP_URL)APP_URL=c.appUrl;
-if(!PREVIEW)try{localStorage.setItem('walls:set',JSON.stringify({plans:c.plans||[],ads:c.ads||null,appUrl:c.appUrl||'',colour:c.colour||null}))}catch(e){}
+if(!PREVIEW)try{localStorage.setItem('walls:set',JSON.stringify({plans:c.plans||[],ads:c.ads||null,appUrl:c.appUrl||'',colour:c.colour||null,notif:c.notif||null}))}catch(e){}
 if(ADS.refresh)ADS.refresh()}
 /* catalog text comes from the admin / database and is rendered into HTML: drop < > and turn " into ” once, here, so every template below is safe without escaping each use */
 const san=s=>s==null?s:String(s).replace(/[<>]/g,'').replace(/"/g,'\u201d');
@@ -1500,13 +1509,13 @@ const sl=[...document.querySelectorAll('.ad[data-k]')].map(e=>{const b=e.querySe
 o.textContent=['Wallzz '+APP_VER+'  (tap to refresh)','source: '+(DIAG.src||'none'),'errors: '+(DIAG.err.join(' | ')||'-'),'google sign-in: '+(DIAG.auth||'-'),'wallpapers: '+walls.length,'plans: '+PLANS.map(p=>p[0]+' / badge="'+p[1]+'" / '+p[2]).join(' ; '),'ads.vw: '+(ADS.slots.vw.html||'').length+' chars','ads.md: '+((ADS.slots.md||{}).html||'').length+' chars','ads.scripts: '+ADS.scripts.length,'ad-free (Wallzz+ / gift): '+(adfree()?'YES - ads are hidden':'no'),'slots on screen: '+(sl.join(' ; ')||'none')].join('\n')}
 try{if(!PREVIEW){const z=JSON.parse(localStorage.getItem('walls:set')||'null');if(z)applySettings(z)}}catch(e){}
 /* v1.9.137: a short fingerprint of what the admin published, so a refresh can tell whether anything really changed */
-function sigOf(L){try{const c=L.c||{},d=L.ad||{},s=JSON.stringify([c.wallpapers,c.categories,c.collections,c.authors,d.ads,d.plans,d.notifications]);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h^s.charCodeAt(i))|0;return s.length+':'+h}catch(e){return ''}}
+function sigOf(L){try{const c=L.c||{},d=L.ad||{},s=JSON.stringify([c.wallpapers,c.categories,c.collections,c.authors,d.ads,d.plans,d.notifications,c.notif]);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h^s.charCodeAt(i))|0;return s.length+':'+h}catch(e){return ''}}
 BOOT.np=(async()=>{const L=await loadAll(),ad=L.ad,c=L.c;BOOT.sig=sigOf(L);BOOT.at=Date.now();
 const ok=applyCatalog(c);if(ok){ui.pk=null;ui.mos=null}
 NT.set(ad&&ad.notifications);if((ok||ad)&&ui.d==null)render();SP.set(40,['کاتالوگ آماده شد','Catalog ready']);homeWait();if(DB.cloudOn()&&DIAG.src!=='cloud')window.BOOT.bg();if(c&&c._partial)window.BOOT.more(c);
 if(PREVIEW)document.body.insertAdjacentHTML('beforeend','<div class="prvb">پیش‌نمایش پنل مدیریت</div>');
 if(/[?&]diag=1(&|$)/.test(location.search))setTimeout(showDiag,1200);
-if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='nopen'){if(e.data.go==='next'||e.data.go==='dl')autoOpen(e.data.go,e.data.wid);else if(e.data.go==='new'||e.data.go==='back')NW.go(e.data.go);else NT.open(e.data.id)}});if(window.Notification&&Notification.permission==='granted'&&S.nr.sys!==false)NT.periodic()}
+if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='nopen'){if(e.data.go==='next'||e.data.go==='dl')autoOpen(e.data.go,e.data.wid);else if(e.data.go==='new'||e.data.go==='back')NW.go(e.data.go);else NT.open(e.data.id)}});if(window.Notification&&Notification.permission==='granted'&&sysOn())NT.periodic()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)NT.poll()});setInterval(()=>{if(!document.hidden)NT.poll()},6e5)})();
 /* v1.9.137: re-read the admin content. f = bypass every cache (pull to refresh), q = quiet (resume / timer: nothing is touched unless the content really changed and the screen is idle).
    Returns {changed, fail}: fail = the server could not be reached (only a saved copy came back). */
@@ -1651,7 +1660,7 @@ const PUSH={
  b64(buf){let s='';new Uint8Array(buf).forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
  same(sub){try{const a=new Uint8Array(sub.options.applicationServerKey),b=this.u8(this.key());return a.length===b.length&&a.every((v,i)=>v===b[i])}catch(e){return true}},
  async enable(){
-  if(!this.ok()||Notification.permission!=='granted'||S.nr.sys===false)return;
+  if(!this.ok()||Notification.permission!=='granted'||!sysOn())return;
   try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
    if(sub&&!this.same(sub)){await sub.unsubscribe();sub=null} /* the server key was changed */
    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:this.u8(this.key())});
@@ -1665,7 +1674,7 @@ const PUSH={
    if(sub){const ep=sub.endpoint;await sub.unsubscribe();if(window.SB&&SB.on())await SB.rest.rpc('delete_push_subscription',{p_endpoint:ep}).catch(()=>{})}
    S.nr.psub=null;save()}catch(e){}},
  sync(){if(PREVIEW||!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))return;
-  if(Notification.permission==='granted'&&S.nr.sys!==false)this.enable();else this.disable()}};
+  if(Notification.permission==='granted'&&sysOn())this.enable();else this.disable()}};
 if('serviceWorker'in navigator&&!PREVIEW){
  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='npull')NT.poll()});
  setTimeout(()=>PUSH.sync(),7000);

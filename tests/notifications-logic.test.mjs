@@ -29,12 +29,13 @@ const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const ic = (n) => `<svg data-i="${n}"/>`;
 
 /** Build a fresh original NT with its own state and recorders. */
-function makeOrig({ nr, premium = false, lang = 'fa' }) {
+function makeOrig({ nr, premium = false, lang = 'fa', off = false }) {
   const rec = { saves: 0, toasts: [], toSW: 0 };
   const S = { nr: JSON.parse(JSON.stringify(nr)) };
   const env = {
     S, Date: FixedDate, LANG: lang, fa, esc, ic,
     prem: () => premium,
+    NCFG: { on: !off },
     save: () => { rec.saves++; },
     toast: (m) => rec.toasts.push(m),
     BOOT: { done: true },
@@ -224,4 +225,13 @@ test('app.js and sw.js carry the same rules (steps, quiet hours, 12 h gap, tags)
     assert.ok(sw.includes(tag) && app.includes(tag), tag);
   }
   assert.ok(app.includes("s.ids.slice(-6000)") || app.includes('ids.slice(-6000)'));
+});
+
+// v1.9.204: the admin's master switch hides everything and nothing counts as new or unread
+test('master switch off (admin): nothing visible, no bell, no unread', () => {
+  const { NT } = makeOrig({ nr: { read: [], del: [], known: [], init: true } , off: true });
+  NT.raw = [{ id: 'a', title: 'x', date: new Date(NOW - 1000).toISOString() }];
+  assert.deepEqual(NT.vis(), []);
+  assert.equal(NT.unread(), 0);
+  assert.equal(NT.show(), false);
 });
