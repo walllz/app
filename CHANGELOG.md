@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.9.207 - 2026-12-15 (ask to turn system notifications on)
+
+- **On open, the app checks whether system notifications are on** and, when they are not, shows a sheet (5 s after start, installed app only, never over the tour, the viewer, another sheet or the login / premium pages).
+- Three cases: permission *not asked yet* = the existing "turn on notifications" sheet; permission *blocked* = a sheet that explains where to allow it (phone settings > apps > Wallzz > notifications, or the browser's site settings), because the browser will not ask again; permission *granted but the in-app switch is off* = a sheet with a "turn on" button (same action as the switch on the notifications page).
+- Shown at most once every 3 days (`S.nr.ask`). Not shown when the admin master switch *Notifications in the app* is off.
+- Limit: a web app cannot see the phone's own per-app notification switch when the browser permission is still granted.
+
+## 1.9.206 - 2026-12-15 (viewer banner disappeared after a few wallpapers)
+
+- **Fixed: the banner under the big picture vanished after changing a few wallpapers.** The viewer banner is refreshed after 5 new wallpapers and 30 s. The refresh emptied the slot and waited for the ad network script to fill it again; when the network did not (it can skip a position it already served), the slot stayed collapsed (`.ad:not([data-ld])` = height 0) until the viewer was closed.
+- **Now the current creative is kept aside** during a refresh. If the new one has not loaded within 7.5 s it is put back, so the banner never disappears. After one failed refresh the viewer banner is left alone for the rest of the visit (no repeated flicker).
+- Only `ADS.reload` in `app.js` changed; the first load, the home 300x250 slot and the admin banners work as before.
+
 ## 1.9.205 - 2026-12-15 (tap the big picture = full screen)
 
 - **Tap / click on the big picture in the viewer** grows it to full screen with the same animation as the swipe down (`fsGo(1)`); in full screen a tap / click shrinks it back (`fsGo(0)`). Desktop shows a zoom-in / zoom-out cursor.

@@ -639,7 +639,9 @@ const WHATS={
   '1.9.193':["ترتیب نمایش مجموعه‌ها (هم دستی و هم هوشمند رنگ)، کاور هر مجموعه و ترتیب والپیپرهای داخل آن‌ها حالا از پنل ادمین قابل تنظیم است."],
   '1.9.194':["بنر پیش‌فرض فقط زیر پیش‌نمایش تصویر نمایش داده می‌شود؛ بقیه‌ی جاها فقط وقتی بنر دارند که از پنل ادمین برایشان بنر ساخته شده باشد."],
   '1.9.204':["تنظیمات اعلان‌ها حالا با یک آیکن بالای صفحه‌ی اعلان‌ها باز می‌شود و گزینه‌ی یادآوری از آن برداشته شد.","روشن یا خاموش بودن کلی اعلان‌ها را مدیر برنامه تعیین می‌کند؛ تنظیمات شما فقط وقتی اثر دارد که اعلان‌ها روشن باشند."],
-  '1.9.205':["در صفحه‌ی نمایش والپیپر، لمس یا کلیک روی تصویر بزرگ آن را با همان انیمیشنِ کشیدن به پایین تمام‌صفحه می‌کند، و در حالت تمام‌صفحه لمس تصویر دوباره آن را کوچک می‌کند."]
+  '1.9.205':["در صفحه‌ی نمایش والپیپر، لمس یا کلیک روی تصویر بزرگ آن را با همان انیمیشنِ کشیدن به پایین تمام‌صفحه می‌کند، و در حالت تمام‌صفحه لمس تصویر دوباره آن را کوچک می‌کند."],
+  '1.9.206':["بنر تبلیغ زیر تصویر در صفحه‌ی نمایش والپیپر دیگر بعد از چند بار عوض کردن عکس ناپدید نمی‌شود."],
+  '1.9.207':["اگر اعلان‌های سیستم روشن نباشد، هنگام باز کردن برنامه یادآوری می‌شود که آن را روشن کنید (حداکثر هر ۳ روز یک بار)."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -687,6 +689,8 @@ else if(s.type==='whatsnew')b=whatsHtml(s.v,s.from);
 else if(s.type==='legal')b=legalHtml(s);
 else if(s.type==='restore')b=`<b>بازیابی خرید؟</b><p class="sub" style="padding:0 16px 12px">بازیابی خرید هنوز در این نسخه فعال نیست و درخواستی ثبت نمی‌شود.</p><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="restok" style="flex:1">تأیید</button></div>`;
 else if(s.type==='nask')b=`<b>اعلان‌ها را روشن کنید</b><p class="sub" style="padding:0 16px 12px">وقتی زمان تغییر خودکار والپیپر برسد یا خبر تازه‌ای باشد، والز با اعلان سیستم به شما خبر می‌دهد.</p><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="naskno" style="flex:1">الان نه</button><button class="btn" data-act="naskok" style="flex:1">روشن کردن</button></div>`;
+else if(s.type==='nden')b=`<b>اعلان‌های والز خاموش است</b><p class="sub" style="padding:0 16px 12px">برای خبردار شدن از والپیپر جدید و تغییر خودکار والپیپر، اعلان‌ها را روشن کنید: تنظیمات گوشی ← برنامه‌ها ← والز ← اعلان‌ها (یا تنظیمات سایت در مرورگر ← اعلان‌ها ← اجازه).</p><div style="display:flex;gap:8px;padding:0 16px"><button class="btn" data-act="naskno" style="flex:1">متوجه شدم</button></div>`;
+else if(s.type==='noff')b=`<b>اعلان‌های سیستم خاموش است</b><p class="sub" style="padding:0 16px 12px">وقتی والپیپر تازه‌ای بیاید یا زمان تغییر خودکار والپیپر برسد، والز با اعلان سیستم به شما خبر می‌دهد.</p><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="naskno" style="flex:1">الان نه</button><button class="btn" data-act="naskon" style="flex:1">روشن کردن</button></div>`;
 else if(s.type==='logout')b=`<b>خروج از حساب؟</b><p class="sub" style="padding:0 16px 12px">برای استفاده از امکانات حساب باید دوباره وارد شوید.</p><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="logoutok" style="flex:1;background:#e5384f;color:#fff">خروج</button></div>`;
 else if(s.type==='cedit')b=`<b>ویرایش مجموعه</b><button data-act="rncol">${ic('edit')}تغییر نام مجموعه</button><button class="dg" data-act="delcol">${ic('trash')}حذف مجموعه</button>`;
 else if(s.type==='rncol'){const c=S.cols.find(c=>c.id===ui.fcol);b=`<b>تغییر نام مجموعه</b><div style="padding:4px 16px 12px"><input id="cn" class="inp" maxlength="24" value="${c?esc(c.name):''}" placeholder="نام مجموعه"></div><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="rnsave" style="flex:1">ذخیره</button></div>`}
@@ -820,6 +824,7 @@ else if(a==='autosave'){const N=ui.ad;if(!N)return;const O=S.auto,onCh=!!N.on!==
 else if(a==='autonext'){$('#toast').classList.remove('on');nextWall();return}
 else if(a==='naskno'){ui.sh=null;sheet()}
 else if(a==='naskok'){ui.sh=null;sheet();AUTON.ask()}
+else if(a==='naskon'){ui.sh=null;sheet();NT.toggleSys()}
 else if(a==='autosheet'){ui.ad=null;ui.sh={type:'auto'};sheet();return}
 else if(a==='autoprev'){ui.ab=!!(ui.sh&&ui.sh.type==='auto');ui.sh=null;sheet();nextWall('home');return}
 else if(a==='pfnews'){ui.pf.news=!ui.pf.news;render()}
@@ -1008,9 +1013,10 @@ const AUTON={
  async ask(){if(!('Notification'in window)||Notification.permission!=='default')return;let p;try{p=await Notification.requestPermission()}catch(e){return}
   if(p==='granted'){S.nr.sys=true;save();NT.periodic();PUSH.enable();this.toSW();toast('اعلان‌ها روشن شد؛ از والپیپر تازه خبردار می‌شوید')}
   else if(p==='denied')toast('اعلان‌ها مسدود است؛ برای خبردارشدن از والپیپر جدید در تنظیمات مرورگر اجازه بدهید.',null,null,1);render()},
- maybeAsk(k){if(!('Notification'in window)||!navigator.serviceWorker||Notification.permission!=='default'||!isStandalone()||(S.nr.ask||0)+3*864e5>Date.now())return;
+ /* v1.9.207: on open, if the system notifications are not on, say so. default = ask for permission; denied = explain where to allow it (the browser will not ask again); granted but the in-app switch is off = offer to switch it on. Shown at most once every 3 days. Not shown when the admin turned notifications off for everyone. */
+ maybeAsk(k){if(!('Notification'in window)||!navigator.serviceWorker||NCFG.on===false||!isStandalone())return;const pm=Notification.permission;if(pm==='granted'&&sysOn())return;if((S.nr.ask||0)+3*864e5>Date.now())return;
   if(T||ui.d!=null||ui.sh||/^(premium|login)$/.test(ui.sub||'')){if((k||0)<8)setTimeout(()=>AUTON.maybeAsk((k||0)+1),15000);return}
-  S.nr.ask=Date.now();save();ui.sh={type:'nask'};sheet()}};
+  S.nr.ask=Date.now();save();ui.sh={type:pm==='default'?'nask':pm==='denied'?'nden':'noff'};sheet()}};
 setTimeout(()=>{AUTON.tick();AUTON.toSW();AUTON.maybeAsk()},5000);setInterval(()=>AUTON.tick(),6e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)AUTON.tick()});
 /* v1.9.183: smart local notifications. They are built on the device, so they work with Supabase off or unreachable (the catalog may come from the cloud, the saved copy, content.js or data/catalog.json).
@@ -1335,7 +1341,13 @@ setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.ad[data-k
 /* v1.7.10: when the ad settings change (late load, refresh, new publish) slots that were already on screen are filled again */
 ADS.refresh=()=>{const sg=JSON.stringify([ADS.slots.vw.html,ADS.slots.md.html,ADS.scripts,ADS.items]);if(sg===ADS.sig)return;ADS.sig=sg;pr=null;clearTimeout(rt);ADS.keep={};document.querySelectorAll('.ad[data-k][data-m],.ad[data-k][data-wait]').forEach(el=>{delete el.dataset.m;el.removeAttribute('data-wait');el.style.removeProperty('--w');el.style.removeProperty('--h');if(io)io.unobserve(el);seen.delete(el);el.removeAttribute('data-ld');const b=el.querySelector('.ab');if(b){b.classList.remove('on');delete b.dataset.ld;b.innerHTML='<span class="adph"></span>'}});scan()};
 /* v1.9.69: load a slot's ad again (viewer banner refresh). The slot keeps its height while the new creative loads. */
-ADS.reload=el=>{try{const b=el&&el.querySelector('.ab');if(!b||!el.dataset.m)return;const h=el.offsetHeight;if(h>0){el.style.minHeight=h+'px';setTimeout(()=>{el.style.minHeight=''},5e3)}delete ADS.keep[el.dataset.k];delete el.dataset.m;el.removeAttribute('data-ld');b.classList.remove('on');delete b.dataset.ld;delete b.dataset.sig;b.innerHTML='<span class="adph"></span>';mount(el)}catch(e){}}})();
+ADS.reload=el=>{try{const b=el&&el.querySelector('.ab');if(!b||!el.dataset.m||el._rl||ADS.rlFail)return;
+/* v1.9.206: the viewer banner vanished after a few wallpapers. The refresh emptied the slot and relied on the network script to fill it again; when it did not (the network skips a position it already served), the slot stayed collapsed (.ad:not([data-ld]) = height 0) for the rest of the visit. Now the current creative is kept aside and put back if the new one has not loaded in time; after one failed refresh the viewer banner is simply left alone. */
+const k=el.dataset.k,keep=b.classList.contains('on')&&b.firstChild?[...b.childNodes]:null,sig=b.dataset.sig,nw=b.dataset.nw,nh=b.dataset.nh;
+const h=el.offsetHeight;if(h>0){el.style.minHeight=h+'px';setTimeout(()=>{el.style.minHeight=''},8e3)}
+delete ADS.keep[k];delete el.dataset.m;el.removeAttribute('data-ld');b.classList.remove('on');delete b.dataset.ld;delete b.dataset.sig;b.innerHTML='<span class="adph"></span>';
+el._rl=1;mount(el);
+setTimeout(()=>{el._rl=0;if(el.hasAttribute('data-ld'))return;ADS.rlFail=1;if(!keep||!el.isConnected)return;b.innerHTML='';b.append(...keep);b.classList.add('on');b.dataset.ld=1;if(sig)b.dataset.sig=sig;if(nw){b.dataset.nw=nw;b.dataset.nh=nh}el.dataset.m=1;ADS.keep[k]=b;el.setAttribute('data-ld','');el.style.minHeight=''},7500)}catch(e){}}})();
 /* ---- sharing: native sheet where it exists (Android, iOS, Windows, macOS), otherwise our own sheet ---- */
 let APP_URL=''; /* e.g. 'https://walls.example.com/' — empty = detect automatically */
 const PLAT=(()=>{const u=navigator.userAgent,ip=/iphone|ipad|ipod/i.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);return{ios:ip,android:/android/i.test(u),win:/windows/i.test(u),mac:!ip&&/macintosh|mac os x/i.test(u),ff:/firefox|fxios/i.test(u),sam:/samsungbrowser/i.test(u),edge:/edg(e|a|ios)?\//i.test(u),safari:/safari/i.test(u)&&!/chrome|crios|chromium|android|fxios|edg/i.test(u),chrome:/chrome|crios/i.test(u)&&!/edg|opr\/|samsungbrowser/i.test(u),ioschr:ip&&/crios|fxios|edgios/i.test(u),linux:/linux/i.test(u)&&!/android/i.test(u),cros:/cros/i.test(u)}})();
