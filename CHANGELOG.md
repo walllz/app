@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.217 - 2026-12-16 (collection header, outline colour refresh, light header, emoji size)
+
+- **Collection page header:** at the top it shows no brand or cover; once the big collection name has scrolled under the header, the small cover and name slide into it (curated and automatic colour collections). The author button of curated collections is no longer in the header.
+- **Outline colour from the admin:** the colour settings are now part of the content fingerprint (`sigOf`), and the background refresh (`BOOT.bg`) fetches fresh data instead of the saved copy, so a colour-only change redraws the collection cards.
+- **Light theme:** header glass 80% of the page colour (was 70%); dark theme unchanged.
+- **Collection title:** the emoji is 0.85em of the title size.
+- Version bumped (`sw.js`, `index.html`) so installed apps drop the cached files of 1.9.213.
+
 ## 1.9.213 - 2026-12-16 (glass strength)
 
 - Header glass: 70% of the page colour at the top (was 60%), still fading in a straight line to 0% at the header's bottom edge.
