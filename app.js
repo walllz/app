@@ -655,7 +655,9 @@ const WHATS={
   '1.9.215':["اگر رنگ خط دور مجموعه‌ها در ادمین تغییر کند، در برنامه هم به‌روز می‌شود."],
   '1.9.216':["در تم روشن، پس‌زمینه‌ی هدر صفحه‌ها ۱۰٪ پررنگ‌تر شد."],
   '1.9.217':["ایموجی ابتدای عنوان در صفحه‌ی مجموعه یک سایز کوچک‌تر شد."],
-  '1.9.218':["نسخه‌ی برنامه برای دریافت تغییرات اخیر صفحه‌ی مجموعه و هدرها به‌روز شد."]
+  '1.9.218':["نسخه‌ی برنامه برای دریافت تغییرات اخیر صفحه‌ی مجموعه و هدرها به‌روز شد."],
+  '1.9.219':["تصویر پس‌زمینه‌ی صفحه‌ی ورود کم‌رنگ‌تر و محوتر شد."],
+  '1.9.220':["«بررسی بروزرسانی» حالا نسخه‌ی روی سرور را مستقیم می‌خواند و اگر جدیدتر بود، برنامه را خودش به‌روز می‌کند."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -1197,6 +1199,15 @@ if(!reach){ui.upd='idle';render();toast('بررسی انجام نشد؛ اتصا
 if(!(REG.installing||REG.waiting)&&sv&&sv!==APP_VER){ui.upd='idle';render();toast('نسخه‌ی جدید پیدا شد ولی نصب نشد؛ کمی بعد دوباره تلاش کنید','ریست کش','rstask',1);return}
 /* server reachable and same version (or a new worker is already coming): carry on with the normal check below */}
 await new Promise(r=>setTimeout(r,1500));
+/* v1.9.220: REG.update() compares sw.js byte by byte and can be answered with an old copy by the host / CDN, so "up to date" could be wrong. Ask the server directly (cache-busted, no store): if its version is newer than ours and no new worker is coming, drop the cached shell and the old worker and reload, so the newest version is installed (once per 60 s, never for an older or equal version). */
+if(!(REG.installing||REG.waiting)&&ui.upd!=='new'&&navigator.onLine!==false){let sv2='';try{const r=await fetch('sw.js?_='+Date.now(),{cache:'no-store'});if(r.ok){const m=(await r.text()).match(/const VER='([^']+)'/);sv2=m?m[1]:''}}catch(x){}
+ if(sv2&&vcmp(sv2,APP_VER)>0){let last=0;try{last=+sessionStorage.getItem('walls:fu')||0}catch(x){}
+  if(Date.now()-last>60000){try{sessionStorage.setItem('walls:fu',String(Date.now()))}catch(x){}
+   toast('نسخه‌ی جدید '+sv2+' پیدا شد؛ در حال به‌روزرسانی…');
+   try{if(window.caches)for(const k of await caches.keys())if(k!=='walls-known')await caches.delete(k)}catch(x){}
+   try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}catch(x){}
+   setTimeout(()=>location.reload(),600);return}
+  ui.upd='idle';render();toast('نسخه‌ی جدید '+sv2+' پیدا شد ولی نصب نشد؛ کمی بعد دوباره تلاش کنید','ریست کش','rstask',1);return}}
 const nwk=REG.installing||REG.waiting;if(nwk&&nwk.state!=='activated'&&ui.upd!=='new'){await new Promise(r=>{const tm=setTimeout(r,8000);nwk.addEventListener('statechange',()=>{if(nwk.state==='activated'||nwk.state==='redundant'){clearTimeout(tm);r()}})})}
 if(ui.upd!=='new'){ui.upd='latest';render();toast('نسخه‌ی شما به‌روز است')}}
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!HAD){HAD=true;return}if(!BOOT.done&&BOOT.upd1)return;autoApply()});

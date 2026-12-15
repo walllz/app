@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.220 - 2026-12-16 (update check)
+
+- **Me > Check for updates:** after `REG.update()` the app now also reads `sw.js` from the server (cache-busted, no-store) and compares its `VER` with the running version. `REG.update()` can be answered with an old `sw.js` by a host or CDN and then wrongly said "up to date". When the server version is newer and no new worker is coming, the app clears its caches and the old worker and reloads (once per 60 s, never for an equal or older version); if that was already tried it shows the "found but not installed" message with the cache-reset button.
+
+## 1.9.219 - 2026-12-16 (login background)
+
+- Login page: the pictures behind are dimmer (opacity .3, was .5) and blurred (14px). The zoom starts at 1.12 so the blur does not show the screen edge.
+
 ## 1.9.218 - 2026-12-16 (version bump)
 
 - Version bumped (`sw.js`, `index.html`, what's-new note) so installed apps fetch the 1.9.214-1.9.217 changes. No code change besides the version.
