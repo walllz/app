@@ -654,7 +654,8 @@ const WHATS={
   '1.9.214':["در صفحه‌ی مجموعه، هدر بالای صفحه خالی است و با اسکرول، کاور و نام مجموعه در آن نمایش داده می‌شود."],
   '1.9.215':["اگر رنگ خط دور مجموعه‌ها در ادمین تغییر کند، در برنامه هم به‌روز می‌شود."],
   '1.9.216':["در تم روشن، پس‌زمینه‌ی هدر صفحه‌ها ۱۰٪ پررنگ‌تر شد."],
-  '1.9.217':["ایموجی ابتدای عنوان در صفحه‌ی مجموعه یک سایز کوچک‌تر شد."]
+  '1.9.217':["ایموجی ابتدای عنوان در صفحه‌ی مجموعه یک سایز کوچک‌تر شد."],
+  '1.9.218':["نسخه‌ی برنامه برای دریافت تغییرات اخیر صفحه‌ی مجموعه و هدرها به‌روز شد."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */

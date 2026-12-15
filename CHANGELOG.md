@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.218 - 2026-12-16 (version bump)
+
+- Version bumped (`sw.js`, `index.html`, what's-new note) so installed apps fetch the 1.9.214-1.9.217 changes. No code change besides the version.
+
 ## 1.9.217 - 2026-12-16 (collection header, outline colour refresh, light header, emoji size)
 
 - **Collection page header:** at the top it shows no brand or cover; once the big collection name has scrolled under the header, the small cover and name slide into it (curated and automatic colour collections). The author button of curated collections is no longer in the header.
