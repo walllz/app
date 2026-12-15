@@ -1088,7 +1088,7 @@ nav button.on .nl{animation:nvl .22s var(--nve) .04s both}
 @media(prefers-reduced-motion:reduce){[data-act="like"] .i{transition:none}[data-act="like"].lkh .i{transform:none}}
 /* v1.9.184: header glass halved - the layer reaches 28px below the header (was 56px) and fades along a 20-stop smootherstep over 38px (was 76px), tint 38% light / 34% dark (was 76% / 70%), blur 12px, so no visible step. */
 /* v1.9.145: header glass - softer and the colour of the page. The tint is now the page background (--bg) instead of the grey-blue glass tint (that read as darker than the page); blur only, no saturation boost, so nothing shifts colour. The layer reaches 56px below the header and fades to nothing along a smoothstep curve over 76px (it used to fade over ~47px), and it fades in over a longer scroll distance (56px, was 40px). The compact header (#mh) uses the same layer. */
-:root{--hd-bg:color-mix(in srgb,var(--bg) 60%,transparent);--hd-bf:blur(12px);--hg-ext:0px;--nv-bg:color-mix(in srgb,var(--bg) 36%,transparent)}
+:root{--hd-bg:color-mix(in srgb,var(--bg) 70%,transparent);--hd-bf:blur(12px);--hg-ext:0px;--nv-bg:color-mix(in srgb,var(--bg) 31%,transparent)}
 /* v1.9.210: header glass = 60% of the page colour at the very top of the header, fading in a straight line to 0% at its bottom edge (no extension below it). The blur fades with it. --hg-ext (0px) can push the layer below the header again. */
 .ph::before,.cph::before,.srb::before,#mh::before{content:"";position:absolute;inset:0 0 calc(-1*var(--hg-ext)) 0;z-index:-1;pointer-events:none;background:var(--hd-bg);-webkit-backdrop-filter:var(--hd-bf);backdrop-filter:var(--hd-bf);-webkit-mask-image:linear-gradient(to bottom,#000,transparent);mask-image:linear-gradient(to bottom,#000,transparent)}
 .ph::before,.cph::before,.srb::before{opacity:var(--hs,0);transition:opacity .28s ease-out}
@@ -1168,16 +1168,16 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 
 /* v1.9.202: collection page - soft top tint in the colour of the card border (20% light, 10% dark, fading to 0; doubled in v1.9.208) */
 .chd.tint{position:relative}
-.chd.tint::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:calc(-1*(65px + var(--hm,0px) + env(safe-area-inset-top,0px)));bottom:-40px;left:50%;width:100vw;transform:translateX(-50%);background:linear-gradient(to bottom,var(--c),transparent);opacity:.2}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chd.tint::before{opacity:.1}}
-:root[data-theme="dark"] .chd.tint::before{opacity:.1}
+.chd.tint::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:calc(-1*(65px + var(--hm,0px) + env(safe-area-inset-top,0px)));bottom:-40px;left:50%;width:100vw;transform:translateX(-50%);background:linear-gradient(to bottom,var(--c),transparent);opacity:.4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chd.tint::before{opacity:.2}}
+:root[data-theme="dark"] .chd.tint::before{opacity:.2}
 
 /* v1.9.205: tap on the big picture = full screen / back */
 #dt:not(.fs) .pk[data-main]{cursor:zoom-in}#dt.fs .pk[data-main]{cursor:zoom-out}
-
-/* v1.9.208: the collection emoji sits big and faint BEHIND the title (collection and colour-collection pages) */
-.chd h1:has(.emb){position:relative;isolation:isolate;padding-block:8px}
-.chd h1 .emb{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;font-size:52px;line-height:1;opacity:.22;pointer-events:none;white-space:nowrap;overflow:visible}
+/* v1.9.212: the collection emoji is part of the title line again - first in the line, before the title, same size and full opacity like the title (it replaces the big faint emoji behind the title of v1.9.208). */
+.chd h1 .em{font-size:inherit;opacity:1}
 
 /* v1.9.210: glass behind the bottom navigation (phone layout). Same idea as the header glass, mirrored: it starts at the very bottom edge of the screen (no margin), reaches up past the floating bar and fades in a straight line to 0%, with a lower strength (36% of the page colour at the bottom, the header has 60% at the top). Not drawn where the navigation is hidden (login / premium / search / profile pages, the open viewer) or on the wide layout. */
 @media(max-width:859px){body:not(.nonav):not(.dtopen)::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom,0px));z-index:17;pointer-events:none;background:var(--nv-bg);-webkit-backdrop-filter:var(--hd-bf);backdrop-filter:var(--hd-bf);-webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent)}}
+
+/* v1.9.213: glass strength - header 70% at the top (was 60%), navigation glass 31% at the bottom (was 36%). Both still fade in a straight line to 0%. Change --hd-bg / --nv-bg in :root. */

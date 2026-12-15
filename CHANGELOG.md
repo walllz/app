@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.9.213 - 2026-12-16 (glass strength)
+
+- Header glass: 70% of the page colour at the top (was 60%), still fading in a straight line to 0% at the header's bottom edge.
+- Navigation glass: 31% at the bottom edge (was 36%), still fading to 0% upward.
+- Only two values in `styles.css` (`--hd-bg`, `--nv-bg`).
+
+## 1.9.212 - 2026-12-16 (collection title: emoji first, stronger header tint)
+
+- **Collection page title:** the emoji is first in the line, then the title (curated and automatic colour collections). It has the same size and opacity as the title; the big faint emoji behind the title (1.9.208) is removed.
+- **Header gradient doubled again:** 40% in light theme and 20% in dark theme (was 20% / 10%), still fading to 0.
+
+## Admin 2.51.0 + 1.9.211 - 2026-12-16 (outline colour of collections, by hand)
+
+- **Admin > Collections:** every collection card (curated and automatic colour) has a round colour picker for the outline colour, in place of the plain dot on automatic ones. Pick a colour and it is saved at once. A **Auto colour** button appears next to a hand-set colour and goes back to the automatic one; the automatic card's existing **Reset** also clears it, and deleting a curated collection removes its colour.
+- **Automatic means what it did before:** curated = a hue from its position, automatic colour collections = the colour they are made of. Nothing is stored until you pick a colour.
+- **Storage:** `colour.hex = {key: "#rrggbb"}` (key `c:<id>` for curated, the colour key for automatic: the same keys as `covers` / `order`). It goes to `content.js` and the cloud `colour` setting with the rest of the colour settings; no migration needed. The admin normalises it (valid 6-digit hex only).
+- **App:** the card border, the tinted header gradient of the collection page and the colour page all use the hand-set colour when there is one (`colHex`).
+- Note: the default shown in the curated picker is computed from the collection's position in the admin; the app skips collections that have no published wallpapers, so for those the shown default can differ slightly from the app's automatic hue until a colour is picked.
+
 ## 1.9.210 - 2026-12-16 (header glass 60% -> 0%, glass behind the navigation)
 
 - **Header glass:** the tint is 60% of the page colour at the top of the header and fades in a straight line to 0% at the header's bottom edge (light and dark theme alike; it was 38% / 34% and reached 28 px below the header). The blur fades along the same line, so there is no visible edge. Applies to the page headers (`.ph`, `.cph`, `.srb`) and the compact header (`#mh`). The scroll fade-in (`--hs`) is unchanged. `--hg-ext` (0px) can extend the layer below the header again.

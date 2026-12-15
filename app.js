@@ -143,11 +143,14 @@ const CLR=()=>window.WZColor||null;
 /* the admin switch (catalog_light 'colour', applySettings) turns the whole feature off for everyone */
 let COLOUR_ON=true;
 /* v1.9.177: what the admin changed in the automatic colour collections: groups switched off, wallpapers added / removed by hand */
-let COLOV={off:[],add:{},rm:{},names:{},order:[],covers:{},sort:{}};
+let COLOV={off:[],add:{},rm:{},names:{},order:[],covers:{},sort:{},hex:{}};
 const colov=o=>{const ar=x=>Array.isArray(x)?x.filter(y=>typeof y==='string'):[],mp=x=>{const r={};if(x&&typeof x==='object')Object.keys(x).forEach(k=>{r[k]=ar(x[k])});return r};const nm={};if(o&&o.names&&typeof o.names==='object')Object.keys(o.names).forEach(k=>{const v=o.names[k]||{},x={};['n','e','m'].forEach(f=>{if(typeof v[f]==='string'&&v[f].trim())x[f]=v[f].trim()});if(Object.keys(x).length)nm[k]=x});
   /* v1.9.193: order = keys of the collections in display order ('c:<id>' curated, 'red' / 'mood:warm' automatic); covers = {key: wallpaper id}; sort = {automatic key: wallpaper ids in order} */
   const cv={};if(o&&o.covers&&typeof o.covers==='object')Object.keys(o.covers).forEach(k=>{if(typeof o.covers[k]==='string'&&o.covers[k])cv[k]=o.covers[k]});
-  return {off:ar(o&&o.off),add:mp(o&&o.add),rm:mp(o&&o.rm),names:nm,order:ar(o&&o.order),covers:cv,sort:mp(o&&o.sort)}};
+  /* v1.9.211: hex = {key: '#rrggbb'}, the outline colour set by hand in the admin (any collection, curated 'c:<id>' or automatic) */
+  const hx={};if(o&&o.hex&&typeof o.hex==='object')Object.keys(o.hex).forEach(k=>{if(/^#[0-9a-f]{6}$/i.test(String(o.hex[k])))hx[k]=o.hex[k]});
+  return {off:ar(o&&o.off),add:mp(o&&o.add),rm:mp(o&&o.rm),names:nm,order:ar(o&&o.order),covers:cv,sort:mp(o&&o.sort),hex:hx}};
+const colHex=(k,d)=>(COLOV.hex||{})[k]||d;
 const colourOn=()=>!!CLR()&&COLOUR_ON;
 const colourOf=w=>{const c=CLR();return c&&COLOUR_ON&&w.dom?c.bucket(w.dom):''};
 /* v1.9.175: a key is a bucket ('red'), a family ('red-dark') or a mood ('mood:warm'); see services/color.js */
@@ -308,7 +311,7 @@ const cstat=(n,f)=>`<small class="cnt" aria-label="${fa(n)} ${tl('والپیپر
 const likeStat=l=>{const n=l.filter(w=>S.favs.includes(w.id)).length;return n?`<span>${ic('favorites')}${fa(n)} پسند</span>`:''};
 const tall=(i,st)=>{const l=colWalls(i);return `<button class="tall" style="${cc(i)}" data-col="${i}"><img alt=""${IMGP.flat()} src="${esc(art(colCover(i,l)))}"${ftAttrs(art(colCover(i,l)))}><div><b>${COL[i][0]}</b><em>${COLX[i][0]}</em>${st?cstat(l.length,l.filter(w=>S.favs.includes(w.id)).length):''}</div>${l.some(w=>w.type==='video')?bps(['image','video']):''}</button>`};
 /* v1.9.187: the "popular collections" row on the home tab also carries the automatic colour collections. Before, only the curated ones (COL) were shown, so a catalog whose collections are all colour ones (or whose curated list is empty) showed no collections at all. */
-const ctall=(g,st)=>{const c=CLR(),l=(c&&c.names(g.key,(COLOV.names||{})[g.key]))||{fa:g.key,en:g.key,emoji:''},nm=window.LANG==='en'?l.en:l.fa,cv=g.cover?art(g.cover):'',lb=c&&c.label&&(c.label(g.key)||c.label(String(g.key).split(/[-:]/)[0])),hx=lb&&lb.hex||'#888';return `<button class="tall" style="--c:${hx}" data-ccol="${esc(g.key)}">${cv?`<img alt=""${IMGP.flat()} src="${esc(cv)}"${ftAttrs(cv)}>`:''}<div><b>${esc(nm)}</b><em>${esc(l.emoji||'')}</em>${st?cstat(g.n,g.fav):''}</div></button>`};
+const ctall=(g,st)=>{const c=CLR(),l=(c&&c.names(g.key,(COLOV.names||{})[g.key]))||{fa:g.key,en:g.key,emoji:''},nm=window.LANG==='en'?l.en:l.fa,cv=g.cover?art(g.cover):'',lb=c&&c.label&&(c.label(g.key)||c.label(String(g.key).split(/[-:]/)[0])),hx=colHex(g.key,lb&&lb.hex||'#888');return `<button class="tall" style="--c:${hx}" data-ccol="${esc(g.key)}">${cv?`<img alt=""${IMGP.flat()} src="${esc(cv)}"${ftAttrs(cv)}>`:''}<div><b>${esc(nm)}</b><em>${esc(l.emoji||'')}</em>${st?cstat(g.n,g.fav):''}</div></button>`};
 const homeColRow=()=>{const it=colItems();if(!it.length)return '';return sh('مجموعه‌های محبوب','cpop')+`<div class="hrow">${it.map(x=>x.k==='c'?tall(x.i):ctall(x.g)).join('')}</div>`};
 const chips=(a,k)=>`<div class="chips"><button class="chip ${a?'':'on'}" data-${k}="">همه</button>`+CATS.map(c=>`<button class="chip ${a===c[0]?'on':''}" data-${k}="${c[0]}">${c[1]}</button>`).join('')+'</div>';
 const hdr=(t,x='')=>`<div class="ph"><button class="ib2" data-act="back" aria-label="بازگشت">${ic('back')}</button><h1>${t}</h1>${x}</div>`;
@@ -408,12 +411,12 @@ return (u?'':`<div class="ph phm"><h1>من</h1>${NT.meBell()}</div>`)+(u?`<div c
 notifs:()=>NT.page(),
 cat:a=>{cur=walls.filter(w=>inCat(w,a));return hdr(cname(a))+grid(cur)},
 /* v1.9.190: the colour collection page has the same layout as a normal collection page (header with save heart and menu, cover, title, counts, card grid); the "make a collection from this colour" button is gone */
-color:a=>{const c=CLR(),l=c&&c.names(a,(COLOV.names||{})[a]),nm=l?(window.LANG==='en'?l.en:tl(l.fa)):a,em=(l&&l.emoji)||'',lb=c&&c.label&&(c.label(a)||c.label(String(a).split(/[-:]/)[0])),hx=(lb&&lb.hex)||'#888';cur=colSorted(a,byPop(walls.filter(w=>inKey(w,a)),'week','color|'+a));const nv=cur.filter(w=>w.type==='video').length,sv=S.cfavc.includes(a);
+color:a=>{const c=CLR(),l=c&&c.names(a,(COLOV.names||{})[a]),nm=l?(window.LANG==='en'?l.en:tl(l.fa)):a,em=(l&&l.emoji)||'',lb=c&&c.label&&(c.label(a)||c.label(String(a).split(/[-:]/)[0])),hx=colHex(a,(lb&&lb.hex)||'#888');cur=colSorted(a,byPop(walls.filter(w=>inKey(w,a)),'week','color|'+a));const nv=cur.filter(w=>w.type==='video').length,sv=S.cfavc.includes(a);
 return `<div class="cph"><button class="ib2" data-act="back" aria-label="بازگشت">${ic('back')}</button><span class="cb"><span class="av2 pav">${AVLOGO}</span><b>Wallzz</b></span><button class="ib2 ${sv?'on':''}" data-act="cfav" data-ck="${esc(a)}" aria-label="ذخیره‌ی مجموعه">${ic('favorites')}</button><button class="ib2" data-act="cmenu" data-ck="${esc(a)}" aria-label="بیشتر">${ic('morev')}</button></div>
-<div class="chd tint" style="--c:${hx}"><span class="cov">${colCoverBy(a,cur)?`<img alt=""${IMGP.flat()} src="${esc(art(colCoverBy(a,cur)))}">`:''}</span><h1>${em?`<span class="emb" aria-hidden="true">${esc(em)}</span>`:''}${esc(nm)}</h1><div class="cst"><span>${ic('image')}${fa(cur.length-nv)} تصویر</span>${nv?`<span>${ic('video')}${fa(nv)} ویدیو</span>`:''}${likeStat(cur)}</div></div>`+(cur.length?`<div class="cg">${cgCards(cur)}</div>${ADP('col')}`:emp('image',tl('هنوز والپیپری با این رنگ نیست'),tl('با افزوده شدن والپیپرهای تازه، این فهرست پر می‌شود.')))},
+<div class="chd tint" style="--c:${hx}"><span class="cov">${colCoverBy(a,cur)?`<img alt=""${IMGP.flat()} src="${esc(art(colCoverBy(a,cur)))}">`:''}</span><h1>${em?`<span class="em">${esc(em)}</span> `:''}${esc(nm)}</h1><div class="cst"><span>${ic('image')}${fa(cur.length-nv)} تصویر</span>${nv?`<span>${ic('video')}${fa(nv)} ویدیو</span>`:''}${likeStat(cur)}</div></div>`+(cur.length?`<div class="cg">${cgCards(cur)}</div>${ADP('col')}`:emp('image',tl('هنوز والپیپری با این رنگ نیست'),tl('با افزوده شدن والپیپرهای تازه، این فهرست پر می‌شود.')))},
 col:a=>{const i=+a,c=COL[i],X=COLX[i],k=AU.indexOf(X[1]);cur=colWalls(i);const nv=cur.filter(w=>w.type==='video').length,sv=S.cfav.includes(i);
 return `<div class="cph"><button class="ib2" data-act="back" aria-label="بازگشت">${ic('back')}</button><button class="cb" data-act="cauthor" data-k="${k}"><span class="av2 pav">${AVLOGO}</span><b>${X[1]}</b>${verK(k)?`<span class="vf">${ic('check')}</span>`:''}</button><button class="ib2 ${sv?'on':''}" data-act="cfav" data-c="${i}" aria-label="ذخیره‌ی مجموعه">${ic('favorites')}</button><button class="ib2" data-act="cmenu" data-c="${i}" aria-label="بیشتر">${ic('morev')}</button></div>
-<div class="chd tint" style="${cc(i)}"><span class="cov"><img alt=""${IMGP.flat()} src="${esc(art(colCover(i,cur)))}"></span><h1>${X[0]?`<span class="emb" aria-hidden="true">${X[0]}</span>`:''}${c[0]}</h1><div class="cst"><span>${ic('image')}${fa(cur.length-nv)} تصویر</span>${nv?`<span>${ic('video')}${fa(nv)} ویدیو</span>`:''}${likeStat(cur)}</div></div>
+<div class="chd tint" style="${cc(i)}"><span class="cov"><img alt=""${IMGP.flat()} src="${esc(art(colCover(i,cur)))}"></span><h1>${X[0]?`<span class="em">${X[0]}</span> `:''}${c[0]}</h1><div class="cst"><span>${ic('image')}${fa(cur.length-nv)} تصویر</span>${nv?`<span>${ic('video')}${fa(nv)} ویدیو</span>`:''}${likeStat(cur)}</div></div>
 <div class="cg">${cgCards(cur)}</div>${ADP('col')}`},
 author:a=>{const k=+a||0,nm=AU[k]||AU[0],l=walls.filter(w=>w.author===nm),cs=COL.map((c,i)=>i).filter(i=>COLX[i][1]===nm),td=l.reduce((t,w)=>t+dls(w),0);cur=l;
 return `<div class="cph"><button class="ib2" data-act="back" aria-label="بازگشت">${ic('back')}</button><span class="sp"></span></div><div class="chd"><span class="av3 pav">${AVLOGO}</span><h1>${nm}${verK(k)?` <span class="vf">${ic('check')}</span>`:''}</h1><div class="cst"><span>${ic('image')}${fa(l.length)} والپیپر</span><span>${ic('download')}${fmt(td)} دانلود</span></div></div>`+(cs.length?`<div class="sh"><h3>مجموعه‌ها</h3></div><div class="cl">${cs.map(cli).join('')}</div>`:'')+`<div class="sh"><h3>والپیپرها</h3></div>`+(l.length?grid(l,0,0,'author'):emp('image','هنوز والپیپری نیست','به‌زودی آثار تازه اضافه می‌شود.'))},
@@ -644,7 +647,10 @@ const WHATS={
   '1.9.207':["اگر اعلان‌های سیستم روشن نباشد، هنگام باز کردن برنامه یادآوری می‌شود که آن را روشن کنید (حداکثر هر ۳ روز یک بار)."],
   '1.9.208':["در صفحه‌ی هر مجموعه، ایموجی مجموعه حالا کم‌رنگ و بزرگ پشت عنوان قرار می‌گیرد و رنگ بالای صفحه دو برابر پررنگ‌تر شد."],
   '1.9.209':["انیمیشن‌های نوار پایین برنامه حدوداً دو برابر سریع‌تر شد."],
-  '1.9.210':["پس‌زمینه‌ی شیشه‌ای هدر صفحه‌ها حالا از ۶۰٪ در بالای هدر تا ۰٪ در پایین آن محو می‌شود، و پشت نوار پایین هم یک پس‌زمینه‌ی شیشه‌ای کم‌رنگ‌تر اضافه شد که از پایین صفحه به بالا محو می‌شود."]
+  '1.9.210':["پس‌زمینه‌ی شیشه‌ای هدر صفحه‌ها حالا از ۶۰٪ در بالای هدر تا ۰٪ در پایین آن محو می‌شود، و پشت نوار پایین هم یک پس‌زمینه‌ی شیشه‌ای کم‌رنگ‌تر اضافه شد که از پایین صفحه به بالا محو می‌شود."],
+  '1.9.211':["رنگ خط دور مجموعه‌ها حالا می‌تواند از پنل ادمین دستی تعیین شود."],
+  '1.9.212':["در صفحه‌ی مجموعه، ایموجی حالا اول خط و پیش از عنوان، هم‌اندازه با آن می‌آید و رنگ بالای صفحه دو برابر پررنگ‌تر شد."],
+  '1.9.213':["شیشه‌ی هدر کمی پررنگ‌تر و شیشه‌ی پشت نوار پایین کمی کم‌رنگ‌تر شد."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -1259,7 +1265,7 @@ i.style.transition='none';i.style.transform='translateX('+(pv?pos(pv):x)+'px)';v
 addEventListener('resize',()=>tind(1));
 function swapIn(){if(!ui.sw)return;ui.sw=0;const h=$('#hb');if(!h)return;h.style.setProperty('--sx',ui.sx+'px');h.classList.remove('swap');void h.offsetWidth;h.classList.add('swap');if(scrollY>0)scrollTo({top:0,behavior:'smooth'})}
 PG.tcat=a=>{const[ty,sl]=a.split(':');cur=byPop(walls.filter(w=>w.type===ty&&inCat(w,sl)),'week','tcat|'+ty+'|'+sl);return hdr(cname(sl)+' · '+TL[ty])+`<div class="zg"><p class="sub tch">${ic(BD[ty])}${fa(cur.length)} والپیپر ${TL[ty]}</p>${cur.length?grid(cur):emp('image','هنوز موردی نیست','به‌زودی اضافه می‌شود.')}</div>`};
-const cc=i=>'--c:hsl('+((i*47+23)%360)+',70%,60%)';
+const cc=i=>'--c:'+colHex(colKey(i),'hsl('+((i*47+23)%360)+',70%,60%)');
 function domCol(im){try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0,w=0;
 for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),sa=(mx-mn)/(mx||1),k=.05+sa*sa;r+=d[i]*k;g+=d[i+1]*k;b+=d[i+2]*k;w+=k}
 r/=w*255;g/=w*255;b/=w*255;const M=Math.max(r,g,b),m=Math.min(r,g,b),df=M-m;let h=0;if(df){h=M===r?((g-b)/df)%6:M===g?(b-r)/df+2:(r-g)/df+4;h=(h*60+360)%360}
