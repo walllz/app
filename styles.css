@@ -1165,3 +1165,9 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 .tg3 .tall{width:100%;height:auto;aspect-ratio:.64;border-radius:22px;animation:pop .25s both}
 .tall small.cnt{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:12px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}.tall small.cnt span{display:inline-flex;align-items:center;gap:3px}.tall small.cnt .i{width:13px;height:13px}
 .cph .cb:is(span){cursor:default}
+
+/* v1.9.202: collection page - soft top tint in the colour of the card border (10% light, 5% dark, fading to 0) */
+.chd.tint{position:relative}
+.chd.tint::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:calc(-1*(65px + var(--hm,0px) + env(safe-area-inset-top,0px)));bottom:-40px;left:50%;width:100vw;transform:translateX(-50%);background:linear-gradient(to bottom,var(--c),transparent);opacity:.1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chd.tint::before{opacity:.05}}
+:root[data-theme="dark"] .chd.tint::before{opacity:.05}

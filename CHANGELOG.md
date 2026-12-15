@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.202 - 2026-12-15 (start-up crash, collection stats and colour tint)
+
+- **Fixed a start-up crash (also present in 1.9.201 - do not deploy that build).** The home feed reads `ADS` during the first render, before it was declared, so the app stayed on the splash screen for users without Wallzz+. The declaration now comes before the first render.
+- *Popular collections* cards no longer show the wallpaper and like counts.
+- The collection page shows the like count under the title, next to the existing image / video counts (hidden when zero).
+- The collection page has a top gradient in the colour of the card border: 10% in light theme, 5% in dark theme, fading to 0.
+
 ## 1.9.201 - 2026-12-15 (home page medium rectangle 300x250 did not show)
 
 - **Cause.** `app.js` got the default 300x250 slot back in the home feed, but the release number stayed 1.9.194. The service worker serves `app.js?v=...` cache first, so browsers and installed apps kept the old file, which does not use the `md` snippet.

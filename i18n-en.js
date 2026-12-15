@@ -23,6 +23,7 @@ var RULES=[
 [/^اشتراک (.+?) ?تان در (.+?) تمام شد\. تمدید کنید تا دوباره بدون تبلیغ باشید و با کیفیت اصلی دانلود کنید\.$/,function(p,d,C){return 'Your '+C(p).toLowerCase()+' subscription ended on '+d+'. Renew to go ad-free again and download in original quality.'}],
 [/^تمدید خودکار خاموش شد؛ تا (.+) فعال می ?مانید$/,function(d){return 'Auto-renewal turned off; you stay active until '+d}],
 [/^(\S+) والپیپر (\S+)$/,function(n,t,C){return n+' '+C(t)+' wallpapers'}],
+[/^(\S+) پسند$/,function(n){return n+' likes'}],
 [/^(\S+) تصویر ·\s*(.*)$/,function(n,s){return n+' images · '+s}]
 ];
 var cache=new Map();
