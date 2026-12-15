@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.221 - 2026-12-16 (header cover outline)
+
+- Collection page: the small cover in the header has the same outline colour as the collection card (the colour set in the admin, else the automatic one). The `--c` variable was only set on the big header block, so the small cover fell back to the accent colour.
+
 ## 1.9.220 - 2026-12-16 (update check)
 
 - **Me > Check for updates:** after `REG.update()` the app now also reads `sw.js` from the server (cache-busted, no-store) and compares its `VER` with the running version. `REG.update()` can be answered with an old `sw.js` by a host or CDN and then wrongly said "up to date". When the server version is newer and no new worker is coming, the app clears its caches and the old worker and reloads (once per 60 s, never for an equal or older version); if that was already tried it shows the "found but not installed" message with the cache-reset button.
