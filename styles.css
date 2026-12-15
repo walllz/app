@@ -1065,19 +1065,20 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:859px){nav button.on{flex:1.7 1 0;padding:6px 8px}}
 @media(max-width:360px){nav button.on{padding:6px 4px}}
 /* v1.9.143: bottom navigation - calm, luxury, minimal, flat. One easing curve (no overshoot) for everything; slower, softer timings; a thin flat selection pill; a whisper-light shadow instead of a heavy one; icon/label settle in with a fade instead of a bounce. Contrast and weight rules from 1.9.4 / 1.9.10 are unchanged. */
-:root{--nve:cubic-bezier(.22,.61,.36,1)}
-nav{transition:background-color .45s var(--nve),border-color .45s var(--nve),box-shadow .45s var(--nve)}
+/* v1.9.209: the bottom navigation is about twice as fast (selection pill .6s > .28s, colour/icon .4-.5s > .18-.22s, settle-in animations .5s > .22-.25s) and the curve starts quicker (fast out, soft landing, still no overshoot). Only durations and the curve changed. */
+:root{--nve:cubic-bezier(.2,.8,.2,1)}
+nav{transition:background-color .22s var(--nve),border-color .22s var(--nve),box-shadow .22s var(--nve)}
 @media(max-width:859px){nav{box-shadow:0 8px 24px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);border-color:var(--gl-bd)}}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) nav{box-shadow:0 8px 26px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.2)}}
 :root[data-theme="dark"] nav{box-shadow:0 8px 26px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.2)}
-nav .npill{background:rgba(0,0,0,.065);transition:transform .6s var(--nve),width .6s var(--nve),height .6s var(--nve),opacity .35s var(--nve)}
+nav .npill{background:rgba(0,0,0,.065);transition:transform .28s var(--nve),width .28s var(--nve),height .28s var(--nve),opacity .18s var(--nve)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) nav .npill{background:rgba(255,255,255,.085)}}
 :root[data-theme="dark"] nav .npill{background:rgba(255,255,255,.085)}
-nav button{transition:color .4s var(--nve),opacity .35s var(--nve),transform .4s var(--nve);-webkit-tap-highlight-color:transparent}
+nav button{transition:color .18s var(--nve),opacity .18s var(--nve),transform .18s var(--nve);-webkit-tap-highlight-color:transparent}
 nav button:active:not(:disabled){transform:scale(.97);opacity:.72}
-nav button .i{transition:transform .5s var(--nve),opacity .4s var(--nve)}
-nav button.on .i,nav button.on .nav-av{animation:nvi .55s var(--nve) both}
-nav button.on .nl{animation:nvl .5s var(--nve) .1s both}
+nav button .i{transition:transform .22s var(--nve),opacity .18s var(--nve)}
+nav button.on .i,nav button.on .nav-av{animation:nvi .25s var(--nve) both}
+nav button.on .nl{animation:nvl .22s var(--nve) .04s both}
 @keyframes nvi{from{opacity:.5;transform:scale(.88)}to{opacity:1;transform:none}}
 @keyframes nvl{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){nav,nav button,nav button .i{transition:none}nav .npill{transition:opacity .2s}nav button.on .i,nav button.on .nav-av,nav button.on .nl{animation:none}nav button:active:not(:disabled){transform:none}}
@@ -1087,10 +1088,9 @@ nav button.on .nl{animation:nvl .5s var(--nve) .1s both}
 @media(prefers-reduced-motion:reduce){[data-act="like"] .i{transition:none}[data-act="like"].lkh .i{transform:none}}
 /* v1.9.184: header glass halved - the layer reaches 28px below the header (was 56px) and fades along a 20-stop smootherstep over 38px (was 76px), tint 38% light / 34% dark (was 76% / 70%), blur 12px, so no visible step. */
 /* v1.9.145: header glass - softer and the colour of the page. The tint is now the page background (--bg) instead of the grey-blue glass tint (that read as darker than the page); blur only, no saturation boost, so nothing shifts colour. The layer reaches 56px below the header and fades to nothing along a smoothstep curve over 76px (it used to fade over ~47px), and it fades in over a longer scroll distance (56px, was 40px). The compact header (#mh) uses the same layer. */
-:root{--hd-bg:color-mix(in srgb,var(--bg) 38%,transparent);--hd-bf:blur(12px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--hd-bg:color-mix(in srgb,var(--bg) 34%,transparent)}}
-:root[data-theme="dark"]{--hd-bg:color-mix(in srgb,var(--bg) 34%,transparent)}
-.ph::before,.cph::before,.srb::before,#mh::before{content:"";position:absolute;inset:0 0 -28px 0;z-index:-1;pointer-events:none;background:var(--hd-bg);-webkit-backdrop-filter:var(--hd-bf);backdrop-filter:var(--hd-bf);-webkit-mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,1.000) calc(100% - 38.0px),rgba(0,0,0,0.999) calc(100% - 36.1px),rgba(0,0,0,0.991) calc(100% - 34.2px),rgba(0,0,0,0.973) calc(100% - 32.3px),rgba(0,0,0,0.942) calc(100% - 30.4px),rgba(0,0,0,0.896) calc(100% - 28.5px),rgba(0,0,0,0.837) calc(100% - 26.6px),rgba(0,0,0,0.765) calc(100% - 24.7px),rgba(0,0,0,0.683) calc(100% - 22.8px),rgba(0,0,0,0.593) calc(100% - 20.9px),rgba(0,0,0,0.500) calc(100% - 19.0px),rgba(0,0,0,0.407) calc(100% - 17.1px),rgba(0,0,0,0.317) calc(100% - 15.2px),rgba(0,0,0,0.235) calc(100% - 13.3px),rgba(0,0,0,0.163) calc(100% - 11.4px),rgba(0,0,0,0.104) calc(100% - 9.5px),rgba(0,0,0,0.058) calc(100% - 7.6px),rgba(0,0,0,0.027) calc(100% - 5.7px),rgba(0,0,0,0.009) calc(100% - 3.8px),rgba(0,0,0,0.001) calc(100% - 1.9px),rgba(0,0,0,0.000) calc(100% - 0.0px));mask-image:linear-gradient(to bottom,#000 0,rgba(0,0,0,1.000) calc(100% - 38.0px),rgba(0,0,0,0.999) calc(100% - 36.1px),rgba(0,0,0,0.991) calc(100% - 34.2px),rgba(0,0,0,0.973) calc(100% - 32.3px),rgba(0,0,0,0.942) calc(100% - 30.4px),rgba(0,0,0,0.896) calc(100% - 28.5px),rgba(0,0,0,0.837) calc(100% - 26.6px),rgba(0,0,0,0.765) calc(100% - 24.7px),rgba(0,0,0,0.683) calc(100% - 22.8px),rgba(0,0,0,0.593) calc(100% - 20.9px),rgba(0,0,0,0.500) calc(100% - 19.0px),rgba(0,0,0,0.407) calc(100% - 17.1px),rgba(0,0,0,0.317) calc(100% - 15.2px),rgba(0,0,0,0.235) calc(100% - 13.3px),rgba(0,0,0,0.163) calc(100% - 11.4px),rgba(0,0,0,0.104) calc(100% - 9.5px),rgba(0,0,0,0.058) calc(100% - 7.6px),rgba(0,0,0,0.027) calc(100% - 5.7px),rgba(0,0,0,0.009) calc(100% - 3.8px),rgba(0,0,0,0.001) calc(100% - 1.9px),rgba(0,0,0,0.000) calc(100% - 0.0px))}
+:root{--hd-bg:color-mix(in srgb,var(--bg) 60%,transparent);--hd-bf:blur(12px);--hg-ext:0px;--nv-bg:color-mix(in srgb,var(--bg) 36%,transparent)}
+/* v1.9.210: header glass = 60% of the page colour at the very top of the header, fading in a straight line to 0% at its bottom edge (no extension below it). The blur fades with it. --hg-ext (0px) can push the layer below the header again. */
+.ph::before,.cph::before,.srb::before,#mh::before{content:"";position:absolute;inset:0 0 calc(-1*var(--hg-ext)) 0;z-index:-1;pointer-events:none;background:var(--hd-bg);-webkit-backdrop-filter:var(--hd-bf);backdrop-filter:var(--hd-bf);-webkit-mask-image:linear-gradient(to bottom,#000,transparent);mask-image:linear-gradient(to bottom,#000,transparent)}
 .ph::before,.cph::before,.srb::before{opacity:var(--hs,0);transition:opacity .28s ease-out}
 #mh.on,:root:not([data-theme="light"]) #mh.on,:root[data-theme="dark"] #mh.on{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:transparent;isolation:isolate}
 body.dtopen #mh::before{-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -1166,11 +1166,18 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 .tall small.cnt{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:12px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}.tall small.cnt span{display:inline-flex;align-items:center;gap:3px}.tall small.cnt .i{width:13px;height:13px}
 .cph .cb:is(span){cursor:default}
 
-/* v1.9.202: collection page - soft top tint in the colour of the card border (10% light, 5% dark, fading to 0) */
+/* v1.9.202: collection page - soft top tint in the colour of the card border (20% light, 10% dark, fading to 0; doubled in v1.9.208) */
 .chd.tint{position:relative}
-.chd.tint::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:calc(-1*(65px + var(--hm,0px) + env(safe-area-inset-top,0px)));bottom:-40px;left:50%;width:100vw;transform:translateX(-50%);background:linear-gradient(to bottom,var(--c),transparent);opacity:.1}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chd.tint::before{opacity:.05}}
-:root[data-theme="dark"] .chd.tint::before{opacity:.05}
+.chd.tint::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:calc(-1*(65px + var(--hm,0px) + env(safe-area-inset-top,0px)));bottom:-40px;left:50%;width:100vw;transform:translateX(-50%);background:linear-gradient(to bottom,var(--c),transparent);opacity:.2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chd.tint::before{opacity:.1}}
+:root[data-theme="dark"] .chd.tint::before{opacity:.1}
 
 /* v1.9.205: tap on the big picture = full screen / back */
 #dt:not(.fs) .pk[data-main]{cursor:zoom-in}#dt.fs .pk[data-main]{cursor:zoom-out}
+
+/* v1.9.208: the collection emoji sits big and faint BEHIND the title (collection and colour-collection pages) */
+.chd h1:has(.emb){position:relative;isolation:isolate;padding-block:8px}
+.chd h1 .emb{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;font-size:52px;line-height:1;opacity:.22;pointer-events:none;white-space:nowrap;overflow:visible}
+
+/* v1.9.210: glass behind the bottom navigation (phone layout). Same idea as the header glass, mirrored: it starts at the very bottom edge of the screen (no margin), reaches up past the floating bar and fades in a straight line to 0%, with a lower strength (36% of the page colour at the bottom, the header has 60% at the top). Not drawn where the navigation is hidden (login / premium / search / profile pages, the open viewer) or on the wide layout. */
+@media(max-width:859px){body:not(.nonav):not(.dtopen)::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom,0px));z-index:17;pointer-events:none;background:var(--nv-bg);-webkit-backdrop-filter:var(--hd-bf);backdrop-filter:var(--hd-bf);-webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent)}}

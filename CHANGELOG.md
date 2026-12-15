@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.9.210 - 2026-12-16 (header glass 60% -> 0%, glass behind the navigation)
+
+- **Header glass:** the tint is 60% of the page colour at the top of the header and fades in a straight line to 0% at the header's bottom edge (light and dark theme alike; it was 38% / 34% and reached 28 px below the header). The blur fades along the same line, so there is no visible edge. Applies to the page headers (`.ph`, `.cph`, `.srb`) and the compact header (`#mh`). The scroll fade-in (`--hs`) is unchanged. `--hg-ext` (0px) can extend the layer below the header again.
+- **Navigation glass (new):** a full-width glass layer sits behind the floating bottom navigation. It starts at the bottom edge of the screen with no margin, reaches 104 px (+ safe area) up and fades in a straight line to 0%, with a lower strength: 36% of the page colour at the bottom (`--nv-bg`). Phone layout only; not drawn on the login / premium / search / profile pages or while the viewer is open (where the navigation is hidden).
+- Only `styles.css` changed.
+
+## 1.9.209 - 2026-12-16 (faster bottom navigation)
+
+- **The bottom navigation transitions are about twice as fast.** Selection pill slide .6s -> .28s; tab colour / opacity .4s -> .18s; icon .5s -> .22s; the icon and label settle-in animations .55s / .5s -> .25s / .22s (label delay .1s -> .04s); bar colour / shadow .45s -> .22s.
+- **Quicker curve.** `--nve` is now `cubic-bezier(.2,.8,.2,1)` (fast start, soft landing, still no overshoot). It is only used by the navigation.
+- Only durations and the curve changed (`styles.css`); reduced-motion users still get no animation, and no script depends on these times.
+
+## 1.9.208 - 2026-12-16 (collection emoji behind the title, stronger header tint)
+
+- **Collection pages (curated and automatic colour collections):** the emoji is no longer written after the title. It is drawn big (52 px) and faint (22%) behind the title; the title keeps its place and size. Pages without an emoji are unchanged.
+- **Header tint doubled:** the top gradient in the collection colour is now 20% in light theme and 10% in dark theme (was 10% / 5%), still fading to 0.
+- Files: `app.js` (the two `<h1>` templates), `styles.css`.
+
 ## 1.9.207 - 2026-12-15 (ask to turn system notifications on)
 
 - **On open, the app checks whether system notifications are on** and, when they are not, shows a sheet (5 s after start, installed app only, never over the tour, the viewer, another sheet or the login / premium pages).
