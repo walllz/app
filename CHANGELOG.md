@@ -1,5 +1,12 @@
 # Changelog
 
+## Admin 2.49.0 + 1.9.194 - 2026-12-15 (default banner only under the wallpaper preview)
+
+- **One default banner, one new id.** The two old default slots (`b` = 320×100 and `md` = 300×250) were used in many places with the same snippet, so the same ad-network position id sat in the feeds, the home page, favourites, downloads, creator pages and the viewer at once. Now there is ONE default slot with a new id, `vw` (320×100), and it is used **only under the wallpaper preview** (viewer), below the control buttons. In the admin it is the single *Viewer banner* row under *Default*.
+- **Everywhere else is empty by default.** Feeds and wallpaper lists, the *Popular collections* page, the home page (between collections and the feed), favourites, downloads, creator pages, collection pages and the other places no longer show a default ad. A place shows an ad only when the admin adds a banner for it (*Ads > + Add banner*, choose the place and device). Every custom banner already has its own id (`bn_<id>`) and its own `{{id}}` per slot, so no two places share an id any more.
+- **Nothing is lost.** The old `b` snippet is moved into `vw` once when the admin loads (and the app reads `ads.b` as a fallback for content published before this release). The old `md` snippet is no longer used by the app; copy it into a custom banner for the home page if you still want it.
+- Admin: the coverage table shows *Default* only for the viewer; the other places show a number when a custom banner covers them and — otherwise.
+
 ## Admin 2.48.0 + 1.9.193 - 2026-12-15 (collections: cover, display order and wallpaper order, like the categories)
 
 - **Display order.** Every collection card in admin > Collections (curated and automatic colour together, one list) has a drag handle ⠿ and ▲▼ buttons, like the category list. The order is stored as `C.colour.order` (keys: `c:<id>` for a curated collection, the colour key such as `red` / `mood:warm` for an automatic one) and the curated list is re-sorted to match, so the cloud `sort` follows. In the app, the home row and the *Popular collections* page use this order; collections that were never placed keep the old place after the placed ones. Nothing set = the old behaviour (curated by the reader's interests, then automatic ones).
