@@ -7,7 +7,7 @@ const C = require('../services/color.js');
 
 test('bucket: clear examples land in the expected bucket', () => {
   const cases = { '#000000': 'black', '#101010': 'black', '#ffffff': 'white', '#f0f0f0': 'white',
-    '#808080': 'gray', '#7a7f88': 'gray', '#ff0000': 'red', '#e5484d': 'red', '#ff8000': 'orange',
+    '#808080': 'mono', '#7a7f88': 'gray', '#ff0000': 'red', '#e5484d': 'red', '#ff8000': 'orange',
     '#ff9900': 'orange', '#c08000': 'brown', '#8b5e3c': 'brown', '#ffff00': 'yellow', '#00ff00': 'green', '#12a594': 'teal',
     '#0000ff': 'blue', '#8000ff': 'purple', '#ff69b4': 'pink', '#d6409f': 'pink' };
   for (const [hex, want] of Object.entries(cases)) assert.equal(C.bucket(hex), want, hex);
@@ -68,4 +68,24 @@ test('names: the admin override (n, e, m) goes on top of the defaults; empty ove
   assert.deepEqual(_C.names('red', { n: 'قرمزها', e: 'Reds', m: '🍎' }), { fa: 'قرمزها', en: 'Reds', emoji: '🍎' });
   assert.deepEqual(_C.names('red', { n: '  ', e: 5, m: '' }), { fa: 'قرمز', en: 'Red', emoji: '🔴' });
   assert.equal(_C.names('xx'), null);
+});
+
+// v1.9.189: a colour that is present but not the most frequent one, and black-and-white pictures
+const _mk = (n, f) => { const d = new Uint8ClampedArray(n * n * 4); for (let i = 0; i < n * n; i++) { const c = f(i); d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255 } return d };
+test('dominant: a colour that covers 15 % of a dark picture still wins over the black', () => {
+  const h = C.dominant(_mk(40, (i) => (i % 100 < 15 ? [240, 120, 20] : [8, 8, 10])), 40, 40);
+  assert.equal(C.bucket(h), 'orange');
+});
+test('dominant: 5 % of colour is not enough, the picture stays black', () => {
+  const h = C.dominant(_mk(40, (i) => (i % 100 < 5 ? [240, 20, 20] : [8, 8, 10])), 40, 40);
+  assert.equal(C.bucket(h), 'black');
+});
+test('dominant: a picture without colour returns its mean grey (r=g=b) and is black & white', () => {
+  const h = C.dominant(_mk(40, (i) => { const v = 40 + ((i * 37) % 180); return [v, v, v] }), 40, 40);
+  assert.match(h, /^#([0-9a-f]{2})\1\1$/);
+  assert.equal(C.bucket(h), 'mono');
+});
+test('dominant: light and dark orange are both orange or brown, never split by tone', () => {
+  const h = C.dominant(_mk(40, (i) => (i % 2 ? [255, 180, 100] : [170, 70, 10])), 40, 40);
+  assert.equal(C.bucket(h), 'orange');
 });

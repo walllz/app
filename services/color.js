@@ -14,6 +14,7 @@ const BUCKETS=[
  {k:'black', fa:'مشکی',       en:'Black',  hex:'#111111'},
  {k:'white', fa:'سفید',       en:'White',  hex:'#f2f2f2'},
  {k:'gray',  fa:'خاکستری',    en:'Gray',   hex:'#8a8f98'},
+ {k:'mono',  fa:'سیاه و سفید', en:'Black & white', hex:'#9a9a9a'},
  {k:'brown', fa:'قهوه‌ای',    en:'Brown',  hex:'#8b5e3c'},
  {k:'red',   fa:'قرمز',       en:'Red',    hex:'#e5484d'},
  {k:'orange',fa:'نارنجی',     en:'Orange', hex:'#f76b15'},
@@ -44,15 +45,20 @@ function hsl(r,g,b){
   return {h:h,s:s,l:l};
 }
 
+/* v1.9.189: a black-and-white picture. dominant() returns an exact grey (r=g=b) for a picture with no colour in it, so a mid-tone
+   colour whose channels differ by at most 3 is one. Near black and near white stay black / white (a plain dark wallpaper is not a photo). */
+function isMono(rgb){return Math.max(rgb[0],rgb[1],rgb[2])-Math.min(rgb[0],rgb[1],rgb[2])<=3}
+
 function bucket(hex){
   const rgb=parseHex(hex);
   if(!rgb)return '';
   const c=hsl(rgb[0],rgb[1],rgb[2]),h=c.h,s=c.s,l=c.l;
   if(l<0.14)return 'black';
   if(l>0.9)return 'white';
+  if(isMono(rgb))return 'mono';
   if(s<0.14)return 'gray';
   if(h<15||h>=345)return 'red';
-  if(h<45)return l<0.4?'brown':'orange';
+  if(h<45)return (l<0.4||(s<0.45&&l<0.55))?'brown':'orange';/* v1.9.189: a muted dark orange is brown */
   if(h<70)return 'yellow';
   if(h<165)return 'green';
   if(h<200)return 'teal';
@@ -61,11 +67,19 @@ function bucket(hex){
   return l>=0.45?'pink':'purple';
 }
 
+/* v1.9.189: dominant colour that also finds a colour which is present but not the most frequent one.
+   1. Pixels with a real colour (chroma >= 36, brightness >= 60, saturation >= .28, not washed out) vote for a HUE (24 bins of 15 degrees, weighted by chroma).
+      When at least 10 % of the picture has a real colour, the strongest hue (the bin and its two neighbours, so red does not split at 0 degrees)
+      wins and its weighted average colour is returned, even if black / grey / white pixels are more frequent (a dark picture with an orange glow is orange).
+   2. A picture with no colour at all (96 % of the pixels within 12 levels of grey) returns its MEAN grey with r=g=b: bucket() reads that as black & white.
+   3. Anything else keeps the old rule: the average colour of the most frequent 4-bit bin. */
+const HUE_BINS=24,CHROMA_MIN_SHARE=0.10,MONO_SHARE=0.96;
 function dominant(data,w,h){
   if(!data||!w||!h||data.length!==w*h*4)return '';
   const bins=new Map();
-  let total=0;
-  const step=Math.max(1,Math.floor(Math.sqrt((w*h)/4096)));
+  let total=0,sr=0,sg=0,sb=0,chroma=0,grey=0;
+  const hn=new Array(HUE_BINS).fill(0),hw=new Array(HUE_BINS).fill(0),hr=new Array(HUE_BINS).fill(0),hg=new Array(HUE_BINS).fill(0),hb=new Array(HUE_BINS).fill(0);
+  const step=Math.max(1,Math.floor(Math.sqrt((w*h)/6400)));
   for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
     const i=(y*w+x)*4;
     if(data[i+3]<128)continue;
@@ -74,11 +88,27 @@ function dominant(data,w,h){
     let e=bins.get(key);
     if(!e){e={n:0,r:0,g:0,b:0};bins.set(key,e)}
     e.n++;e.r+=r;e.g+=g;e.b+=b;total++;
+    sr+=r;sg+=g;sb+=b;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn;
+    if(c<=12)grey++;
+    if(mx>=60&&c>=36&&c/mx>=0.28&&mn<=215){
+      const hh=hsl(r,g,b).h,k=Math.min(HUE_BINS-1,Math.floor(hh/360*HUE_BINS));
+      hn[k]++;hw[k]+=c;hr[k]+=r*c;hg[k]+=g*c;hb[k]+=b*c;chroma++;
+    }
   }
   if(!total)return '';
+  const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+  if(chroma/total>=CHROMA_MIN_SHARE){
+    let bk=0,bs=-1;
+    for(let k=0;k<HUE_BINS;k++){const sc=hw[k]+hw[(k+1)%HUE_BINS]+hw[(k+HUE_BINS-1)%HUE_BINS];if(sc>bs){bs=sc;bk=k}}
+    let W=0,R=0,G=0,B=0;
+    for(const k of [(bk+HUE_BINS-1)%HUE_BINS,bk,(bk+1)%HUE_BINS]){W+=hw[k];R+=hr[k];G+=hg[k];B+=hb[k]}
+    if(W>0)return hex(R/W,G/W,B/W);
+  }
+  if(grey/total>=MONO_SHARE){const m=(sr+sg+sb)/(3*total);return hex(m,m,m)}
   let best=null;
   for(const e of bins.values())if(!best||e.n>best.n)best=e;
-  return '#'+[best.r,best.g,best.b].map(v=>Math.round(v/best.n).toString(16).padStart(2,'0')).join('');
+  return hex(best.r/best.n,best.g/best.n,best.b/best.n);
 }
 
 /* ---- v1.9.175: smart colour groups ----
@@ -89,11 +119,11 @@ function dominant(data,w,h){
    are a second, overlapping dimension. */
 const SMART_MIN=6;
 const TONES={dark:{fa:'تیره',en:'Dark'},light:{fa:'روشن',en:'Light'},soft:{fa:'ملایم',en:'Soft'},vivid:{fa:'پررنگ',en:'Vivid'}};
-const NEUTRAL={black:1,white:1,gray:1};
+const NEUTRAL={black:1,white:1,gray:1,mono:1};
 const MOODS={
   warm:{fa:'گرم',en:'Warm',hex:'#f76b15',b:['red','orange','yellow','brown','pink']},
   cool:{fa:'سرد',en:'Cool',hex:'#3e63dd',b:['green','teal','blue','purple']},
-  neutral:{fa:'خنثی',en:'Neutral',hex:'#8a8f98',b:['black','white','gray']}
+  neutral:{fa:'خنثی',en:'Neutral',hex:'#8a8f98',b:['black','white','gray','mono']}
 };
 const FAMILY_RE=/^[a-z]+-(dark|light|soft|vivid)$/;
 
@@ -134,21 +164,18 @@ function matches(hex,key){
 /* items: [{id, dom}] -> [{key, kind:'colour'|'mood', ids:[...]}] (only groups with at least `min` wallpapers) */
 function smartGroups(items,min){
   min=min||SMART_MIN;
-  const byB={},byF={},byM={};
+  const byB={},byM={};
   for(const it of items||[]){
     const b=bucket(it&&it.dom);
     if(!b)continue;
-    const f=family(it.dom),m=mood(b);
+    const m=mood(b);
     (byB[b]=byB[b]||[]).push(it.id);
-    (byF[f]=byF[f]||[]).push(it.id);
     if(m)(byM[m]=byM[m]||[]).push(it.id);
   }
   const out=[];
   for(const b of Object.keys(byB)){
     if(byB[b].length<min)continue;
-    const fams=Object.keys(byF).filter(f=>f.indexOf(b+'-')===0&&isFamily(f)&&byF[f].length>=min);
-    if(NEUTRAL[b]||fams.length<2)out.push({key:b,kind:'colour',ids:byB[b]});
-    else fams.forEach(f=>out.push({key:f,kind:'colour',ids:byF[f]}));
+    out.push({key:b,kind:'colour',ids:byB[b]});/* v1.9.189: one group per colour, never split by tone (no 'light orange' / 'dark orange'); teal, blue ... stay separate colours */
   }
   Object.keys(byM).forEach(m=>{if(byM[m].length>=min)out.push({key:'mood:'+m,kind:'mood',ids:byM[m]})});
   return out;
@@ -166,7 +193,7 @@ function label(k){
 
 /* ---- v1.9.178: names + emoji of a group. The admin can change the Persian name, the English name and the emoji of each
    group; these are the defaults (what the app and the admin show until something is changed). */
-const EMOJI={black:'⚫',white:'⚪',gray:'🩶',brown:'🤎',red:'🔴',orange:'🟠',yellow:'🟡',green:'🟢',teal:'🩵',blue:'🔵',purple:'🟣',pink:'🩷'};
+const EMOJI={black:'⚫',white:'⚪',gray:'🩶',mono:'🎞️',brown:'🤎',red:'🔴',orange:'🟠',yellow:'🟡',green:'🟢',teal:'🩵',blue:'🔵',purple:'🟣',pink:'🩷'};
 const MOOD_EMOJI={warm:'🔥',cool:'❄️',neutral:'☁️'};
 function emoji(k){
   if(!k)return '';

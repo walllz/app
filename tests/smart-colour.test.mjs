@@ -24,6 +24,7 @@ test('mood: warm, cool and neutral buckets', () => {
   assert.equal(C.mood('red'), 'warm');
   assert.equal(C.mood('blue'), 'cool');
   assert.equal(C.mood('gray'), 'neutral');
+  assert.equal(C.mood('mono'), 'neutral');
 });
 
 test('matches: bucket, family and mood keys', () => {
@@ -50,22 +51,38 @@ test('smartGroups: a bucket with only one big tone is one group, not split', () 
   assert.deepEqual(keys, ['blue']);
 });
 
-test('smartGroups: a bucket with two big tones is split; small tones are left out', () => {
+test('smartGroups: tones are never split any more (v1.9.189): dark and light blue are one blue group', () => {
   const items = [];
   for (let i = 0; i < 6; i++) items.push({ id: 'd' + i, dom: '#1c2a9a' });
   for (let i = 0; i < 6; i++) items.push({ id: 'l' + i, dom: '#a8d8ff' });
-  items.push({ id: 'odd', dom: '#3e63dd' });
   const g = C.smartGroups(items).filter((x) => x.kind === 'colour');
-  assert.deepEqual(g.map((x) => x.key).sort(), ['blue-dark', 'blue-light']);
-  assert.equal(g.find((x) => x.key === 'blue-dark').ids.length, 6);
+  assert.deepEqual(g.map((x) => x.key), ['blue']);
+  assert.equal(g[0].ids.length, 12);
 });
 
-test('smartGroups: groups under SMART_MIN are dropped; neutral colours are never split', () => {
+test('smartGroups: teal stays its own colour next to blue', () => {
+  const items = [];
+  for (let i = 0; i < 6; i++) items.push({ id: 'b' + i, dom: '#3e63dd' });
+  for (let i = 0; i < 6; i++) items.push({ id: 't' + i, dom: '#12a594' });
+  assert.deepEqual(C.smartGroups(items).filter((x) => x.kind === 'colour').map((x) => x.key).sort(), ['blue', 'teal']);
+});
+
+test('smartGroups: groups under SMART_MIN are dropped; neutral colours are one group each', () => {
   const few = [{ id: 'a', dom: '#e5484d' }];
   assert.deepEqual(C.smartGroups(few), []);
   const grays = [];
-  for (let i = 0; i < 6; i++) grays.push({ id: 'g' + i, dom: '#808080' });
+  for (let i = 0; i < 6; i++) grays.push({ id: 'g' + i, dom: '#7a7f88' });
   assert.deepEqual(C.smartGroups(grays).map((g) => g.key), ['gray', 'mood:neutral']);
+});
+
+test('smartGroups: black-and-white pictures (r=g=b mid grey) make a "mono" group', () => {
+  const bw = [];
+  for (let i = 0; i < 6; i++) bw.push({ id: 'm' + i, dom: '#808080' });
+  assert.deepEqual(C.smartGroups(bw).map((g) => g.key), ['mono', 'mood:neutral']);
+  assert.equal(C.bucket('#808080'), 'mono');
+  assert.equal(C.bucket('#050505'), 'black');
+  assert.equal(C.bucket('#fafafa'), 'white');
+  assert.equal(C.names('mono').fa, 'سیاه و سفید');
 });
 
 test('smartGroups: mood groups overlap colour groups and are marked as mood', () => {
