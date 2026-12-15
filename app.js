@@ -159,9 +159,9 @@ function smartGroupsNow(){const c=CLR();if(!c||!colourOn())return [];const fav=n
   walls.forEach(w=>{if(!ids.has(w.id))return;if(fav.has(w.id))fv++;if(!cov||((w.likes&&w.likes.all)||0)>((cov.likes&&cov.likes.all)||0))cov=w});
   return {key:g.key,kind:g.kind,n:g.ids.length,fav:fv,cover:cov}
  }).filter(g=>g.n>0).sort((a,b)=>(b.fav-a.fav)||(a.kind===b.kind?0:(a.kind==='colour'?-1:1))||(b.n-a.n))}
-function colourSection(){const c=CLR();if(!c||!colourOn())return '';const gs=smartGroupsNow();if(!gs.length)return '';
- return `<div class="sh"><h3>${tl('مجموعه‌های هوشمند رنگ')}</h3></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 8px">`+gs.map(g=>{const l=c.names(g.key,(COLOV.names||{})[g.key])||{fa:g.key,en:g.key,emoji:''},nm=(l.emoji?l.emoji+' ':'')+(window.LANG==='en'?l.en:l.fa),cv=g.cover?art(g.cover):'';
-  return `<button class="wide" data-ccol="${esc(g.key)}" style="width:auto;height:120px">${cv?`<img alt="" loading="lazy" src="${esc(cv)}">`:''}<div style="flex-direction:column;justify-content:flex-end;align-items:flex-start"><b>${esc(nm)}</b><small>${fa(g.n)} ${tl('والپیپر')}${g.fav?` · ${fa(g.fav)} ${tl('علاقه‌مندی')}`:''}</small></div></button>`}).join('')+`</div>`}
+function colourSection(bare){const c=CLR();if(!c||!colourOn())return '';const gs=smartGroupsNow();if(!gs.length)return '';
+ return (bare?`<div class="cats" style="margin-top:14px">`:`<div class="sh"><h3>${tl('مجموعه‌های هوشمند رنگ')}</h3></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 8px">`)+gs.map(g=>{const l=c.names(g.key,(COLOV.names||{})[g.key])||{fa:g.key,en:g.key,emoji:''},nm=(l.emoji?l.emoji+' ':'')+(window.LANG==='en'?l.en:l.fa),cv=g.cover?art(g.cover):'';
+  return `<button class="wide" data-ccol="${esc(g.key)}" style="width:auto;height:120px">${cv?`<img alt="" loading="lazy" src="${esc(cv)}">`:''}<div style="flex-direction:column;justify-content:flex-end;align-items:flex-start"><b>${esc(nm)}</b><small class="cnt" aria-label="${fa(g.n)} ${tl('والپیپر')}${g.fav?`، ${fa(g.fav)} ${tl('علاقه‌مندی')}`:''}"><span>${ic('image')}${fa(g.n)}</span>${g.fav?`<span>${ic('favorites')}${fa(g.fav)}</span>`:''}</small></div></button>`}).join('')+`</div>`}
 const fmt=x=>x>=1000?fa(+(x/1000).toFixed(1))+' هزار':fa(x);
 const RANGES=[['week','هفتگی'],['month','ماهانه'],['all','همیشه']];
 const SUB={week:'محبوب‌ترین‌های ۷ روز گذشته',month:'محبوب‌ترین‌های ۳۰ روز گذشته',all:'محبوب‌ترین‌های تمام دوران'};
@@ -382,7 +382,7 @@ return `<div class="cph"><button class="ib2" data-act="back" aria-label="باز�
 <div class="cg">${cur.map((w,j)=>`<button class="card t-${w.type}" data-open="${j}" aria-label="${esc(w.title)}"><div class="fc"${bcs(w)}>${face(w)}</div>${w.type!=='img'?`<span class="vb">${ic(w.type==='video'?'play':BD[w.type])}</span>`:''}</button>`).join('')}</div>${ADP('col')}`},
 author:a=>{const k=+a||0,nm=AU[k]||AU[0],l=walls.filter(w=>w.author===nm),cs=COL.map((c,i)=>i).filter(i=>COLX[i][1]===nm),td=l.reduce((t,w)=>t+dls(w),0);cur=l;
 return `<div class="cph"><button class="ib2" data-act="back" aria-label="بازگشت">${ic('back')}</button><span class="sp"></span></div><div class="chd"><span class="av3 pav">${AVLOGO}</span><h1>${nm}${verK(k)?` <span class="vf">${ic('check')}</span>`:''}</h1><div class="cst"><span>${ic('image')}${fa(l.length)} والپیپر</span><span>${ic('download')}${fmt(td)} دانلود</span></div></div>`+(cs.length?`<div class="sh"><h3>مجموعه‌ها</h3></div><div class="cl">${cs.map(cli).join('')}</div>`:'')+`<div class="sh"><h3>والپیپرها</h3></div>`+(l.length?grid(l,0,0,'author'):emp('image','هنوز والپیپری نیست','به‌زودی آثار تازه اضافه می‌شود.'))},
-cpop:()=>hdr('مجموعه‌های محبوب')+(COL.length?`<div class="cl">${COL.map((c,i)=>cli(i)+((i+1)%6===0&&i+1<COL.length?AD():'')).join('')+(COL.length>=3?AD():'')}</div>`:'')+colourSection(),
+cpop:()=>hdr('مجموعه‌های محبوب')+(COL.length?`<div class="cl">${COL.map((c,i)=>cli(i)+((i+1)%6===0&&i+1<COL.length?AD():'')).join('')+(COL.length>=3?AD():'')}</div>`:'')+colourSection(true),
 favs:()=>{const col=S.cols.find(c=>c.id===ui.fcol);if(!col)ui.fcol=null;cur=(col?colIds(col):S.favs).slice().reverse().map(byId).filter(Boolean);
 /* v1.9.124: the pencil only exists for a collection; on the "All" tab there is none */const EB=col?`<button class="ib2 eb" data-act="editcol" aria-label="ویرایش مجموعه">${ic('edit')}</button>`:'';
 return (ui.sub==='favs'?hdr('علاقه‌مندی‌ها',EB):`<div class="ph"><h1>علاقه‌مندی‌ها</h1>${EB}</div>`)+`<div class="fbar"><div class="chips" style="padding-top:0"><button class="chip ${col?'':'on'}" data-fcol="">همه <span class="nb">${fa(S.favs.length)}</span></button>${S.cols.map(c=>`<button class="chip ${col&&col.id===c.id?'on':''}" data-fcol="${c.id}">${esc(c.name)} <span class="nb">${fa(colIds(c).length)}</span></button>`).join('')}<button class="chip ncb nci" data-act="newcol" aria-label="مجموعه‌ی جدید">${ic('plus')}</button></div></div>`
@@ -595,7 +595,8 @@ const WHATS={
   '1.9.185':["در صفحه‌ی «من» نام‌ها تغییر کرد: «تصویر»، «اولویت دلخواه» و «پیشنهاد تغییر پس‌زمینه»."],
   '1.9.186':["هنگام بارگذاری، کارت‌ها روی یک پایه‌ی بلر واقعی از رنگ خود والپیپر نمایش داده می‌شوند و بعد تصویر شفاف می‌شود. مصرف حافظه‌ی گوشی هم در فهرست‌های بلند کمتر شد."],
   '1.9.187':["مجموعه‌های رنگی خودکار حالا کنار مجموعه‌های محبوب در خانه نمایش داده می‌شوند، حتی وقتی مجموعه‌ی دستی وجود ندارد."],
-  '1.9.188':["بروزرسانی حالا حتی وقتی یکی از فایل‌های اختیاری روی سرور نباشد نصب می‌شود.","در «من ← فضای ذخیره‌شده» گزینه‌ی «ریست کلی کش برنامه» اضافه شد؛ با تأیید، کش پاک و برنامه دوباره راه‌اندازی می‌شود."]
+  '1.9.188':["بروزرسانی حالا حتی وقتی یکی از فایل‌های اختیاری روی سرور نباشد نصب می‌شود.","در «من ← فضای ذخیره‌شده» گزینه‌ی «ریست کلی کش برنامه» اضافه شد؛ با تأیید، کش پاک و برنامه دوباره راه‌اندازی می‌شود."],
+  '1.9.189':["ردیف‌های افقی خانه (دسته‌ها و مجموعه‌های محبوب) حالا مثل «فعالیت اخیر» تا لبه‌ی صفحه کشیده می‌شوند.","در «مجموعه‌های محبوب» عنوان «مجموعه‌های هوشمند رنگ» حذف شد و حاشیه‌ی کارت‌ها مثل صفحه‌ی دسته‌ها شد؛ کارت‌ها به‌جای نوشته، آیکون تصویر و علاقه‌مندی را نشان می‌دهند.","ضربه روی کارت مجموعه‌های هوشمند رنگ دوباره والپیپرهای آن مجموعه را باز می‌کند."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -699,7 +700,7 @@ const push=()=>ui.hist.push(ui.sub);
 function planCta(){return active()&&S.sub&&ui.plan===S.sub.plan?'عضو والز+ هستید':'خرید به‌زودی'}
 function go(g){if(g==='notifs')ui.ntab='all';if(g==='premium'){ui.mos=null;ui.plan=2}if(g==='prefs'){ui.pd=[...S.prefs];ui.pc=[...(S.pcustom||[])]}if(g==='profile'&&S.user)ui.pf={name:S.user.name,birth:S.user.birth||'',news:S.user.news!==false,email:S.user.email||'',phone:S.user.phone||'',av:S.user.avatar||''};if(['home','popular','categories','favs','me'].includes(g)){ui.tab=g;ui.sub=null;ui.hist=[];if(g==='popular')setRange('month')}else{push();ui.sub=g}}
 
-const SEL='[data-tab],[data-cat],[data-pcat],[data-range],[data-open],[data-act],[data-plan],[data-plansel],[data-pick],[data-theme-set],[data-lang-set],[data-fcol],[data-ntab],[data-fc],[data-go],[data-col],[data-htab],[data-pref],[data-tpick],[data-sq],[data-sfill],[data-rt],[data-nopen],[data-ndel]';
+const SEL='[data-tab],[data-cat],[data-pcat],[data-range],[data-open],[data-act],[data-plan],[data-plansel],[data-pick],[data-theme-set],[data-lang-set],[data-fcol],[data-ntab],[data-fc],[data-go],[data-col],[data-ccol],[data-htab],[data-pref],[data-tpick],[data-sq],[data-sfill],[data-rt],[data-nopen],[data-ndel]';
 document.addEventListener('click',e=>{const t=e.target.closest(SEL);if(!t)return;const D=t.dataset,w=cur[ui.d],a=D.act;let sc=0;
 if(D.ndel){e.stopPropagation();NT.del(D.ndel);return}if(D.nopen){NT.open(D.nopen);return}
 if(a){if(a==='shx'&&e.target!==t)return;

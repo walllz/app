@@ -21,7 +21,7 @@ const WZColor = createRequire(import.meta.url)('../services/color.js');
 function load(walls, ui = { color: '' }) {
   const ctx = {
     window: { WZColor }, walls, ui, tl: (s) => s, fa: (n) => String(n),
-    esc: (s) => String(s), console, S: { favs: [] }, art: (w) => 'img:' + w.id,
+    esc: (s) => String(s), ic: (n) => '[' + n + ']', console, S: { favs: [] }, art: (w) => 'img:' + w.id,
     byId: (id) => walls.find((w) => w.id === id),
   };
   vm.createContext(ctx);
@@ -58,7 +58,10 @@ test('colourSection: smart groups only, each with at least SMART_MIN wallpapers'
   const html = vm.runInContext('colourSection()', c);
   assert.match(html, /data-ccol="red"/);
   assert.doesNotMatch(html, /data-ccol="green"/);
-  assert.match(html, /<small>7 والپیپر<\/small>/);
+  // v1.9.189: the count is an icon + number, the words stay only in aria-label
+  assert.match(html, /<span>\[image\]7<\/span>/);
+  assert.match(html, /aria-label="7 والپیپر"/);
+  assert.doesNotMatch(html, /<small[^>]*>7 والپیپر/);
   assert.match(html, /img:r6/);
 });
 
@@ -112,4 +115,10 @@ test('colourSection: uses the name and emoji the admin set; defaults get the col
   html = vm.runInContext('colourSection()', c);
   assert.match(html, /<b>🍎 قرمزهای من<\/b>/);
   assert.equal(vm.runInContext("colov({names:{red:{n:'  ',m:5}}}).names.red", c), undefined);
+});
+
+// v1.9.189: the global click selector must include colour-collection cards, or a tap on them does nothing
+test('click selector SEL includes [data-ccol]', () => {
+  const m = app.match(/const SEL='([^']+)'/);
+  assert.ok(m && m[1].split(',').includes('[data-ccol]'));
 });

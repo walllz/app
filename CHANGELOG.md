@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.189 - 2026-12-15 (home rows edge to edge, popular collections page tidy-up)
+
+- **Home rows now bleed to the screen edge.** `#hb` had `overflow-x:clip`, which cut the full-bleed `.hrow` rows 14px inside the screen (the Me page's recent row has no `#hb`, so it was fine). The rule is now `overflow-x:visible`; `main` still clips the page. Affects the categories row and the popular-collections row on every home tab.
+- **Popular collections page.** The "smart colour collections" heading is gone and the cards sit in the same `.cats` grid / page margin as the Categories page (they had an extra 16px of inline padding on top of the page margin). `colourSection(true)` is the heading-less form; the Favorites page keeps the heading.
+- **Tapping a smart colour collection did nothing.** The global click selector (`SEL` in `app.js`) listed `[data-col]` but not `[data-ccol]`, so a tap on a colour-collection card (home row, popular collections page) never reached the handler that opens the colour page. `[data-ccol]` is now in `SEL`; the colour page lists the collection's wallpapers again.
+- **Smart colour cards** show an image icon + number and a heart icon + number instead of the words "والپیپر" and "علاقه‌مندی" (the full text stays in `aria-label`).
+
 ## 1.9.188 - 2026-12-15 (update installs without data/catalog.json; reset of the whole app cache)
 
 - **Why "new version found but not installed".** The service worker precached its whole list with one `cache.addAll`, which rejects when any single file fails. `data/catalog.json` was in that list but is not part of the source archive (a deployment built without it answers 404), so the new worker never installed and the update check could only say it had found a version and not installed it. Now only the app shell is required (and retried once); `data/catalog.json`, `cloud-config.js` and `supabase-lite.js` are best effort, like the icons and fonts. Test: `quality/tests/sw-install-soft.test.js` runs the install handler with a 404 for the optional files.
