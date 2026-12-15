@@ -122,3 +122,38 @@ test('click selector SEL includes [data-ccol]', () => {
   const m = app.match(/const SEL='([^']+)'/);
   assert.ok(m && m[1].split(',').includes('[data-ccol]'));
 });
+
+// v1.9.193: order, cover and wallpaper order set in the admin
+function manyOf(dom, n, pre) { return Array.from({ length: n }, (_, i) => ({ id: pre + i, dom, likes: { all: i } })); }
+test('colov keeps order / covers / sort and drops junk (v1.9.193)', () => {
+  const c = load([]);
+  const o = JSON.parse(JSON.stringify(vm.runInContext("colov({order:['c:1','red',5],covers:{red:'r2',bad:7,'c:1':''},sort:{red:['r3','r1',9]}})", c)));
+  assert.deepEqual(o.order, ['c:1', 'red']);
+  assert.deepEqual(o.covers, { red: 'r2' });
+  assert.deepEqual(o.sort, { red: ['r3', 'r1'] });
+  const e = JSON.parse(JSON.stringify(vm.runInContext('colov(null)', c)));
+  assert.deepEqual([e.order, e.covers, e.sort], [[], {}, {}]);
+});
+test('smartGroupsNow: the admin order and cover win over the defaults (v1.9.193)', () => {
+  const ws = manyOf('#e5484d', 7, 'r').concat(manyOf('#00c000', 8, 'g'));
+  const c = load(ws);
+  let l = vm.runInContext('smartGroupsNow()', c);
+  assert.equal(l[0].key, 'green');                          // default: more wallpapers first
+  assert.equal(l.find((x) => x.key === 'red').cover.id, 'r6'); // default cover: the most liked
+  vm.runInContext("COLOV=colov({order:['red'],covers:{red:'r2'}})", c);
+  l = vm.runInContext('smartGroupsNow()', c);
+  assert.equal(l[0].key, 'red');
+  assert.equal(l.find((x) => x.key === 'red').cover.id, 'r2');
+  vm.runInContext("COLOV=colov({covers:{red:'g1'}})", c);   // a cover that is not in the group is ignored
+  assert.equal(vm.runInContext('smartGroupsNow()', c).find((x) => x.key === 'red').cover.id, 'r6');
+});
+test('colSorted / colCoverBy: manual order first, new wallpapers after; cover must be in the list (v1.9.193)', () => {
+  const ws = manyOf('#e5484d', 5, 'r');
+  const c = load(ws);
+  vm.runInContext("COLOV=colov({sort:{red:['r3','r0']},covers:{red:'r4','c:9':'nope'}})", c);
+  const ids = (x) => JSON.parse(JSON.stringify(x)).map((w) => w.id);
+  assert.deepEqual(ids(vm.runInContext("colSorted('red', walls.slice())", c)), ['r3', 'r0', 'r1', 'r2', 'r4']);
+  assert.deepEqual(ids(vm.runInContext("colSorted('blue', walls.slice())", c)), ['r0', 'r1', 'r2', 'r3', 'r4']);
+  assert.equal(vm.runInContext("colCoverBy('red', walls).id", c), 'r4');
+  assert.equal(vm.runInContext("colCoverBy('c:9', walls).id", c), 'r0');
+});

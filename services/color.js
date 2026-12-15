@@ -72,13 +72,15 @@ function bucket(hex){
 
 /* v1.9.189: dominant colour that also finds a colour which is present but not the most frequent one.
    1. Pixels with a real colour (chroma >= 36, brightness >= 60, saturation >= .28, not washed out) vote for a HUE (24 bins of 15 degrees, weighted by chroma).
-      When at least 10 % of the picture has a real colour, the strongest hue (the bin and its two neighbours, so red does not split at 0 degrees)
+      When at least 25 % of the picture has a real colour (v1.9.192, was 10 %) and the strongest hue holds 18 % of it, the strongest hue (the bin and its two neighbours, so red does not split at 0 degrees)
       wins and its weighted average colour is returned, even if black / grey / white pixels are more frequent (a dark picture with an orange glow is orange).
    2. A picture with no colour at all (96 % of the pixels within 12 levels of grey) returns its MEAN grey with r=g=b: bucket() reads that as black & white.
    3. Anything else keeps the old rule: the average colour of the most frequent 4-bit bin. */
 /* v1.9.191: grayscale = at least 98.5 % of the pixels within 8 levels of grey AND a real tonal range (standard deviation of brightness >= 18),
    so a flat black / white / grey wallpaper is not a "black & white picture" and a picture with a visible coloured part is not either. */
-const HUE_BINS=24,CHROMA_MIN_SHARE=0.10,MONO_SHARE=0.985,MONO_C=8,MONO_SD=18;
+/* v1.9.192: a colour must now cover a real part of the picture: 25 % of the pixels have a real colour (was 10 %) AND the winning hue alone
+   holds at least 18 % of them, otherwise the picture falls back to its most frequent colour (a dark picture with a small coloured spot is black again). */
+const HUE_BINS=24,CHROMA_MIN_SHARE=0.25,HUE_MIN_SHARE=0.18,MONO_SHARE=0.985,MONO_C=8,MONO_SD=18;
 function dominant(data,w,h){
   if(!data||!w||!h||data.length!==w*h*4)return '';
   const bins=new Map();
@@ -107,9 +109,9 @@ function dominant(data,w,h){
   if(chroma/total>=CHROMA_MIN_SHARE){
     let bk=0,bs=-1;
     for(let k=0;k<HUE_BINS;k++){const sc=hw[k]+hw[(k+1)%HUE_BINS]+hw[(k+HUE_BINS-1)%HUE_BINS];if(sc>bs){bs=sc;bk=k}}
-    let W=0,R=0,G=0,B=0;
-    for(const k of [(bk+HUE_BINS-1)%HUE_BINS,bk,(bk+1)%HUE_BINS]){W+=hw[k];R+=hr[k];G+=hg[k];B+=hb[k]}
-    if(W>0)return hex(R/W,G/W,B/W);
+    let W=0,R=0,G=0,B=0,N=0;
+    for(const k of [(bk+HUE_BINS-1)%HUE_BINS,bk,(bk+1)%HUE_BINS]){W+=hw[k];R+=hr[k];G+=hg[k];B+=hb[k];N+=hn[k]}
+    if(W>0&&N/total>=HUE_MIN_SHARE)return hex(R/W,G/W,B/W);
   }
   if(grey/total>=MONO_SHARE){const mu=sl/total,sd=Math.sqrt(Math.max(0,sl2/total-mu*mu));if(sd>=MONO_SD){const m=(sr+sg+sb)/(3*total);return hex(m,m,m)}}
   let best=null;
@@ -220,7 +222,27 @@ function names(k,over){
   return {fa:t(over.n)||d.fa,en:t(over.e)||d.en,emoji:t(over.m)||d.emoji};
 }
 
-const api={emoji:emoji,defaults:defaults,names:names,BUCKETS:BUCKETS,bucket:bucket,dominant:dominant,label:label,family:family,tone:tone,mood:mood,
+/* ---- v1.9.193: manual order (admin: drag & drop) ----
+   arrange(items, saved, keyOf) -> the items whose key is in `saved` come first, in the saved order; the others follow in their own order.
+   (A key that was never placed keeps its default place at the end, so a new collection / wallpaper needs no action.)
+   moveTo(list, key, toKey)     -> a copy of `list` where `key` takes the place of `toKey` (the drop rule of the category list); unknown keys change nothing. */
+function arrange(items,saved,keyOf){
+  keyOf=keyOf||function(x){return x};
+  const pos=new Map();
+  (Array.isArray(saved)?saved:[]).forEach(function(k,i){if(!pos.has(k))pos.set(k,i)});
+  const a=[],b=[];
+  (items||[]).forEach(function(it){(pos.has(keyOf(it))?a:b).push(it)});
+  a.sort(function(x,y){return pos.get(keyOf(x))-pos.get(keyOf(y))});
+  return a.concat(b);
+}
+function moveTo(list,key,toKey){
+  const a=(list||[]).slice(),i=a.indexOf(key),j=a.indexOf(toKey);
+  if(i<0||j<0||i===j)return a;
+  a.splice(i,1);a.splice(j,0,key);
+  return a;
+}
+
+const api={arrange:arrange,moveTo:moveTo,emoji:emoji,defaults:defaults,names:names,BUCKETS:BUCKETS,bucket:bucket,dominant:dominant,label:label,family:family,tone:tone,mood:mood,
   isFamily:isFamily,matches:matches,smartGroups:smartGroups,SMART_MIN:SMART_MIN,TONES:TONES,MOODS:MOODS};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(root)root.WZColor=api;

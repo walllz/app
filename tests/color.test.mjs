@@ -72,9 +72,13 @@ test('names: the admin override (n, e, m) goes on top of the defaults; empty ove
 
 // v1.9.189: a colour that is present but not the most frequent one, and black-and-white pictures
 const _mk = (n, f) => { const d = new Uint8ClampedArray(n * n * 4); for (let i = 0; i < n * n; i++) { const c = f(i); d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255 } return d };
-test('dominant: a colour that covers 15 % of a dark picture still wins over the black', () => {
-  const h = C.dominant(_mk(40, (i) => (i % 100 < 15 ? [240, 120, 20] : [8, 8, 10])), 40, 40);
+test('dominant: a colour that covers 30 % of a dark picture still wins over the black', () => {
+  const h = C.dominant(_mk(40, (i) => (i % 100 < 30 ? [240, 120, 20] : [8, 8, 10])), 40, 40);
   assert.equal(C.bucket(h), 'orange');
+});
+test('dominant: 15 % of colour is no longer enough (v1.9.192), the picture stays black', () => {
+  const h = C.dominant(_mk(40, (i) => (i % 100 < 15 ? [240, 120, 20] : [8, 8, 10])), 40, 40);
+  assert.equal(C.bucket(h), 'black');
 });
 test('dominant: 5 % of colour is not enough, the picture stays black', () => {
   const h = C.dominant(_mk(40, (i) => (i % 100 < 5 ? [240, 20, 20] : [8, 8, 10])), 40, 40);
@@ -115,4 +119,19 @@ test('mono: only dominant() can mark a grayscale picture (a plain mid-grey bin n
   const h = C.dominant(_mk(40, (i) => (i % 2 ? [128, 128, 128] : [200, 60, 60])), 40, 40);
   const n = parseInt(h.slice(1), 16);
   assert.ok(!(((n >> 16) & 255) === ((n >> 8) & 255) && ((n >> 8) & 255) === (n & 255)) || C.bucket(h) !== 'mono');
+});
+
+// v1.9.193: manual order of collections and of the wallpapers inside
+test('arrange: placed keys first in the saved order, the rest keep their own order', () => {
+  assert.deepEqual(C.arrange(['a', 'b', 'c', 'd'], ['c', 'a']), ['c', 'a', 'b', 'd']);
+  assert.deepEqual(C.arrange(['a', 'b'], undefined), ['a', 'b']);
+  assert.deepEqual(C.arrange(['a', 'b'], ['x', 'y']), ['a', 'b']);
+  assert.deepEqual(C.arrange([{ key: 'r' }, { key: 'c:1' }, { key: 'b' }], ['b', 'c:1'], (x) => x.key).map((x) => x.key), ['b', 'c:1', 'r']);
+});
+test('moveTo: the dragged key takes the place of the target key, unknown keys change nothing', () => {
+  assert.deepEqual(C.moveTo(['a', 'b', 'c'], 'c', 'a'), ['c', 'a', 'b']);
+  assert.deepEqual(C.moveTo(['a', 'b', 'c'], 'a', 'c'), ['b', 'c', 'a']);
+  assert.deepEqual(C.moveTo(['a', 'b', 'c'], 'a', 'a'), ['a', 'b', 'c']);
+  assert.deepEqual(C.moveTo(['a', 'b', 'c'], 'x', 'a'), ['a', 'b', 'c']);
+  const src = ['a', 'b']; C.moveTo(src, 'b', 'a'); assert.deepEqual(src, ['a', 'b']);
 });
