@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.9.225 - 2026-12-16 (share links)
+
+- A shared wallpaper link now opens that wallpaper even when the catalog is still loading (first visit).
+- A share link (`/w/<id>/` and the like) with no static page now opens the item in the app instead of showing 404.
+
+## Admin 2.52.2 - 2026-12-16 (crop and score when opened from disk)
+
+- **Admin opened as file://:** crop and score offer "Choose media folder". Picking it once copies the `media/...` files into the browser. Over http nothing changes.
+
+## Admin 2.52.1 - 2026-12-16 (cloud images: crop and score)
+
+- **Admin > editor:** Crop / rotate and the quality score now work for wallpapers whose files are only in the cloud (URL, no local copy). Before, crop said "File not found" and the score box crashed.
+- A file that cannot be downloaded shows as "Missing" in the score box instead of stopping it.
+
 ## Admin 2.52.0 + 1.9.224 - 2026-12-16 (order of the Wallzz+ plans)
 
 - **Admin > Wallzz+ plans:** ▲ ▼ buttons set the order the plans are listed in on the app's Wallzz+ page (top to bottom). The cards and the phone preview follow it. The order is saved as a `pos` number on each plan (inside the existing `plans` setting: no database change; it travels with Publish and content.js).
