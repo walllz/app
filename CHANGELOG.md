@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.9.232 - 2026-12-17 (viewer header label)
+
+- The small line under the wallpaper name in the viewer: a colour collection reads "مجموعه‌ی رنگ قرمز" (was "رنگ · قرمز") and a category reads "دسته‌بندی انتزاعی" (was "دسته‌بندی‌ها · انتزاعی"). English: "Red colour collection", "Abstract category".
+
+## 1.9.231 - 2026-12-17 (splash)
+
+- The splash logo is 30% smaller (210px / 58vw -> 147px / 40.6vw); the app name under it follows the logo. `tools/build-ios-splash.py` uses the same size (the PNGs in `splash/` need `python tools/build-ios-splash.py` to be regenerated).
+- The status text above the progress bar ("Updating…" and the step labels) is gone; it appeared only sometimes and flashed.
+
+## 1.9.230 - 2026-12-17 (notification settings)
+
+- The notifications page no longer has the settings gear. "Notification settings" is a row under "App" in Settings (same sheet: system notifications, new-wallpaper news).
+
+## 1.9.229 - 2026-12-17 (restore purchase)
+
+- "Restore purchase" on the Wallzz+ page is shown only when the user has a purchase on record (`S.sub` or `S.premium`); everyone else no longer sees it. The FAQ text says the same.
+
+## 1.9.228 - 2026-12-17 (share = link only, own address for every collection)
+
+- Sharing a wallpaper no longer attaches the picture file on phones; only the link goes out, so the receiver has to open Wallzz to see it.
+- Link previews of every generated page (`/w/`, `/c/`, `/a/`, `/collection/`, ...) and of `404.html` show the site card (`icons/og-card.png`) instead of the wallpaper.
+- Automatic colour collections share `<site>/color/<key>/` (opens in the app via `#cc-<key>`: `404.html`, `sw.js`, `DL.hash`). A curated collection without a slug uses the same `col-<n>` address as `tools/build-pages.py`.
+
+## 1.9.227 - 2026-12-17 (colour collection share links)
+
+- Sharing an automatic colour collection used to share the bare site address. It now shares `<site>/#cc-<key>`, which opens that colour collection in the app. Curated collections are unchanged (`/collection/<slug>/`, or `#col-` when a collection has no slug).
+
 ## 1.9.226 - 2026-12-17 (design system)
 
 - New design-system/ folder: three-layer tokens, component rules, audit. Static pages use it.

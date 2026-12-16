@@ -245,7 +245,8 @@ def page(base, path, title, desc, body, crumbs, image=None, ld=None):
         target = PREFIX + '/#' + {'w': 'w-', 'c': 'c-', 'a': 'a-', 'collection': 'cs-'}[mh.group(1)] + mh.group(2)
         hop = ('<script>(function(){try{if(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: minimal-ui)").matches'
                '||navigator.standalone)location.replace(%s)}catch(e){}})()</script>\n') % json.dumps(target).replace('<', '\\u003c')
-    img = image or base + '/icons/og-card.png'   # SEO step 3: 1200x630 share card
+    # v1.9.228: a shared link always previews the site card (introduces Wallzz), never the wallpaper itself; `image` is kept for callers but not used
+    img = base + '/icons/og-card.png'   # SEO step 3: 1200x630 share card
     graph = [{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': base + p} for i, (n, p) in enumerate(crumbs)]}]
     if ld:

@@ -13,7 +13,8 @@ test('app: user switch is only read through sysOn(), which checks the admin swit
 });
 
 test('app: settings are an icon in the notifications header; the reminder option is gone', () => {
-  assert.match(app, /hdr\('اعلان\u200cها',mark\+this\.gear\(\)\)/);
+  assert.match(app, /hdr\('اعلان\u200cها',mark\)/);
+  assert.ok(!app.includes('gear()'), 'the notification settings are no longer on the notifications page (v1.9.230)');
   assert.ok(!app.includes('lotog'));
   assert.ok(!/NW\.rows\(\)/.test(app));
   assert.match(app, /s\.type==='nset'\)b=NW\.sheetHtml\(\)/);

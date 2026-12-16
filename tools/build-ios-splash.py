@@ -49,7 +49,7 @@ def font(name):
 PAGE = '''<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:V;font-weight:600;src:url(data:font/woff2;base64,%(f)s) format("woff2")}
 html,body{margin:0;height:100%%;background:#000;overflow:hidden}
-svg{position:absolute;left:50%%;top:50%%;width:min(210px,58vw);height:auto;transform:translate(-50%%,-50%%);overflow:visible}
+svg{position:absolute;left:50%%;top:50%%;width:min(147px,40.6vw);height:auto;transform:translate(-50%%,-50%%);overflow:visible}
 b{position:absolute;left:0;right:0;text-align:center;bottom:%(bt)spx;font:600 20px/1.4 V,system-ui,sans-serif;letter-spacing:.5px;color:#fff}
 </style><svg viewBox="100 132 312 250"><g transform="translate(256 256) scale(2.5) translate(-256 -327)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="13" d="M208 334A48 48 0 0 1 304 334"/><path stroke-width="13" d="M202 334H310"/><path stroke-width="10" d="M228 368H284"/></g></svg><b>Wallzz</b>'''
 

@@ -70,8 +70,10 @@ test('saving the wallpaper reads the ORIGINAL file (fetch, CORS), never art(w) a
   assert(!/dl\(w,msg\)[\s\S]{0,700}createElement\('canvas'\)/.test(dl), 'dl() must not re-draw the image');
   assert(/async function wallFile\(w\)\{const o=await origFile\(w\)/.test(app));
 });
-test('sharing still reads the full image with CORS (720x1280 JPEG preview, not art(w))', () => {
-  assert(/async function prepShare\(w\)[^\n]*im\.crossOrigin='anonymous';im\.src=fullUrl\(w\)/.test(app));
+test('sharing sends the link only: no image file is attached (v1.9.228)', () => {
+  const sh = fs.readFileSync(path.join(root, 'chunks/share.js'), 'utf8'), a0 = app.indexOf('async function shareWith(');
+  assert(!/prepShare|files:\[|o\.file/.test(sh), 'chunks/share.js must not attach the picture');
+  assert(a0 > 0 && !/file:|prepShare/.test(app.slice(a0, app.indexOf('\n', a0))), 'shareWith must send the link only');
 });
 test('static export: the app reads thumb from content.js', () => {
   assert(app.includes('if(w.thumb)m.thumb=w.thumb;'));

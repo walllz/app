@@ -455,15 +455,13 @@ button.sh{width:100%;text-align:start;padding:6px 0}.sh .i{color:var(--mu)}
 .sp-l{display:none}
 /* v1.8.10: splash - logo dead centre and bigger, texts at the bottom with a gap from the edge */
 .sp-in{position:absolute;inset:0;display:block;padding:0}
-#splash svg{position:absolute;left:50%;top:50%;width:min(210px,58vw);transform:translate(-50%,-50%)}
+#splash svg{position:absolute;left:50%;top:50%;width:min(147px,40.6vw);transform:translate(-50%,-50%)}
 .sp-w{position:absolute;left:0;right:0;display:block;text-align:center;bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 .sp-v{position:absolute;left:0;right:0;display:block;text-align:center;bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 /* v1.9.115: real loading progress and a status line (set by app.js SP) */
 .sp-pg{position:absolute;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:min(180px,52vw);height:4px;transform:translateX(-50%);border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;opacity:0;animation:spw .5s ease .5s forwards}
 .sp-pg i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);border-radius:inherit;background:var(--wpg,linear-gradient(100deg,#ffb347,#ff5fa2 28%,#b388ff 52%,#4cc9f0 76%,#7dffb2));background-size:220% 100%;animation:pgr 7s ease-in-out infinite alternate;will-change:transform}
-.sp-st{position:absolute;left:0;right:0;text-align:center;bottom:calc(100px + env(safe-area-inset-bottom,0px));font-size:11.5px;color:#9a9aa3;opacity:0;animation:spw .5s ease .5s forwards;font-variant-numeric:tabular-nums}
-.sp-st.tick{animation:sptk .35s ease both}@keyframes sptk{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-#splash.out .sp-pg,#splash.out .sp-st{opacity:0;transition:opacity .3s}
+#splash.out .sp-pg{opacity:0;transition:opacity .3s}
 @keyframes spl{from{transform:translateX(-120%)}to{transform:translateX(280%)}}
 /* tour: roomier buttons */
 .ta{gap:12px;margin-top:4px}.tsk{padding:12px 20px;margin-inline-end:4px;text-decoration:none;font-weight:600;border-radius:12px;color:var(--mu)}.ta .btn{padding:11px 26px;min-height:44px}
@@ -1023,7 +1021,7 @@ body.dtopen .ph::before,body.dtopen .cph::before,body.dtopen .srb::before{-webki
 .subc .pbar{flex:none}
 .subc small{margin-bottom:auto;flex:none}
 .grid .ad{margin-block:0}/* v1.9.137: splash - the app name sits under the logo, the version under the progress bar */
-.sp-w{top:calc(50% + min(84px,23.2vw) + 11px);bottom:auto;font-size:26px;font-weight:700;letter-spacing:.6px;line-height:1.3;direction:ltr;animation-delay:.5s}
+.sp-w{top:calc(50% + min(59px,16.3vw) + 11px);bottom:auto;font-size:26px;font-weight:700;letter-spacing:.6px;line-height:1.3;direction:ltr;animation-delay:.5s}
 .sp-pg{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 .sp-v{bottom:calc(46px + env(safe-area-inset-bottom,0px));font-size:12px;direction:ltr;letter-spacing:.3px;animation-delay:.6s}
 /* v1.9.137: bottom navigation - the label of the selected tab sits beside its icon (the generic .nl list class no longer pushes it down) */

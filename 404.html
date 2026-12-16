@@ -6,6 +6,7 @@
 <title>صفحه پیدا نشد — Wallzz</title>
 <meta name="description" content="این صفحه پیدا نشد. از صفحه‌ی اصلی Wallzz والپیپر موبایل پیدا کنید.">
 <meta name="robots" content="noindex,follow">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Wallzz"><meta property="og:title" content="Wallzz — والپیپر موبایل"><meta property="og:description" content="والپیپر موبایل HD؛ ثابت، ۲۴ ساعته، ویدیویی و دوتایی. برای دیدن، Wallzz را باز کنید."><meta property="og:image" content="https://wallzz.ir/icons/og-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://wallzz.ir/icons/og-card.png">
 <meta name="theme-color" content="#101014">
 <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
 <style>
@@ -37,8 +38,8 @@ p{margin:0 0 26px;color:var(--mu);font-size:14.5px}
 <script>
 (function(){
 /* A share link whose static page was not built (yet): open the same item inside the app through its hash route. */
-var m=location.pathname.match(/^(.*?)\/(w|c|a|collection)\/([^\/]+)\/?$/);
-if(m){location.replace(m[1]+'/#'+{w:'w-',c:'c-',a:'a-',collection:'cs-'}[m[2]]+m[3]);return}
+var m=location.pathname.match(/^(.*?)\/(w|c|a|collection|color)\/([^\/]+)\/?$/);
+if(m){location.replace(m[1]+'/#'+{w:'w-',c:'c-',a:'a-',collection:'cs-',color:'cc-'}[m[2]]+m[3]);return}
 var fa=true;
 try{var cfg=JSON.parse(localStorage.getItem("walls:v1")||"{}");if(cfg.lang==="en")fa=false}catch(e){}
 if(!fa){document.documentElement.lang="en";document.documentElement.dir="ltr";document.title="Page not found — Wallzz";
