@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.226 - 2026-12-17 (design system)
+
+- New design-system/ folder: three-layer tokens, component rules, audit. Static pages use it.
+- New landing pages: /static/, /24h/, /live/, /duo/, /categories/.
+- App: Button, Chip, Card, Skeleton, Sheet, Toast and Nav read component tokens; keyboard focus ring on Button, Chip and Card.
+
 ## 1.9.225 - 2026-12-16 (share links)
 
 - A shared wallpaper link now opens that wallpaper even when the catalog is still loading (first visit).

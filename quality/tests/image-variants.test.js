@@ -75,7 +75,7 @@ test('sharing still reads the full image with CORS (720x1280 JPEG preview, not a
 });
 test('static export: the app reads thumb from content.js', () => {
   assert(app.includes('if(w.thumb)m.thumb=w.thumb;'));
-  assert(admin.includes('thumb${av}-w${n}.webp') && admin.includes('...(th?{thumb:th}:{})'));
+  assert(admin.includes('thumb${av}-w${n}.webp') && admin.includes('...(th?{thumb:th}:(w.thumb?{thumb:w.thumb}:{}))'));
 });
 test('admin: three WebP sizes, siblings uploaded before the 360 one, old sizes removed, old thumbnails converted once', () => {
   assert(admin.includes('const WIDTHS=[360,720,1080]'));

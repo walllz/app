@@ -12,13 +12,14 @@ function pageRig(o = {}) {
   const store = {}, posted = [], toasts = [], opened = [], shown = [];
   const walls = [];
   const sb = {
+    NCFG: { on: true }, sysOn: () => sb.S.nr.sys !== false,
     LANG: o.lang || 'fa', PREVIEW: false, walls, ui: { d: null, sh: null, sub: '', tab: 'home', pv: '' },
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v } },
     byId: id => walls.find(w => w.id === id), fa: n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]),
     render() { sb.rendered = (sb.rendered || 0) + 1 }, toast: (m, act, k) => toasts.push([m, act, k]),
     BOOT: { done: true }, S: { nr: { sys: true } }, todayWall() { sb.today = 1 }, ic: n => '[' + n + ']',
     openWall: (l, i, src) => opened.push([l.map(w => w.id), i, src]),
-    NT: { canSys: () => true, sysRow: () => '<sys/>' }, AUTON: { sysOk: () => true },
+    NT: { canSys: () => true, sysRow: () => '<sys/>', again() {} }, ic: () => '', Notification: { permission: 'granted' }, AUTON: { sysOk: () => true },
     document: { hidden: !!o.hidden }, addEventListener() {}, setTimeout: f => { f(); return 0 }, clearTimeout() {},
     navigator: { serviceWorker: { ready: Promise.resolve({ active: { postMessage: m => posted.push(m) }, showNotification: (t, x) => { shown.push([t, x]); return Promise.resolve() }, getNotifications: () => Promise.resolve([]) }) } },
     URL, JSON, Date, Math, Set, Object, Array, String, Number, Promise,
@@ -80,8 +81,9 @@ test('#back with nothing new shows today\'s wallpaper once the catalog is in', (
 test('four come-back texts in each language, with {n} variants', () => {
   for (const l of ['fa', 'en']) { const x = pageRig({ lang: l }).NW.tx(); assert.equal(x.length, 4); x.forEach(y => assert(y.t && y.b && y.bn.includes('{n}'))); }
 });
-test('notifications page rows: three switches', () => {
-  const h = pageRig().NW.rows(); assert(h.includes('<sys/>') && h.includes('data-act="nwtog"') && h.includes('data-act="lotog"'));
+test('notification settings sheet: two switches (the reminder switch was removed in 1.9.204)', () => {
+  const h = pageRig().NW.sheetHtml();
+  assert(h.includes('data-act="nsys"') && h.includes('data-act="nwtog"') && !h.includes('data-act="lotog"'));
 });
 
 /* ---------- background half ---------- */

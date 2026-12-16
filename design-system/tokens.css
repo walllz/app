@@ -1,0 +1,24 @@
+/* Wallzz tokens, extracted from styles.css v1.9.225 */
+@font-face{font-family:Vazirmatn;font-weight:400;font-display:swap;src:url(/fonts/vazirmatn-arabic-400.woff2) format("woff2")}
+@font-face{font-family:Vazirmatn;font-weight:700;font-display:swap;src:url(/fonts/vazirmatn-arabic-700.woff2) format("woff2")}
+:root{color-scheme:light;
+/* 1. Primitives: raw values, never used by components */
+--gray-0:#fff;--gray-50:#f6f7f9;--gray-100:#e8eaf0;--gray-200:#e2e5ec;--gray-400:#9a9fb0;--gray-500:#697082;--gray-700:#2a2a35;--gray-800:#1d1d26;--gray-850:#1b1b22;--gray-900:#111318;--gray-950:#101014;--gray-25:#f2f3f7;
+--green-500:#2ecc71;--green-700:#1a8f4d;--green-950:#04210f;--red-500:#ff5a6e;
+--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;
+--radius-sm:10px;--radius-md:12px;--radius-lg:14px;--radius-xl:22px;--radius-pill:999px;
+--font-size-xs:11px;--font-size-sm:13px;--font-size-md:15px;--font-size-lg:18px;--font-size-xl:22px;--font-size-2xl:26px;
+--motion-fast:.15s;--motion-base:.25s;--motion-slow:.45s;--motion-ease:cubic-bezier(.2,.8,.2,1);
+--gradient-brand:linear-gradient(100deg,#ffb347,#ff5fa2 28%,#b388ff 52%,#4cc9f0 76%,#7dffb2);
+/* 2. Semantic: meaning; the only layer a theme changes */
+--color-bg-page:var(--gray-50);--color-bg-surface:var(--gray-0);--color-bg-placeholder:var(--gray-100);
+--color-text-primary:var(--gray-900);--color-text-secondary:var(--gray-500);--color-border:var(--gray-200);
+--color-action-primary:var(--green-500);--color-action-on-primary:var(--green-950);--color-action-danger:var(--red-500);
+--color-focus-ring:var(--green-700);
+/* 3. Component */
+--button-bg:var(--color-action-primary);--button-text:var(--color-action-on-primary);--button-radius:var(--radius-md);--button-height:44px;
+--chip-bg:var(--color-bg-surface);--chip-radius:var(--radius-sm);--chip-height:38px;
+--card-radius:var(--radius-lg);--card-ratio:9/16;--card-gap:6px}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+--color-bg-page:var(--gray-950);--color-bg-surface:var(--gray-850);--color-bg-placeholder:var(--gray-800);
+--color-text-primary:var(--gray-25);--color-text-secondary:var(--gray-400);--color-border:var(--gray-700);--color-focus-ring:var(--green-500)}}

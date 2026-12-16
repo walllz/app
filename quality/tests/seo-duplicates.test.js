@@ -14,6 +14,7 @@ function site(catalog) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wz-dup-'));
   fs.mkdirSync(path.join(tmp, 'tools')); fs.mkdirSync(path.join(tmp, 'data'));
   fs.copyFileSync(path.join(root, 'tools', 'build-pages.py'), path.join(tmp, 'tools', 'build-pages.py'));
+  fs.cpSync(path.join(root, 'design-system'), path.join(tmp, 'design-system'), { recursive: true });
   fs.writeFileSync(path.join(tmp, 'data', 'catalog.json'), typeof catalog === 'string' ? fs.readFileSync(catalog, 'utf8') : JSON.stringify(catalog));
   const out = path.join(tmp, 'out');
   const stdout = execFileSync('python3', [path.join(tmp, 'tools', 'build-pages.py'), '--out', out, '--base', BASE], { encoding: 'utf8' });

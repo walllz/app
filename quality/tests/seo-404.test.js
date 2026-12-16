@@ -25,6 +25,7 @@ function build(redirects, extra) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wz-404-'));
   fs.mkdirSync(path.join(tmp, 'tools')); fs.mkdirSync(path.join(tmp, 'data'));
   fs.copyFileSync(path.join(root, 'tools', 'build-pages.py'), path.join(tmp, 'tools', 'build-pages.py'));
+  fs.cpSync(path.join(root, 'design-system'), path.join(tmp, 'design-system'), { recursive: true });
   fs.copyFileSync(path.join(__dirname, 'fixtures', 'catalog-sample.json'), path.join(tmp, 'data', 'catalog.json'));
   fs.writeFileSync(path.join(tmp, 'tools', 'redirects.json'), typeof redirects === 'string' ? redirects : JSON.stringify(redirects));
   const out = path.join(tmp, 'out');

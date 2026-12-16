@@ -50,13 +50,13 @@ h1{font-size:22px;margin:0}h2{margin:0;font-size:18px}h3{margin:0;font-size:18px
 .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.tg .tall{width:100%}
 .bd{position:absolute;top:8px;inset-inline-start:8px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;color:#fff}.bd .i{width:16px;height:16px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}
-.chip{flex:none;min-height:38px;padding:6px 16px;border-radius:10px;background:var(--sf);border:1px solid var(--ln);white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1.5}.chip .i{width:16px;height:16px}
+.chip{--chip-bg:var(--sf);--chip-border:var(--ln);--chip-radius:10px;--chip-height:38px;--chip-focus:#1a8f4d;flex:none;min-height:var(--chip-height);padding:6px 16px;border-radius:var(--chip-radius);background:var(--chip-bg);border:1px solid var(--chip-border);white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1.5}.chip .i{width:16px;height:16px}
 .chip.on,.seg .on{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
 .fbar{display:flex;align-items:center;gap:8px}.fbar .chips{flex:1;min-width:0}.fbar .nc{flex:none;margin:0 0 0 0;border-style:dashed;border-color:var(--ac);color:var(--tx);font-weight:700}.fbar .nc .i{color:var(--ac)}
 .seg{display:inline-flex;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:3px;margin:2px 0 6px}.seg button{padding:5px 18px;border-radius:9px;white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}}
-.card{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:var(--ph);padding:0}
+.card{--card-ratio:9/16;--card-radius:14px;--card-bg:var(--ph);--card-focus:#1a8f4d;position:relative;aspect-ratio:var(--card-ratio);border-radius:var(--card-radius);overflow:hidden;background:var(--card-bg);padding:0}
 .fc{position:relative;width:100%;height:100%;container-type:inline-size}.fc>img{width:100%;height:100%;object-fit:cover;display:block}
 .dl{display:flex;height:100%}.dl img{width:50%;height:100%;object-fit:cover}
 .t-live img{animation:pan 7s ease-in-out infinite alternate}@keyframes pan{from{transform:scale(1.18) translateX(-4%)}to{transform:scale(1.18) translateX(4%)}}
@@ -68,8 +68,8 @@ h1{font-size:22px;margin:0}h2{margin:0;font-size:18px}h3{margin:0;font-size:18px
 .ad{grid-column:1/-1;display:grid;place-items:center;height:60px;border:1px dashed var(--ln);border-radius:10px;color:var(--mu);font-size:13px}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.cats .wide{width:100%;height:auto;aspect-ratio:1}
 .empty{text-align:center;color:var(--mu);padding:60px 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ac);color:var(--on);padding:10px 20px;border-radius:12px;font-weight:700}
-.btn.o{background:none;color:var(--tx);border:1px solid var(--ln)}.btn.big{width:100%;height:52px;font-size:16px}
+.btn{--button-bg:var(--ac);--button-text:var(--on);--button-radius:12px;--button-radius-sm:10px;--button-height-lg:52px;--button-font-lg:16px;--button-font-sm:13px;--button-focus:#1a8f4d;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--button-bg);color:var(--button-text);padding:10px 20px;border-radius:var(--button-radius);font-weight:700}
+.btn.o{background:none;color:var(--tx);border:1px solid var(--ln)}.btn.big{width:100%;height:var(--button-height-lg);font-size:var(--button-font-lg)}
 .plan{display:flex;align-items:center;gap:12px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:14px;margin:10px 0}.plan div{flex:1}.plan small{display:block;color:var(--mu)}
 .prof{display:flex;align-items:center;gap:16px;margin:20px 0 20px}
 .av{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#6c5ce7);display:grid;place-items:center;font-size:36px;font-weight:700;color:#fff}
@@ -108,7 +108,7 @@ nav button{flex-direction:row;gap:12px;font-size:15px;padding:10px 12px;width:10
 .fake{position:absolute;inset:0;text-align:center;padding-top:14%;background:rgba(0,0,0,.12)}.clk{font-size:68px;font-weight:300;line-height:1.2}
 .pvw.home .clk,.pvw.home .dt{display:none}.dock{display:none;position:absolute;left:8%;right:8%;bottom:6%;height:64px;border-radius:14px;background:rgba(255,255,255,.25)}.pvw.home .dock{display:block}
 #sh{position:fixed;inset:0;z-index:60}
-.sheet{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{--sheet-scrim:rgba(0,0,0,.55);position:absolute;inset:0;background:var(--sheet-scrim);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--sf);color:var(--tx);width:min(480px,100%);border-radius:16px 16px 0 0;padding:12px 8px calc(16px + env(safe-area-inset-bottom,0px))}
 .sheet b{display:block;padding:8px 16px}.sheet button{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:14px 16px;border-radius:10px}.sheet button:hover{background:var(--ph)}
 .sheet .btn{justify-content:center;width:auto}.sheet .btn:hover{background:var(--ac)}.sheet .btn.o:hover{background:var(--ph)}
@@ -132,7 +132,7 @@ button:disabled{opacity:.6;pointer-events:none}
 /* v1.9.115: images no longer run a fade animation on insertion (it finished while the image was still hidden); see the blur-up rule below */
 .chip.on,.seg .on,.tab.on .ti,.pl.on .rd{animation:pop .3s}
 nav button.on .i{animation:bnc .45s}
-.sk{background:linear-gradient(90deg,var(--ph) 25%,var(--ln) 50%,var(--ph) 75%);background-size:200% 100%;animation:shim 1.3s linear infinite!important;border-radius:14px}
+.sk{--skeleton-base:var(--ph);--skeleton-shine:var(--ln);--skeleton-radius:14px;background:linear-gradient(90deg,var(--skeleton-base) 25%,var(--skeleton-shine) 50%,var(--skeleton-base) 75%);background-size:200% 100%;animation:shim 1.3s linear infinite!important;border-radius:var(--skeleton-radius)}
 /* v1.9.100: image placeholder - same shimmer as .sk behind every wallpaper image until it has loaded (class imok is set by app.js); the image fades in over it (.fc>img animation fi) */
 .fc:not(.imok),.wide:not(.imok),.rc:not(.imok){background:linear-gradient(90deg,var(--ph) 25%,var(--ln) 50%,var(--ph) 75%);background-size:200% 100%;animation:shim 1.3s linear infinite}
 .err>img,.err .fc,.err .dl{display:none}.err::after{content:"";position:absolute;inset:0;margin:auto;width:30px;height:30px;opacity:.55;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath d='m21 15-5-5L5 21'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -187,7 +187,7 @@ nav button.on .i{animation:bnc .45s}
 nav{background:rgba(30,30,36,.6);background:color-mix(in srgb,var(--sf) 66%,transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-top-color:rgba(255,255,255,.14)}
 @media(min-width:860px){nav{border-left-color:rgba(255,255,255,.14)}}
 /* v1.5.9: toasts - a touch of glass */
-#toast{background:rgba(232,228,241,.9);box-shadow:0 6px 22px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.45)}
+#toast{--toast-bg:rgba(232,228,241,.9);background:var(--toast-bg);box-shadow:0 6px 22px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.45)}
 #toast.er{background:rgba(255,227,230,.9)}
 #toast.on{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #toast .tact{padding:8px 6px;margin-block:-8px;position:relative;z-index:1}
@@ -359,7 +359,7 @@ button.sh{width:100%;text-align:start;padding:6px 0}.sh .i{color:var(--mu)}
 .gb{display:block;width:44px;height:4px;border-radius:2px;background:var(--ln);margin:0 auto 10px}
 .si{padding:0 14px}.sa{display:flex;align-items:center;gap:10px;padding:4px 0 14px}.sa b{display:inline;padding:0;font-weight:600}
 .sheet .chip{width:auto;padding:6px 14px;border-radius:10px;min-height:38px}
-.sheet .btn.big{width:100%;height:52px;font-size:16px;justify-content:center}
+.sheet .btn.big{width:100%;height:var(--button-height-lg);font-size:var(--button-font-lg);justify-content:center}
 .stl{font-size:21px;line-height:1.5}.sdl{display:flex;align-items:center;gap:6px;color:var(--mu);margin:2px 0 8px}.sdl .i{width:18px;height:18px}
 .sds{margin:0 0 12px;color:var(--tx);opacity:.88}
 .stg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.stg .chip{border-radius:18px}
@@ -612,7 +612,7 @@ img,svg,video{-webkit-user-drag:none}
 .av .avl{width:54%;height:auto}
 .prof{gap:14px}.prof .pi{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 .prof .pi h1{font-size:20px;line-height:1.4;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.btn.sm .i{width:16px;height:16px}.btn.sm[data-act="nreadall"]{display:inline-flex;align-items:center;gap:6px}.btn.sm{padding:4px 14px;font-size:13px;border-radius:10px;font-weight:600;min-height:32px}
+.btn.sm .i{width:16px;height:16px}.btn.sm[data-act="nreadall"]{display:inline-flex;align-items:center;gap:6px}.btn.sm{padding:4px 14px;font-size:var(--button-font-sm);border-radius:var(--button-radius-sm);font-weight:600;min-height:32px}
 .li.lm small,.li.lm small.vs,.li.lm small.vs span,.li.lm small.vs .dv,.li.lm .nb,.vs .dv{font-size:14px;font-weight:400;line-height:1.5}
 
 /* v1.3.4: profile photo, nav avatar, auto-change labels */
@@ -1056,7 +1056,7 @@ nav button.on .nl{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overf
 .cp .tbtn{flex:1 1 0;height:52px;background:transparent;border:1px solid var(--ln);color:var(--tx);font-weight:600}
 /* v1.9.139: bottom navigation (mobile) - standard height (items at least 56 px tall, bar about 72 px, was about 46 px) and wider: it takes the screen width minus 10 px per side (max 520 px) instead of minus 20 px (max 410 px). */
 @media(max-width:859px){
-nav{width:min(calc(100% - 20px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),520px);padding:5px;border-radius:29px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+nav{width:min(calc(100% - 20px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),520px);--nav-radius:29px;padding:5px;border-radius:var(--nav-radius);bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 nav button,nav button.on{min-height:46px;border-radius:23px;padding:4px 4px}
 nav button.on{padding:6px 10px}
 main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
@@ -1191,3 +1191,6 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 /* v1.9.222: the glass layer under the bottom navigation (body::after, v1.9.210) is removed */
 
 /* v1.9.213: glass strength - header 70% at the top (was 60%), navigation glass 31% at the bottom (was 36%). Both still fade in a straight line to 0%. Change --hd-bg / --nv-bg in :root. */
+.btn:focus-visible{outline:2px solid var(--button-focus);outline-offset:2px}
+.chip:focus-visible{outline:2px solid var(--chip-focus);outline-offset:2px}
+.card:focus-visible{outline:2px solid var(--card-focus);outline-offset:-2px}

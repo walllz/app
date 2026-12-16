@@ -45,7 +45,7 @@ test('small catalogs get one sitemap; the cap splits it into an index plus parts
   const index = fs.readFileSync(path.join(split, 'sitemap.xml'), 'utf8');
   assert.match(index, /<sitemapindex /);
   const parts = fs.readdirSync(split).filter(f => /^sitemap-\d+\.xml$/.test(f)).sort();
-  assert.deepEqual(parts, ['sitemap-1.xml', 'sitemap-2.xml', 'sitemap-3.xml']);
+  assert.deepEqual(parts, ['sitemap-1.xml', 'sitemap-2.xml', 'sitemap-3.xml', 'sitemap-4.xml', 'sitemap-5.xml']);
   for (const p of parts) {
     const n = (fs.readFileSync(path.join(split, p), 'utf8').match(/<url>/g) || []).length;
     assert.ok(n <= 4, p + ' has ' + n + ' URLs');

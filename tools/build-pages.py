@@ -38,37 +38,18 @@ OFFLINE_MAX_WALLPAPERS = 60  # cap the first-install offline catalog for small d
 OFFLINE_MAX_BYTES = 512 * 1024  # do not let the Service Worker precache a large metadata payload
 SITEMAP_MAX_URLS = 50000  # protocol limit per sitemap file
 SITEMAP_CHUNK = 45000     # where a sitemap is split: leaves room under the protocol limit (50,000 URLs, 50 MB)
-GENERATED_DIRS = ('c', 'w', 'a', 'collection', 'search')  # only these are wiped and regenerated
+GENERATED_DIRS = ('c', 'w', 'a', 'collection', 'search', 'static', '24h', 'live', 'duo', 'categories')  # only these are wiped and regenerated
 SITE_NAME = 'Wallzz'
 # v1.9.84: a page opened over plain http goes to https (never on localhost / .local), same line as in index.html
 HTTPS_JS = ("(function(l){if(l.protocol==='http:'&&!/^(localhost|127(\\.\\d+){3}|\\[::1\\]|[^.]+\\.local)$/.test(l.hostname))"
             "l.replace('https://'+l.hostname+l.pathname+l.search+l.hash)})(location)")
 PREFIX = ''  # path part of --base, e.g. '/app' for https://walllz.github.io/app; '' for a root domain
 
-CSS = (
-    "*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}"
-    "body{margin:0;font:16px/1.7 system-ui,Tahoma,sans-serif;background:#101014;color:#ececf1}"
-    "a{color:inherit}"
-    "header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #26262e}"
-    ".brand{font-weight:700;text-decoration:none}"
-    "main{max-width:1100px;margin:0 auto;padding:16px}"
-    "h1{font-size:1.5rem;margin:8px 0}"
-    "h2{font-size:1.1rem;margin:28px 0 10px}"
-    "p.lead{color:#a9a9b5;margin:0 0 16px}"
-    "nav[aria-label=\"مسیر\"] ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 8px;font-size:.85rem;color:#8d8d99}"
-    "nav[aria-label=\"مسیر\"] li{min-width:0}"
-    "nav[aria-label=\"مسیر\"] li:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}"
-    "nav[aria-label=\"مسیر\"] li+li::before{content:'‹';margin-inline-end:6px}"   # RTL pages: the separator points back
-    "ul.grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}"
-    "ul.grid img,.hero img{display:block;width:100%;height:auto;aspect-ratio:9/19.5;object-fit:cover;border-radius:14px;background:#1b1b22}"
-    ".hero{display:grid;gap:16px;grid-template-columns:minmax(0,360px) 1fr;align-items:start}"
-    "@media(max-width:640px){.hero{grid-template-columns:1fr}.hero img{max-width:320px;margin:0 auto}}"
-    ".cta{display:inline-block;margin:6px 8px 6px 0;padding:10px 16px;border-radius:12px;background:#fff;color:#000;text-decoration:none;font-weight:600}"
-    ".cta.alt{background:#2a2a33;color:#fff}"
-    ".pager{margin:20px 0;display:flex;flex-wrap:wrap;gap:8px}"
-    "footer{padding:24px 16px;color:#8d8d99;font-size:.85rem;border-top:1px solid #26262e;text-align:center}"
-)
-
+# One source for the look of every static page: design-system/
+CSS = ''.join(open(os.path.join(ROOT, 'design-system', f), encoding='utf-8').read() for f in ('tokens.css', 'pages.css'))
+TYPE_PAGES = (  # wallpaper type, folder, Persian name
+    ('img', 'static', 'ثابت'), ('24h', '24h', '۲۴ ساعته'), ('video', 'live', 'ویدیویی'), ('dual', 'duo', 'دوتایی'))
+TYPE_NAV = []  # (name, path) of the type pages that exist in this build
 
 # ---------- input ----------
 
@@ -304,12 +285,15 @@ def page(base, path, title, desc, body, crumbs, image=None, ld=None):
         '<script type="application/ld+json">%(ld)s</script>\n'
         '%(hop)s'
         '</head>\n<body>\n'
-        '<header><a class="brand" href="/">%(site)s</a><a class="cta alt" href="/">برنامه</a></header>\n'
+        '<header><a class="brand" href="/">%(site)s</a><a class="cta alt" href="/">برنامه</a>%(types)s</header>\n'
         '<main>\n<nav aria-label="مسیر"><ol>%(trail)s</ol></nav>\n%(body)s\n</main>\n'
         '<footer><a href="/terms.html">قوانین</a> · <a href="/privacy.html">حریم خصوصی</a> · <a href="/">%(site)s</a></footer>\n'
         '</body>\n</html>\n'
     ) % {'title': esc(title), 'desc': esc(desc), 'url': esc(url), 'img': esc(img), 'site': SITE_NAME,
-         'css': CSS, 'ld': jsonld(graph), 'hop': hop, 'https': HTTPS_JS, 'trail': trail, 'body': body}
+         'css': CSS.replace('url(/', 'url(%s/' % PREFIX),
+         'types': '<nav class="chips" aria-label="انواع والپیپر">%s</nav>' % ''.join(
+             '<a href="%s"%s>%s</a>' % (p, ' aria-current="page"' if path.startswith(p) else '', esc(n))
+             for n, p in TYPE_NAV + [('دسته‌ها', '/categories/')]), 'ld': jsonld(graph), 'hop': hop, 'https': HTTPS_JS, 'trail': trail, 'body': body}
     return out_html(out)
 
 
@@ -386,6 +370,8 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
         write(out, path.lstrip('/') + 'index.html', page(base, path, title, desc, body, crumbs, image, ld))
         entries.append({'loc': path, 'lastmod': lastmod, 'images': images or []})
 
+    TYPE_NAV[:] = [(n, '/%s/' % d) for t, d, n in TYPE_PAGES if any(w['type'] == t for w in walls)]
+
     # 1) one page per wallpaper (detail, internal links, JSON-LD ImageObject)
     title_count = {}
     for w in walls:
@@ -447,6 +433,31 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
                  body, [home, (c['name'], '/c/%s/' % slug)] if n == 1 else [home, (c['name'], '/c/%s/' % slug), ('صفحه %d' % n, path)],
                  day(newest(chunk)), image=chunk[0]['main'],
                  ld=item_list_ld(base + path, h1, chunk, base), images=[{'loc': w['main'], 'title': w['title']} for w in chunk])
+
+    # 2b) one landing page per wallpaper type, paginated, plus the category hub
+    for t, folder, name in TYPE_PAGES:
+        members = [w for w in walls if w['type'] == t]
+        if not members:
+            continue
+        root, h1 = '/%s/' % folder, 'والپیپر %s' % name
+        nav_links.append((h1, root))
+        total = (len(members) + PAGE_SIZE - 1) // PAGE_SIZE
+        for n in range(1, total + 1):
+            chunk = members[(n - 1) * PAGE_SIZE:n * PAGE_SIZE]
+            path = root if n == 1 else '%spage/%d/' % (root, n)
+            head = h1 if n == 1 else '%s - صفحه %d' % (h1, n)
+            body = '<h1>%s</h1><p class="lead">%d والپیپر %s برای موبایل، رایگان.</p>%s%s' % (
+                esc(head), len(members), esc(name), grid([card(w, cats) for w in chunk]), pager(root, n, total))
+            emit(path, '%s | Wallzz' % head, '%s: %d والپیپر موبایل در Wallzz.' % (head, len(members)), body,
+                 [home, (h1, root)] + ([] if n == 1 else [('صفحه %d' % n, path)]), day(newest(chunk)),
+                 image=chunk[0]['main'], ld=item_list_ld(base + path, head, chunk, base),
+                 images=[{'loc': w['main'], 'title': w['title']} for w in chunk])
+    used = [(k, c['name']) for k, c in cats.items() if by_cat.get(k)]
+    if used:
+        links = ''.join('<a href="/c/%s/">%s</a>' % (esc(k), esc(n)) for k, n in used)
+        emit('/categories/', 'دسته‌بندی والپیپرها | Wallzz', 'همه دسته‌های والپیپر موبایل در Wallzz.',
+             '<h1>دسته‌بندی والپیپرها</h1><div class="chips">%s</div>' % links,
+             [home, ('دسته‌ها', '/categories/')], day(None))
 
     # 3) author pages
     for slug, members in by_author.items():
