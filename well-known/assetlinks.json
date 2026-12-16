@@ -7,7 +7,8 @@
       "namespace": "android_app",
       "package_name": "ir.wallzz.twa",
       "sha256_cert_fingerprints": [
-        "B1:00:FD:27:BE:5A:DA:CA:F9:04:E9:30:8B:3E:E8:E6:92:4D:B9:19:60:95:33:89:16:E7:83:68:7B:34:1C:3C"
+        "B1:00:FD:27:BE:5A:DA:CA:F9:04:E9:30:8B:3E:E8:E6:92:4D:B9:19:60:95:33:89:16:E7:83:68:7B:34:1C:3C",
+        "67:D4:16:27:6C:A6:4F:30:68:29:E7:81:02:D3:7C:B5:04:3F:E4:B6:50:AE:24:FE:B2:7F:62:68:20:94:03:1E"
       ]
     }
   }
