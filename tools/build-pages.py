@@ -22,6 +22,7 @@ Over --sitemap-max URLs the sitemap is split: sitemap.xml becomes a sitemap inde
 """
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -91,7 +92,7 @@ def admin_to_catalog(c):
     ids = {w['id'] for w in walls}
     collections = [{'title': x.get('name'), 'emoji': x.get('emoji') or '', 'author': x.get('author'),
                     'wallIds': [i for i in (x.get('walls') or []) if i in ids]} for x in c.get('collections') or []]
-    return {'categories': cats, 'authors': authors, 'collections': collections, 'wallpapers': walls}
+    return {'categories': cats, 'authors': authors, 'collections': collections, 'wallpapers': walls, 'ads': c.get('ads') or {}}
 
 
 def load_content(path):
@@ -289,8 +290,8 @@ def page(base, path, title, desc, body, crumbs, image=None, ld=None):
         '<header><a class="brand" href="/">%(site)s</a><a class="cta alt" href="/">برنامه</a>%(types)s</header>\n'
         '<main>\n<nav aria-label="مسیر"><ol>%(trail)s</ol></nav>\n%(body)s\n</main>\n'
         '<footer><a href="/terms.html">قوانین</a> · <a href="/privacy.html">حریم خصوصی</a> · <a href="/">%(site)s</a></footer>\n'
-        '</body>\n</html>\n'
-    ) % {'title': esc(title), 'desc': esc(desc), 'url': esc(url), 'img': esc(img), 'site': SITE_NAME,
+        '%(adjs)s</body>\n</html>\n'
+    ) % {'adjs': ad_script(path), 'title': esc(title), 'desc': esc(desc), 'url': esc(url), 'img': esc(img), 'site': SITE_NAME,
          'css': CSS.replace('url(/', 'url(%s/' % PREFIX),
          'types': '<nav class="chips" aria-label="انواع والپیپر">%s</nav>' % ''.join(
              '<a href="%s"%s>%s</a>' % (p, ' aria-current="page"' if path.startswith(p) else '', esc(n))
@@ -331,6 +332,65 @@ def item_list_ld(url, name, walls, base):
                 for i, w in enumerate(walls[:PAGE_SIZE])]}}
 
 
+# ---------- ads on the link pages (v1.9.234) ----------
+# /w/<id>/ and /collection/<slug>/ are the pages a shared link opens. They get the banners the admin made for the places
+# "Shared wallpaper page" (sw) and "Shared collection page" (sc). The banners go to share-ads.json; share-ads.js (one small
+# script, no dependencies) picks one for the visitor's device and shows it.
+AD_PLACE = {'w': 'sw', 'collection': 'sc'}      # page folder -> place id in the admin
+AD_FALLBACK = {'sw': 'viewer', 'sc': 'col'}     # no banner for the new place: the banners of the matching app screen are used
+AD_ON = {}                                      # place id -> True when this build has a banner for it (set by build())
+SHARE_ADS_JS = os.path.join(ROOT, 'share-ads.js')
+
+
+def share_ads(cat):
+    """The banners for the link pages, or None. Same rules as adminToCatalog() in app.js: on, 20..2000 px, snippet not empty, known device."""
+    ads = cat.get('ads') or {}
+    if not isinstance(ads, dict):
+        return None
+    items = []
+    for it in ads.get('items') or []:
+        if not isinstance(it, dict) or it.get('on') is False or not re.match(r'^[\w-]+$', str(it.get('id') or '')):
+            continue
+        try:
+            w, h = int(round(float(it.get('w')))), int(round(float(it.get('h'))))
+        except (TypeError, ValueError):
+            continue
+        html_ = str(it.get('html') or '').strip()
+        place = [x for x in (it.get('place') if isinstance(it.get('place'), list) else []) if isinstance(x, str)]
+        if not (20 <= w <= 2000 and 20 <= h <= 2000) or not html_ or not place:
+            continue
+        dev = it.get('dev') if it.get('dev') in ('phone', 'tablet', 'desktop') else 'all'
+        items.append({'id': str(it['id']), 'w': w, 'h': h, 'dev': dev, 'place': place, 'html': html_})
+    vw = str(ads.get('vw') or ads.get('b') or '').strip()   # the default banner under the enlarged wallpaper (320x100)
+    out = {}
+    for pl, fb in AD_FALLBACK.items():
+        L = [i for i in items if pl in i['place']] or [i for i in items if fb in i['place']]
+        if not L and pl == 'sw' and vw:
+            L = [{'id': 'vw', 'w': 320, 'h': 100, 'dev': 'all', 'place': [fb], 'html': vw}]
+        if L:
+            out[pl] = [{k: i[k] for k in ('id', 'w', 'h', 'dev', 'html')} for i in L]
+    if not out:
+        return None
+    scripts = [str(s) for s in (ads.get('scripts') or []) if isinstance(s, str) and s.strip()]
+    return {'v': 1, 'scripts': scripts, 'p': out}
+
+
+def ad_host(place):
+    """The empty box share-ads.js fills. It takes no space until a banner has really loaded."""
+    return '<div id="wz-ad" data-p="%s"></div>' % place if AD_ON.get(place) else ''
+
+
+def ad_script(path):
+    mh = re.match(r'^/(w|collection)/[^/]+/', path)
+    if not (mh and AD_ON.get(AD_PLACE[mh.group(1)])):
+        return ''
+    try:
+        v = hashlib.md5(open(SHARE_ADS_JS, 'rb').read()).hexdigest()[:8]
+    except OSError:
+        v = '1'
+    return '<script defer src="/share-ads.js?v=%s"></script>\n' % v
+
+
 # ---------- build ----------
 
 def seo_clip(text, limit):
@@ -352,6 +412,17 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
     PREFIX = urlsplit(base).path.rstrip('/')
     cats, authors, walls = norm(cat, base)
     byid = {w['id']: w for w in walls}
+    SA = share_ads(cat)
+    AD_ON.clear()
+    AD_ON.update({k: True for k in (SA or {}).get('p', {})})
+    if SA:
+        write(out, 'share-ads.json', json.dumps(SA, ensure_ascii=False, separators=(',', ':')))
+        print('share ads: %s' % ', '.join('%s=%d' % (k, len(v)) for k, v in SA['p'].items()))
+    else:
+        try:
+            os.remove(os.path.join(out, 'share-ads.json'))   # no banners any more: do not leave an old file behind
+        except OSError:
+            pass
     by_cat, by_author = {}, {}
     for w in walls:
         for c in w['cats']:
@@ -397,9 +468,9 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
             'fetchpriority="high" decoding="async"></figure>'
             '<div><h1>%(title)s</h1><p class="lead">%(meta)s</p>'
             '<p><a class="cta" href="/#w-%(id)s">تنظیم در اپلیکیشن</a>'
-            '<a class="cta alt" href="%(main)s" download>دانلود تصویر</a></p>%(tags)s</div></section>%(related)s'
+            '<a class="cta alt" href="%(main)s" download>دانلود تصویر</a></p>%(tags)s</div></section>%(ad)s%(related)s'
         ) % {'main': esc(w['main']), 'alt': esc(title + ((' - والپیپر ' + cat_name) if cat_name else '')),
-             'title': esc(title), 'meta': meta_line, 'id': esc(w['id']), 'tags': tags_html, 'related': related_html}
+             'title': esc(title), 'meta': meta_line, 'id': esc(w['id']), 'tags': tags_html, 'related': related_html, 'ad': ad_host('sw')}
         desc = '%s؛ دانلود رایگان والپیپر موبایل با کیفیت بالا%s در Wallzz.' % (
             seo_title, (' در دسته ' + cat_name) if cat_name else '')
         ld = {'@context': 'https://schema.org', '@type': 'ImageObject', 'name': title, 'contentUrl': w['main'],
@@ -492,8 +563,8 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
         title = title.strip()
         path = '/collection/%s/' % slug
         nav_links.append((title, path))
-        body = '<h1>%s</h1><p class="lead">%d والپیپر در این مجموعه</p>%s' % (
-            esc(title), len(members), grid([card(w, cats) for w in members]))
+        body = '<h1>%s</h1><p class="lead">%d والپیپر در این مجموعه</p>%s%s' % (
+            esc(title), len(members), grid([card(w, cats) for w in members]), ad_host('sc'))
         emit(path, '%s | مجموعه والپیپر | %s' % (title, SITE_NAME),
              'مجموعه %s: %d والپیپر موبایل در Wallzz.' % (title, len(members)), body,
              [home, (title, path)], day(newest(members)), image=members[0]['main'],

@@ -1,5 +1,13 @@
 # Changelog
 
+## Admin 2.53.0 / 1.9.234 - 2026-12-17 (ads on the shared link pages)
+
+- The pages a shared link opens outside the app, `/w/<id>/` (a wallpaper) and `/collection/<slug>/` (a collection), now show a banner.
+- Admin > Ads: two new places, "Shared wallpaper page" (`sw`) and "Shared collection page" (`sc`), in a new group "Shared link pages". The Coverage table lists them. Without a banner of its own, the wallpaper page uses the banners of "Wallpaper viewer" (then the default viewer banner) and the collection page uses the banners of "Collection page"; the table marks this with "↩".
+- `share-ads.js` (new, one small file) runs on those pages with the app's rules: device-specific banner first, then "any device"; nothing for Wallzz+ or gift users; snippet scripts removed and only a Yektanet network script loaded; the network script waits for the first touch/scroll/key or 3.5 s after load; the slot takes no space until the creative has loaded, then fades in.
+- `tools/build-pages.py` reads the `ads` settings (cloud catalog or content.js), writes `share-ads.json` next to the pages and puts an empty `#wz-ad` box on the two page kinds. No banner for a place = no box, no script, and an old `share-ads.json` is removed. Category, creator and type pages are unchanged.
+- `sw.js`: `share-ads.json` is network-first, so a changed banner shows at once.
+
 ## Admin 2.52.3 - 2026-12-17 (copy review with HAPIX UX Writing OS)
 
 - Error and empty-state messages now say what to do next: file not found / folder not opened (choose the folder, allow access, try again), slug in use (choose another), author in use (move its wallpapers first), snippet empty (add the ad snippet first), no changes to publish, enter the price text, automatic copy failed (select and copy).

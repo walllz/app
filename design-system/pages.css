@@ -27,3 +27,13 @@ header .chips{flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;padding:2px}
 header .chips a{flex:none}
 .hero figure{display:flex;justify-content:center}
 .hero img{width:auto;max-width:100%;max-height:55vh}
+/* v1.9.234: link-page banner; no space until it has loaded */
+#wz-ad:empty{display:none}
+.ad{display:block;margin:var(--space-5) 0;clear:both;text-align:center}
+.ad .ah{display:flex;align-items:center;width:var(--w,320px);max-width:100%;margin:0 auto;padding:0 2px 6px}
+.ad .ah b{font-size:var(--font-size-xs);font-weight:600;background:var(--color-bg-placeholder);padding:1px 9px;border-radius:6px;color:var(--color-text-secondary)}
+.ad .ab{width:var(--w,320px);height:var(--h,100px);margin:0 auto;overflow:hidden;position:relative;display:grid;place-items:center}
+.ad .abi{flex:none;overflow:hidden;position:relative;display:block;text-align:center;line-height:0}
+.ad .abi>*{max-width:100%}.ad .ab iframe,.ad .ab img,.ad .ab ins{max-width:100%;border:0}
+.ad:not([data-ld]){height:0;margin:0;overflow:hidden;visibility:hidden;pointer-events:none}
+.ad[data-ld]{animation:adin .4s ease both}@keyframes adin{from{opacity:0}to{opacity:1}}
