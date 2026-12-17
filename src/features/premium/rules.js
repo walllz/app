@@ -67,9 +67,9 @@ export function subCardHtml(S, { now, ic, fa, dstr }) {
 /** The birthday-gift info card. `birth` empty = ask for the date. Mirrors giftCard. */
 export function giftCardHtml(birth, { now, ic, fa }) {
   if (!birth)
-    return `<div class="gc off">${ic('gift')}<div><b>هدیه‌ی روز تولد</b><p>تاریخ تولدت را وارد کن تا در روز تولدت یک هدیه‌ی ویژه از والز برایت آماده باشد.</p></div></div>`;
+    return `<div class="gc off">${ic('gift')}<div><b>هدیه‌ی روز تولد</b><p>تاریخ تولدتان را وارد کنید تا در آن روز یک هدیه‌ی ویژه از والز منتظرتان باشد.</p></div></div>`;
   const n = birthdayIn(birth, now);
-  return `<div class="gc">${ic('gift')}<div><b>${n === 0 ? 'امروز تولدته! 🎂' : 'هدیه‌ی روز تولدت 🎁'}</b><p>${n === 0 ? 'هدیه‌ات را از صفحه‌ی اصلی بردار.' : 'یک روز والز+ هدیه بگیر: ۲۴ ساعت بدون تبلیغ.'}</p>${n ? `<small>${fa(n)} روز دیگر تا تولدت</small>` : ''}</div></div>`;
+  return `<div class="gc">${ic('gift')}<div><b>${n === 0 ? 'امروز تولد شماست! 🎂' : 'هدیه‌ی روز تولد شما 🎁'}</b><p>${n === 0 ? 'هدیه‌تان را از صفحه‌ی اصلی بردارید.' : 'یک روز والز+ هدیه بگیرید: ۲۴ ساعت بدون تبلیغ.'}</p>${n ? `<small>${fa(n)} روز دیگر تا تولد شما</small>` : ''}</div></div>`;
 }
 
 /** The home banner on the user's birthday. Mirrors bdBan. Returns '' on other days. */
@@ -78,7 +78,7 @@ export function birthdayBannerHtml(S, { now, ic, fa, esc }) {
   if (!u || !u.birth || birthdayIn(u.birth, now) !== 0) return '';
   const y = new Date(now).getFullYear();
   if (hasGift(S, now))
-    return `<div class="gc bn">${ic('gift')}<div><b>هدیه‌ی تولدت فعال است 🎂</b><p>تا ${fa(Math.ceil((S.gift.until - now) / 36e5))} ساعت دیگر بدون تبلیغ هستید.</p></div></div>`;
+    return `<div class="gc bn">${ic('gift')}<div><b>هدیه‌ی تولد شما فعال است 🎂</b><p>تا ${fa(Math.ceil((S.gift.until - now) / 36e5))} ساعت دیگر بدون تبلیغ هستید.</p></div></div>`;
   if (S.gift && S.gift.y === y) return '';
-  return `<div class="gc bn">${ic('gift')}<div><b>تولدت مبارک ${esc(u.name)}! 🎂</b><p>هدیه‌ی والز برای امروز: ۲۴ ساعت بدون تبلیغ.</p><button class="btn" data-act="giftclaim">دریافت هدیه</button></div></div>`;
+  return `<div class="gc bn">${ic('gift')}<div><b>تولدتان مبارک ${esc(u.name)}! 🎂</b><p>هدیه‌ی والز برای امروز: ۲۴ ساعت بدون تبلیغ.</p><button class="btn" data-act="giftclaim">دریافت هدیه</button></div></div>`;
 }

@@ -1,5 +1,22 @@
 # Changelog
 
+## Admin 2.52.3 - 2026-12-17 (copy review with HAPIX UX Writing OS)
+
+- Error and empty-state messages now say what to do next: file not found / folder not opened (choose the folder, allow access, try again), slug in use (choose another), author in use (move its wallpapers first), snippet empty (add the ad snippet first), no changes to publish, enter the price text, automatic copy failed (select and copy).
+- Empty lists say what is missing and the action: notifications («+ اعلان جدید»), wallpapers (clear filters or press Add), collections, audit log and "no data in this period" (try a longer period). "Nothing here yet" is gone.
+- Vague confirmations are specific: "Removed" is "File entries removed", "Errors deleted" is "Reported errors deleted", "Imported" is "Content imported".
+- Persian: "Duplicated" no longer reads «کپی شد» (the same as "Copied"); it is now «نسخه‌ی جدید ساخته شد». Every changed message has its Persian line in the new `Object.assign(FA, ...)` block before start-up.
+
+## 1.9.233 - 2026-12-17 (copy review with HAPIX UX Writing OS)
+
+- Empty states say what is missing and what will appear, not "coming soon": category, type, author and "most downloaded" lists now share one line («وقتی والپیپر تازه‌ای اضافه شود، اینجا نمایش داده می‌شود.»). The category empty state also offers «نمایش همه» with a clear sentence. "مورد" and "آثار" are now "والپیپر" (one term for one thing).
+- Clear-cache toast names what was cleared (viewed images, download list, or everything) instead of "پاک شد".
+- Copy failure toast gives a next step: «کپی نشد؛ دوباره امتحان کنید».
+- Custom category toast says what was sent: «دسته‌ی پیشنهادی شما».
+- Wallzz+ button when purchase is off reads «خرید هنوز فعال نیست» (was «خرید به‌زودی»), matching the toast.
+- Birthday gift card, banner and toast now use the same formal «شما» voice as the rest of the app (was «تو»: تولدت، وارد کن، بردار). The gift icon rule in `tIcon` matches the new wording. The «حذف کنید» checkbox in the delete-collection sheet follows the same voice.
+- English: every changed string has its English line in `i18n-en.js`; the old keys are removed.
+
 ## 1.9.232 - 2026-12-17 (viewer header label)
 
 - The small line under the wallpaper name in the viewer: a colour collection reads "مجموعه‌ی رنگ قرمز" (was "رنگ · قرمز") and a category reads "دسته‌بندی انتزاعی" (was "دسته‌بندی‌ها · انتزاعی"). English: "Red colour collection", "Abstract category".
