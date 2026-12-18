@@ -1,5 +1,10 @@
 # Changelog
 
+## App 1.9.238 - 2026-12-18 (outline colour of collections follows the admin)
+
+- Fix: after the online colour rows appeared in the list, the outline colour (collection cards and the collection page header) of several collections was wrong. A hand-made collection's automatic hue came from its position in the whole list, which the colour rows had shifted, and a colour row used a position hue instead of its own colour.
+- Now the order is the admin's: the colour set by hand for that collection (`colour.hex`), otherwise the automatic one: a colour collection takes the colour it is made of, a hand-made collection takes a hue from its position among the hand-made collections only. Cards and the header use the same value.
+
 ## App 1.9.237 / Admin 2.54.4 - 2026-12-18 (online colour collections are shown in the app)
 
 - Fix: the `colour-*` rows published by admin 2.54.4 reached Supabase but the app (1.9.236) skipped them, and it could not build the colour collections by itself in that state, so no colour collection showed. The app now shows each online `colour-<key>` row like any collection (name, English name, emoji, wallpapers and outline colour from the row).

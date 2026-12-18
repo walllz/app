@@ -678,7 +678,8 @@ const WHATS={
   '1.9.234':["صفحه‌ی لینک اشتراکی تصویر و مجموعه حالا تبلیغ نشان می‌دهد."],
   '1.9.235':["کشیدن صفحه برای تازه‌سازی دیگر کارت‌ها را چند بار چشمک نمی‌زند؛ کارت‌ها فقط یک بار و بعد از نتیجه‌ی نهایی عوض می‌شوند."],
   '1.9.236':["مجموعه‌های رنگی هم مثل دسته‌ها در پایگاه‌داده ثبت می‌شوند؛ ظاهر برنامه تغییری نکرده است."],
-  '1.9.237':["مجموعه‌های رنگی که از پایگاه‌داده می‌رسند حالا در برنامه نمایش داده می‌شوند."]
+  '1.9.237':["مجموعه‌های رنگی که از پایگاه‌داده می‌رسند حالا در برنامه نمایش داده می‌شوند."],
+  '1.9.238':["رنگ خط دور کارت و هدر مجموعه‌ها دوباره همان رنگی است که در پنل ادمین برایشان تعیین شده."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -1306,7 +1307,9 @@ i.style.transition='none';i.style.transform='translateX('+(pv?pos(pv):x)+'px)';v
 addEventListener('resize',()=>tind(1));
 function swapIn(){if(!ui.sw)return;ui.sw=0;const h=$('#hb');if(!h)return;h.style.setProperty('--sx',ui.sx+'px');h.classList.remove('swap');void h.offsetWidth;h.classList.add('swap');if(scrollY>0)scrollTo({top:0,behavior:'smooth'})}
 PG.tcat=a=>{const[ty,sl]=a.split(':');cur=byPop(walls.filter(w=>w.type===ty&&inCat(w,sl)),'week','tcat|'+ty+'|'+sl);return hdr(cname(sl)+' · '+TL[ty])+`<div class="zg"><p class="sub tch">${ic(BD[ty])}${fa(cur.length)} والپیپر ${TL[ty]}</p>${cur.length?grid(cur):emp('image','هنوز والپیپری در این فهرست نیست','وقتی والپیپر تازه‌ای اضافه شود، اینجا نمایش داده می‌شود.')}</div>`};
-const cc=i=>'--c:'+colHex(colKey(i),'hsl('+((i*47+23)%360)+',70%,60%)');
+/* v1.9.238: the outline colour follows the admin. Set by hand = that colour. Otherwise: an automatic colour collection (an online colour row) takes the colour it is made of, a hand-made one takes a hue from its position among the HAND-MADE ones (the online colour rows between them no longer shift it) */
+const cci=i=>{let n=0;for(let j=0;j<i;j++)if(!colKeyOf((COLX[j]||[])[3]))n++;return n};
+const cc=i=>{const ck=colKeyOf((COLX[i]||[])[3]);if(ck){const c=CLR(),lb=c&&c.label&&(c.label(ck)||c.label(String(ck).split(/[-:]/)[0]));return '--c:'+colHex(ck,(lb&&lb.hex)||(COL[i]&&COL[i][2])||'#888')}return '--c:'+colHex(colKey(i),'hsl('+((cci(i)*47+23)%360)+',70%,60%)')};
 function domCol(im){try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0,w=0;
 for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),sa=(mx-mn)/(mx||1),k=.05+sa*sa;r+=d[i]*k;g+=d[i+1]*k;b+=d[i+2]*k;w+=k}
 r/=w*255;g/=w*255;b/=w*255;const M=Math.max(r,g,b),m=Math.min(r,g,b),df=M-m;let h=0;if(df){h=M===r?((g-b)/df)%6:M===g?(b-r)/df+2:(r-g)/df+4;h=(h*60+360)%360}
