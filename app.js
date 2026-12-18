@@ -127,13 +127,16 @@ function applyTheme(){const r=document.documentElement;if(S.theme==='dark'||S.th
 const ui={cs:{},sh:null,fcol:null,ntab:'all',tab:'home',sub:null,hist:[],htab:'all',cat:null,q:'',range:'month',pcat:null,d:null,pv:'',plan:2};
 let cur=[];
 const isFav=w=>S.favs.includes(w.id),likes=(w,r)=>w.likes[r]+(isFav(w)?1:0)-(w.own||0);
+/* v1.9.235: Popular = likes + POP_DL_W x downloads (same time range). Downloads come from the catalog (w.dl, real, signed-in users); a catalog without them ranks by likes only. */
+const POP_DL_W=2,dlr=(w,r)=>(w.dl&&+w.dl[r])||0,pscore=(w,r)=>likes(w,r)+POP_DL_W*dlr(w,r);
+let _cpk='',_cpv=[];
 /* v1.9.174: popularity. Ordering by likes only makes sense when the catalog really has popularity numbers (popReal, set in applyCatalog). Without them every popular list is shuffled: the order is random on each visit, stays the same while the screen is open, and is shuffled again when the time-range tab changes (ui.rrev). */
 const SEED0=Math.random();
 const hkey=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const popReal=()=>walls.some(w=>w.popReal);
-const byPop=(list,range,key,score)=>{if(popReal()){const f=score||(w=>w.likes[range]);return list.slice().sort((a,b)=>f(b)-f(a))}const r=rng(hkey(SEED0+'|'+key)),a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const byPop=(list,range,key,score)=>{if(popReal()){const f=score||(w=>w.likes[range]+POP_DL_W*dlr(w,range));return list.slice().sort((a,b)=>f(b)-f(a))}const r=rng(hkey(SEED0+'|'+key)),a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const setRange=r=>{if(ui.range!==r){ui.range=r;ui.rrev=(ui.rrev||0)+1}};
-const dls=w=>Math.round(w.likes.all*1.7+w.seed%50)+(S.dl.includes(w.id)?1:0);
+const dls=w=>w.dl?Math.max(w.dl.all,S.dl.includes(w.id)?1:0):Math.round(w.likes.all*1.7+w.seed%50)+(S.dl.includes(w.id)?1:0);
 const wdate=w=>Date.now()-(w.seed%120+1)*864e5;
 const wuid=w=>{const r=rng(w.seed*7+3),h=n=>Math.floor(r()*16**n).toString(16).padStart(n,'0');return h(8)+'-'+h(4)+'-'+h(4)+'-'+h(4)};
 const wdesc=w=>(w.type==='img'?'والپیپر':'والپیپر '+TL[w.type])+' با حال‌وهوای «'+cname(w.cat)+'»؛ ساخته‌ی '+w.author+'، مناسب صفحه‌ی اصلی و صفحه‌ی قفل.';
@@ -169,8 +172,7 @@ function smartGroupsNow(){const c=CLR();if(!c||!colourOn())return [];const fav=n
  return c.arrange?c.arrange(L,COLOV.order,x=>x.key):L}
 /* v1.9.193: the admin can set the display order of the collections (curated and automatic together), a cover for each, and the order of the
    wallpapers inside. Nothing set = the old behaviour (curated by the reader's interests, then automatic ones; first / most liked wallpaper as cover). */
-const colKeyOf=sl=>{sl=String(sl||'');if(sl.indexOf('colour-')!==0)return '';const k=sl.slice(7);return k.indexOf('mood-')===0?'mood:'+k.slice(5):k};
-const colKey=i=>{const x=COLX[i]||[],ck=colKeyOf(x[3]);if(ck)return ck;const id=x[3]||x[4];return id?'c:'+id:'c:#'+i};/* v1.9.237: an online colour row keeps the colour key, so the cover / outline colour / order set in the admin for that colour apply to it */
+const colKey=i=>{const x=COLX[i]||[],id=x[3]||x[4];return id?'c:'+id:'c:#'+i};
 const colCoverBy=(key,l)=>{const id=(COLOV.covers||{})[key];return (id&&l.find(w=>w.id===id))||l[0]};
 const colCover=(i,l)=>colCoverBy(colKey(i),l);
 function colItems(){const c=CLR(),it=colOrder().map(i=>({k:'c',i:i,key:colKey(i)})).concat(smartGroupsNow().map(g=>({k:'s',g:g,key:g.key})));return c&&c.arrange?c.arrange(it,COLOV.order,x=>x.key):it}
@@ -371,7 +373,9 @@ const byPref=l=>hasPrefs()?l.map((w,i)=>[w,i,prefScore(w)]).sort((a,b)=>b[2]-a[2
 /* feed: preferred first, but one non-preferred item after every 4 preferred ones so new things still get discovered */
 const personalize=l=>{if(!hasPrefs())return l;const P=byPref(l.filter(w=>prefScore(w)>0)),O=l.filter(w=>prefScore(w)===0);if(!P.length||!O.length)return l;const r=[];let i=0,j=0;while(i<P.length||j<O.length){for(let k=0;k<4&&i<P.length;k++)r.push(P[i++]);if(j<O.length)r.push(O[j++]);else while(i<P.length)r.push(P[i++])}return r};
 const colScore=i=>{const c=COL[i];return c[1].reduce((t,x)=>t+((S.prefs||[]).includes(x)?1:0),0)};
-const colOrder=()=>COL.map((c,i)=>i).sort((a,b)=>colScore(b)-colScore(a)||a-b);
+/* v1.9.235: curated collections are ordered by the popularity (likes + downloads, last 30 days) of their wallpapers; the user's own chosen categories still come first. */
+const colPopAll=()=>{const k=walls.length+'|'+S.favs.length+'|'+S.dl.length+'|'+COL.map(c=>c[0]).join('~');if(_cpk!==k){_cpk=k;_cpv=COL.map(c=>{const set=c[3]?new Set(c[3]):null;let t=0;walls.forEach(w=>{if(set?set.has(w.id):c[1].some(s=>inCat(w,s)))t+=pscore(w,'month')});return t})}return _cpv};
+const colOrder=()=>{const P=popReal()?colPopAll():null;return COL.map((c,i)=>i).sort((a,b)=>colScore(b)-colScore(a)||(P?P[b]-P[a]:0)||a-b)};
 const wMatch=(w,q)=>{const n=norm(q);return norm(w.title).includes(n)||norm(w.tags[0]).includes(n)||norm(w.author).includes(n)||wcats(w).some(s=>norm(cname(s)).includes(n))||norm(tl(w.title)).includes(n)||norm(tl(w.author)).includes(n)||wcats(w).some(s=>norm(tl(cname(s))).includes(n))};
 const TIC={img:'image',video:'video','24h':'clock',dual:'dual',battery:'battery'};
 const srchBar=(v,res)=>`<div class="srb ${v?'has':''}"><button class="ib2" data-act="sback" aria-label="بازگشت">${ic('back')}</button><div class="sf"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="جستجو در والز" value="${esc(v)}"><button class="ib2 sx" data-act="sclr" aria-label="پاک کردن">${ic('x')}</button></div><button class="ib2 go" data-act="sgo" aria-label="جستجو">${ic('search')}</button></div>`;
@@ -404,7 +408,7 @@ let DEVX='',OSV='';
 try{const ud=navigator.userAgentData;if(ud&&ud.getHighEntropyValues)ud.getHighEntropyValues(['model','platformVersion']).then(v=>{if(v.model)DEVX=v.model;if(v.platformVersion&&/android/i.test(navigator.userAgent)){const mj=String(v.platformVersion).split('.')[0];if(+mj)OSV=mj}if(WZME)document.querySelectorAll('.dv').forEach(e=>e.textContent=WZME.devName())}).catch(()=>{})}catch(e){}
 const PG={
 home:()=>`<div class="bar-top"><button class="sr sfld" data-act="opensearch" aria-label="جستجو در والز">${ic('search')}<span>جستجو در والز</span></button>${NT.bell()}${prem()?'':`<button class="pill" data-go="premium">${ic('crown')}والز+</button>`}</div><div class="tabs">${HT.map(t=>`<button class="tab ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span>${t[1]}</button>`).join('')}<i class="tind"></i></div><div id="hb" class="zg">${homeBody()}</div>`,
-popular:()=>{cur=byPop(walls,ui.range,'pop|'+ui.range+'|'+(ui.rrev||0),w=>likes(w,ui.range)).slice(0,27);
+popular:()=>{cur=byPop(walls,ui.range,'pop|'+ui.range+'|'+(ui.rrev||0),w=>pscore(w,ui.range)).slice(0,27);
 return `<div class="ph pr"><h1>محبوب‌ترین‌ها</h1><div class="seg">${RANGES.map(r=>`<button class="${ui.range===r[0]?'on':''}" data-range="${r[0]}">${r[1]}</button>`).join('')}</div></div><p class="sub">${SUB[ui.range]}</p>${cur.length?grid(cur,1):emp('popular','هنوز والپیپر محبوبی نیست','وقتی کاربران والپیپرها را بپسندند، اینجا نمایش داده می‌شوند.')}`},
 categories:()=>`<div class="ph"><h1>دسته‌بندی‌ها</h1></div><div class="cats">${catsOrdered().map(wide).join('')}</div>${ADP('cats')}`,
 me:()=>{const u=S.user;cur=S.recent.map(byId).filter(Boolean);
@@ -676,10 +680,7 @@ const WHATS={
   '1.9.232':["عنوان زیر اسم والپیپر در پیش‌نمایش حالا «مجموعه‌ی رنگ قرمز» و «دسته‌بندی انتزاعی» است."],
   '1.9.233':["متن چند پیام و صفحه‌ی خالی روشن‌تر شد و لحن هدیه‌ی تولد با بقیه‌ی برنامه یکی شد."],
   '1.9.234':["صفحه‌ی لینک اشتراکی تصویر و مجموعه حالا تبلیغ نشان می‌دهد."],
-  '1.9.235':["کشیدن صفحه برای تازه‌سازی دیگر کارت‌ها را چند بار چشمک نمی‌زند؛ کارت‌ها فقط یک بار و بعد از نتیجه‌ی نهایی عوض می‌شوند."],
-  '1.9.236':["مجموعه‌های رنگی هم مثل دسته‌ها در پایگاه‌داده ثبت می‌شوند؛ ظاهر برنامه تغییری نکرده است."],
-  '1.9.237':["مجموعه‌های رنگی که از پایگاه‌داده می‌رسند حالا در برنامه نمایش داده می‌شوند."],
-  '1.9.238':["رنگ خط دور کارت و هدر مجموعه‌ها دوباره همان رنگی است که در پنل ادمین برایشان تعیین شده."]
+  '1.9.235':["تعداد دانلود هر والپیپر حالا عدد واقعی است، نه تخمینی.","«محبوب‌ترین‌ها» بر اساس مجموع لایک و دانلود (دانلود دو برابر وزن لایک) مرتب می‌شود.","«مجموعه‌های محبوب» بر اساس محبوبیت والپیپرهای هر مجموعه مرتب می‌شوند."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -1307,9 +1308,7 @@ i.style.transition='none';i.style.transform='translateX('+(pv?pos(pv):x)+'px)';v
 addEventListener('resize',()=>tind(1));
 function swapIn(){if(!ui.sw)return;ui.sw=0;const h=$('#hb');if(!h)return;h.style.setProperty('--sx',ui.sx+'px');h.classList.remove('swap');void h.offsetWidth;h.classList.add('swap');if(scrollY>0)scrollTo({top:0,behavior:'smooth'})}
 PG.tcat=a=>{const[ty,sl]=a.split(':');cur=byPop(walls.filter(w=>w.type===ty&&inCat(w,sl)),'week','tcat|'+ty+'|'+sl);return hdr(cname(sl)+' · '+TL[ty])+`<div class="zg"><p class="sub tch">${ic(BD[ty])}${fa(cur.length)} والپیپر ${TL[ty]}</p>${cur.length?grid(cur):emp('image','هنوز والپیپری در این فهرست نیست','وقتی والپیپر تازه‌ای اضافه شود، اینجا نمایش داده می‌شود.')}</div>`};
-/* v1.9.238: the outline colour follows the admin. Set by hand = that colour. Otherwise: an automatic colour collection (an online colour row) takes the colour it is made of, a hand-made one takes a hue from its position among the HAND-MADE ones (the online colour rows between them no longer shift it) */
-const cci=i=>{let n=0;for(let j=0;j<i;j++)if(!colKeyOf((COLX[j]||[])[3]))n++;return n};
-const cc=i=>{const ck=colKeyOf((COLX[i]||[])[3]);if(ck){const c=CLR(),lb=c&&c.label&&(c.label(ck)||c.label(String(ck).split(/[-:]/)[0]));return '--c:'+colHex(ck,(lb&&lb.hex)||(COL[i]&&COL[i][2])||'#888')}return '--c:'+colHex(colKey(i),'hsl('+((cci(i)*47+23)%360)+',70%,60%)')};
+const cc=i=>'--c:'+colHex(colKey(i),'hsl('+((i*47+23)%360)+',70%,60%)');
 function domCol(im){try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0,w=0;
 for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),sa=(mx-mn)/(mx||1),k=.05+sa*sa;r+=d[i]*k;g+=d[i+1]*k;b+=d[i+2]*k;w+=k}
 r/=w*255;g/=w*255;b/=w*255;const M=Math.max(r,g,b),m=Math.min(r,g,b),df=M-m;let h=0;if(df){h=M===r?((g-b)/df)%6:M===g?(b-r)/df+2:(r-g)/df+4;h=(h*60+360)%360}
@@ -1531,7 +1530,7 @@ const TYPES=['img','video','24h','dual','battery'];
 Object.keys(MEDIA).forEach(k=>delete MEDIA[k]);Object.keys(cache).forEach(k=>delete cache[k]);
 const W=[];c.wallpapers.forEach((x,i)=>{const xl=(Array.isArray(x.categories)&&x.categories.length?x.categories:[x.category]).filter(s=>cm[s]),ct=cm[x.category]||cm[xl[0]]||cm[OTH];if(!ct)return;const cl=[...new Set([ct.slug,...xl])];const m=x.media||{},a=aN[x.author]||(au.find(z=>z.name===UA.name)||UA),id=String(x.id||x.slug||'w'+(i+1)),ty=TYPES.includes(x.type)?x.type:'img',L=x.likes||{};
 MEDIA[id]={video:m.video||undefined,day:m.day||m.main,night:m.night||undefined,lock:m.lock||m.main,home:m.home||undefined};
-const t={id,cat:ct.slug,cats:cl,type:ty,dom:x.dom||'',author:a.name,ver:!!a.verified,title:x.title||ct.name+' '+fa(i+1),tags:[ct.name],seed:i+1,h:[ct.h1==null?200:ct.h1,ct.h2==null?260:ct.h2],likes:{week:+L.week||0,month:+L.month||0,all:+L.all||0},popReal:!!(+L.week||+L.month||+L.all)};
+const t={id,cat:ct.slug,cats:cl,type:ty,dom:x.dom||'',author:a.name,ver:!!a.verified,title:x.title||ct.name+' '+fa(i+1),tags:[ct.name],seed:i+1,h:[ct.h1==null?200:ct.h1,ct.h2==null?260:ct.h2],likes:{week:+L.week||0,month:+L.month||0,all:+L.all||0},dl:x.dl?{week:+x.dl.week||0,month:+x.dl.month||0,all:+x.dl.all||0}:null,popReal:!!(+L.week||+L.month||+L.all||(x.dl&&(+x.dl.week||+x.dl.month||+x.dl.all)))};
 const s=m.thumb||m.main||m.day||m.lock||m.poster||'',f=m.main||m.day||m.lock||m.thumb||'';if(s)t.src=s;if(f)t.full=f;if(x.added)t.date=x.added;if(x.uid)t.uid=x.uid;if(c._cloud&&window.__own&&window.__own(id))t.own=1;W.push(t)});
 if(!W.length)return false;
 walls.splice(0,walls.length,...W);Object.keys(CCOV).forEach(k=>delete CCOV[k]);c.categories.forEach(x=>{if(x.cover)CCOV[x.slug]=x.cover});
@@ -1541,9 +1540,7 @@ CATS.splice(0,CATS.length,...[...c.categories,...(cm[OTH]?[cm[OTH]]:[])].filter(
 au.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});(c.collections||[]).forEach(x=>{if(x.titleEn&&window.catNameEn)window.catNameEn(x.title,x.titleEn)});
 const auUsed=(au.some(a=>a.name===UA.name)?au:[...au,UA]).filter(a=>W.some(w=>w.author===a.name));
 AU.splice(0,AU.length,...auUsed.map(a=>a.name));AUS.splice(0,AUS.length,...auUsed.map(a=>a.slug||''));AUV.length=0;auUsed.forEach((a,i)=>AUV[i]=!!a.verified);
-/* v1.9.237: online rows named colour-<key> are the automatic colour collections (same as the categories: a row each). They are shown like any collection, but only for a colour this app cannot build by itself (a group it builds from the wallpaper colours always wins, so nothing appears twice) */
-const skNow=new Set((()=>{try{return smartGroupsNow().map(g=>g.key)}catch(e){return[]}})());
-const cols=(c.collections||[]).filter(x=>{const k=colKeyOf(x.slug);return !k||(colourOn()&&COLOV.off.indexOf(k)<0&&!skNow.has(k))}).map((x,xi)=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.some(s=>inCat(w,s)));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'',x.slug||('col-'+(xi+1)),x.cid||'']}}).filter(Boolean);
+const cols=(c.collections||[]).map((x,xi)=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.some(s=>inCat(w,s)));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'',x.slug||('col-'+(xi+1)),x.cid||'']}}).filter(Boolean);
 COL.splice(0,COL.length,...cols.map(o=>o.c));COLX.splice(0,COLX.length,...cols.map(o=>o.x));
 const ok=id=>W.some(w=>w.id===id);
 S.favs=S.favs.filter(ok);S.cols.forEach(x=>x.ids=x.ids.filter(ok));S.dl=S.dl.filter(ok);S.recent=S.recent.filter(ok);S.cfav=S.cfav.filter(i=>COL[i]);S.prefs=S.prefs.filter(s=>used.has(s));if(S.auto.last&&!ok(S.auto.last))S.auto.last='';
@@ -1572,13 +1569,12 @@ return {c,ad}}
 window.BOOT.more=function(c){if(!c||!c._partial)return Promise.resolve();if(window.BOOT.moreP)return window.BOOT.moreP;
  const run=async()=>{let off=c._next||0,fails=0;while(c._partial&&off<(c._total||0)){let part;try{part=await DB.rpc('wallpaper_feed',{p_offset:off,p_limit:60})}catch(e){if(++fails>2)break;await new Promise(r=>setTimeout(r,1500));continue}
    if(!part.length)break;c.wallpapers=c.wallpapers.concat(part);off+=part.length;c._next=off;if(off>=(c._total||0))c._partial=false;
-   if(window.BOOT.hold)continue;/* v1.9.235: a refresh in progress collects every page first; the screen is touched once, at the end */
    if(applyCatalog(c)){ui.pk=null;ui.mos=null}
    if(ui.d==null&&!ui.sh&&!(typeof T!=='undefined'&&T))render();}
  if(!c._partial){DB.cache(c)}};
  window.BOOT.moreP=run().catch(()=>{}).finally(()=>{window.BOOT.moreP=null});return window.BOOT.moreP};
 /* background refresh: fetch the cloud catalog without blocking anything; re-render only when it really changed and the screen is idle */
-window.BOOT.bg=async()=>{try{const L=await loadAll(true,true);if(DIAG.src!=='cloud')return;if(L.c&&L.c._partial){window.BOOT.hold=(window.BOOT.hold||0)+1;try{await window.BOOT.more(L.c);if(L.c._partial)await window.BOOT.more(L.c)}finally{window.BOOT.hold--}}if(L.c&&L.c._partial)return;const sg=sigOf(L);if(sg===window.BOOT.sig)return;window.BOOT.sig=sg;if(applyCatalog(L.c)){ui.pk=null;ui.mos=null}NT.set(L.ad&&L.ad.notifications);if(ui.d==null&&!ui.sh&&!(typeof T!=='undefined'&&T))render()}catch(e){}};
+window.BOOT.bg=async()=>{try{const L=await loadAll(true,true);if(DIAG.src!=='cloud')return;if(L.c&&L.c._partial)await window.BOOT.more(L.c);if(L.c&&L.c._partial)return;const sg=sigOf(L);if(sg===window.BOOT.sig)return;window.BOOT.sig=sg;if(applyCatalog(L.c)){ui.pk=null;ui.mos=null}NT.set(L.ad&&L.ad.notifications);if(ui.d==null&&!ui.sh&&!(typeof T!=='undefined'&&T))render()}catch(e){}};
 /* diagnostics: open index.html?diag=1 to see where the settings came from */
 function showDiag(){let o=document.getElementById('dgx');if(!o){o=document.createElement('div');o.id='dgx';o.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;max-height:60vh;overflow:auto;z-index:99999;background:#111;color:#eee;font:12px/1.6 monospace;padding:10px;border-radius:12px;direction:ltr;white-space:pre-wrap;user-select:text';o.onclick=()=>showDiag();document.body.append(o)}
 const sl=[...document.querySelectorAll('.ad[data-k]')].map(e=>{const b=e.querySelector('.ab');return e.dataset.k+' '+(e.dataset.size||'-')+' '+(!b?'?':b.querySelector('.adph')?'placeholder (no snippet reached the app)':b.classList.contains('on')?'snippet inserted ('+b.innerHTML.length+' chars)':'empty')});
@@ -1598,9 +1594,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)NT.poll()}
 BOOT.np2=async(f,q)=>{
  if(q&&(ui.d!=null||ui.sh||(typeof T!=='undefined'&&T)||document.documentElement.classList.contains('lock')))return {changed:0,fail:0,busy:1};
  BOOT.at=Date.now();
- const L=await loadAll(f,true);if(L.c&&L.c._partial){window.BOOT.hold=(window.BOOT.hold||0)+1;try{await window.BOOT.more(L.c);if(L.c._partial)await window.BOOT.more(L.c)}finally{window.BOOT.hold--}}const ad=L.ad,c=L.c,sg=sigOf(L),fail=!c||/saved copy/.test(DIAG.src),changed=!fail&&sg!==BOOT.sig;
- /* v1.9.235: the cards are only touched when the final result is in AND it differs from what is on the screen; unchanged or failed = nothing is redrawn */
- if(changed){if(applyCatalog(c)){ui.pk=null;ui.mos=null}NT.set(ad&&ad.notifications);BOOT.sig=sg;if(q&&ui.d==null)render()}else if(!fail)NT.set(ad&&ad.notifications)
+ const L=await loadAll(f,true);if(L.c&&L.c._partial)await window.BOOT.more(L.c);const ad=L.ad,c=L.c,sg=sigOf(L),fail=!c||/saved copy/.test(DIAG.src),changed=!fail&&sg!==BOOT.sig;
+ if(!(q&&(fail||!changed))){if(applyCatalog(c)){ui.pk=null;ui.mos=null}NT.set(ad&&ad.notifications);if(!fail)BOOT.sig=sg;if(q&&changed&&ui.d==null)render()}
  try{await NT.poll()}catch(e){}try{SYNC.start()}catch(e){}
  return {changed:changed?1:0,fail:fail?1:0}};
 /* the app stays in memory when the user leaves it, so check for new admin content when it comes back to the foreground and every 10 minutes while it is open */
@@ -1699,7 +1694,7 @@ async function run(){if(!navigator.onLine){toast('هنوز به اینترنت �
  el.classList.add('bk','go');el.classList.remove('rd');el.style.opacity=1;el.style.transform='translateY(18px)';
  let r=null;
  try{r=(await Promise.all([BOOT.np2?BOOT.np2(1):null,new Promise(x=>setTimeout(x,700))]))[0]}catch(e){r={fail:1}}
- if(r&&r.changed&&ui.d==null)render();end();
+ if(ui.d==null)render();end();
  if(r&&r.fail)toast('اتصال به سرور برقرار نشد؛ نسخه‌ی ذخیره‌شده نمایش داده شد',null,null,1);
  else if(r&&r.changed)toast('محتوا به‌روز شد');
  else toast('همه‌چیز به‌روز است')}
