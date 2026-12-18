@@ -1,5 +1,12 @@
 # Changelog
 
+## App 1.9.245 - 2026-12-19 (shared link opened the home page)
+
+- Cause: the update check during the splash (`BOOT.upd`) reloads the page when a new version is ready. The shared link (#w-<id>) had already been consumed and removed from the address by route(), so after the reload the app started on the home page; together with the static page hop (/w/<id>/ -> /#w-<id>) that was two refreshes.
+- Fix: `BOOT.upd` does not reload while a link is pending or was opened in the last minute; it hands over to `autoApply()` (waits until the viewer is closed). Not tested on a device/TWA.
+- Rule: `route()` ignores a link whose wallpaper is already in the viewer, and the same link handled within 4 s, so the same picture is never opened twice in a row.
+- Still one navigation from the static page to the app (/w/<id>/ -> /#w-<id>); it cannot be removed without serving the app itself at that address.
+
 ## App 1.9.244 - 2026-12-19 (share emoji, static viewer banner, login texts, plain splash)
 
 - Share text of a wallpaper starts with 🌄 (was at the end).
