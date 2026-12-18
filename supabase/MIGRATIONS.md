@@ -52,6 +52,7 @@ Before enabling automated migration deploy on an existing database:
 | 024 | `024_visitors.sql` | Anonymous visitor counts: a daily-active hash per visit (sha256 of a monthly salt, IP and browser; raw values never stored; salts of past months deleted; hashes kept 35 days). Re-creates `track_event()`. `visit_summary(days)` and `visit_month_to_date()` for the admin Visitors page (admin 2.30.0). Run after 023. |
 | 025 | `025_notif_switch.sql` | Admin master switch for notifications: `app_settings.notif` = `{"on": true|false}` (default on), returned by `catalog_light()` as `notif`. Off = the app hides the bell and the notifications page and sends no notification of its own. Admin 2.50.0, app 1.9.204. Run after 024. |
 | 026 | `026_fix_percentile_round.sql` | Fix: `rum_summary()`, `rum_ads_impact()` and `rum_by_device()` called `round(double precision, int)`, which does not exist, so the admin Performance pages failed once `rum_samples` had data. The percentile is now cast to numeric. Run after 025. |
+| 027 | `027_collection_name_en.sql` | Adds `collections.name_en` (English collection name edited in the admin); `catalog_light()` returns it as `titleEn`. Admin 2.54.1. Run after 026. |
 
 ## Notes
 

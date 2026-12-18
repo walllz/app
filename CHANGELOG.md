@@ -1,5 +1,17 @@
 # Changelog
 
+## Admin 2.54.2 / 1.9.234 - 2026-12-18 (collections: re-send and check)
+
+- Cloud page: new button "Re-send all collections" (Persian: ارسال دوباره‌ی همه‌ی مجموعه‌ها). It publishes every collection and its wallpapers again even when the admin sees no change, for collections that exist here but not online.
+- Publish now reads the wallpapers of each collection back after saving and compares the count. A collection that came out short, or whose wallpapers were not online yet, is no longer counted as published: it stays pending and is retried by the next Publish. A collection with no wallpapers is reported (the app hides it).
+
+## Admin 2.54.1 / 1.9.234 - 2026-12-18 (English name of collections reaches Supabase)
+
+- Fix: the English name of a curated collection was never published. It was not part of the change detection (editing only it said "no changes to publish"), the `collections` table had no column for it and `catalog_light()` did not return it.
+- New migration `027_collection_name_en.sql`: `collections.name_en` (max 120) and `catalog_light()` returns it as `titleEn` (the app already reads `titleEn`). Run it in the Supabase SQL editor after 026.
+- Publish saves the English name in its own request after the collection row: without migration 027 the collection itself is still published and only a warning names the missing column.
+- Pull from cloud reads `name_en` (falls back to the old select when the column is missing).
+
 ## Admin 2.54.0 / 1.9.234 - 2026-12-18 (Publish as a live checklist)
 
 - Fix: Publish stopped at the first wallpaper with `new row for relation "wallpaper_media" violates check constraint "chk_media_url"`. A file that already had an address that was not `https://` (for example `media/x.jpg` from an imported `content.js`) was never uploaded and its address went to the database as it was. Now only a real `https://` address is kept; any other file is read (browser copy, or fetched from its relative address) and uploaded to the `wallpapers` bucket. A thumbnail with a relative address is rebuilt the same way. The MIME type is taken from the file extension when the browser does not know it, and a type the database does not accept (for example GIF) is named in the message.
