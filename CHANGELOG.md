@@ -1,5 +1,11 @@
 # Changelog
 
+## App 1.9.237 / Admin 2.54.4 - 2026-12-18 (online colour collections are shown in the app)
+
+- Fix: the `colour-*` rows published by admin 2.54.4 reached Supabase but the app (1.9.236) skipped them, and it could not build the colour collections by itself in that state, so no colour collection showed. The app now shows each online `colour-<key>` row like any collection (name, English name, emoji, wallpapers and outline colour from the row).
+- No duplicates: when the app can build the same colour from the wallpaper colours, its own group wins and the row is not shown. A colour switched off in the admin, or the colour switch off, hides the rows too.
+- A colour row keeps the colour key (`red`, `mood:warm`) for covers, outline colour, order and wallpaper order set in the admin.
+
 ## Admin 2.54.4 / 1.9.236 - 2026-12-18 (colour collections are sent like categories)
 
 - Cause of "collections are not detected / not sent": categories are rows of a table, so Publish saw them; automatic colour collections were only settings, so Publish had nothing to compare. Now every automatic colour collection that is switched on (and large enough) is one row of `collections` with the slug `colour-<key>` (for example `colour-red`, `colour-mood-warm`), plus its wallpapers in `collection_wallpapers`, in the order shown on the Collections page. They are part of the change detection, the checklist ("Collections (manual and automatic colour)"), "Re-send all collections" and the deletions (a collection switched off or too small is removed online).

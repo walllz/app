@@ -169,7 +169,8 @@ function smartGroupsNow(){const c=CLR();if(!c||!colourOn())return [];const fav=n
  return c.arrange?c.arrange(L,COLOV.order,x=>x.key):L}
 /* v1.9.193: the admin can set the display order of the collections (curated and automatic together), a cover for each, and the order of the
    wallpapers inside. Nothing set = the old behaviour (curated by the reader's interests, then automatic ones; first / most liked wallpaper as cover). */
-const colKey=i=>{const x=COLX[i]||[],id=x[3]||x[4];return id?'c:'+id:'c:#'+i};
+const colKeyOf=sl=>{sl=String(sl||'');if(sl.indexOf('colour-')!==0)return '';const k=sl.slice(7);return k.indexOf('mood-')===0?'mood:'+k.slice(5):k};
+const colKey=i=>{const x=COLX[i]||[],ck=colKeyOf(x[3]);if(ck)return ck;const id=x[3]||x[4];return id?'c:'+id:'c:#'+i};/* v1.9.237: an online colour row keeps the colour key, so the cover / outline colour / order set in the admin for that colour apply to it */
 const colCoverBy=(key,l)=>{const id=(COLOV.covers||{})[key];return (id&&l.find(w=>w.id===id))||l[0]};
 const colCover=(i,l)=>colCoverBy(colKey(i),l);
 function colItems(){const c=CLR(),it=colOrder().map(i=>({k:'c',i:i,key:colKey(i)})).concat(smartGroupsNow().map(g=>({k:'s',g:g,key:g.key})));return c&&c.arrange?c.arrange(it,COLOV.order,x=>x.key):it}
@@ -676,7 +677,8 @@ const WHATS={
   '1.9.233':["متن چند پیام و صفحه‌ی خالی روشن‌تر شد و لحن هدیه‌ی تولد با بقیه‌ی برنامه یکی شد."],
   '1.9.234':["صفحه‌ی لینک اشتراکی تصویر و مجموعه حالا تبلیغ نشان می‌دهد."],
   '1.9.235':["کشیدن صفحه برای تازه‌سازی دیگر کارت‌ها را چند بار چشمک نمی‌زند؛ کارت‌ها فقط یک بار و بعد از نتیجه‌ی نهایی عوض می‌شوند."],
-  '1.9.236':["مجموعه‌های رنگی هم مثل دسته‌ها در پایگاه‌داده ثبت می‌شوند؛ ظاهر برنامه تغییری نکرده است."]
+  '1.9.236':["مجموعه‌های رنگی هم مثل دسته‌ها در پایگاه‌داده ثبت می‌شوند؛ ظاهر برنامه تغییری نکرده است."],
+  '1.9.237':["مجموعه‌های رنگی که از پایگاه‌داده می‌رسند حالا در برنامه نمایش داده می‌شوند."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -1533,10 +1535,12 @@ walls.splice(0,walls.length,...W);Object.keys(CCOV).forEach(k=>delete CCOV[k]);c
 const used=new Set(W.flatMap(w=>w.cats));
 CATS.splice(0,CATS.length,...[...c.categories,...(cm[OTH]?[cm[OTH]]:[])].filter(x=>used.has(x.slug)).map(x=>[x.slug,x.name,x.h1==null?200:x.h1,x.h2==null?260:x.h2]));c.categories.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});
 /* v1.9.172: optional English texts from the admin for authors and collections (shown when the app language is English) */
-au.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});(c.collections||[]).forEach(x=>{if(x.titleEn&&window.catNameEn)window.catNameEn(x.title,x.titleEn)});/* v1.9.236: online rows named colour-<key> are the automatic colour collections stored for share pages and search; the app builds those itself, so they are skipped here */
+au.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});(c.collections||[]).forEach(x=>{if(x.titleEn&&window.catNameEn)window.catNameEn(x.title,x.titleEn)});
 const auUsed=(au.some(a=>a.name===UA.name)?au:[...au,UA]).filter(a=>W.some(w=>w.author===a.name));
 AU.splice(0,AU.length,...auUsed.map(a=>a.name));AUS.splice(0,AUS.length,...auUsed.map(a=>a.slug||''));AUV.length=0;auUsed.forEach((a,i)=>AUV[i]=!!a.verified);
-const cols=(c.collections||[]).filter(x=>!/^colour-/.test(x.slug||'')).map((x,xi)=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.some(s=>inCat(w,s)));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'',x.slug||('col-'+(xi+1)),x.cid||'']}}).filter(Boolean);
+/* v1.9.237: online rows named colour-<key> are the automatic colour collections (same as the categories: a row each). They are shown like any collection, but only for a colour this app cannot build by itself (a group it builds from the wallpaper colours always wins, so nothing appears twice) */
+const skNow=new Set((()=>{try{return smartGroupsNow().map(g=>g.key)}catch(e){return[]}})());
+const cols=(c.collections||[]).filter(x=>{const k=colKeyOf(x.slug);return !k||(colourOn()&&COLOV.off.indexOf(k)<0&&!skNow.has(k))}).map((x,xi)=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.some(s=>inCat(w,s)));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'',x.slug||('col-'+(xi+1)),x.cid||'']}}).filter(Boolean);
 COL.splice(0,COL.length,...cols.map(o=>o.c));COLX.splice(0,COLX.length,...cols.map(o=>o.x));
 const ok=id=>W.some(w=>w.id===id);
 S.favs=S.favs.filter(ok);S.cols.forEach(x=>x.ids=x.ids.filter(ok));S.dl=S.dl.filter(ok);S.recent=S.recent.filter(ok);S.cfav=S.cfav.filter(i=>COL[i]);S.prefs=S.prefs.filter(s=>used.has(s));if(S.auto.last&&!ok(S.auto.last))S.auto.last='';
