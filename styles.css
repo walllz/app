@@ -1200,3 +1200,10 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 :root[data-theme="dark"] .ph.phc{--hd-bg:color-mix(in srgb,var(--bg) 85%,transparent)}
 .trk{align-items:center}
 .trk img{height:85%;flex:none}
+
+/* v1.9.240: Wallzz+ mosaic - tilt halved (-10deg -> -5deg); a thin faint white phone frame around every picture (outline, 4px away); the two rows are 16px apart, same as the pictures in a row: the top row sits at the bottom of its band and the second row at the top of its band, so the 15% smaller pictures do not widen the gap */
+.mos{transform:rotate(-5deg);gap:16px}
+.trk img{margin-right:16px;border-radius:16px;outline:1px solid rgba(255,255,255,.34);outline-offset:4px}
+.mrow:first-child .trk img{align-self:flex-end}
+.mrow:last-child .trk img{align-self:flex-start}
+.mrow{overflow-x:clip;overflow-y:visible}

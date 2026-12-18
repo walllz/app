@@ -1,5 +1,11 @@
 # Changelog
 
+## App 1.9.240 - 2026-12-19 (Wallzz+ mosaic: tilt, speed, frames, row gap)
+
+- Tilt -10deg -> -5deg; scroll about 10% faster (row speeds 25/30 -> 27.5/33 in `mosRows`).
+- Every picture has a thin faint white frame (1px outline, 34% white, 4px away, rounded like the picture). Picture spacing 16px; `.mrow` clips only horizontally so the frames are not cut.
+- The two rows are 16px apart (same as the spacing in a row): top row pictures sit at the bottom of their band, second row at the top (`align-self`), so the 15% smaller pictures no longer widen the gap. `mosRows` stride/row height use 16.
+
 ## App 1.9.239 - 2026-12-19 (collections header, Wallzz+ mosaic, Me page)
 
 - Collections page header glass 15 points stronger (`.ph.phc`: dark 70% -> 85%, light 80% -> 95%); other headers unchanged.
