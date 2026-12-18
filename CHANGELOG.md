@@ -1,5 +1,12 @@
 # Changelog
 
+## App 1.9.239 - 2026-12-19 (collections header, Wallzz+ mosaic, Me page)
+
+- Collections page header glass 15 points stronger (`.ph.phc`: dark 70% -> 85%, light 80% -> 95%); other headers unchanged.
+- Wallzz+ mosaic pictures 15% smaller (`.trk img` 85%; stride/count in `mosRows` follow). `mosPick()` builds the mosaic only from pictures whose exact thumbnail address already loaded (SEEN / IMG_OK), random among those; topped up from LD, then the rest, only if fewer than 12 qualify.
+- Me page: the "notification settings" row is removed (`chunks/me.js`); the sheet is still reachable from the notifications page.
+- Merged onto 1.9.238 (admin 2.54.4 unchanged).
+
 ## App 1.9.238 - 2026-12-18 (outline colour of collections follows the admin)
 
 - Fix: after the online colour rows appeared in the list, the outline colour (collection cards and the collection page header) of several collections was wrong. A hand-made collection's automatic hue came from its position in the whole list, which the colour rows had shifted, and a colour row used a position hue instead of its own colour.
