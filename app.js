@@ -674,7 +674,9 @@ const WHATS={
   '1.9.231':["لوگوی صفحه‌ی شروع ۳۰ درصد کوچک‌تر شد و متن بالای نوار پیشرفت حذف شد."],
   '1.9.232':["عنوان زیر اسم والپیپر در پیش‌نمایش حالا «مجموعه‌ی رنگ قرمز» و «دسته‌بندی انتزاعی» است."],
   '1.9.233':["متن چند پیام و صفحه‌ی خالی روشن‌تر شد و لحن هدیه‌ی تولد با بقیه‌ی برنامه یکی شد."],
-  '1.9.234':["صفحه‌ی لینک اشتراکی تصویر و مجموعه حالا تبلیغ نشان می‌دهد."]
+  '1.9.234':["صفحه‌ی لینک اشتراکی تصویر و مجموعه حالا تبلیغ نشان می‌دهد."],
+  '1.9.235':["کشیدن صفحه برای تازه‌سازی دیگر کارت‌ها را چند بار چشمک نمی‌زند؛ کارت‌ها فقط یک بار و بعد از نتیجه‌ی نهایی عوض می‌شوند."],
+  '1.9.236':["مجموعه‌های رنگی هم مثل دسته‌ها در پایگاه‌داده ثبت می‌شوند؛ ظاهر برنامه تغییری نکرده است."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -1531,10 +1533,10 @@ walls.splice(0,walls.length,...W);Object.keys(CCOV).forEach(k=>delete CCOV[k]);c
 const used=new Set(W.flatMap(w=>w.cats));
 CATS.splice(0,CATS.length,...[...c.categories,...(cm[OTH]?[cm[OTH]]:[])].filter(x=>used.has(x.slug)).map(x=>[x.slug,x.name,x.h1==null?200:x.h1,x.h2==null?260:x.h2]));c.categories.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});
 /* v1.9.172: optional English texts from the admin for authors and collections (shown when the app language is English) */
-au.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});(c.collections||[]).forEach(x=>{if(x.titleEn&&window.catNameEn)window.catNameEn(x.title,x.titleEn)});
+au.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});(c.collections||[]).forEach(x=>{if(x.titleEn&&window.catNameEn)window.catNameEn(x.title,x.titleEn)});/* v1.9.236: online rows named colour-<key> are the automatic colour collections stored for share pages and search; the app builds those itself, so they are skipped here */
 const auUsed=(au.some(a=>a.name===UA.name)?au:[...au,UA]).filter(a=>W.some(w=>w.author===a.name));
 AU.splice(0,AU.length,...auUsed.map(a=>a.name));AUS.splice(0,AUS.length,...auUsed.map(a=>a.slug||''));AUV.length=0;auUsed.forEach((a,i)=>AUV[i]=!!a.verified);
-const cols=(c.collections||[]).map((x,xi)=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.some(s=>inCat(w,s)));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'',x.slug||('col-'+(xi+1)),x.cid||'']}}).filter(Boolean);
+const cols=(c.collections||[]).filter(x=>!/^colour-/.test(x.slug||'')).map((x,xi)=>{const cats=(x.categories||[]).filter(s=>used.has(s)),ws=x.wallIds?x.wallIds.map(id=>W.find(w=>w.id===id)).filter(Boolean):W.filter(w=>cats.some(s=>inCat(w,s)));if(!ws.length)return null;const a=aN[x.author],nm=a&&W.some(w=>w.author===a.name)?a.name:ws[0].author;return {c:[x.title,cats,x.color||'#4f7cff',x.wallIds?ws.map(w=>w.id):null],x:[x.emoji||'',nm,x.uid||'',x.slug||('col-'+(xi+1)),x.cid||'']}}).filter(Boolean);
 COL.splice(0,COL.length,...cols.map(o=>o.c));COLX.splice(0,COLX.length,...cols.map(o=>o.x));
 const ok=id=>W.some(w=>w.id===id);
 S.favs=S.favs.filter(ok);S.cols.forEach(x=>x.ids=x.ids.filter(ok));S.dl=S.dl.filter(ok);S.recent=S.recent.filter(ok);S.cfav=S.cfav.filter(i=>COL[i]);S.prefs=S.prefs.filter(s=>used.has(s));if(S.auto.last&&!ok(S.auto.last))S.auto.last='';
@@ -1563,12 +1565,13 @@ return {c,ad}}
 window.BOOT.more=function(c){if(!c||!c._partial)return Promise.resolve();if(window.BOOT.moreP)return window.BOOT.moreP;
  const run=async()=>{let off=c._next||0,fails=0;while(c._partial&&off<(c._total||0)){let part;try{part=await DB.rpc('wallpaper_feed',{p_offset:off,p_limit:60})}catch(e){if(++fails>2)break;await new Promise(r=>setTimeout(r,1500));continue}
    if(!part.length)break;c.wallpapers=c.wallpapers.concat(part);off+=part.length;c._next=off;if(off>=(c._total||0))c._partial=false;
+   if(window.BOOT.hold)continue;/* v1.9.235: a refresh in progress collects every page first; the screen is touched once, at the end */
    if(applyCatalog(c)){ui.pk=null;ui.mos=null}
    if(ui.d==null&&!ui.sh&&!(typeof T!=='undefined'&&T))render();}
  if(!c._partial){DB.cache(c)}};
  window.BOOT.moreP=run().catch(()=>{}).finally(()=>{window.BOOT.moreP=null});return window.BOOT.moreP};
 /* background refresh: fetch the cloud catalog without blocking anything; re-render only when it really changed and the screen is idle */
-window.BOOT.bg=async()=>{try{const L=await loadAll(true,true);if(DIAG.src!=='cloud')return;if(L.c&&L.c._partial)await window.BOOT.more(L.c);if(L.c&&L.c._partial)return;const sg=sigOf(L);if(sg===window.BOOT.sig)return;window.BOOT.sig=sg;if(applyCatalog(L.c)){ui.pk=null;ui.mos=null}NT.set(L.ad&&L.ad.notifications);if(ui.d==null&&!ui.sh&&!(typeof T!=='undefined'&&T))render()}catch(e){}};
+window.BOOT.bg=async()=>{try{const L=await loadAll(true,true);if(DIAG.src!=='cloud')return;if(L.c&&L.c._partial){window.BOOT.hold=(window.BOOT.hold||0)+1;try{await window.BOOT.more(L.c);if(L.c._partial)await window.BOOT.more(L.c)}finally{window.BOOT.hold--}}if(L.c&&L.c._partial)return;const sg=sigOf(L);if(sg===window.BOOT.sig)return;window.BOOT.sig=sg;if(applyCatalog(L.c)){ui.pk=null;ui.mos=null}NT.set(L.ad&&L.ad.notifications);if(ui.d==null&&!ui.sh&&!(typeof T!=='undefined'&&T))render()}catch(e){}};
 /* diagnostics: open index.html?diag=1 to see where the settings came from */
 function showDiag(){let o=document.getElementById('dgx');if(!o){o=document.createElement('div');o.id='dgx';o.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;max-height:60vh;overflow:auto;z-index:99999;background:#111;color:#eee;font:12px/1.6 monospace;padding:10px;border-radius:12px;direction:ltr;white-space:pre-wrap;user-select:text';o.onclick=()=>showDiag();document.body.append(o)}
 const sl=[...document.querySelectorAll('.ad[data-k]')].map(e=>{const b=e.querySelector('.ab');return e.dataset.k+' '+(e.dataset.size||'-')+' '+(!b?'?':b.querySelector('.adph')?'placeholder (no snippet reached the app)':b.classList.contains('on')?'snippet inserted ('+b.innerHTML.length+' chars)':'empty')});
@@ -1588,8 +1591,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)NT.poll()}
 BOOT.np2=async(f,q)=>{
  if(q&&(ui.d!=null||ui.sh||(typeof T!=='undefined'&&T)||document.documentElement.classList.contains('lock')))return {changed:0,fail:0,busy:1};
  BOOT.at=Date.now();
- const L=await loadAll(f,true);if(L.c&&L.c._partial)await window.BOOT.more(L.c);const ad=L.ad,c=L.c,sg=sigOf(L),fail=!c||/saved copy/.test(DIAG.src),changed=!fail&&sg!==BOOT.sig;
- if(!(q&&(fail||!changed))){if(applyCatalog(c)){ui.pk=null;ui.mos=null}NT.set(ad&&ad.notifications);if(!fail)BOOT.sig=sg;if(q&&changed&&ui.d==null)render()}
+ const L=await loadAll(f,true);if(L.c&&L.c._partial){window.BOOT.hold=(window.BOOT.hold||0)+1;try{await window.BOOT.more(L.c);if(L.c._partial)await window.BOOT.more(L.c)}finally{window.BOOT.hold--}}const ad=L.ad,c=L.c,sg=sigOf(L),fail=!c||/saved copy/.test(DIAG.src),changed=!fail&&sg!==BOOT.sig;
+ /* v1.9.235: the cards are only touched when the final result is in AND it differs from what is on the screen; unchanged or failed = nothing is redrawn */
+ if(changed){if(applyCatalog(c)){ui.pk=null;ui.mos=null}NT.set(ad&&ad.notifications);BOOT.sig=sg;if(q&&ui.d==null)render()}else if(!fail)NT.set(ad&&ad.notifications)
  try{await NT.poll()}catch(e){}try{SYNC.start()}catch(e){}
  return {changed:changed?1:0,fail:fail?1:0}};
 /* the app stays in memory when the user leaves it, so check for new admin content when it comes back to the foreground and every 10 minutes while it is open */
@@ -1688,7 +1692,7 @@ async function run(){if(!navigator.onLine){toast('هنوز به اینترنت �
  el.classList.add('bk','go');el.classList.remove('rd');el.style.opacity=1;el.style.transform='translateY(18px)';
  let r=null;
  try{r=(await Promise.all([BOOT.np2?BOOT.np2(1):null,new Promise(x=>setTimeout(x,700))]))[0]}catch(e){r={fail:1}}
- if(ui.d==null)render();end();
+ if(r&&r.changed&&ui.d==null)render();end();
  if(r&&r.fail)toast('اتصال به سرور برقرار نشد؛ نسخه‌ی ذخیره‌شده نمایش داده شد',null,null,1);
  else if(r&&r.changed)toast('محتوا به‌روز شد');
  else toast('همه‌چیز به‌روز است')}

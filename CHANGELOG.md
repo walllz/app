@@ -1,11 +1,23 @@
 # Changelog
 
+## Admin 2.54.4 / 1.9.236 - 2026-12-18 (colour collections are sent like categories)
+
+- Cause of "collections are not detected / not sent": categories are rows of a table, so Publish saw them; automatic colour collections were only settings, so Publish had nothing to compare. Now every automatic colour collection that is switched on (and large enough) is one row of `collections` with the slug `colour-<key>` (for example `colour-red`, `colour-mood-warm`), plus its wallpapers in `collection_wallpapers`, in the order shown on the Collections page. They are part of the change detection, the checklist ("Collections (manual and automatic colour)"), "Re-send all collections" and the deletions (a collection switched off or too small is removed online).
+- Pull from cloud skips the `colour-*` rows: they are rebuilt from the colour settings, never turned into hand-made collections.
+- The settings step no longer lists each colour collection; the collections step does.
+- App 1.9.236: online rows named `colour-*` are skipped when the app builds its home / collections lists (the app builds colour collections itself from each wallpaper's colour), so nothing appears twice. The share-page builder (`tools/build-pages.py`) now also finds them, so `/collection/colour-red/` style pages and search entries exist.
+
 ## Admin 2.54.3 / 1.9.234 - 2026-12-18 (automatic colour collections reach Supabase)
 
 - Cause: the collections shown on the Collections page that are marked "Automatic colour" are not rows of the `collections` table. They live in `C.colour` (names, order, covers, outline colour, wallpapers added / removed, on/off) and reach the database as `app_settings.colour`. Publish and "Re-send all collections" only looked at the curated list (`C.collections`), so with no curated collection they sent nothing and Publish answered "no changes".
 - "Re-send all collections" now also re-sends the app settings, which carry the colour collections.
 - After saving the settings, Publish reads `app_settings.colour` back and compares it with the panel; a difference is reported and stays pending for the next Publish.
 - Fix: importing a `content.js` (or an export zip without `admin-backup.json`) dropped the whole `colour` block, so the colour collections were reset. It is kept now.
+- Publish now names every automatic colour collection it found (name and number of wallpapers, "off" ones marked) in the settings step, and the step's hint counts them even when nothing changed, so they are visible in the checklist instead of looking missing.
+
+## App 1.9.235 - 2026-12-18 (pull to refresh without flicker)
+
+- Fix: pull-to-refresh made the cards flash several times. The rest of the catalog arrived 60 wallpapers at a time and the screen was redrawn after each page, then once more at the end even when nothing had changed. Now a refresh collects every page silently, compares the final result with what is on screen and redraws once, only if something changed. Unchanged or failed refreshes leave the cards untouched. The background refresh follows the same rule.
 
 ## Admin 2.54.2 / 1.9.234 - 2026-12-18 (collections: re-send and check)
 
