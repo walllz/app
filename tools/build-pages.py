@@ -480,8 +480,8 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
             ld['author'] = {'@type': 'Organization', 'name': author['name']}
         ld['publisher'] = {'@type': 'Organization', 'name': SITE_NAME, 'url': base + '/'}   # SEO step 5
         # link preview: a small landscape JPEG made by build-share-cards.py (the full image is often MBs, portrait, or AVIF)
-        share = base + '/share/%s.jpg' % w['id']
-        SHARE_JOBS.append({'id': w['id'], 'thumb': w['thumb'], 'main': w['main']})
+        # v1.9.241: every shared link previews icons/og-card.png (see page()); no per-wallpaper card is made
+        share = None
         emit('/w/%s/' % w['id'], '%s | والپیپر %s | %s' % (seo_title, cat_name or 'موبایل', SITE_NAME), desc, body,
              crumbs, day(w['added']), image=share, ld=ld,
              images=[{'loc': w['main'], 'title': title}])

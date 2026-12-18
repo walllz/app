@@ -1,5 +1,14 @@
 # Changelog
 
+## App 1.9.242 - 2026-12-19 (Wallzz+ page spacing and fade)
+
+- "Choose a plan" line 11.5px (Persian and English); feature list one size smaller (clamp 11-14px) with tighter row spacing; logo line-height 1 and no top margin on the "even better" heading; the dark fade under the mosaic is 92% at 35% (was 85% at 40%) and solid from 50% (was 56%). All scoped to `.pm:not(.lg)`, the login screen is unchanged.
+
+## App 1.9.241 - 2026-12-19 (share text and link preview)
+
+- Share text of a wallpaper ends with 🌄 instead of the sparkles emoji (Persian and English); the emoji in front of the link (`pre`) is gone.
+- Every shared link previews `icons/og-card.png`: `page()` already ignored the `image` argument; the wallpaper page no longer queues per-wallpaper cards, and the "Link preview images" step is removed from `.github/workflows/pages.yml` (no `/share/<id>.jpg` files are built). `tools/build-share-cards.py` stays in the repo, unused. Collections, colour collections, creators, categories and the home page already used og-card.png.
+
 ## App 1.9.240 - 2026-12-19 (Wallzz+ mosaic: tilt, speed, frames, row gap)
 
 - Tilt -10deg -> -5deg; scroll about 10% faster (row speeds 25/30 -> 27.5/33 in `mosRows`).

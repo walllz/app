@@ -685,7 +685,9 @@ const WHATS={
   '1.9.237':["مجموعه‌های رنگی که از پایگاه‌داده می‌رسند حالا در برنامه نمایش داده می‌شوند."],
   '1.9.238':["رنگ خط دور کارت و هدر مجموعه‌ها دوباره همان رنگی است که در پنل ادمین برایشان تعیین شده."],
   '1.9.239':["پس‌زمینه‌ی صفحه‌ی مجموعه‌ها کمی پررنگ‌تر شد.","تصاویر صفحه‌ی والز+ کوچک‌تر شدند و فقط از عکس‌هایی ساخته می‌شوند که از قبل روی دستگاه بارگذاری شده‌اند.","گزینه‌ی «تنظیمات اعلان‌ها» از صفحه‌ی من برداشته شد."],
-  '1.9.240':["صفحه‌ی والز+: شیب تصاویر نصف شد و کمی سریع‌تر حرکت می‌کنند.","دور هر تصویر یک قاب نازک و کم‌رنگ شبیه گوشی اضافه شد و فاصله‌ی دو ردیف مثل فاصله‌ی کارت‌ها شد."]
+  '1.9.240':["صفحه‌ی والز+: شیب تصاویر نصف شد و کمی سریع‌تر حرکت می‌کنند.","دور هر تصویر یک قاب نازک و کم‌رنگ شبیه گوشی اضافه شد و فاصله‌ی دو ردیف مثل فاصله‌ی کارت‌ها شد."],
+  '1.9.241':["در پیام اشتراک‌گذاری، به‌جای ستاره ایموجی 🌄 آمد و ایموجی جلوی لینک برداشته شد.","پیش‌نمایش همه‌ی لینک‌های اشتراک‌گذاری (والپیپر، مجموعه و صفحه‌ی اصلی) همان تصویر og-card است."],
+  '1.9.242':["صفحه‌ی والز+: متن «یک طرح انتخاب کنید» و ویژگی‌ها کوچک‌تر و کم‌فاصله‌تر شدند و سایه‌ی زیر تصاویر پررنگ‌تر شد."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -779,10 +781,10 @@ const WSHE={nature:'🌄',girls:'🌸',boys:'😎','3d':'🧊',live:'🎞️',co
 WSHN={img:'پس‌زمینه',video:'والپیپر زنده','24h':'پس‌زمینه ۲۴ ساعته',dual:'پس‌زمینه دوتایی',battery:'پس‌زمینه باتری‌نما'},WSHNE={img:'background',video:'live wallpaper','24h':'24-hour background',dual:'dual background',battery:'battery background'};
 const wallShareEmoji=w=>WSHE[w.cat]||WSHT[w.type]||'✨';
 const wallShareText=w=>{const ty=WSHN[w.type]?w.type:'img';let nm='';try{nm=w.cat&&w.cat!=='_other'?cname(w.cat):''}catch(e){}if(nm&&WSHN[ty].includes(nm))nm='';
- return LANG==='en'?(nm?tl(nm)+' ':'')+WSHNE[ty]+' for mobile on Wallzz ✨':WSHN[ty]+(nm?' '+nm:'')+' مناسب موبایل در والز ✨'};
+ return LANG==='en'?(nm?tl(nm)+' ':'')+WSHNE[ty]+' for mobile on Wallzz 🌄':WSHN[ty]+(nm?' '+nm:'')+' مناسب موبایل در والز 🌄'};
 const colShareText=c=>{const nm=COL[c][0]+(COLX[c]&&COLX[c][0]?' '+COLX[c][0]:'');return '📚 '+tl('مجموعه‌ی')+' '+nm+' '+tl('در والز:')};
 function share(w){wzEv('share');withShare(SH=>shareWith(SH,w))}
-async function shareWith(SH,w){SH.shareAny({title:tl(w.title)+' · '+'Wallzz',text:wallShareText(w),url:wallLink(w.id),pre:wallShareEmoji(w)})}
+async function shareWith(SH,w){SH.shareAny({title:tl(w.title)+' · '+'Wallzz',text:wallShareText(w),url:wallLink(w.id)})}
 /* v1.9.159: the share code is a chunk. withShare() runs at once when it is loaded (keeps the tap's user activation for navigator.share), otherwise loads it first. */
 let WZSHM=null,WZSHP=null,WZCM=null,WZCP=null;
 function lzShare(){if(WZSHM)return Promise.resolve(WZSHM);return WZSHP||(WZSHP=import('./chunks/share.js?v='+APP_VER).then(m=>(WZSHM=m,m)).catch(e=>{WZSHP=null;throw e}))}
