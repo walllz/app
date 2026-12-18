@@ -51,6 +51,7 @@ Before enabling automated migration deploy on an existing database:
 | 023 | `023_ads_plans_events.sql` | Adds the `ad_view` (ad on screen, once per ad per screen per visit, free users) and `plan_tap` (buy button) events, and `plan_view` is now sent. Re-creates `track_event()`. Admin page Ads & Wallzz+ (admin 2.29.0). Run after 022. |
 | 024 | `024_visitors.sql` | Anonymous visitor counts: a daily-active hash per visit (sha256 of a monthly salt, IP and browser; raw values never stored; salts of past months deleted; hashes kept 35 days). Re-creates `track_event()`. `visit_summary(days)` and `visit_month_to_date()` for the admin Visitors page (admin 2.30.0). Run after 023. |
 | 025 | `025_notif_switch.sql` | Admin master switch for notifications: `app_settings.notif` = `{"on": true|false}` (default on), returned by `catalog_light()` as `notif`. Off = the app hides the bell and the notifications page and sends no notification of its own. Admin 2.50.0, app 1.9.204. Run after 024. |
+| 026 | `026_fix_percentile_round.sql` | Fix: `rum_summary()`, `rum_ads_impact()` and `rum_by_device()` called `round(double precision, int)`, which does not exist, so the admin Performance pages failed once `rum_samples` had data. The percentile is now cast to numeric. Run after 025. |
 
 ## Notes
 
