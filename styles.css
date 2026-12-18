@@ -1192,11 +1192,3 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 .btn:focus-visible{outline:2px solid var(--button-focus);outline-offset:2px}
 .chip:focus-visible{outline:2px solid var(--chip-focus);outline-offset:2px}
 .card:focus-visible{outline:2px solid var(--card-focus);outline-offset:-2px}
-
-/* v1.9.236: Collections page header glass 15 points stronger (dark 70% -> 85%, light 80% -> 95%); Wallzz+ mosaic pictures 15% smaller */
-.ph.phc{--hd-bg:color-mix(in srgb,var(--bg) 85%,transparent)}
-@media(prefers-color-scheme:light){:root:not([data-theme="dark"]) .ph.phc{--hd-bg:color-mix(in srgb,var(--bg) 95%,transparent)}}
-:root[data-theme="light"] .ph.phc{--hd-bg:color-mix(in srgb,var(--bg) 95%,transparent)}
-:root[data-theme="dark"] .ph.phc{--hd-bg:color-mix(in srgb,var(--bg) 85%,transparent)}
-.trk{align-items:center}
-.trk img{height:85%;flex:none}

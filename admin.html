@@ -135,7 +135,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{vw:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notif:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.54.2';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.54.4';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=async()=>{await keepScores();return DB.set('kv','content',C)},uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -366,7 +366,7 @@ async cloud(){
  return `<h2>Cloud (Supabase)</h2><p class="sub">Signed in as <b>${esc(em)}</b>. ${adm===true?'<span class="ok">Admin access OK.</span>':'<span class="bad">This account is not in the <code>admins</code> table: publishing will be refused.</span>'}</p>
   <div class="card"><b>${CB?(n?n+' change(s) not published yet':'Everything is published'):'This browser has never synced with the cloud'}</b>
   <p class="sub" style="margin:6px 0 10px">${CB?'':'<b>Publish</b> uploads everything you have here (categories, authors, collections, wallpapers, notifications, plans, ads). <b>Pull</b> replaces what is here with what is online.'}${dels?` <span class="bad">${dels} item(s) will be deleted online.</span>`:''}${kept?` <span class="ok">${kept} wallpaper(s) are online but not in this browser: they are kept online, nothing is deleted.</span>`:''}${inc?` <span class="bad">${inc} wallpaper(s) are missing files and are skipped.</span>`:''}</p>
-  <div class="bar"><button class="btn p" data-act="cl-publish">Publish changes${n?' ('+n+')':''}</button><button class="btn" data-act="cl-pull">Pull from cloud</button><button class="btn" data-act="cl-forcecols" title="Sends every collection and its wallpapers again, even if nothing changed here">Re-send all collections</button>${(()=>{const k=C.walls.filter(w=>needsAv(w)).length;return k?`<button class="btn${AVBF?' p':''}" data-act="cl-avif" title="Re-creates the thumbnail sizes of existing wallpapers with an AVIF version next to the WebP one; press Publish afterwards">${AVBF?'✓ AVIF queued':'Add AVIF to existing wallpapers'} (${k})</button>`:''})()}<a class="btn" href="index.html?preview=1" target="_blank" rel="noopener" style="text-decoration:none">Preview in app ↗</a><button class="btn d" data-act="cl-logout">Sign out</button></div>
+  <div class="bar"><button class="btn p" data-act="cl-publish">Publish changes${n?' ('+n+')':''}</button><button class="btn" data-act="cl-pull">Pull from cloud</button><button class="btn" data-act="cl-forcecols" title="Sends every collection and its wallpapers again, and the settings of the automatic colour collections (names, order, covers, wallpapers), even if nothing changed here">Re-send all collections</button>${(()=>{const k=C.walls.filter(w=>needsAv(w)).length;return k?`<button class="btn${AVBF?' p':''}" data-act="cl-avif" title="Re-creates the thumbnail sizes of existing wallpapers with an AVIF version next to the WebP one; press Publish afterwards">${AVBF?'✓ AVIF queued':'Add AVIF to existing wallpapers'} (${k})</button>`:''})()}<a class="btn" href="index.html?preview=1" target="_blank" rel="noopener" style="text-decoration:none">Preview in app ↗</a><button class="btn d" data-act="cl-logout">Sign out</button></div>
   <p class="sub" id="cl_msg" style="margin:6px 0 0"></p></div>
   <p class="sub">The app shows published content only. Edits made here stay in this browser until you press Publish; on another device press Pull first so you start from the latest online version.</p>`},
 async publish(){const n=C.walls.filter(w=>missing(w).length).length;return `${LOST.size?lostCard():''}<h2>Publish & backup</h2><p class="sub"><b>Save to folder</b> writes <code>content.js</code>, <code>admin-backup.json</code> and <code>media/</code> straight into your app’s folder (the one with <code>index.html</code>). Pick the folder once; it is remembered. Chrome / Edge only. Otherwise export the .zip and unzip it there.</p>${(await(async()=>{try{const h=await DB.get('kv','dir');return h&&h.name?'<p class="fdir">📁 '+esc(h.name)+'</p>':''}catch(e){return ''}})())}
@@ -669,7 +669,7 @@ async function keepScores(extra){if(!C||!Array.isArray(C.walls))return 0;let L={
  try{await DB.set('kv','qledger',L)}catch(e){}return n}
 /* scores found in admin-backup.json / content.js next to this page (or in the app folder) */
 async function scoresNearby(dir){const out=[];for(const name of['admin-backup.json','content.js']){try{let t;if(dir)t=await(await(await dir.getFileHandle(name)).getFile()).text();else{const r=await fetch(name,{cache:'no-cache'});if(!r.ok)continue;t=await r.text()}const j=name.endsWith('.js')?contentFromText(t):JSON.parse(t);if(j&&Array.isArray(j.walls))out.push(...j.walls)}catch(e){}}return out}
-function fromContent(c){const L=x=>Array.isArray(x)?x:[];return {categories:L(c.categories).map(x=>({slug:x.slug,name:x.name||'',nameEn:x.nameEn||'',cover:x.cover||''})),authors:L(c.authors).map(a=>({id:a.id,name:a.name||'',nameEn:a.nameEn||'',verified:!!a.verified})),collections:L(c.collections),plans:L(c.plans),ads:c.ads||{},notifications:L(c.notifications),appUrl:c.appUrl||'',notif:{on:!(c.notif&&c.notif.on===false)},walls:L(c.walls).map(w=>{const f={};for(const[k,p]of Object.entries(w.files||{})){const u=typeof p==='string'?p:((p&&p.url)||'');if(u)f[k]={ext:(u.split('?')[0].split('.').pop()||'jpg').toLowerCase(),url:u}}return {...w,files:f,cats:w.cats||(w.cat?[w.cat]:[])}})}}
+function fromContent(c){const L=x=>Array.isArray(x)?x:[];return {categories:L(c.categories).map(x=>({slug:x.slug,name:x.name||'',nameEn:x.nameEn||'',cover:x.cover||''})),authors:L(c.authors).map(a=>({id:a.id,name:a.name||'',nameEn:a.nameEn||'',verified:!!a.verified})),collections:L(c.collections),plans:L(c.plans),ads:c.ads||{},notifications:L(c.notifications),appUrl:c.appUrl||'',notif:{on:!(c.notif&&c.notif.on===false)},...(c.colour&&typeof c.colour==='object'?{colour:c.colour}:{}),walls:L(c.walls).map(w=>{const f={};for(const[k,p]of Object.entries(w.files||{})){const u=typeof p==='string'?p:((p&&p.url)||'');if(u)f[k]={ext:(u.split('?')[0].split('.').pop()||'jpg').toLowerCase(),url:u}}return {...w,files:f,cats:w.cats||(w.cat?[w.cat]:[])}})}}
 function contentFromText(t){const k='window.WALLS_CONTENT=',i=t.indexOf(k);if(i<0)return null;return fromContent(JSON.parse(t.slice(i+k.length).trim().replace(/;$/,'')))}
 /* v2.31.3: an empty start (no demo categories or authors). Real data only comes from content.js or an import. */
 const EMPTYC=()=>({categories:[],authors:[],collections:[],plans:DEF().plans,ads:{vw:'',md:'',scripts:[],feed:{}},notifications:[],walls:[],appUrl:'',notif:{on:true}});
@@ -743,10 +743,14 @@ const cRole=(t,k)=>k==='cover'?(t==='video'?'poster':'main'):k;
 const aRole=(t,r)=>r==='thumb'?null:(r==='main'||r==='poster')?'cover':r;
 const PRIM={img:'cover',battery:'cover',video:'cover','24h':'day',dual:'lock'};
 const EMPTYB={cats:{},auth:{},cols:{},walls:{},notifs:{},set:''};
+/* v2.54.4: an automatic colour collection is sent to Supabase like a category: one row in `collections` (slug 'colour-<key>') + its wallpapers in `collection_wallpapers`. The app rebuilds colour collections itself, so it ignores these rows (they are for the share pages, search and a complete database). */
+const colSlug=k=>'colour-'+String(k).replace(/[^A-Za-z0-9_-]/g,'-').slice(0,60);
+function cgVirtual(){const E=window.WZColor;if(!E||(C.colour||{}).on===false)return[];try{const off=new Set(C.colour.off||[]);return cgBase().filter(g=>!off.has(g.key)).map(g=>{const nm=cgNm(g.key)||{},lb=E.label(g.key)||{},hx=(C.colour.hex||{})[g.key]||lb.hex||'';return{id:colSlug(g.key),virt:1,key:g.key,name:nm.fa||g.key,nameEn:nm.en||'',emoji:nm.emoji||'',author:'',walls:cgOrdered(g),hex:/^#[0-9a-f]{3,8}$/i.test(hx)?hx:''}})}catch(e){return[]}}
+function allCols(){const v=cgVirtual();if(!v.length)return C.collections.slice();try{const by={};v.forEach(x=>by[x.key]=x);const L=cgItems().map(x=>x.kind==='c'?x.c:by[x.key]).filter(Boolean);v.forEach(x=>{if(!L.includes(x))L.push(x)});return L}catch(e){return C.collections.concat(v)}}
 function SNAP(){C.collections.forEach(c=>{if(!c.id)c.id=uid('c')});const o={cats:{},auth:{},cols:{},walls:{},notifs:{},set:''};
  C.categories.forEach((c,i)=>o.cats[c.slug]=JSON.stringify({name:c.name,...(c.nameEn?{nameEn:c.nameEn}:{}),sort:i,...(effId(c)?{cover:effId(c)}:{})}));
  C.authors.forEach(a=>o.auth[a.id]=JSON.stringify({name:a.name,verified:!!a.verified}));
- C.collections.forEach((c,i)=>o.cols[c.id]=JSON.stringify({name:c.name,...(c.nameEn?{nameEn:c.nameEn}:{}),emoji:c.emoji||'',author:c.author||'',walls:c.walls||[],sort:i}));
+ allCols().forEach((c,i)=>o.cols[c.id]=JSON.stringify({name:c.name,...(c.nameEn?{nameEn:c.nameEn}:{}),emoji:c.emoji||'',author:c.author||'',walls:c.walls||[],sort:i}));
  C.walls.forEach(w=>o.walls[w.id]=JSON.stringify({type:w.type,cat:w.cat,author:w.author,title:w.title||'',pop:+w.pop||0,st:w.st||'published',...(wCats(w).length>1?{cats:wCats(w)}:{}),...(legacyThumb(w)&&CAN_WEBP?{img:1}:{}),...(AVBF&&needsAv(w)?{av:1}:{}),files:Object.fromEntries(Object.entries(w.files||{}).map(([k,m])=>[k,m.url||'LOCAL:'+m.ext]))}));
  C.notifications.filter(n=>(n.title||n.body)&&!n.off).forEach(n=>o.notifs[n.id]=JSON.stringify({title:n.title,body:n.body,type:n.type,link:n.link,aud:n.aud,date:n.date,exp:n.exp||'',sys:n.sys!==false}));
  o.set=JSON.stringify({plans:C.plans,ads:C.ads,appUrl:C.appUrl||'',colour:C.colour,notif:C.notif});return o}
@@ -773,7 +777,7 @@ async function cloudPull(){const R=CL.rest,g=(t,q)=>R.get(t,q);
  const cs={},as={},ws={},mb={},set={};cat.forEach(c=>cs[c.id]=c.slug);au.forEach(a=>as[a.id]=a.slug);wl.forEach(w=>ws[w.id]=w.slug);md.forEach(m=>(mb[m.wallpaper_id]=mb[m.wallpaper_id]||[]).push(m));st.forEach(x=>set[x.key]=x.value);const wcm={};(wc||[]).forEach(x=>(wcm[x.wallpaper_id]=wcm[x.wallpaper_id]||[]).push(x.category_id));
  const D=DEF();
  const N={categories:cat.map(c=>({slug:c.slug,name:c.name,nameEn:c.name_en||'',cover:ws[c.cover_wallpaper_id]||''})),authors:au.map(a=>({id:a.slug,name:a.name,verified:!!a.verified})),
-  collections:co.map(c=>({id:c.slug,name:c.title,nameEn:c.name_en||'',emoji:c.emoji,author:as[c.author_id]||'',walls:cw.filter(x=>x.collection_id===c.id).sort((a,b)=>(a.position||0)-(b.position||0)).map(x=>ws[x.wallpaper_id]).filter(Boolean)})),
+  collections:co.filter(c=>!/^colour-/.test(c.slug||'')).map(c=>({id:c.slug,name:c.title,nameEn:c.name_en||'',emoji:c.emoji,author:as[c.author_id]||'',walls:cw.filter(x=>x.collection_id===c.id).sort((a,b)=>(a.position||0)-(b.position||0)).map(x=>ws[x.wallpaper_id]).filter(Boolean)})),
   walls:wl.map(w=>{const f={};let thumb='';(mb[w.id]||[]).forEach(m=>{if(m.role==='thumb'){thumb=m.url;return}const k=aRole(w.type,m.role);if(k)f[k]={ext:(m.url.split('?')[0].split('.').pop()||'jpg').toLowerCase(),url:m.url}});return {id:w.slug,type:w.type,cat:cs[w.category_id]||'',cats:[...new Set([cs[w.category_id],...(wcm[w.id]||[]).map(i=>cs[i])].filter(Boolean))],author:as[w.author_id]||'',title:w.title,pop:w.likes_all,st:w.status,files:f,thumb,dom:w.dominant_color||''}}),
   notifications:nt.map(n=>({id:n.id,title:n.title,body:n.body,type:n.type,link:{k:n.link_kind,v:n.link_value},aud:n.audience,date:n.show_from,exp:n.hide_after||'',sys:n.system})),
   plans:Array.isArray(set.plans)&&set.plans.length?set.plans:D.plans,ads:adMig(Object.assign({vw:'',scripts:[],items:[]},set.ads)),appUrl:typeof set.app_url==='string'?set.app_url:'',notif:{on:!(set.notif&&set.notif.on===false)},colour:set.colour&&typeof set.colour==='object'?{on:set.colour.on!==false,off:set.colour.off,add:set.colour.add,rm:set.colour.rm,names:set.colour.names,order:set.colour.order,covers:set.colour.covers,sort:set.colour.sort,hex:set.colour.hex}:{on:true}};
@@ -867,18 +871,19 @@ async function pubWall(api,w,x){
 async function cloudPublish(){
  const R=CL.rest,old=CB||EMPTYB,cur=SNAP(),D=dif(cur,old),stamp=Date.now().toString(36),F={cats:new Set(),auth:new Set(),cols:new Set(),walls:new Set(),notifs:new Set(),set:false};
  {const TB=new Set(C.tomb||[]);D.walls.del=D.walls.del.filter(x=>TB.has(x))}
- if(FORCECOLS){D.cols.up=C.collections.map(c=>c.id)}
- const nm=(m,id)=>{try{const j=JSON.parse(m[id]);return j.name||j.title||id}catch(e){return id}};
+ if(FORCECOLS){D.cols.up=ALL.map(c=>c.id);D.set=true}
+ const ALL=allCols(),nm=(m,id)=>{try{const j=JSON.parse(m[id]);return j.name||j.title||id}catch(e){return id}};
+ const CGS=(()=>{try{return cgBase().map(g=>({key:g.key,name:cgKeyName(g.key),n:cgIds(g).size,off:(C.colour.off||[]).includes(g.key)}))}catch(e){return[]}})();
  const steps=[
   {id:'conn',title:'اتصال و دسترسی ادمین',hint:'بررسی ورود و اجازه‌ی نوشتن'},
   {id:'auth',title:'سازندگان',hint:FAN(D.auth.up.length)+' مورد برای ثبت'},
   {id:'cats',title:'دسته‌ها',hint:FAN(D.cats.up.length)+' مورد برای ثبت (با نام انگلیسی)'},
-  {id:'set',title:'تنظیمات برنامه',hint:D.set?'پلن‌ها، تبلیغات، آدرس برنامه، رنگ و اعلان':'بدون تغییر'},
+  {id:'set',title:'تنظیمات برنامه و مجموعه‌های رنگی',hint:(D.set?'پلن‌ها، تبلیغات، آدرس برنامه، اعلان و مجموعه‌های رنگی خودکار (نام، ترتیب، کاور، والپیپرها)':'بدون تغییر')+' · '+FAN(CGS.length)+' مجموعه‌ی رنگی خودکار شناسایی شد'+(C.collections.length?' و '+FAN(C.collections.length)+' مجموعه‌ی دستی':'')},
   {id:'notifs',title:'اعلان‌ها',hint:FAN(D.notifs.up.length)+' ثبت و '+FAN(D.notifs.del.length)+' حذف'},
   {id:'walls',title:'والپیپرها',hint:FAN(D.walls.up.length)+' والپیپر؛ آپلود فایل، بندانگشتی، رنگ و ثبت — سنگین‌ترین مرحله'},
   {id:'dom',title:'رنگ غالب والپیپرهای قبلی',hint:'فقط والپیپرهایی که هنوز رنگ ندارند'},
   {id:'cov',title:'کاور دسته‌ها',hint:'بعد از ثبت والپیپرها'},
-  {id:'cols',title:'مجموعه‌ها',hint:FAN(D.cols.up.length)+' مورد برای ثبت'},
+  {id:'cols',title:'مجموعه‌ها (دستی و رنگی خودکار)',hint:FAN(D.cols.up.length)+' مورد برای ثبت؛ در مجموع '+FAN(ALL.length)+' مجموعه در پنل'},
   {id:'del',title:'حذف موارد پاک‌شده',hint:FAN(D.cols.del.length+D.walls.del.length+D.cats.del.length+D.auth.del.length)+' مورد برای حذف از فضای ابری'},
   {id:'fin',title:'ذخیره‌ی وضعیت و گزارش',hint:'فقط آنچه واقعاً ثبت شد «منتشرشده» حساب می‌شود'}];
  const U=pubUI(steps),res=[];let blocked=false,wid=null,widErr=null;
@@ -900,7 +905,10 @@ async function cloudPublish(){
   const E=L.filter(y=>!F.cats.has(y.id)&&(y.en||y.hadEn));
   if(E.length){a.cur('نام انگلیسی دسته‌ها…');try{await R.upsert('categories',E.map(y=>({slug:y.id,name:y.row.name,name_en:y.en})),'slug')}catch(er){a.item('نام انگلیسی دسته‌ها','warn','ثبت نشد: '+pubFa(er),pubTech(er))}}});
  /* 4 */ await step(3,async a=>{if(!D.set)return;a.cur('ثبت تنظیمات…');
-  try{await R.upsert('app_settings',[{key:'plans',value:C.plans},{key:'ads',value:C.ads},{key:'app_url',value:C.appUrl||''},{key:'notif',value:{on:C.notif.on!==false}},{key:'colour',value:{on:!!C.colour.on,off:C.colour.off||[],add:C.colour.add||{},rm:C.colour.rm||{},names:C.colour.names||{},order:C.colour.order||[],covers:C.colour.covers||{},sort:C.colour.sort||{},hex:C.colour.hex||{}}}],'key');a.item('تنظیمات برنامه','ok')}
+  try{await R.upsert('app_settings',[{key:'plans',value:C.plans},{key:'ads',value:C.ads},{key:'app_url',value:C.appUrl||''},{key:'notif',value:{on:C.notif.on!==false}},{key:'colour',value:{on:!!C.colour.on,off:C.colour.off||[],add:C.colour.add||{},rm:C.colour.rm||{},names:C.colour.names||{},order:C.colour.order||[],covers:C.colour.covers||{},sort:C.colour.sort||{},hex:C.colour.hex||{}}}],'key');
+  let bad=false;try{const rb=await R.get('app_settings','select=value&key=eq.colour'),v=(rb&&rb[0]&&rb[0].value)||{},lc=x=>Object.keys(x||{}).length,o=C.colour||{};bad=lc(v.add)!==lc(o.add)||lc(v.rm)!==lc(o.rm)||lc(v.sort)!==lc(o.sort)||(v.order||[]).length!==(o.order||[]).length||(v.off||[]).length!==(o.off||[]).length}catch(er){}
+  if(bad){F.set=true;a.item('مجموعه‌های رنگی خودکار','warn','بعد از ثبت، مقدار آنلاینِ مجموعه‌های رنگی با پنل یکی نبود؛ دوباره «ارسال دوباره‌ی همه‌ی مجموعه‌ها» را بزنید.')}
+  else a.item('تنظیمات برنامه و مجموعه‌های رنگی','ok')}
   catch(er){F.set=true;throw er}});
  /* 5 */ await step(4,async a=>{
   const L=D.notifs.up.map(id=>{const y=C.notifications.find(z=>z.id===id);return{id,name:y.title||y.body||id,row:{id,title:y.title||'',body:y.body||'',type:y.type||'info',link_kind:y.link.k||'none',link_value:y.link.v||'',audience:y.aud||'all',show_from:y.date||new Date().toISOString(),hide_after:y.exp||null,system:y.sys!==false}}});
@@ -930,9 +938,9 @@ async function cloudPublish(){
  /* 9 */ await step(8,async a=>{
   if(!D.cols.up.length)return;const W=await getWid();
   if(!Object.keys(aid).length){try{(await R.get('authors','select=id,slug')).forEach(y=>aid[y.slug]=y.id)}catch(e){}}
-  let i=0;for(const id of D.cols.up){a.prog(++i,D.cols.up.length);const c=C.collections.find(y=>y.id===id);if(!c)continue;a.cur(c.name||id);
-   try{const k=C.collections.indexOf(c);
-    const row=(await R.upsert('collections',[{slug:id,title:c.name,emoji:c.emoji||'',color:CPAL[k%CPAL.length],author_id:aid[c.author]||null,sort:k}],'slug',true))[0];
+  let i=0;for(const id of D.cols.up){a.prog(++i,D.cols.up.length);const c=ALL.find(y=>y.id===id);if(!c)continue;a.cur(c.name||id);
+   try{const k=ALL.indexOf(c);
+    const row=(await R.upsert('collections',[{slug:id,title:c.name,emoji:c.emoji||'',color:(c.virt&&c.hex)||CPAL[k%CPAL.length],author_id:aid[c.author]||null,sort:k}],'slug',true))[0];
     {const oe=old.cols[id]&&JSON.parse(old.cols[id]).nameEn;if(c.nameEn||oe){try{await R.patch('collections','id=eq.'+row.id,{name_en:c.nameEn||''})}catch(er){a.item((c.name||id)+' — نام انگلیسی','warn','نام انگلیسی ثبت نشد (migration 027 را اجرا کنید): '+pubFa(er),pubTech(er))}}}
     await R.del('collection_wallpapers','collection_id=eq.'+row.id);
     const mine=(c.walls||[]),it=mine.map((sl,j)=>W[sl]&&!D.walls.del.includes(sl)&&{collection_id:row.id,wallpaper_id:W[sl],position:j}).filter(Boolean);
