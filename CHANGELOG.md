@@ -1,5 +1,12 @@
 # Changelog
 
+## Admin 2.54.3 / 1.9.234 - 2026-12-18 (automatic colour collections reach Supabase)
+
+- Cause: the collections shown on the Collections page that are marked "Automatic colour" are not rows of the `collections` table. They live in `C.colour` (names, order, covers, outline colour, wallpapers added / removed, on/off) and reach the database as `app_settings.colour`. Publish and "Re-send all collections" only looked at the curated list (`C.collections`), so with no curated collection they sent nothing and Publish answered "no changes".
+- "Re-send all collections" now also re-sends the app settings, which carry the colour collections.
+- After saving the settings, Publish reads `app_settings.colour` back and compares it with the panel; a difference is reported and stays pending for the next Publish.
+- Fix: importing a `content.js` (or an export zip without `admin-backup.json`) dropped the whole `colour` block, so the colour collections were reset. It is kept now.
+
 ## Admin 2.54.2 / 1.9.234 - 2026-12-18 (collections: re-send and check)
 
 - Cloud page: new button "Re-send all collections" (Persian: ارسال دوباره‌ی همه‌ی مجموعه‌ها). It publishes every collection and its wallpapers again even when the admin sees no change, for collections that exist here but not online.
