@@ -1,5 +1,11 @@
 # Changelog
 
+## App 1.9.236 / Admin 2.54.2 - 2026-12-19 (collections header, Wallzz+ mosaic, Me page)
+
+- Collections page header glass is 15 points stronger (`.ph.phc`: dark 70% -> 85%, light 80% -> 95%); other headers unchanged.
+- Wallzz+ mosaic pictures are 15% smaller (`.trk img` 85% of the row; stride/count in `mosRows` follow). The mosaic is built by `mosPick()` only from pictures whose exact thumbnail address was already loaded (SEEN / IMG_OK), random among those; it is topped up from LD, then from the rest, only if fewer than 12 qualify.
+- Me page: the "notification settings" row is removed (`chunks/me.js`). The sheet itself is still reachable from the notifications page.
+
 ## App 1.9.235 / Admin 2.54.2 - 2026-12-18 (Popular: real downloads, popular collections, combined score)
 
 - New migration `028_wallpaper_downloads.sql` (run after 027): internal view `wallpaper_downloads` (week / month / all) and `wallpaper_feed()` returns it as `dl`. Run it before using the new app, the app falls back to likes-only ranking and the old estimated download number while a catalog has no `dl`.
