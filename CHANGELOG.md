@@ -1,5 +1,12 @@
 # Changelog
 
+## App 1.9.244 - 2026-12-19 (share emoji, static viewer banner, login texts, plain splash)
+
+- Share text of a wallpaper starts with 🌄 (was at the end).
+- Viewer banner: the timed reload (every 5 wallpapers / 30 s, v1.9.69) is removed; the banner stays until the advertiser changes it (ADS.refresh on a new publish still re-fills it). If the viewer banner has been mounted but has not loaded, the 1.5 s timer asks the network script to scan the slot again (every 3 s, up to 5 times). Not tested against a live ad network: if the default 320x100 banner still does not show, send the snippet (and which network) so the exact cause can be found.
+- Login: the favourites/downloads sentence is removed (only "امکانات تازه را زودتر ببینید." stays); the footer is "با ورود، شرایط استفاده را می‌پذیرید." (i18n-en.js updated).
+- Splash background: plain black again (the 1.9.243 picture, its CSS and the `wz-splash-bg` key are removed; the key is cleared on start). Wordmark gap and smaller version text stay.
+
 ## App 1.9.243 - 2026-12-19 (login texts, splash background)
 
 - Login: the two sentences swap places (favourites/downloads first, then new features); the footer is now only "با ورود، اخبار والز برایتان ایمیل می‌شود." (Persian and English, i18n-en.js keys updated). The "Wallzz" wordmark sits lower (`.lgw` top offset, so the logo does not move).
