@@ -135,7 +135,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{vw:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notif:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.53.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.54.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=async()=>{await keepScores();return DB.set('kv','content',C)},uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -778,46 +778,204 @@ async function cloudPull(){const R=CL.rest,g=(t,q)=>R.get(t,q);
   notifications:nt.map(n=>({id:n.id,title:n.title,body:n.body,type:n.type,link:{k:n.link_kind,v:n.link_value},aud:n.audience,date:n.show_from,exp:n.hide_after||'',sys:n.system})),
   plans:Array.isArray(set.plans)&&set.plans.length?set.plans:D.plans,ads:adMig(Object.assign({vw:'',scripts:[],items:[]},set.ads)),appUrl:typeof set.app_url==='string'?set.app_url:'',notif:{on:!(set.notif&&set.notif.on===false)},colour:set.colour&&typeof set.colour==='object'?{on:set.colour.on!==false,off:set.colour.off,add:set.colour.add,rm:set.colour.rm,names:set.colour.names,order:set.colour.order,covers:set.colour.covers,sort:set.colour.sort,hex:set.colour.hex}:{on:true}};
  await keepScores();await DB.clear('blobs');Object.keys(URLS).forEach(drop);C=N;norm();await save();CB=SNAP();await DB.set('kv','cloudBase',CB)}
-async function cloudPublish(P){const R=CL.rest,old=CB||EMPTYB,cur=SNAP(),D=dif(cur,old),skipped=[],gone=[],stamp=Date.now().toString(36);{const TB=new Set(C.tomb||[]);D.walls.del=D.walls.del.filter(x=>TB.has(x))}
- try{
- if(D.cats.up.length){P('Categories…');await R.upsert('categories',D.cats.up.map(sl=>{const i=C.categories.findIndex(x=>x.slug===sl);return{slug:sl,name:C.categories[i].name,sort:i,h1:hue(sl),h2:(hue(sl)+45)%360}}),'slug')}
- if(D.auth.up.length){P('Authors…');await R.upsert('authors',D.auth.up.map(id=>{const a=C.authors.find(x=>x.id===id);return{slug:id,name:a.name,verified:!!a.verified}}),'slug')}
- const cid={},aid={};(await R.get('categories','select=id,slug')).forEach(x=>cid[x.slug]=x.id);(await R.get('authors','select=id,slug')).forEach(x=>aid[x.slug]=x.id);
- let n=0;
- for(const id of D.walls.up){const w=C.walls.find(x=>x.id===id);if(!w)continue;if(missing(w).length){skipped.push(id);continue}
-  if(w.cat&&!cid[w.cat])throw new Error('Category “'+w.cat+'” does not exist online');P('Wallpaper '+(++n)+' of '+D.walls.up.length+'…');
-  const of=old.walls[id]?JSON.parse(old.walls[id]).files:{};let prim=false;
-  for(const[k,m]of Object.entries(w.files)){if(m.url)continue;const b=await blobOf(w,k);if(!b)throw new Error('File “'+k+'” of '+id+' is missing');
-   m.url=await CL.upload('wallpapers',`${w.id}/${cRole(w.type,k)}-${stamp}.${m.ext}`,b);m.mime=b.type;const o=CL.pathOf('wallpapers',of[k]);if(o)gone.push(o);if(k===PRIM[w.type])prim=true}
-  if(prim||!w.thumb||(legacyThumb(w)&&CAN_WEBP)||(AVBF&&needsAv(w))){const b=await blobOf(w,PRIM[w.type]);if(b&&/^image\//.test(b.type)){const ot=CL.pathOf('wallpapers',w.thumb),V3=await mkVariants(b);
-   if(V3){const base=`${w.id}/thumb-${stamp}${V3.avif?'-av':''}`;
-    if(V3.avif)for(const n of[720,1080,360])await CL.upload('wallpapers',`${base}-w${n}.avif`,V3.avif[n]);
+/* ---------- v2.54.0: publish as a live checklist ----------
+   Steps run from the lightest to the heaviest. A step that fails is shown with a plain Persian reason and the next step still runs.
+   Whatever failed stays "not published yet" (the cloud baseline is only updated for what really went through), so the next Publish retries just that. */
+class PubErr extends Error{constructor(fa,tech){super(tech||fa);this.fa=fa;this.tech=tech||''}}
+const FAN=n=>Number(n||0).toLocaleString('fa-IR');
+const MIME_OK={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',mp4:'video/mp4',webm:'video/webm'},MIME_SET=new Set(Object.values(MIME_OK));
+const PUB_CK={chk_media_url:'آدرس فایل معتبر نیست؛ باید با https:// شروع شود، فاصله نداشته باشد و کوتاه‌تر از ۱۰۰۰ نویسه باشد.',chk_media_mime:'نوع فایل مجاز نیست؛ فقط JPG، PNG، WebP، MP4 و WebM.',chk_media_dims:'ابعاد یا حجم فایل نامعتبر است.',chk_wall_title:'عنوان والپیپر بیشتر از ۲۰۰ نویسه است.',chk_wall_tags:'برچسب‌ها زیاد یا خیلی بلندند (حداکثر ۳۰ برچسب).',chk_wall_likes:'عدد محبوبیت خارج از بازه است.',chk_cat_name:'نام دسته خالی یا بیشتر از ۸۰ نویسه است.',chk_auth_name:'نام سازنده خالی یا بیشتر از ۸۰ نویسه است.',chk_auth_avatar:'تصویر سازنده معتبر نیست یا خیلی بزرگ است.',chk_col_title:'عنوان مجموعه خالی یا بیشتر از ۱۲۰ نویسه است.',chk_col_emoji:'اموجی مجموعه خیلی بلند است.',chk_col_color:'رنگ مجموعه معتبر نیست.',chk_notif_id:'شناسه‌ی اعلان معتبر نیست.',chk_notif_text:'عنوان (حداکثر ۲۰۰) یا متن اعلان (حداکثر ۱۰۰۰ نویسه) بلند است.',chk_notif_link:'لینک اعلان معتبر نیست؛ لینک خارجی باید با https:// شروع شود.',chk_set_key:'نام تنظیم معتبر نیست.',chk_set_size:'حجم تنظیمات (تبلیغات/پلن‌ها) از ۳۰۰ کیلوبایت بیشتر است.'};
+function pubFa(e){
+ if(e&&e.fa)return e.fa;const m=String((e&&e.message)||e||''),s=(e&&e.status)||0,c=(m.match(/constraint "([a-z0-9_]+)"/i)||[])[1]||'';
+ if(c){if(PUB_CK[c])return PUB_CK[c];if(/_slug$/.test(c))return 'شناسه (slug) فقط می‌تواند حروف لاتین، عدد، «-» و «_» باشد (حداکثر ۸۰ نویسه).';return 'یکی از قانون‌های اعتبارسنجی دیتابیس رد شد ('+c+').'}
+ if(/Failed to fetch|NetworkError|Load failed|network/i.test(m))return 'اتصال به Supabase برقرار نشد. اینترنت (یا VPN و فیلترشکن) را بررسی کنید و دوباره امتحان کنید.';
+ if(s===401||/JWT|token.*expired/i.test(m))return 'نشست ورود شما منقضی شده است. از پنل خارج شوید و دوباره وارد شوید.';
+ if(s===403||/row-level security|permission denied|42501|not allowed/i.test(m))return 'دسترسی ندارید: حساب شما ادمین نیست یا سیاست امنیتی دیتابیس این کار را رد کرد.';
+ if(s===429||/rate limit|too many/i.test(m))return 'تعداد درخواست‌ها زیاد شد. چند دقیقه صبر کنید و دوباره انتشار بزنید.';
+ if(s===413||/too large|maximum allowed size|exceeded/i.test(m))return 'حجم فایل از حد مجاز (۵۰ مگابایت) بیشتر است.';
+ if(/mime type|invalid_mime|not supported/i.test(m))return 'نوع فایل مجاز نیست؛ فقط JPG، PNG، WebP، AVIF، MP4 و WebM.';
+ if(/duplicate key|23505/.test(m))return 'این مورد از قبل وجود دارد (شناسه‌ی تکراری).';
+ if(/foreign key|23503/.test(m))return 'به مورد دیگری وابسته است (مثلاً دسته‌ای که هنوز والپیپر دارد) یا مورد وابسته آنلاین نیست.';
+ if(/null value|23502/.test(m))return 'یک فیلد اجباری خالی است.';
+ if(/PGRST204|PGRST205|schema cache|does not exist|Could not find/i.test(m)||s===404)return 'جدول، ستون یا تابعی در دیتابیس پیدا نشد؛ schema.sql و همه‌ی migrationها را روی Supabase اجرا کنید.';
+ if(s>=500)return 'سرور Supabase موقتاً خطا داد. چند لحظه بعد دوباره امتحان کنید.';
+ if(s===400)return 'Supabase درخواست را نپذیرفت (داده‌ی نامعتبر).';
+ return 'خطای ناشناخته؛ جزئیات فنی را در گزارش ببینید.'}
+const pubTech=e=>e&&e.fa&&!e.tech?'':((e&&e.status)?'HTTP '+e.status+' · ':'')+String((e&&e.tech)||(e&&e.message)||e||'').slice(0,500);
+const PUB_IC={wait:'⏳',run:'🔄',ok:'✅',warn:'⚠️',err:'❌',skip:'⏭️'};
+function pubUI(steps){
+ const old=document.getElementById('pubov');if(old)old.remove();
+ const ov=document.createElement('div');ov.className='ov';ov.id='pubov';ov.dir='rtl';
+ ov.innerHTML='<div class="card pubc"><h2 style="margin:0 0 4px">انتشار تغییرات در Supabase</h2><p class="sub" id="pb_t" style="margin:0">آماده‌سازی…</p><div class="pbar"><i id="pb_i"></i></div><div id="pb_steps">'+steps.map(s=>'<div class="pst" data-s="'+s.id+'"><div class="pic">'+PUB_IC.wait+'</div><div><div class="pt">'+esc(s.title)+'</div><div class="ph">'+esc(s.hint||'')+'</div></div><div class="pc"></div><div class="pdet"></div></div>').join('')+'</div><div id="pb_rep"></div><div class="bar" id="pb_foot"><span class="sub">تا پایان کار، این صفحه را نبندید.</span></div></div>';
+ document.body.appendChild(ov);
+ const q=id=>ov.querySelector('[data-s="'+id+'"]'),live={};
+ return{ov,
+  top(t,p){ov.querySelector('#pb_t').textContent=t;if(p!=null)ov.querySelector('#pb_i').style.width=Math.round(p*100)+'%'},
+  st(id,state,txt){const r=q(id);if(!r)return;const ic=r.querySelector('.pic');ic.textContent=PUB_IC[state]||'';ic.classList.toggle('run',state==='run');if(txt!=null)r.querySelector('.pc').textContent=txt;if(state==='run')r.scrollIntoView({block:'nearest'})},
+  log(id,txt,cls,tech){const r=q(id);if(!r)return;const d=r.querySelector('.pdet'),l=document.createElement('div');l.className='l '+(cls||'');l.innerHTML=esc(txt)+(tech?'<div class="t">'+esc(tech)+'</div>':'');if(live[id]&&live[id].parentNode===d)d.insertBefore(l,live[id]);else d.appendChild(l)},
+  cur(id,txt){const r=q(id);if(!r)return;const d=r.querySelector('.pdet');if(!live[id]){live[id]=document.createElement('div');live[id].className='l live';d.appendChild(live[id])}live[id].textContent=txt},
+  endCur(id){if(live[id]){live[id].remove();live[id]=null}},
+  rep(html){ov.querySelector('#pb_rep').innerHTML=html},
+  foot(html){ov.querySelector('#pb_foot').innerHTML=html}}}
+async function pubRun(U,id,fn,res){
+ const R={id,ok:0,warn:0,err:0,skip:0,items:[],t0:Date.now(),fatal:false,total:0};res.push(R);U.st(id,'run','در حال انجام…');
+ const api={
+  item(name,state,fa,tech){R[state]++;R.items.push({name,state,fa:fa||'',tech:tech||''});if(state!=='ok'){U.log(id,(state==='err'?'خطا — ':state==='warn'?'هشدار — ':'رد شد — ')+name+(fa?': '+fa:''),state,tech)}U.st(id,'run',(R.total?FAN(R.ok+R.warn+R.err+R.skip)+' از '+FAN(R.total)+' — ':'')+pubCount(R))},
+  cur:t=>U.cur(id,t),note:(t,c)=>U.log(id,t,c||''),prog(i,n){R.total=n;U.st(id,'run',FAN(i)+' از '+FAN(n))}};
+ try{await fn(api)}catch(e){R.fatal=true;R.err++;R.items.push({name:'خودِ مرحله',state:'err',fa:pubFa(e),tech:pubTech(e)});U.log(id,'خطا — '+pubFa(e),'err',pubTech(e))}
+ U.endCur(id);R.ms=Date.now()-R.t0;
+ const none=!R.ok&&!R.warn&&!R.err&&!R.skip,st=none?'skip':(R.err&&!R.ok&&!R.warn&&!R.skip)?'err':R.err?'warn':(R.warn||R.skip)?'warn':'ok';
+ R.state=st;U.st(id,st,none?'تغییری نداشت':pubCount(R));return R}
+function pubCount(R){const p=[];if(R.ok)p.push(FAN(R.ok)+' ثبت شد');if(R.warn)p.push(FAN(R.warn)+' هشدار');if(R.skip)p.push(FAN(R.skip)+' ردشده');if(R.err)p.push(FAN(R.err)+' خطا');return p.join(' · ')||'…'}
+/* one request for the whole list; if it fails, one request per item so the bad one is named */
+async function pubEach(api,list,doBatch,doOne,fail){
+ if(!list.length)return;
+ if(list.length>1){api.cur('ثبت '+FAN(list.length)+' مورد…');try{await doBatch(list);list.forEach(x=>api.item(x.name,'ok'));return}catch(e){api.note('ثبت یک‌جا خطا داد؛ برای پیدا کردن مورد خراب، تک‌تک بررسی می‌شود…','warn')}}
+ let i=0;for(const x of list){api.cur('('+FAN(++i)+' از '+FAN(list.length)+') '+x.name);try{await doOne(x);api.item(x.name,'ok')}catch(e){fail&&fail(x.id);api.item(x.name,'err',pubFa(e),pubTech(e))}}}
+async function pubWall(api,w,x){
+ const {R,old,stamp,cid,aid}=x,id=w.id,name=w.title||id,ph=t=>api.cur(name+' — '+t),warns=[];
+ const mis=missing(w);if(mis.length)return{state:'skip',fa:'ناقص است؛ این فایل‌ها را اضافه کنید: '+mis.join('، ')};
+ if(w.cat&&!cid[w.cat])throw new PubErr('دسته‌ی «'+w.cat+'» آنلاین نیست (مرحله‌ی دسته‌ها خطا خورده یا دسته پاک شده).');
+ let au=null;if(w.author){au=aid[w.author]||null;if(!au){if(C.authors.some(a=>a.id===w.author))throw new PubErr('سازنده‌ی «'+w.author+'» آنلاین نیست (مرحله‌ی سازندگان خطا خورده).');warns.push('سازنده‌ی «'+w.author+'» در فهرست سازندگان نیست؛ بدون سازنده ثبت شد.')}}
+ let prim=false;
+ for(const[k,m]of Object.entries(w.files||{})){
+  if(m.url&&/^https:\/\//i.test(m.url))continue;
+  ph('آپلود فایل «'+k+'»');const b=await blobOf(w,k);
+  if(!b)throw new PubErr('فایل «'+k+'» پیدا نشد'+(m.url?' (آدرسِ ثبت‌شده‌ی «'+String(m.url).slice(0,70)+'» https نیست و از آن خوانده نشد)':'')+'. در بخش «Publish & backup» پوشه‌ی media را انتخاب کنید یا این فایل را دوباره اضافه کنید.');
+  const ext=String(m.ext||(String(m.url||'').split('?')[0].split('.').pop())||'').toLowerCase(),tm=MIME_SET.has(b.type)?b.type:(MIME_OK[ext]||'');
+  if(!tm&&b.type!=='image/avif')throw new PubErr('نوع فایل «'+k+'» ('+(b.type||ext||'نامشخص')+') مجاز نیست؛ فقط JPG، PNG، WebP، MP4 و WebM.');
+  m.url=await CL.upload('wallpapers',w.id+'/'+cRole(w.type,k)+'-'+stamp+'.'+(m.ext||ext||'jpg'),(tm&&b.type!==tm)?new Blob([b],{type:tm}):b);m.mime=tm||null;if(k===PRIM[w.type])prim=true}
+ const thumbOk=u=>!!u&&/^https:\/\//i.test(u);
+ if(prim||!thumbOk(w.thumb)||(legacyThumb(w)&&CAN_WEBP)||(AVBF&&needsAv(w))){
+  ph('ساخت تصویر بندانگشتی');const b=await blobOf(w,PRIM[w.type]);
+  if(b&&/^image\//.test(b.type)){const V3=await mkVariants(b);
+   if(V3){const base=w.id+'/thumb-'+stamp+(V3.avif?'-av':'');
+    if(V3.avif)for(const n of[720,1080,360])await CL.upload('wallpapers',base+'-w'+n+'.avif',V3.avif[n]);
     await CL.upload('wallpapers',base+'-w720.webp',V3[720]);await CL.upload('wallpapers',base+'-w1080.webp',V3[1080]);w.thumb=await CL.upload('wallpapers',base+'-w360.webp',V3[360])}
-   else w.thumb=await CL.upload('wallpapers',`${w.id}/thumb-${stamp}.jpg`,await mkThumb(b));
-   if(ot){gone.push(ot);if(/-w360\.webp$/.test(ot)){gone.push(ot.replace('-w360.webp','-w720.webp'),ot.replace('-w360.webp','-w1080.webp'));if(hasAvThumb(ot))gone.push(ot.replace('-w360.webp','-w360.avif'),ot.replace('-w360.webp','-w720.avif'),ot.replace('-w360.webp','-w1080.avif'))}}}}
-  const row=(await R.upsert('wallpapers',[{slug:w.id,title:w.title||'',type:w.type,category_id:w.cat?cid[w.cat]:null,author_id:aid[w.author]||null,likes_all:+w.pop||0,status:w.st||'published'}],'slug',true))[0];
-  if(!w.dom||prim){let cd='';try{cd=await colourOf(w,prim)}catch(e){}if(cd&&cd!==w.dom){w.dom=cd;try{await R.patch('wallpapers','id=eq.'+row.id,{dominant_color:cd})}catch(er){throw new Error('Colours need supabase/migrations/018_wallpaper_color.sql (run it once in the Supabase SQL editor). '+er.message)}}}
-  {const oc=old.walls[id]?JSON.parse(old.walls[id]).cats:null,cl=wCats(w);if(cl.length>1||(oc&&oc.length>1)){try{await R.del('wallpaper_categories','wallpaper_id=eq.'+row.id);if(cl.length>1)await R.post('wallpaper_categories',cl.map((sl,j)=>({wallpaper_id:row.id,category_id:cid[sl],position:j})).filter(x=>x.category_id))}catch(er){throw new Error('Several categories per wallpaper need the updated supabase/schema.sql (run it once in the Supabase SQL editor). '+er.message)}}}
-   const media=Object.entries(w.files).map(([k,m])=>({wallpaper_id:row.id,role:cRole(w.type,k),url:m.url,mime:m.mime||null}));if(w.thumb)media.push({wallpaper_id:row.id,role:'thumb',url:w.thumb,mime:isVarThumb(w.thumb)?'image/webp':'image/jpeg'});
-  await R.upsert('wallpaper_media',media,'wallpaper_id,role');await save()}
- if(D.walls.del.length){P('Removing deleted wallpapers…');for(const sl of D.walls.del){try{const l=await CL.list('wallpapers',sl+'/');(l||[]).forEach(o=>gone.push(sl+'/'+o.name))}catch(e){}}await R.del('wallpapers','slug='+qin(D.walls.del))}
- const wid={};(await pageAll('wallpapers','id,slug','id.asc')).forEach(x=>wid[x.slug]=x.id);
-  {const todo=C.walls.filter(w=>!w.dom&&!D.walls.up.includes(w.id)&&!D.walls.del.includes(w.id)&&wid[w.id]&&!missing(w).length);if(todo.length){P('Colours for '+todo.length+' wallpapers…');for(const w of todo){let cd='';try{cd=await colourOf(w,false)}catch(e){}if(cd){w.dom=cd;try{await R.patch('wallpapers','id=eq.'+wid[w.id],{dominant_color:cd})}catch(er){throw new Error('Colours need supabase/migrations/018_wallpaper_color.sql (run it once in the Supabase SQL editor). '+er.message)}}}}}
-  {const cvUp=D.cats.up.filter(sl=>{const c=C.categories.find(x=>x.slug===sl),o=old.cats[sl];return c&&(effId(c)||(o&&JSON.parse(o).cover))});if(cvUp.length){P('Category covers…');try{await R.upsert('categories',cvUp.map(sl=>{const i=C.categories.findIndex(x=>x.slug===sl),c=C.categories[i];return{slug:sl,name:c.name,sort:i,h1:hue(sl),h2:(hue(sl)+45)%360,cover_wallpaper_id:effId(c)?(wid[effId(c)]||null):null}}),'slug')}catch(er){throw new Error('Category covers need the updated supabase/schema.sql (run it once in the Supabase SQL editor). '+er.message)}}}
- {const enUp=D.cats.up.filter(sl=>{const c=C.categories.find(x=>x.slug===sl),o=old.cats[sl];return (c&&c.nameEn)||(o&&JSON.parse(o).nameEn)});if(enUp.length){P('Category English names…');try{await R.upsert('categories',enUp.map(sl=>({slug:sl,name_en:(C.categories.find(c=>c.slug===sl).nameEn||'')})),'slug')}catch(er){throw new Error('Category English names need the updated supabase/schema.sql (run it once in the Supabase SQL editor). '+er.message)}}}
-for(const id of D.cols.up){P('Collections…');const c=C.collections.find(x=>x.id===id),i=C.collections.indexOf(c);
-  const row=(await R.upsert('collections',[{slug:id,title:c.name,emoji:c.emoji||'',color:CPAL[i%CPAL.length],author_id:aid[c.author]||null,sort:i}],'slug',true))[0];
-  await R.del('collection_wallpapers','collection_id=eq.'+row.id);const it=(c.walls||[]).map((sl,j)=>wid[sl]&&{collection_id:row.id,wallpaper_id:wid[sl],position:j}).filter(Boolean);if(it.length)await R.post('collection_wallpapers',it)}
- if(D.cols.del.length)await R.del('collections','slug='+qin(D.cols.del));
- if(D.cats.del.length)await R.del('categories','slug='+qin(D.cats.del));
- if(D.auth.del.length)await R.del('authors','slug='+qin(D.auth.del));
- if(D.notifs.up.length){P('Notifications…');await R.upsert('notifications',D.notifs.up.map(id=>{const x=C.notifications.find(y=>y.id===id);return{id,title:x.title||'',body:x.body||'',type:x.type||'info',link_kind:x.link.k||'none',link_value:x.link.v||'',audience:x.aud||'all',show_from:x.date||new Date().toISOString(),hide_after:x.exp||null,system:x.sys!==false}}),'id')}
- if(D.notifs.del.length)await R.del('notifications','id='+qin(D.notifs.del));
- if(D.set){P('Settings…');await R.upsert('app_settings',[{key:'plans',value:C.plans},{key:'ads',value:C.ads},{key:'app_url',value:C.appUrl||''},{key:'notif',value:{on:C.notif.on!==false}},{key:'colour',value:{on:!!C.colour.on,off:C.colour.off||[],add:C.colour.add||{},rm:C.colour.rm||{},names:C.colour.names||{},order:C.colour.order||[],covers:C.colour.covers||{},sort:C.colour.sort||{},hex:C.colour.hex||{}}}],'key')}
- /* v2.33.1: old / replaced files are never removed from the cloud storage automatically */
- C.tomb=(C.tomb||[]).filter(x=>!D.walls.del.includes(x));await save();const nb=SNAP();skipped.forEach(id=>{if(old.walls[id])nb.walls[id]=old.walls[id];else delete nb.walls[id]});CB=nb;await DB.set('kv','cloudBase',nb);
- }finally{await save()}
- return {skipped:skipped.length,changes:nDiff(D)-skipped.length}}
+   else w.thumb=await CL.upload('wallpapers',w.id+'/thumb-'+stamp+'.jpg',await mkThumb(b))}
+  else if(!thumbOk(w.thumb))warns.push('تصویر بندانگشتی ساخته نشد (فایل تصویر اصلی خوانده نشد)؛ بدون بندانگشتی ثبت شد.')}
+ ph('ثبت در دیتابیس');
+ const row=(await R.upsert('wallpapers',[{slug:w.id,title:w.title||'',type:w.type,category_id:w.cat?cid[w.cat]:null,author_id:au,likes_all:+w.pop||0,status:w.st||'published'}],'slug',true))[0];
+ if(!w.dom||prim){ph('محاسبه‌ی رنگ غالب');let cd='';try{cd=await colourOf(w,prim)}catch(e){}if(cd&&cd!==w.dom){w.dom=cd;try{await R.patch('wallpapers','id=eq.'+row.id,{dominant_color:cd})}catch(er){warns.push('رنگ غالب ثبت نشد: '+pubFa(er))}}}
+ {const oc=old.walls[id]?JSON.parse(old.walls[id]).cats:null,cl=wCats(w);if(cl.length>1||(oc&&oc.length>1)){ph('دسته‌های اضافه');try{await R.del('wallpaper_categories','wallpaper_id=eq.'+row.id);if(cl.length>1)await R.post('wallpaper_categories',cl.map((sl,j)=>({wallpaper_id:row.id,category_id:cid[sl],position:j})).filter(y=>y.category_id))}catch(er){warns.push('دسته‌های اضافه ثبت نشد: '+pubFa(er))}}}
+ ph('ثبت فایل‌ها');
+ const media=Object.entries(w.files).map(([k,m])=>({wallpaper_id:row.id,role:cRole(w.type,k),url:m.url,mime:m.mime||null}));
+ if(thumbOk(w.thumb))media.push({wallpaper_id:row.id,role:'thumb',url:w.thumb,mime:isVarThumb(w.thumb)?'image/webp':'image/jpeg'});
+ for(const r of media)if(!/^https:\/\/\S+$/.test(r.url||'')||r.url.length>1000)throw new PubErr('آدرس فایل «'+r.role+'» معتبر نیست (باید https:// باشد): '+String(r.url||'خالی').slice(0,90));
+ await R.upsert('wallpaper_media',media,'wallpaper_id,role');await save();
+ return{state:warns.length?'warn':'ok',fa:warns.join(' · ')}}
+async function cloudPublish(){
+ const R=CL.rest,old=CB||EMPTYB,cur=SNAP(),D=dif(cur,old),stamp=Date.now().toString(36),F={cats:new Set(),auth:new Set(),cols:new Set(),walls:new Set(),notifs:new Set(),set:false};
+ {const TB=new Set(C.tomb||[]);D.walls.del=D.walls.del.filter(x=>TB.has(x))}
+ const nm=(m,id)=>{try{const j=JSON.parse(m[id]);return j.name||j.title||id}catch(e){return id}};
+ const steps=[
+  {id:'conn',title:'اتصال و دسترسی ادمین',hint:'بررسی ورود و اجازه‌ی نوشتن'},
+  {id:'auth',title:'سازندگان',hint:FAN(D.auth.up.length)+' مورد برای ثبت'},
+  {id:'cats',title:'دسته‌ها',hint:FAN(D.cats.up.length)+' مورد برای ثبت (با نام انگلیسی)'},
+  {id:'set',title:'تنظیمات برنامه',hint:D.set?'پلن‌ها، تبلیغات، آدرس برنامه، رنگ و اعلان':'بدون تغییر'},
+  {id:'notifs',title:'اعلان‌ها',hint:FAN(D.notifs.up.length)+' ثبت و '+FAN(D.notifs.del.length)+' حذف'},
+  {id:'walls',title:'والپیپرها',hint:FAN(D.walls.up.length)+' والپیپر؛ آپلود فایل، بندانگشتی، رنگ و ثبت — سنگین‌ترین مرحله'},
+  {id:'dom',title:'رنگ غالب والپیپرهای قبلی',hint:'فقط والپیپرهایی که هنوز رنگ ندارند'},
+  {id:'cov',title:'کاور دسته‌ها',hint:'بعد از ثبت والپیپرها'},
+  {id:'cols',title:'مجموعه‌ها',hint:FAN(D.cols.up.length)+' مورد برای ثبت'},
+  {id:'del',title:'حذف موارد پاک‌شده',hint:FAN(D.cols.del.length+D.walls.del.length+D.cats.del.length+D.auth.del.length)+' مورد برای حذف از فضای ابری'},
+  {id:'fin',title:'ذخیره‌ی وضعیت و گزارش',hint:'فقط آنچه واقعاً ثبت شد «منتشرشده» حساب می‌شود'}];
+ const U=pubUI(steps),res=[];let blocked=false,wid=null,widErr=null;
+ const total=steps.length,tick=i=>U.top('مرحله‌ی '+FAN(Math.min(i+1,total))+' از '+FAN(total),i/total);
+ const step=async(i,fn)=>{tick(i);const s=steps[i];if(blocked){U.st(s.id,'skip','انجام نشد');U.log(s.id,'به‌خاطر خطای اتصال/دسترسی در مرحله‌ی اول انجام نشد.','skip');res.push({id:s.id,ok:0,warn:0,err:0,skip:0,items:[],state:'skip',ms:0});return}return pubRun(U,s.id,fn,res)};
+ const getWid=async()=>{if(widErr)throw widErr;if(!wid){try{wid={};(await pageAll('wallpapers','id,slug','id.asc')).forEach(y=>wid[y.slug]=y.id)}catch(e){widErr=new PubErr('فهرست والپیپرهای آنلاین خوانده نشد؛ مراحل وابسته به آن انجام نمی‌شود. '+pubFa(e),pubTech(e));throw widErr}}return wid};
+ let cid={},aid={};
+ /* 1 */ let r=await step(0,async a=>{
+  if(!CL.on())throw new PubErr('اتصال Supabase در cloud-config.js تنظیم نشده است.');
+  if(!CL.signedIn())throw new PubErr('وارد حساب ادمین نشده‌اید. ابتدا وارد شوید.');
+  a.cur('بررسی دسترسی ادمین…');const ad=await R.get('admins','select=user_id&limit=1');
+  if(!Array.isArray(ad)||!ad.length)throw new PubErr('این حساب در فهرست ادمین‌ها نیست؛ بدون دسترسی ادمین هیچ چیزی ثبت نمی‌شود.');
+  a.item('اتصال و دسترسی ادمین','ok')});
+ if(r&&r.err)blocked=true;
+ /* 2 */ await step(1,async a=>{const L=D.auth.up.map(id=>({id,name:(C.authors.find(y=>y.id===id)||{}).name||id,row:(()=>{const y=C.authors.find(z=>z.id===id);return{slug:id,name:y.name,verified:!!y.verified}})()}));
+  await pubEach(a,L,l=>R.upsert('authors',l.map(y=>y.row),'slug'),y=>R.upsert('authors',[y.row],'slug'),id=>F.auth.add(id))});
+ /* 3 */ await step(2,async a=>{const L=D.cats.up.map(sl=>{const i=C.categories.findIndex(y=>y.slug===sl),c=C.categories[i];return{id:sl,name:c.name||sl,row:{slug:sl,name:c.name,sort:i,h1:hue(sl),h2:(hue(sl)+45)%360},en:c.nameEn||'',hadEn:!!(old.cats[sl]&&JSON.parse(old.cats[sl]).nameEn)}});
+  await pubEach(a,L,l=>R.upsert('categories',l.map(y=>y.row),'slug'),y=>R.upsert('categories',[y.row],'slug'),id=>F.cats.add(id));
+  const E=L.filter(y=>!F.cats.has(y.id)&&(y.en||y.hadEn));
+  if(E.length){a.cur('نام انگلیسی دسته‌ها…');try{await R.upsert('categories',E.map(y=>({slug:y.id,name:y.row.name,name_en:y.en})),'slug')}catch(er){a.item('نام انگلیسی دسته‌ها','warn','ثبت نشد: '+pubFa(er),pubTech(er))}}});
+ /* 4 */ await step(3,async a=>{if(!D.set)return;a.cur('ثبت تنظیمات…');
+  try{await R.upsert('app_settings',[{key:'plans',value:C.plans},{key:'ads',value:C.ads},{key:'app_url',value:C.appUrl||''},{key:'notif',value:{on:C.notif.on!==false}},{key:'colour',value:{on:!!C.colour.on,off:C.colour.off||[],add:C.colour.add||{},rm:C.colour.rm||{},names:C.colour.names||{},order:C.colour.order||[],covers:C.colour.covers||{},sort:C.colour.sort||{},hex:C.colour.hex||{}}}],'key');a.item('تنظیمات برنامه','ok')}
+  catch(er){F.set=true;throw er}});
+ /* 5 */ await step(4,async a=>{
+  const L=D.notifs.up.map(id=>{const y=C.notifications.find(z=>z.id===id);return{id,name:y.title||y.body||id,row:{id,title:y.title||'',body:y.body||'',type:y.type||'info',link_kind:y.link.k||'none',link_value:y.link.v||'',audience:y.aud||'all',show_from:y.date||new Date().toISOString(),hide_after:y.exp||null,system:y.sys!==false}}});
+  await pubEach(a,L,l=>R.upsert('notifications',l.map(y=>y.row),'id'),y=>R.upsert('notifications',[y.row],'id'),id=>F.notifs.add(id));
+  const DL=D.notifs.del.map(id=>({id,name:'حذف اعلان «'+nm(old.notifs,id)+'»'}));
+  await pubEach(a,DL,l=>R.del('notifications','id='+qin(l.map(y=>y.id))),y=>R.del('notifications','id='+qin([y.id])),id=>F.notifs.add(id))});
+ /* 6 */ await step(5,async a=>{
+  if(!D.walls.up.length)return;
+  try{cid={};aid={};(await R.get('categories','select=id,slug')).forEach(y=>cid[y.slug]=y.id);(await R.get('authors','select=id,slug')).forEach(y=>aid[y.slug]=y.id)}
+  catch(e){D.walls.up.forEach(id=>F.walls.add(id));throw new PubErr('فهرست دسته‌ها و سازندگانِ آنلاین خوانده نشد؛ والپیپرها ثبت نشدند. '+pubFa(e),pubTech(e))}
+  const ctx={R,old,stamp,cid,aid};let i=0;const n=D.walls.up.length;
+  for(const id of D.walls.up){const w=C.walls.find(y=>y.id===id);i++;a.prog(i,n);if(!w)continue;const name=w.title||id;
+   try{const o=await pubWall(a,w,ctx);if(o.state==='skip'){F.walls.add(id);a.item(name,'skip',o.fa)}else if(o.state==='warn')a.item(name,'warn',o.fa);else a.item(name,'ok')}
+   catch(e){F.walls.add(id);a.item(name,'err',pubFa(e),pubTech(e))}}
+  await save()});
+ /* 7 */ await step(6,async a=>{
+  const W=await getWid(),todo=C.walls.filter(w=>!w.dom&&!D.walls.up.includes(w.id)&&!D.walls.del.includes(w.id)&&W[w.id]&&!missing(w).length);
+  let i=0;for(const w of todo){a.prog(++i,todo.length);a.cur((w.title||w.id)+' — محاسبه‌ی رنگ غالب');let cd='';try{cd=await colourOf(w,false)}catch(e){}
+   if(!cd){a.item(w.title||w.id,'warn','رنگ محاسبه نشد.');continue}
+   try{await R.patch('wallpapers','id=eq.'+W[w.id],{dominant_color:cd});w.dom=cd;a.item(w.title||w.id,'ok')}catch(er){a.item(w.title||w.id,'warn','رنگ ثبت نشد: '+pubFa(er),pubTech(er))}}
+  if(todo.length)await save()});
+ /* 8 */ await step(7,async a=>{
+  const L=D.cats.up.filter(sl=>!F.cats.has(sl)).map(sl=>{const i=C.categories.findIndex(y=>y.slug===sl),c=C.categories[i];return{id:sl,name:c.name||sl,i,c,had:!!(old.cats[sl]&&JSON.parse(old.cats[sl]).cover)}}).filter(y=>effId(y.c)||y.had);
+  if(!L.length)return;const W=await getWid();
+  const row=y=>({slug:y.id,name:y.c.name,sort:y.i,h1:hue(y.id),h2:(hue(y.id)+45)%360,cover_wallpaper_id:effId(y.c)?(W[effId(y.c)]||null):null});
+  await pubEach(a,L,l=>R.upsert('categories',l.map(row),'slug'),y=>R.upsert('categories',[row(y)],'slug'))});
+ /* 9 */ await step(8,async a=>{
+  if(!D.cols.up.length)return;const W=await getWid();
+  if(!Object.keys(aid).length){try{(await R.get('authors','select=id,slug')).forEach(y=>aid[y.slug]=y.id)}catch(e){}}
+  let i=0;for(const id of D.cols.up){a.prog(++i,D.cols.up.length);const c=C.collections.find(y=>y.id===id);if(!c)continue;a.cur(c.name||id);
+   try{const k=C.collections.indexOf(c);
+    const row=(await R.upsert('collections',[{slug:id,title:c.name,emoji:c.emoji||'',color:CPAL[k%CPAL.length],author_id:aid[c.author]||null,sort:k}],'slug',true))[0];
+    await R.del('collection_wallpapers','collection_id=eq.'+row.id);
+    const mine=(c.walls||[]),it=mine.map((sl,j)=>W[sl]&&!D.walls.del.includes(sl)&&{collection_id:row.id,wallpaper_id:W[sl],position:j}).filter(Boolean);
+    if(it.length)await R.post('collection_wallpapers',it);
+    const lost=mine.length-it.length;lost>0?a.item(c.name||id,'warn',FAN(lost)+' والپیپرِ این مجموعه هنوز آنلاین نیست (احتمالاً ثبتشان خطا خورده) و فعلاً در مجموعه نیامد.'):a.item(c.name||id,'ok')}
+   catch(e){F.cols.add(id);a.item(c.name||id,'err',pubFa(e),pubTech(e))}}});
+ /* 10 */ await step(9,async a=>{
+  const mk=(ids,m,t)=>ids.map(id=>({id,name:t+' «'+nm(m,id)+'»'}));
+  const run=(L,tbl,key,set)=>pubEach(a,L,l=>R.del(tbl,'slug='+qin(l.map(y=>y.id))),y=>R.del(tbl,'slug='+qin([y.id])),id=>set.add(id));
+  await run(mk(D.cols.del,old.cols,'مجموعه'),'collections','cols',F.cols);
+  await run(mk(D.walls.del,old.walls,'والپیپر').map(y=>({id:y.id,name:'والپیپر «'+y.id+'»'})),'wallpapers','walls',F.walls);
+  await run(mk(D.cats.del,old.cats,'دسته'),'categories','cats',F.cats);
+  await run(mk(D.auth.del,old.auth,'سازنده'),'authors','auth',F.auth)});
+ /* 11 */ tick(10);U.st('fin','run','…');
+ const nb=SNAP();
+ for(const k of['cats','auth','cols','walls','notifs'])for(const id of F[k]){if(old[k][id]!==undefined)nb[k][id]=old[k][id];else delete nb[k][id]}
+ if(F.set)nb.set=old.set;
+ try{C.tomb=(C.tomb||[]).filter(x=>!D.walls.del.includes(x)||F.walls.has(x));await save();CB=nb;await DB.set('kv','cloudBase',nb);U.st('fin','ok','ذخیره شد')}
+ catch(e){U.st('fin','err','ناموفق');U.log('fin','وضعیت در مرورگر ذخیره نشد: '+pubFa(e),'err',pubTech(e))}
+ /* report */
+ const sum={ok:0,warn:0,err:0,skip:0};res.forEach(x=>{if(x.id!=='conn'&&x.id!=='fin')for(const k in sum)sum[k]+=x[k]||0});
+ const bad=[];res.forEach(x=>(x.items||[]).forEach(y=>{if(y.state!=='ok')bad.push({step:(steps.find(s=>s.id===x.id)||{}).title,...y})}));
+ const lbl={err:'خطا',warn:'هشدار',skip:'ردشده'};
+ const lines=['گزارش انتشار — '+new Date().toLocaleString('fa-IR'),'ثبت‌شده: '+sum.ok+' | هشدار: '+sum.warn+' | ردشده: '+sum.skip+' | خطا: '+sum.err,'',...res.map(x=>{const s=steps.find(t=>t.id===x.id);return '['+(PUB_IC[x.state]||'')+'] '+s.title+' — '+(x.state==='skip'&&!x.ok?'بدون تغییر':(x.ok||0)+' ثبت، '+(x.warn||0)+' هشدار، '+(x.skip||0)+' ردشده، '+(x.err||0)+' خطا')+(x.ms?' ('+(x.ms/1000).toFixed(1)+'s)':'')}),'',...bad.map(y=>'- ['+lbl[y.state]+'] '+y.step+' / '+y.name+': '+y.fa+(y.tech?'\n    '+y.tech:''))];
+ const all=sum.err===0&&sum.skip===0&&sum.warn===0;
+ U.top(all?'همه‌چیز با موفقیت منتشر شد.':sum.err?'انتشار تمام شد، ولی بعضی موارد خطا داشتند.':'انتشار تمام شد، با چند هشدار.',1);
+ U.rep('<div class="card" style="margin:12px 0 0"><b>گزارش نهایی</b><p style="margin:6px 0">✅ '+FAN(sum.ok)+' ثبت شد &nbsp;·&nbsp; ⚠️ '+FAN(sum.warn)+' هشدار &nbsp;·&nbsp; ⏭️ '+FAN(sum.skip)+' ردشده &nbsp;·&nbsp; ❌ '+FAN(sum.err)+' خطا</p>'
+  +(bad.length?'<p class="sub" style="margin:4px 0">آنچه ثبت نشد از دست نرفته: در پنل «منتشرنشده» می‌ماند و با زدنِ دوباره‌ی انتشار فقط همان‌ها تلاش می‌شوند.</p><div class="pdet" style="margin:6px 0 0">'+bad.map(y=>'<div class="l '+y.state+'"><b>'+esc(y.step)+' ← '+esc(y.name)+'</b><br>'+esc(y.fa)+(y.tech?'<div class="t">'+esc(y.tech)+'</div>':'')+'</div>').join('')+'</div>':'<p class="sub" style="margin:4px 0">هیچ موردی جا نماند.</p>')+'</div>');
+ U.foot((bad.length?'<button class="btn p" id="pb_retry">تلاش دوباره برای موارد ناموفق</button>':'')+'<button class="btn" id="pb_copy">کپی گزارش</button><button class="btn" id="pb_close">بستن</button>');
+ const root=U.ov;root.querySelector('#pb_close').onclick=()=>root.remove();
+ root.querySelector('#pb_copy').onclick=async e=>{try{await navigator.clipboard.writeText(lines.join('\n'));e.target.textContent='کپی شد'}catch(er){e.target.textContent='کپی نشد'}};
+ const rt=root.querySelector('#pb_retry');if(rt)rt.onclick=()=>{root.remove();doPublish().then(()=>draw())};
+ return{ok:sum.ok,warn:sum.warn,skipped:sum.skip,failed:sum.err,changes:nDiff(D)}}
+let PUBBUSY=false;const pubGuard=e=>{e.preventDefault();e.returnValue=''};
+async function doPublish(){
+ if(PUBBUSY)return;
+ const d=dif(SNAP(),CB||EMPTYB),dels=['cats','auth','cols','walls','notifs'].reduce((x,k)=>x+d[k].del.length,0);
+ if(!nDiff(d))return toast('تغییری برای انتشار نیست');
+ if(dels&&!confirm('با انتشار، '+dels+' مورد از فضای ابری حذف می‌شود (والپیپر، دسته، سازنده، مجموعه یا اعلانی که اینجا پاک کرده‌اید). ادامه می‌دهید؟'))return;
+ PUBBUSY=true;window.addEventListener('beforeunload',pubGuard);
+ try{const r=await cloudPublish();toast(r.failed?'انتشار تمام شد؛ '+FAN(r.failed)+' مورد خطا داشت':'انتشار تمام شد')}
+ catch(e){toast('خطای برنامه در انتشار: '+(e&&e.message||e))}
+ finally{PUBBUSY=false;window.removeEventListener('beforeunload',pubGuard)}}
+
+document.head.insertAdjacentHTML('beforeend','<style>.pubc{width:min(740px,100%)!important}.pbar{height:8px;background:var(--ln);border-radius:6px;overflow:hidden;margin:8px 0 10px}.pbar i{display:block;height:100%;width:0;background:var(--ac);transition:width .25s}.pst{display:grid;grid-template-columns:30px 1fr auto;gap:2px 8px;align-items:start;padding:9px 2px;border-top:1px solid var(--ln)}.pst:first-child{border-top:0}.pic{font-size:17px;line-height:22px;text-align:center}.pic.run{display:inline-block;animation:pspin 1s linear infinite}@keyframes pspin{to{transform:rotate(360deg)}}.pst .pt{font-weight:600}.pst .ph{font-size:12px;opacity:.7}.pst .pc{font-size:12px;opacity:.85}.pdet{grid-column:2/4;font-size:12.5px;max-height:240px;overflow:auto}.pdet:empty{display:none}.pdet .l{padding:4px 0;border-bottom:1px dashed var(--ln)}.pdet .l.err{color:#e5484d}.pdet .l.warn{color:#c47a05}.pdet .l.skip,.pdet .l.live{opacity:.8}.pdet .t{font-family:ui-monospace,monospace;font-size:11px;opacity:.7;direction:ltr;text-align:left;word-break:break-all;margin-top:2px}#pb_foot{margin-top:12px;gap:8px;flex-wrap:wrap}</style>');
 
 /* ---------- i18n (fa / en) ---------- */
 const FA={"Notifications in the app": "اعلان‌ها در برنامه", "Master switch. Off: the app hides the bell and the notifications page for everyone and sends no notification of its own. On: each user follows their own settings (gear icon on the notifications page). The app reads this switch first, then the user's settings. It reaches the app with the next Publish or content.js export.": "کلید کلی اعلان‌ها. خاموش: برنامه برای همه زنگ اعلان‌ها و صفحه‌ی اعلان‌ها را پنهان می‌کند و هیچ اعلانی از خودش نمی‌فرستد. روشن: هر کاربر طبق تنظیمات خودش (آیکن چرخ‌دنده‌ی صفحه‌ی اعلان‌ها) عمل می‌کند. برنامه اول این کلید را می‌خواند و بعد تنظیمات کاربر را. با «انتشار» بعدی یا خروجی content.js به برنامه می‌رسد.", "Notifications are ON in the app": "اعلان‌ها در برنامه روشن شد", "Notifications are OFF in the app": "اعلان‌ها در برنامه خاموش شد", "Colour collections": "مجموعه‌های رنگی", "Measure colours": "اندازه‌گیری رنگ‌ها", "Measure all colours again": "اندازه‌گیری دوباره‌ی همه‌ی رنگ‌ها", "Edit wallpapers": "ویرایش والپیپرها", "Audit log": "گزارش تغییرات", "Who changed what, and when. Only changes are listed (re-saving the same values is not logged). Entries cannot be edited or deleted from here.": "چه کسی، چه چیزی را و چه زمانی تغییر داده است. فقط تغییرهای واقعی ثبت می‌شوند. ورودی‌ها از اینجا قابل ویرایش یا حذف نیستند.", "All tables": "همه‌ی جدول‌ها", "Who": "چه کسی", "What": "چه چیزی", "Change": "تغییر", "When": "چه زمانی", "Overview": "نمای کلی", "Wallpapers": "والپیپرها", "Categories": "دسته‌ها", "Collections": "مجموعه‌ها", "Authors": "سازندگان", "Notifications": "اعلان‌ها", "Wallzz+ plans": "طرح‌های والز+", "Ads": "تبلیغات", "Cloud (Supabase)": "ابر (Supabase)", "Publish & backup": "انتشار و پشتیبان", "Preview in app ↗": "پیش‌نمایش در برنامه ↗", "Publish": "انتشار", "Manage everything the Wallzz app shows. Changes are saved in this browser; use": "هر چیزی که برنامه‌ی والز نشان می‌دهد را اینجا مدیریت کنید. تغییرات در همین مرورگر ذخیره می‌شوند؛ برای خروجی گرفتن از", "to export the files for your app.": "استفاده کنید.", "Checklist": "فهرست بررسی", "No wallpapers yet — the app shows its built-in demo data until you publish at least one.": "هنوز والپیپری نیست؛ تا وقتی دست‌کم یکی منتشر نکنید برنامه داده‌ی نمایشی خودش را نشان می‌دهد.", "All wallpapers have their required files.": "همه‌ی والپیپرها فایل‌های لازم را دارند.", "+ Add wallpapers": "+ افزودن والپیپر", "Add images here; each wallpaper shows in the app with its own files.": "تصاویر را اینجا اضافه کنید؛ هر والپیپر با فایل‌های خودش در برنامه نمایش داده می‌شود.", "+ New wallpaper": "+ والپیپر جدید", "Bulk upload images…": "آپلود گروهی تصاویر…", "Search title": "جستجوی عنوان", "All categories": "همه‌ی دسته‌ها", "All types": "همه‌ی انواع", "Image": "تصویر", "Video": "ویدیو", "24-hour": "۲۴ ساعته", "Dual (lock + home)": "دوتایی (قفل + خانه)", "Battery": "باتری", "Dual": "دوتایی", "no image": "بدون تصویر", "✎ Edit": "✎ ویرایش", "🗑 Delete": "🗑 حذف", "Delete": "حذف", "Nothing here yet.": "هنوز چیزی نیست.", "The slug is the permanent ID; the name is what users see.": "اسلاگ شناسه‌ی دائمی است؛ نام همان چیزی است که کاربر می‌بیند.", "Slug": "اسلاگ", "Name": "نام", "slug (latin, e.g. anime)": "اسلاگ (لاتین، مثل anime)", "Add category": "افزودن دسته", "Shown on wallpapers and collections. Verified authors get the check badge.": "روی والپیپرها و مجموعه‌ها نمایش داده می‌شود. سازندگان تأییدشده نشان تیک می‌گیرند.", "Verified": "تأییدشده", "+ Add author": "+ افزودن سازنده", "Popular collections": "مجموعه‌های محبوب", "Curated sets shown on the home page. Pick the wallpapers each one contains.": "مجموعه‌های دست‌چین در صفحه‌ی اصلی. والپیپرهای هر کدام را انتخاب کنید.", "+ New collection": "+ مجموعه‌ی جدید", "Preview in the app": "پیش‌نمایش در برنامه", "Add wallpapers first.": "اول والپیپر اضافه کنید.", "Empty": "خالی", "Emoji": "ایموجی", "Messages users see under the bell in the app (and as a system notification if they allowed it). They are exported with the rest in": "پیام‌هایی که کاربر زیر زنگ برنامه می‌بیند (و اگر اجازه داده باشد به شکل اعلان سیستم). همراه بقیه‌ی محتوا در", "; the app checks for new ones while it is open.": "خروجی گرفته می‌شوند؛ برنامه تا باز است مورد جدید را بررسی می‌کند.", "+ New notification": "+ اعلان جدید", "No notifications yet.": "هنوز اعلانی نیست.", "Scheduled": "زمان‌بندی‌شده", "Expired": "منقضی", "Live": "فعال", "(no title)": "(بدون عنوان)", "⧉ Duplicate": "⧉ کپی", "Info": "اطلاعات", "App update": "به‌روزرسانی برنامه", "Offer": "پیشنهاد", "New wallpapers": "والپیپر جدید", "Wallzz+": "والز+", "Everyone": "همه", "Free users only": "فقط کاربران رایگان", "Wallzz+ users only": "فقط کاربران والز+", "No link": "بدون لینک", "Open a wallpaper": "باز کردن والپیپر", "Open a category": "باز کردن دسته", "Open the Wallzz+ page": "باز کردن صفحه‌ی والز+", "Open a web address": "باز کردن آدرس وب", "(no wallpapers yet)": "(هنوز والپیپری نیست)", "New notification": "اعلان جدید", "Edit notification": "ویرایش اعلان", "Title": "عنوان", "Message": "پیام", "Style": "سبک", "On tap": "با لمس", "Audience": "مخاطب", "Show from": "شروع نمایش", "Hide after": "پایان نمایش", "A future time schedules it": "زمان آینده = زمان‌بندی", "Optional": "اختیاری", "Also send as a system notification (to users who allowed them)": "ارسال به‌صورت اعلان سیستم (برای کاربرانی که اجازه داده‌اند)", "Preview in the app (notifications list)": "پیش‌نمایش در برنامه (لیست اعلان‌ها)", "Cancel": "انصراف", "Save": "ذخیره", "New wallpaper": "والپیپر جدید", "Edit wallpaper": "ویرایش والپیپر", "Type": "نوع", "Category": "دسته", "Author": "سازنده", "Popularity": "محبوبیت", "Higher = ranked higher in “Popular”": "بیشتر = رتبه‌ی بالاتر در «محبوب»", "Wallpaper image": "تصویر والپیپر", "Video (mp4/webm)": "ویدیو (mp4/webm)", "Poster image": "تصویر پوستر", "Day image": "تصویر روز", "Night image": "تصویر شب", "Lock screen": "صفحه‌ی قفل", "Home screen": "صفحه‌ی خانه", "Click or drop to replace": "برای جایگزینی کلیک یا رها کنید", "Drop a file or click": "فایل را رها یا کلیک کنید", "Card in the app": "کارت در برنامه", "On the phone": "روی گوشی", "Untitled": "بدون عنوان", "Monday": "دوشنبه", "Lock": "قفل", "Home": "خانه", "Day ☀️": "روز ☀️", "Night 🌙": "شب 🌙", "Press": "روی", "Edit": "ویرایش", "on a plan, change its texts, then": "یک طرح بزنید، متن‌ها را تغییر دهید و سپس", "Confirm": "تأیید", "to save. Nothing is saved until you confirm.": "را بزنید تا ذخیره شود. تا تأیید نکنید چیزی ذخیره نمی‌شود.", "Editing": "در حال ویرایش", "Description": "توضیح", "Price text": "متن قیمت", "✓ Confirm": "✓ تأیید", "App preview · updates live while editing": "پیش‌نمایش برنامه · هنگام ویرایش زنده عوض می‌شود", "Text and prices shown on the subscription page": "", "Banner slot": "جایگاه بنر", "Medium rectangle (300×250)": "مستطیل متوسط (۳۰۰×۲۵۰)", "Extra script URLs": "آدرس اسکریپت‌های اضافه", "(one per line)": "(هر خط یکی)", "Leave empty to show a placeholder. Users with Wallzz+ never see ads.": "خالی بگذارید تا جای‌نما نشان داده شود. کاربران والز+ هرگز تبلیغ نمی‌بینند.", "Sign in": "ورود", "E-mail": "ایمیل", "Password": "رمز عبور", "Sign out": "خروج", "Pull from cloud": "دریافت از ابر", "Everything is published": "همه‌چیز منتشر شده است", "Not connected.": "متصل نیست.", "App URL": "آدرس برنامه", "Export for the app (.zip)": "خروجی برای برنامه (.zip)", "Import a previous export…": "وارد کردن خروجی قبلی…", "Erase everything in this dashboard": "پاک کردن همه‌چیز در این پنل", "independent of the app version": "مستقل از نسخه‌ی برنامه", "Saved": "ذخیره شد", "Deleted": "حذف شد", "Duplicated": "کپی شد", "Plan saved": "طرح ذخیره شد", "Price text cannot be empty": "متن قیمت نمی‌تواند خالی باشد", "Pick a category": "یک دسته انتخاب کنید", "Create a category first": "اول یک دسته بسازید", "Move or delete its wallpapers first": "اول والپیپرهای آن را منتقل یا حذف کنید", "This author is still in use": "این سازنده هنوز استفاده می‌شود", "Slug already exists": "این اسلاگ وجود دارد", "Slug (a–z, 0–9) and name are required": "اسلاگ (a–z و 0–9) و نام لازم است", "Add a title or a message": "عنوان یا پیام بنویسید", "The web address must start with http:// or https://": "آدرس وب باید با http:// یا https:// شروع شود", "Pick what the notification opens": "مشخص کنید اعلان چه چیزی را باز کند", "“Hide after” must be later than “Show from”": "«پایان نمایش» باید بعد از «شروع نمایش» باشد", "Imported": "وارد شد", "Nothing to publish": "چیزی برای انتشار نیست", "Published": "منتشر شد", "Signed in": "وارد شدید", "Pulled from the cloud": "از ابر دریافت شد", "Delete this notification?": "این اعلان حذف شود؟", "Erase all wallpapers, images and settings in this dashboard?": "همه‌ی والپیپرها، تصاویر و تنظیمات این پنل پاک شود؟"};
@@ -1309,9 +1467,7 @@ document.addEventListener('click',async e=>{const t=e.target,g=s=>t.closest(s);l
    if(!confirm('Every existing wallpaper without AVIF gets new 360/720/1080 thumbnails (WebP + AVIF) when you press Publish. This takes a few seconds per wallpaper. Continue?'))return;AVBF=true;draw();toast('Queued: press Publish changes')}
   else if(a==='cl-pull'){const d=CB?dif(SNAP(),CB):null;if(!CB||nDiff(d)){if(!confirm('Replace everything in this browser with what is online?'+(CB?' Your '+nDiff(d)+' unpublished change(s) will be lost.':' Content that only exists here will be lost.')))return}
    const m=$('#cl_msg');try{m&&(m.textContent='Pulling…');await cloudPull();toast('Pulled from the cloud');draw()}catch(er){m&&(m.textContent='');toast('Pull failed: '+er.message)}}
-  else if(a==='cl-publish'){const d=dif(SNAP(),CB||EMPTYB),dels=['cats','auth','cols','walls','notifs'].reduce((x,k)=>x+d[k].del.length,0);if(!nDiff(d))return toast('No changes to publish');
-   if(dels&&!confirm('Publishing will DELETE '+dels+' item(s) from the cloud (wallpapers, categories, authors, collections or notifications that you removed here). Continue?'))return;
-   const m=$('#cl_msg'),b=t.closest('button');b&&(b.disabled=true);try{const r=await cloudPublish(x=>{m&&(m.textContent=x)});toast('Published'+(r.skipped?' ('+r.skipped+' incomplete wallpaper(s) skipped)':''))}catch(er){toast('Publish failed: '+er.message)}draw()}
+    else if(a==='cl-publish'){await doPublish();draw()}
   else if(a==='plok'){if(!PE.price.trim())return toast('Enter the price text');const p=C.plans[PE.i];p.title=PE.title.trim();p.note=PE.note.trim();p.price=PE.price.trim();PE=null;await save();toast('Plan saved');draw()}else if(a==='plcancel'){PE=null;draw()}
   else if(a==='adrun'){AR[ds.k]=!AR[ds.k];draw()}
   else if(a==='selm'){SELM=!SELM;SEL.clear();draw()}

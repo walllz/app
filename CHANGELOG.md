@@ -1,5 +1,14 @@
 # Changelog
 
+## Admin 2.54.0 / 1.9.234 - 2026-12-18 (Publish as a live checklist)
+
+- Fix: Publish stopped at the first wallpaper with `new row for relation "wallpaper_media" violates check constraint "chk_media_url"`. A file that already had an address that was not `https://` (for example `media/x.jpg` from an imported `content.js`) was never uploaded and its address went to the database as it was. Now only a real `https://` address is kept; any other file is read (browser copy, or fetched from its relative address) and uploaded to the `wallpapers` bucket. A thumbnail with a relative address is rebuilt the same way. The MIME type is taken from the file extension when the browser does not know it, and a type the database does not accept (for example GIF) is named in the message.
+- Publish now opens a live checklist (Persian) instead of one line of text. Steps run from the lightest to the heaviest: access check, authors, categories (with English names), app settings, notifications, wallpapers (upload, thumbnails, colour, save), colours of older wallpapers, category covers, collections, deletions, save of the state.
+- A step or an item that fails is shown with the reason in plain Persian and the technical detail under it; the next step still runs. When one request for a whole list fails, the items are tried one by one so the bad one is named.
+- Only what really went through counts as published. Failed or incomplete items stay in the "not published yet" list, so pressing Publish again retries just those. A wallpaper that depends on a category or author that failed online is reported with that reason.
+- Final report with the totals and every problem, a button to copy it as text, and a button that retries what failed. Leaving the page while Publish runs asks for confirmation.
+- Wallpapers that were skipped because files were missing are now listed with the missing file names (before, they were skipped silently).
+
 ## Admin 2.53.0 / 1.9.234 - 2026-12-17 (ads on the shared link pages)
 
 - The pages a shared link opens outside the app, `/w/<id>/` (a wallpaper) and `/collection/<slug>/` (a collection), now show a banner.
