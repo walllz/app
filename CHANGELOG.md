@@ -1,5 +1,10 @@
 # Changelog
 
+## App 1.9.243 - 2026-12-19 (login texts, splash background)
+
+- Login: the two sentences swap places (favourites/downloads first, then new features); the footer is now only "با ورود، اخبار والز برایتان ایمیل می‌شود." (Persian and English, i18n-en.js keys updated). The "Wallzz" wordmark sits lower (`.lgw` top offset, so the logo does not move).
+- Splash: wordmark 28px under the logo (was 11px); version text 10.5px (was 12px); a full-screen background like the login one: one blurred picture (14px, 50% opacity) under a dark veil. The picture URL is kept in localStorage `wz-splash-bg`, chosen after each start from pictures already loaded on the device (`mosSeen`), so the first launch ever (nothing stored) stays plain black. index.html fades it in only after it has loaded.
+
 ## App 1.9.242 - 2026-12-19 (Wallzz+ page spacing and fade)
 
 - "Choose a plan" line 11.5px (Persian and English); feature list one size smaller (clamp 11-14px) with tighter row spacing; logo line-height 1 and no top margin on the "even better" heading; the dark fade under the mosaic is 92% at 35% (was 85% at 40%) and solid from 50% (was 56%). All scoped to `.pm:not(.lg)`, the login screen is unchanged.
