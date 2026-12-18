@@ -14,7 +14,7 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
                everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
                Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
    Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
-const VER='1.9.245',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const VER='1.9.249',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
 const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
@@ -123,7 +123,7 @@ const DLK={w:'w-',c:'c-',a:'a-',collection:'cs-',color:'cc-'};
 function dlHash(p){const base=new URL(SCOPE).pathname;if(p.indexOf(base)===0)p=p.slice(base.length);const m=/^(w|c|a|collection|color)\/([^/]+)/.exec(p.replace(/^\/+/,''));return m?'#'+DLK[m[1]]+m[2]:''}
 async function navRoute(e,r,u){
   const p=u.pathname,pre=e.preloadResponse;let x;
-  if(/\/(terms|privacy)\.html$/.test(p))x=await netFirst(e,r,{name:V,key:U(p.split('/').pop()),pre});
+  if(/\/(terms|privacy|unsubscribe)\.html$/.test(p))x=await netFirst(e,r,{name:V,key:U(p.split('/').pop()),pre});
   else if(/\/(c|w|a|collection|color)\/.|\/(static|24h|live|duo|categories)\//.test(p)){x=await netFirst(e,r,{name:PAGES,key:r.url,pre,max:PAGES_MAX}); /* generated pages never replace the app shell */
     /* offline and never opened: the app (cached) can still open that wallpaper / category / author / collection, so send the visitor into it instead of an error page */
     if(!x){const h=dlHash(p);if(h&&await caches.match(U('index.html')))return Response.redirect(SCOPE+h,302)}}

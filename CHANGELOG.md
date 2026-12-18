@@ -1,5 +1,35 @@
 # Changelog
 
+## App 1.9.249 / Admin 2.55.0 - 2026-12-19 (newsletter list in the database)
+
+- New migration `029_newsletter.sql`: table `newsletter_subscribers` (one row per lower-case e-mail, `subscribed`, source, `unsub_token`, dates). Filled by `save_device_profile()` (guests and signed-in users) and by a trigger on `profiles` (Google accounts); existing profiles / device profiles are back-filled once.
+- Rules: switch off = unsubscribed; changing the e-mail unsubscribes the old address; an unsubscribe done through the e-mail link is kept and a later default-on Save does not undo it (only the person turning the switch off and on again does).
+- New page `unsubscribe.html?t=<token>`: a button calls `newsletter_unsubscribe(token)` (a button, so mail scanners that open links do not unsubscribe anyone); it also sets `news=false` on the profile rows. Served from the network by the service worker like terms/privacy.
+- Admin: new Newsletter page (Content group): counts from `newsletter_summary()` and a CSV of active subscribers (`email, source, subscribed_at, unsubscribe_url`) from `newsletter_export()` (admins only, pages of 1000).
+- Sending is not done by the app or the database: import the CSV into a mail service and put each person's `unsubscribe_url` in their mail. Not tested against a live Supabase project.
+
+## App 1.9.248 - 2026-12-19 (profile saved to Supabase with a device id; news default on)
+
+- Edit profile: "send Wallzz news to my email" is on by default (guest login too: `news:true`); the second line ("you can turn it off any time") is removed.
+- Save now also calls `save_device_profile(p_device, p_data)` (new migration `028_device_profiles.sql`, table `device_profiles`): name, birth date, email, phone, news flag, login method, app version + a per-install random device id (`walls:devid`, UUID, kept in localStorage) + coarse device facts (platform, browser string, model if the browser reports it, screen/viewport, pixel ratio, language, time zone, standalone, touch points, cores/memory, network type). Guests are saved too (`user_id` null); a Google user gets `user_id`. The avatar picture is not sent.
+- If offline or the call fails, a pending flag (`walls:devp`) is kept and the save is retried when the connection returns and 4 s after the next start.
+- The table cannot be read or written directly; the function validates every field and is rate-limited (30 an hour per address, 20 an hour per device). Admins can read the rows.
+- Run migration 028 in Supabase first; without it the save in the app still works and only the cloud call fails quietly (retried later).
+- A different browser/profile or cleared site data on the same phone gets a new device id; the id is not derived from hardware.
+
+## App 1.9.247 - 2026-12-19 (login terms link, smaller plan tag)
+
+- Login page: "شرایط استفاده" in the last sentence is a link (same `data-act="legal" data-d="terms"` as the Wallzz+ page footer, opens inside the app).
+- Wallzz+ page: plan tag (`.pl em`) font 11.5px -> 9.5px, padding 3px 10px -> 2px 7px, radius 6 -> 5.
+- Not checked on a device.
+
+## App 1.9.246 - 2026-12-19 (Wallzz+ page touch-ups)
+
+- Wallzz+ page: the close (X) button no longer has a dark circle/blur behind it (`.pm:not(.lg)>.x`; the login page is unchanged).
+- Logo + "even better" heading moved up a little (extra margin under the heading; the feature list and plans stay where they were).
+- Feature "+" marks: 1.35em, thin text-stroke for weight, margin to the text 10px -> 4px.
+- Visual change only; not checked on a device.
+
 ## App 1.9.245 - 2026-12-19 (shared link opened the home page)
 
 - Cause: the update check during the splash (`BOOT.upd`) reloads the page when a new version is ready. The shared link (#w-<id>) had already been consumed and removed from the address by route(), so after the reload the app started on the home page; together with the static page hop (/w/<id>/ -> /#w-<id>) that was two refreshes.

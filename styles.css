@@ -1220,3 +1220,9 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 .sp-w{top:calc(50% + min(59px,16.3vw) + 28px);text-shadow:0 1px 10px rgba(0,0,0,.55)}
 .sp-v{font-size:10.5px}
 .lgw{position:relative;top:clamp(10px,2.2dvh,20px)}
+/* v1.9.246: Wallzz+ page - the close (X) button has no dark circle/blur behind it; logo + "even better" line sit a little higher (extra space below the heading, the plan block stays put); the "+" marks of the feature list are bigger, bolder and closer to their text */
+.pm:not(.lg)>.x{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.pm:not(.lg) .pb h2{margin-bottom:calc(clamp(6px,1.4dvh,14px) + clamp(6px,2.2dvh,20px))}
+.pm:not(.lg) .pb li i{display:inline-block;font-size:1.35em;line-height:1;font-weight:700;-webkit-text-stroke:.6px currentColor;margin-inline-end:4px;vertical-align:-.06em}
+/* v1.9.247: Wallzz+ plan tag (em): font 11.5px -> 9.5px, smaller frame */
+.pl em{font-size:9.5px;padding:2px 7px;border-radius:5px}

@@ -135,7 +135,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{vw:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notif:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.54.4';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.55.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=async()=>{await keepScores();return DB.set('kv','content',C)},uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -275,9 +275,9 @@ function cgCard(g,ths,pos,n){const E=window.WZColor,o=C.colour,l=E.label(g.key)|
   ${open?cgMem(ord,ths,g.key):''}
   <div class="pvl" style="margin-top:8px">Preview in the app</div><div class="strip"><b data-cgp="${k}">${esc((nn.emoji?nn.emoji+' ':'')+nn.fa)}</b><span class="sub" data-cgn="${k}">${cgNText(g)}</span><div>${ord.slice(0,10).map(id=>`<span class="rc" style="${th(id)}"></span>`).join('')||'<span class="sub">Empty</span>'}${set.size>10?`<span class="rcm">+${set.size-10}</span>`:''}</div></div></div>`}
 /* ---------- navigation ---------- */
-const NAV=[['overview','Overview'],['walls','Wallpapers',()=>C.walls.length],['categories','Categories',()=>C.categories.length],['collections','Collections',()=>C.collections.length+(+cgCount()||0)],['authors','Authors',()=>C.authors.length],['notifications','Notifications',()=>C.notifications.length],['ads','Ads',()=>(C.ads.items||[]).length||''],['plans','Wallzz+ plans'],['cloud','Cloud (Supabase)',()=>CL.on()&&CB?(nDiff(dif(SNAP(),CB))||''):''],['analytics','Analytics'],['quality','Speed & errors'],['exits','Where people leave'],['adperf','Ads & Wallzz+'],['visitors','Visitors'],['errors','Errors'],['audit','Audit log'],['publish','Publish & backup']];
+const NAV=[['overview','Overview'],['walls','Wallpapers',()=>C.walls.length],['categories','Categories',()=>C.categories.length],['collections','Collections',()=>C.collections.length+(+cgCount()||0)],['authors','Authors',()=>C.authors.length],['newsletter','Newsletter'],['notifications','Notifications',()=>C.notifications.length],['ads','Ads',()=>(C.ads.items||[]).length||''],['plans','Wallzz+ plans'],['cloud','Cloud (Supabase)',()=>CL.on()&&CB?(nDiff(dif(SNAP(),CB))||''):''],['analytics','Analytics'],['quality','Speed & errors'],['exits','Where people leave'],['adperf','Ads & Wallzz+'],['visitors','Visitors'],['errors','Errors'],['audit','Audit log'],['publish','Publish & backup']];
 /* v2.31.0: sidebar options grouped by job */
-const NAVG=[[null,['overview']],['Content',['walls','categories','collections','authors','notifications','ads','plans']],['Analytics',['analytics','exits','adperf','visitors']],['System',['quality','errors','audit']],['Publish',['cloud','publish']]];
+const NAVG=[[null,['overview']],['Content',['walls','categories','collections','authors','notifications','newsletter','ads','plans']],['Analytics',['analytics','exits','adperf','visitors']],['System',['quality','errors','audit']],['Publish',['cloud','publish']]];
 /* v2.9.0: theme switch - Auto (follows the device) / Light / Dark, remembered in this browser */
 let THEME='auto';try{THEME=localStorage.getItem('walls-admin-theme')||'auto'}catch(e){}if(THEME!=='light'&&THEME!=='dark')THEME='auto';
 function themeLabel(){const fa=typeof LANG!=='undefined'&&LANG==='fa';return THEME==='light'?'☀️ '+(fa?'تم: روشن':'Theme: Light'):THEME==='dark'?'🌙 '+(fa?'تم: تیره':'Theme: Dark'):'🌓 '+(fa?'تم: خودکار':'Theme: Auto')}
@@ -562,6 +562,44 @@ VIEW.visitors=async function(){
   +(trs?'<h3>Per day</h3><div class="card" style="overflow-x:auto"><table><tr><th>Day</th><th>Active</th><th>Back next day</th><th>Back within 7 days</th></tr>'+trs+'</table></div>':'<p class="sub">No visitor data in this period yet.</p>');
 };
 after.visitors=function(){const d=$('#vi_d');if(d)d.onchange=e=>{Q.visitors.days=+e.target.value;draw()}};
+
+/* v2.55.0: Newsletter (migration 029). Counts from newsletter_summary(); the CSV of active subscribers comes from newsletter_export() in pages of 1000 (admins only). The CSV has the e-mail, source, date and the personal unsubscribe link to put in every mail. Every value is escaped. */
+Q.newsletter=Q.newsletter||{};
+VIEW.newsletter=async function(){
+ const H='<h2>Newsletter</h2>';
+ if(!CL.on())return H+'<p class="sub">Not connected to the cloud.</p>';
+ if(!CL.session())return H+'<p class="sub">Sign in first (Cloud &gt; Sign in).</p>';
+ let s=null,err='';
+ try{s=await CL.rest.rpc('newsletter_summary',{})}catch(e){err=e.message||'error'}
+ if(err)return H+'<p class="bad">'+esc(err)+'</p><p class="sub">Run <code>supabase/migrations/029_newsletter.sql</code> in the Supabase SQL Editor (after 028). Only accounts in the <code>admins</code> table can read this.</p>';
+ s=s||{};const f=x=>(+x||0).toLocaleString();
+ let base='';try{base=Q.newsletter.base||new URL('.',location.href).href}catch(e){}
+ return H+'<p class="sub">Addresses come from Edit profile &gt; Save in the app (guests too) and from Google accounts. Anyone who switches the option off, or opens the unsubscribe link, is marked unsubscribed and is not in the CSV. Send with your mail service: import the CSV and put each person\u2019s <code>unsubscribe_url</code> in their mail.</p>'
+  +'<div class="card" style="overflow-x:auto"><table><tr><th></th><th>Count</th></tr>'
+  +'<tr><td>Subscribed</td><td><b>'+f(s.active)+'</b></td></tr>'
+  +'<tr><td>New in the last 7 days</td><td>'+f(s.new7)+'</td></tr>'
+  +'<tr><td>Unsubscribed</td><td>'+f(s.unsubscribed)+'</td></tr>'
+  +'<tr><td>All addresses</td><td>'+f(s.total)+'</td></tr></table></div>'
+  +'<div class="card"><div class="row"><label>App address (for the unsubscribe links)</label><input id="nl_base" dir="ltr" value="'+esc(base)+'"></div>'
+  +'<p><button class="btn" id="nl_csv">Download subscribers (CSV)</button> <span class="sub" id="nl_msg"></span></p></div>'
+};
+after.newsletter=function(){
+ const b=$('#nl_csv'),m=$('#nl_msg');if(!b)return;
+ b.onclick=async()=>{
+  let base=($('#nl_base').value||'').trim();if(!/^https?:\/\//i.test(base)){m.textContent='Enter the app address, starting with https://';return}
+  if(!/\/$/.test(base))base+='/';Q.newsletter.base=base;
+  b.disabled=true;m.textContent='Working\u2026';
+  const q=v=>{v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const out=['email,source,subscribed_at,unsubscribe_url'];let after='',n=0;
+  try{
+   for(;;){const r=await CL.rest.rpc('newsletter_export',{p_only_active:true,p_after:after,p_limit:1000})||[];
+    r.forEach(x=>{out.push([q(x.email),q(x.source),q(x.subscribed_at),q(base+'unsubscribe.html?t='+x.unsub_token)].join(','))});n+=r.length;
+    if(r.length<1000)break;after=r[r.length-1].email;m.textContent='Working\u2026 '+n}
+   const blob=new Blob(['\ufeff'+out.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+   a.href=URL.createObjectURL(blob);a.download='wallzz-newsletter-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+   m.textContent=n+' addresses downloaded.'}
+  catch(e){m.textContent='Failed: '+(e.message||'error')}
+  b.disabled=false}};
 
 /* v2.17.0: Errors (quality step 2). Reads client_errors through error_summary() (admins only, see supabase/migrations/008_error_tracking.sql). Every value is escaped. */
 Q.errors=Q.errors||{days:7};
