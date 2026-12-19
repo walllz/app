@@ -94,7 +94,7 @@ input[readonly]{opacity:.7;background:var(--bg)}
 .bnc.off{opacity:.65}.bnt{display:flex;gap:4px;margin-inline-start:auto}.bnt .btn{padding:4px 9px}.bnw p{margin:4px 0;font-size:13px}.bnc .two{margin-bottom:8px}
 details.dflt{margin:20px 0}details.dflt>summary{cursor:pointer;font-weight:600;padding:8px 0}
 .qbox{margin:10px 0}.qh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.qo{color:#fff;font-weight:600;padding:2px 10px;border-radius:999px;font-size:12px}.qr{display:grid;grid-template-columns:110px 1fr auto;gap:4px 10px;font-size:12px;padding:6px 0;border-top:1px solid var(--ln)}.qr small{display:block;color:var(--mu)}.qs{font-weight:600;white-space:nowrap}.qn{font-size:12px;color:var(--mu);padding-inline-start:4px}.tr{display:flex;align-items:center;gap:6px;min-width:0}.tr b{min-width:0;flex:1}.tr .qbg{position:static;flex:none;font-size:11px;padding:1px 7px;pointer-events:auto}
-.qbg{position:absolute;left:6px;bottom:6px;z-index:1;font-size:11px;font-weight:700;color:#fff;padding:2px 8px;border-radius:999px;line-height:1.5;pointer-events:none}
+.qbg{position:absolute;left:6px;bottom:6px;z-index:1;font-size:12px;font-weight:800;color:#fff;padding:2px 9px;border-radius:999px;line-height:1.5;pointer-events:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 1px 4px rgba(0,0,0,.45);text-shadow:0 1px 1px rgba(0,0,0,.35)}
 .im{position:relative}
 .ng{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;color:inherit;font:inherit;font-size:11px;font-weight:700;opacity:.6;padding:12px 10px 4px;cursor:pointer;text-align:start;border-radius:8px;white-space:nowrap}
 .ng:hover{opacity:.9;background:var(--bg)}
@@ -153,7 +153,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{vw:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notif:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.67.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.68.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=async()=>{await keepScores();return DB.set('kv','content',C)},uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -637,41 +637,115 @@ after.adperf=function(){const d=$('#ap_d');if(d)d.onchange=e=>{Q.adperf.days=+e.
 /* v2.30.0: Analytics, step 5 (visitors). Daily and monthly active visitors and return rates from anonymous visit hashes
    (visit_summary and visit_month_to_date, migration 024). Admins only. Estimates, not exact counts. Every value is escaped. */
 Q.visitors=Q.visitors||{days:30};
+/* v2.68.0: the Visitors page is explained in plain words. Every number has a short sentence under it, a "Summary in plain words" card reads the numbers for you (trend, return rate, busy days, weekdays, what visitors do, devices), there are day-by-day tables and a glossary. Return rates only use days whose follow-up period is over (yesterday and last week are not final). Same data as before (visit_summary, visit_month_to_date, analytics_summary): no migration. Persian texts are registered next to each English text with vtr(). */
+const vtr=(en,fa)=>{FA[en]=fa;return en};
+const VWD_EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],VWD_FA=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+document.head.insertAdjacentHTML('beforeend','<style>.vins{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.vins li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg);line-height:1.8;border-inline-start:4px solid var(--ln)}.vins li.good{border-inline-start-color:var(--ac)}.vins li.warn{border-inline-start-color:#f5a623}.vins li.info{border-inline-start-color:#4f8cff}.vins li i{font-style:normal;flex:none}.vgl dt{font-weight:600;margin-top:10px}.vgl dd{margin:2px 0 0;color:var(--mu);line-height:1.8}.vnote{margin:6px 0 0;padding-inline-start:20px;color:var(--mu);line-height:1.9}.vsec{margin:18px 0 8px}.vsec small{display:block;color:var(--mu);font-weight:400;margin-top:2px}</style>');
 VIEW.visitors=async function(){
  const H='<h2>Visitors</h2>';
  if(!CL.on())return H+'<p class="sub">Not connected to the cloud.</p>';
  if(!CL.session())return H+'<p class="sub">Sign in first (Cloud &gt; Sign in).</p>';
- const days=+Q.visitors.days||30;let rows=[],mtd=0,err='';
- try{rows=await CL.rest.rpc('visit_summary',{p_days:days})||[];mtd=await CL.rest.rpc('visit_month_to_date',{})||0}catch(e){err=e.message||'error'}
+ const days=[7,14,30].includes(+Q.visitors.days)?+Q.visitors.days:30;let rows=[],mtd=0,ev=[],err='';
+ try{rows=await CL.rest.rpc('visit_summary',{p_days:35})||[];mtd=await CL.rest.rpc('visit_month_to_date',{})||0}catch(e){err=e.message||'error'}
  if(err)return H+'<p class="bad">'+esc(err)+'</p><p class="sub">Run <code>supabase/migrations/024_visitors.sql</code> in the Supabase SQL Editor (after 023). Only accounts in the <code>admins</code> table can read this.</p>';
- const n=x=>+x||0,fmt=x=>n(x).toLocaleString();
- const today=new Date().toISOString().slice(0,10);
- const sorted=rows.slice().sort((a,b)=>String(a.day).localeCompare(String(b.day)));
- const full=sorted.filter(r=>String(r.day)<today);
- const last7=full.slice(-7);
- const avg=a=>a.length?a.reduce((t,r)=>t+n(r.active),0)/a.length:0;
- const pct=(a,b)=>n(b)?(Math.round(1000*n(a)/n(b))/10)+'%':'—';
- const r1=pct(full.reduce((t,r)=>t+n(r.back_1d),0),full.reduce((t,r)=>t+n(r.active),0));
- const seven=sorted.filter(r=>String(r.day)<=new Date(Date.now()-7*864e5).toISOString().slice(0,10));
- const r7=pct(seven.reduce((t,r)=>t+n(r.back_7d),0),seven.reduce((t,r)=>t+n(r.active),0));
- const dau=last7.length?Math.round(avg(last7)):0;
- const stick=n(mtd)?(Math.round(1000*dau/n(mtd))/10)+'%':'—';
- const trs=sorted.slice().reverse().map(r=>'<tr><td dir="ltr">'+esc(String(r.day))+(String(r.day)===today?' <small>(today so far)</small>':'')+'</td><td>'+fmt(r.active)+'</td><td>'+pct(r.back_1d,r.active)+'</td><td>'+pct(r.back_7d,r.active)+'</td></tr>').join('');
-
-  const plot=full.length>=2?full:sorted;
-  const act=plot.map(r=>({x:String(r.day).slice(5),y:n(r.active)})),ret=plot.filter(r=>n(r.active)>0).map(r=>({x:String(r.day).slice(5),y:Math.round(1000*n(r.back_1d)/n(r.active))/10}));
-  return H+'<p class="sub">Estimates from anonymous visit hashes. No account, no raw IP address and no browser string is stored, and a hash cannot be linked across months. Visitors with Do Not Track or Global Privacy Control are not counted. People behind the same address and browser count once.</p>'
-   +'<div class="card"><div class="row"><label>Days</label><select id="vi_d">'+[7,30,90].map(x=>'<option'+(x===days?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div>'
-   +'<div class="kpis">'+chKpi('Daily visitors (7-day average)',fmt(dau))+chKpi('Monthly visitors (this month)',fmt(mtd))+chKpi('Stickiness',stick)+chKpi('Came back the next day',r1,'','ok')+chKpi('Came back within 7 days',r7,'','ok')+'</div>'
-   +(sorted.length?'<div class="chg"><div class="card"><h4>Active visitors per day</h4>'+chLine(act)+'</div><div class="card"><h4>Came back the next day, per day</h4>'+chLine(ret,{c:CHC[1],fmt:v=>v+'%'})+'</div></div>':'<p class="sub">No visitor data in this period yet.</p>')
-   +(trs?'<details class="dflt"><summary>Show the tables</summary><h3>Active visitors</h3><div class="card" style="overflow-x:auto"><table><tr><th></th><th>Value</th></tr>'
-   +'<tr><td>Daily (average of the last 7 full days)</td><td><b>'+fmt(dau)+'</b></td></tr>'
-   +'<tr><td>Monthly (this month so far)</td><td><b>'+fmt(mtd)+'</b></td></tr>'
-   +'<tr><td>Stickiness (daily ÷ monthly)</td><td>'+stick+'</td></tr>'
-   +'<tr><td>Came back the next day</td><td>'+r1+'</td></tr>'
-   +'<tr><td>Came back within 7 days</td><td>'+r7+'</td></tr></table></div>'
-   +'<h3>Per day</h3><div class="card" style="overflow-x:auto"><table><tr><th>Day</th><th>Active</th><th>Back next day</th><th>Back within 7 days</th></tr>'+trs+'</table></div></details>':'');
-};
+ try{ev=await CL.rest.rpc('analytics_summary',{p_days:days})||[]}catch(e){ev=[]}
+ const n=x=>+x||0,fmt=x=>n(x).toLocaleString(),iso=t=>new Date(t).toISOString().slice(0,10),today=iso(Date.now()),dAgo=k=>iso(Date.now()-k*864e5);
+ const sm=(a,k)=>a.reduce((t,r)=>t+n(r[k]),0),avg=a=>a.length?sm(a,'active')/a.length:0,pc=(a,b)=>n(b)?Math.round(1000*n(a)/n(b))/10:null,P=v=>v==null?'—':v+'%',chg=(a,b)=>b>0?Math.round(1000*(a-b)/b)/10:null;
+ const med=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):0};
+ const wdi=d=>new Date(d+'T00:00:00Z').getUTCDay(),dl=(d,L)=>(L?VWD_FA:VWD_EN)[wdi(d)]+' '+d.slice(5);
+ /* one row per calendar day (days without any visitor count as 0), starting at the first day that has data */
+ const by={};rows.forEach(r=>{by[String(r.day).slice(0,10)]=r});const keys=Object.keys(by).sort(),all=[];
+ if(keys.length)for(let t=Date.parse(keys[0]+'T00:00:00Z');iso(t)<=today;t+=864e5){const k=iso(t),r=by[k]||{};all.push({day:k,active:n(r.active),back_1d:n(r.back_1d),back_7d:n(r.back_7d)})}
+ const per=all.filter(r=>r.day>dAgo(days)),fullAll=all.filter(r=>r.day<today),fullPer=per.filter(r=>r.day<today),tRow=all.find(r=>r.day===today);
+ /* return rates: only days whose follow-up days are over (next day: up to 2 days ago; within 7 days: up to 8 days ago) */
+ const c1=per.filter(r=>r.day<=dAgo(2)),c7=per.filter(r=>r.day<=dAgo(8)),r1=c1.length?pc(sm(c1,'back_1d'),sm(c1,'active')):null,r7=c7.length?pc(sm(c7,'back_7d'),sm(c7,'active')):null;
+ const l7=fullAll.slice(-7),p7=fullAll.slice(-14,-7),dau=l7.length?Math.round(avg(l7)):0,trend=l7.length===7&&p7.length===7?chg(avg(l7),avg(p7)):null;
+ const yR=fullAll[fullAll.length-1],y2=fullAll[fullAll.length-2],yChg=yR&&y2?chg(yR.active,y2.active):null;
+ const mStart=today.slice(0,7)+'-01',mFull=fullAll.filter(r=>r.day>=mStart),stick=mFull.length>=3&&n(mtd)>0?Math.round(1000*avg(mFull)/n(mtd))/10:null;
+ /* what visitors do (same period as the chart) */
+ const tot=e=>ev.filter(r=>r.ev===e).reduce((t,r)=>t+n(r.total),0),vd=sm(per,'active'),per1=x=>vd?Math.round(100*x/vd)/100:null;
+ const T={open:tot('open'),view:tot('view'),download:tot('download'),set_wall:tot('set_wall'),like:tot('like'),share:tot('share'),search:tot('search'),install:tot('install')};
+ const dev={phone:0,tablet:0,desktop:0};ev.filter(r=>r.ev==='open').forEach(r=>{if(r.device in dev)dev[r.device]+=n(r.total)});const devT=dev.phone+dev.tablet+dev.desktop;
+ /* weekday pattern (needs two full weeks) */
+ const wk=[0,1,2,3,4,5,6].map(i=>{const a=fullAll.filter(r=>wdi(r.day)===i);return{i,v:a.length?Math.round(avg(a)):0,c:a.length}});const wkOk=fullAll.length>=14;
+ /* ---- summary in plain words ---- */
+ const ins=[],add=(k,f)=>ins.push({k,en:f(x=>x,0),fa:f(FAN,1)}),pcs=L=>L?'٪':'%',ic={good:'✅',warn:'⚠️',info:'💡'};
+ if(!all.length)add('info',(q,L)=>L?'هنوز هیچ بازدیدی ثبت نشده. بعد از اینکه برنامه منتشر شد و چند نفر آن را باز کردند، اینجا گزارش می‌بینید.':'No visits have been recorded yet. Once the app is published and people open it, the report appears here.');
+ else if(fullAll.length<3)add('info',(q,L)=>L?'هنوز فقط '+q(fullAll.length)+' روزِ کامل داده داریم؛ برای همین عددهای زیر ممکن است زیاد بالا و پایین شوند. چند روز دیگر دوباره نگاه کنید.':'There are only '+q(fullAll.length)+' finished day(s) of data so far, so the numbers below can jump around a lot. Check again in a few days.');
+ else{
+  if(trend!=null){const t=Math.abs(Math.round(trend)),a=Math.round(avg(l7)),b=Math.round(avg(p7));
+   if(trend>=10)add('good',(q,L)=>L?'تعداد بازدیدکننده‌ها دارد بیشتر می‌شود: میانگین ۷ روز اخیر روزی '+q(a)+' نفر بوده؛ یعنی '+q(t)+pcs(1)+' بیشتر از ۷ روز قبلش (روزی '+q(b)+' نفر).':'Visitors are growing: the last 7 days averaged '+q(a)+' a day, '+q(t)+'% more than the 7 days before ('+q(b)+' a day).');
+   else if(trend<=-10)add('warn',(q,L)=>L?'تعداد بازدیدکننده‌ها کم شده: میانگین ۷ روز اخیر روزی '+q(a)+' نفر بوده؛ یعنی '+q(t)+pcs(1)+' کمتر از ۷ روز قبلش (روزی '+q(b)+' نفر). ببینید چیزی عوض شده یا نه (نسخه‌ی جدید، اعلان، لینکی که دیگر پخش نمی‌شود) و صفحه‌ی «سرعت و خطاها» را هم نگاه کنید.':'Visitors are dropping: the last 7 days averaged '+q(a)+' a day, '+q(t)+'% fewer than the 7 days before ('+q(b)+' a day). Check what changed (a new version, a notification, a link that stopped being shared) and look at the Speed & errors page.');
+   else add('info',(q,L)=>L?'تعداد بازدیدکننده‌ها تقریباً ثابت است: میانگین ۷ روز اخیر روزی '+q(a)+' نفر بوده و با ۷ روز قبلش (روزی '+q(b)+' نفر) تفاوت زیادی ندارد.':'Visitors are about the same: the last 7 days averaged '+q(a)+' a day, close to the 7 days before ('+q(b)+' a day).')}
+  if(r1!=null){const x=Math.round(r1);
+   if(r1>=20)add('good',(q,L)=>L?'بازگشت خوب است: از هر ۱۰۰ بازدیدکننده حدود '+q(x)+' نفر روز بعد دوباره برمی‌گردند. یعنی برنامه برایشان جذاب بوده.':'Good return rate: about '+q(x)+' of every 100 visitors come back the next day. People like the app enough to return.');
+   else if(r1>=10)add('info',(q,L)=>L?'از هر ۱۰۰ بازدیدکننده حدود '+q(x)+' نفر روز بعد برمی‌گردند. این سطح متوسط است؛ والپیپر تازه و اعلان می‌تواند آن را بالاتر ببرد.':'About '+q(x)+' of every 100 visitors come back the next day. This is a middle level; new wallpapers and notifications can raise it.');
+   else add('warn',(q,L)=>L?'فقط حدود '+q(x)+' نفر از هر ۱۰۰ بازدیدکننده روز بعد برمی‌گردند؛ یعنی بیشتر آدم‌ها یک بار نگاه می‌کنند و می‌روند. چند ایده: برای والپیپرهای تازه اعلان بفرستید، در اولین ورود بهترین والپیپرها را نشان بدهید و از کاربرها بخواهید اعلان را روشن کنند.':'Only about '+q(x)+' of every 100 visitors come back the next day, so most people look once and leave. Ideas: send a notification for new wallpapers, show the best wallpapers on the first visit, and ask people to turn notifications on.')}
+  if(r7!=null){const x=Math.round(r7);add('info',(q,L)=>L?'در یک هفته، حدود '+q(x)+' نفر از هر ۱۰۰ بازدیدکننده دست‌کم یک بار دیگر برگشته‌اند؛ بقیه فقط در همان یک روز دیده شده‌اند.':'Within a week, about '+q(x)+' of every 100 visitors came back at least once; the others were seen on that one day only.')}
+  if(stick!=null){const x=Math.round(stick);
+   if(stick>=20)add('good',(q,L)=>L?'استفاده‌ی مداوم: در یک روز معمولی حدود '+q(x)+pcs(1)+' از بازدیدکننده‌های این ماه برنامه را باز می‌کنند؛ یعنی خیلی‌ها مرتب سر می‌زنند.':'Regular use: on a typical day about '+q(x)+'% of this month’s visitors open the app, so many people come often.');
+   else if(stick>=10)add('info',(q,L)=>L?'در یک روز معمولی حدود '+q(x)+pcs(1)+' از بازدیدکننده‌های این ماه برنامه را باز می‌کنند؛ خیلی‌ها فقط چند روز در ماه می‌آیند.':'On a typical day about '+q(x)+'% of this month’s visitors open the app. Many come only a few days a month.');
+   else add('warn',(q,L)=>L?'بیشتر بازدیدکننده‌های این ماه فقط گاهی می‌آیند (در یک روز معمولی فقط '+q(x)+pcs(1)+' از آن‌ها). عادت‌سازی مثل «والپیپر امروز» و اعلان یادآوری می‌تواند کمک کند.':'Most of this month’s visitors come only now and then (a typical day has just '+q(x)+'% of them). A habit builder such as Wallpaper of the day, plus a reminder notification, can help.')}
+  const mdn=med(fullAll.map(r=>r.active)),pk=fullPer.slice().sort((a,b)=>b.active-a.active)[0],dp=fullPer.slice().sort((a,b)=>a.active-b.active)[0];
+  if(fullAll.length>=7&&mdn>=5){
+   if(pk&&pk.active>=1.8*mdn){const k=Math.round(10*pk.active/mdn)/10;add('info',(q,L)=>L?'اوج غیرعادی در '+dl(pk.day,1)+': '+q(pk.active)+' نفر آمدند، حدود '+q(k)+' برابر یک روز معمولی. احتمالاً چیزی آن‌ها را آورده (اعلان، پست یا لینکی که دست‌به‌دست شده).':'Unusual peak on '+dl(pk.day,0)+': '+q(pk.active)+' visitors, about '+q(k)+' times a normal day. Something probably brought them (a notification, a post or a shared link).')}
+   if(dp&&dp.active<=.5*mdn){add('warn',(q,L)=>L?'روز خیلی کم‌بازدید: '+dl(dp.day,1)+' فقط '+q(dp.active)+' نفر داشت (یک روز معمولی حدود '+q(Math.round(mdn))+' نفر است). ببینید آن روز برنامه یا سایت مشکلی نداشته (صفحه‌ی «سرعت و خطاها»).':'Very quiet day: '+dl(dp.day,0)+' had only '+q(dp.active)+' visitors (a normal day is about '+q(Math.round(mdn))+'). Check that the app or site had no problem that day (Speed & errors page).')}}
+  if(fullPer.length>=5&&pk&&dp&&pk.day!==dp.day&&!(mdn>=5&&pk.active>=1.8*mdn)&&!(mdn>=5&&dp.active<=.5*mdn))add('info',(q,L)=>L?'شلوغ‌ترین روز '+dl(pk.day,1)+' با '+q(pk.active)+' نفر بود و خلوت‌ترین روز '+dl(dp.day,1)+' با '+q(dp.active)+' نفر.':'Busiest day: '+dl(pk.day,0)+' with '+q(pk.active)+' visitors. Quietest day: '+dl(dp.day,0)+' with '+q(dp.active)+'.');
+  if(wkOk){const s=wk.filter(x=>x.c>=2).slice().sort((a,b)=>b.v-a.v),hi=s[0],lo=s[s.length-1];
+   if(hi&&lo&&lo.v>0&&hi.v>=1.25*lo.v)add('info',(q,L)=>L?'بیشترین بازدیدکننده در '+VWD_FA[hi.i]+'‌ها می‌آید (حدود '+q(hi.v)+' نفر در روز) و کمترین در '+VWD_FA[lo.i]+'‌ها (حدود '+q(lo.v)+' نفر). شاید زمان خوبی برای انتشار والپیپر تازه یا فرستادن اعلان، کمی قبل از '+VWD_FA[hi.i]+' باشد.':'Most visitors come on '+VWD_EN[hi.i]+'s (about '+q(hi.v)+' a day) and the fewest on '+VWD_EN[lo.i]+'s (about '+q(lo.v)+'). It may be a good moment to publish new wallpapers or send a notification just before '+VWD_EN[hi.i]+'.')}
+  if(vd>0&&T.open>0){const o=per1(T.open),v=per1(T.view);add('info',(q,L)=>L?'در روزی که یک بازدیدکننده می‌آید، به‌طور میانگین حدود '+q(o)+' بار برنامه را باز می‌کند و '+q(v)+' والپیپر را از نزدیک می‌بیند.':'On a day a visitor comes, they open the app about '+q(o)+' time(s) and look closely at about '+q(v)+' wallpaper(s).')}
+  if(T.view>0){const c=Math.round(1000*T.download/T.view)/10;add('info',(q,L)=>L?'از هر ۱۰۰ والپیپری که بازدیدکننده‌ها از نزدیک دیده‌اند، حدود '+q(c)+' تا دانلود شده است.':'Of every 100 wallpapers people looked at closely, about '+q(c)+' were downloaded.')}
+  if(T.install>0)add('info',(q,L)=>L?'در این بازه '+q(T.install)+' نصب برنامه ثبت شده است.':q(T.install)+' app install(s) were recorded in this period.');
+  if(devT>0){const a=Math.round(100*dev.phone/devT),b=Math.round(100*dev.tablet/devT),c=Math.round(100*dev.desktop/devT);add('info',(q,L)=>L?'از نظر دستگاه: '+q(a)+pcs(1)+' بازشدن‌ها از گوشی است، '+q(b)+pcs(1)+' از تبلت و '+q(c)+pcs(1)+' از رایانه.':'By device: '+q(a)+'% of opens come from phones, '+q(b)+'% from tablets and '+q(c)+'% from computers.')}}
+ const insHtml='<ul class="vins">'+ins.map(x=>'<li class="'+x.k+'"><i>'+ic[x.k]+'</i><span>'+esc(vtr(x.en,x.fa))+'</span></li>').join('')+'</ul>';
+ /* ---- number cards, each with a plain sentence ---- */
+ const arrow=(c,en,fa)=>c==null?'':(c>=0?'▲ ':'▼ ')+vtr(Math.abs(c)+'% '+en,FAN(Math.abs(c))+'٪ '+fa);
+ const lv=(r,hi,lo)=>r==null?'':r>=hi?'ok':r<lo?'bad':'';
+ const NA=vtr('Needs more days of data','به چند روز داده‌ی بیشتر نیاز دارد');
+ const k1=chKpi(vtr('Visitors yesterday','بازدیدکننده‌ی دیروز'),yR?fmt(yR.active):'—',yR?(arrow(yChg,'compared with the day before','نسبت به روز قبلش')||vtr('different people who opened the app','آدم‌های متفاوتی که برنامه را باز کردند')):NA),
+  k2=chKpi(vtr('Average per day (last 7 days)','میانگین روزانه (۷ روز اخیر)'),l7.length?fmt(dau):'—',l7.length?(arrow(trend,'compared with the 7 days before','نسبت به ۷ روز قبلش')||vtr('visitors on a normal day','بازدیدکننده در یک روز معمولی')):NA),
+  k3=chKpi(vtr('Different visitors this month','بازدیدکننده‌های متفاوتِ این ماه'),fmt(mtd),vtr('each person counted once, even if they came many times','هر نفر فقط یک بار شمرده می‌شود، حتی اگر چند بار آمده باشد')),
+  k4=chKpi(vtr('Come back the next day','روز بعد برمی‌گردند'),P(r1),r1==null?NA:vtr('of every 100 visitors, about '+Math.round(r1)+' return the next day','از هر ۱۰۰ بازدیدکننده حدود '+FAN(Math.round(r1))+' نفر روز بعد برمی‌گردند'),lv(r1,20,10)),
+  k5=chKpi(vtr('Come back within 7 days','تا ۷ روز بعد برمی‌گردند'),P(r7),r7==null?NA:vtr('of every 100 visitors, about '+Math.round(r7)+' return within a week','از هر ۱۰۰ بازدیدکننده حدود '+FAN(Math.round(r7))+' نفر در یک هفته برمی‌گردند'),lv(r7,30,15)),
+  k6=chKpi(vtr('Regular visitors (stickiness)','بازدیدکننده‌های همیشگی (چسبندگی)'),P(stick),stick==null?vtr('Needs at least 3 finished days this month','دست‌کم ۳ روز کامل از این ماه لازم است'):vtr('on a normal day, '+Math.round(stick)+'% of this month’s visitors use the app','در یک روز معمولی '+FAN(Math.round(stick))+'٪ از بازدیدکننده‌های این ماه برنامه را باز می‌کنند'),lv(stick,20,10)),
+  k7=chKpi(vtr('Visitors today so far','بازدیدکننده‌ی امروز تا الان'),fmt(tRow?tRow.active:0),vtr('the day is not over, so it is not used in the averages','روز هنوز تمام نشده و در میانگین‌ها حساب نمی‌شود'));
+ /* ---- charts ---- */
+ const plot=fullPer.length>=2?fullPer:per,act=plot.map(r=>({x:r.day.slice(5),y:r.active})),ret=c1.filter(r=>r.active>0).map(r=>({x:r.day.slice(5),y:Math.round(1000*r.back_1d/r.active)/10}));
+ const wkRows=[6,0,1,2,3,4,5].map(i=>wk[i]).map(x=>({l:vtr(VWD_EN[x.i],VWD_FA[x.i]),v:x.v,c:x.v===Math.max(...wk.map(y=>y.v))?CHC[0]:CHC[1]}));
+ const devRows=devT?[['Phone','گوشی',dev.phone,CHC[0]],['Tablet','تبلت',dev.tablet,CHC[1]],['Computer','رایانه',dev.desktop,CHC[2]]].map(x=>({l:vtr(x[0],x[1]),v:Math.round(1000*x[2]/devT)/10,c:x[3]})):[];
+ const empty='<p class="sub">—</p>';
+ const charts='<div class="chg"><div class="card"><h4>'+vtr('Visitors per day','بازدیدکننده در هر روز')+'</h4><p class="sub" style="margin:0 0 6px">'+vtr('How many different people opened the app each day.','هر روز چند نفر متفاوت برنامه را باز کردند.')+'</p>'+chLine(act)+'</div>'
+  +'<div class="card"><h4>'+vtr('Came back the next day, per day','بازگشت روز بعد، به تفکیک روز')+'</h4><p class="sub" style="margin:0 0 6px">'+vtr('For each day: the share of that day’s visitors who came again the next day. The last 2 days are missing because their next day is not finished.','برای هر روز: چند درصد از بازدیدکننده‌های همان روز روز بعدش دوباره آمدند. دو روز آخر نیست چون روز بعدشان هنوز تمام نشده.')+'</p>'+chLine(ret,{c:CHC[1],fmt:v=>v+'%'})+'</div></div>'
+  +'<div class="chg"><div class="card"><h4>'+vtr('Which weekdays are busiest','کدام روزهای هفته شلوغ‌تر است')+'</h4><p class="sub" style="margin:0 0 6px">'+vtr('Average visitors on each weekday (all finished days we have).','میانگین بازدیدکننده در هر روز هفته (از همه‌ی روزهای کاملی که داریم).')+'</p>'+(wkOk?chBars(wkRows):'<p class="sub">'+vtr('Needs at least 14 finished days of data.','دست‌کم ۱۴ روز کامل داده لازم است.')+'</p>')+'</div>'
+  +'<div class="card"><h4>'+vtr('Which devices people use','مردم با چه دستگاهی می‌آیند')+'</h4><p class="sub" style="margin:0 0 6px">'+vtr('Share of app opens by device type, in this period.','سهم هر نوع دستگاه از دفعه‌های بازکردن برنامه، در همین بازه.')+'</p>'+(chBars(devRows,{fmt:v=>v+'%'})||empty)+'</div></div>';
+ /* ---- what visitors do ---- */
+ const evRows=[['open','App opens','بازکردن برنامه'],['view','Wallpapers looked at closely','والپیپرهایی که از نزدیک دیده شد'],['download','Downloads','دانلود'],['set_wall','Set as wallpaper','تنظیم به‌عنوان والپیپر'],['like','Likes (hearts)','پسندیدن (قلب)'],['share','Shares','اشتراک‌گذاری'],['search','Searches','جستجو'],['install','App installs','نصب برنامه']];
+ const doTbl='<div class="card" style="overflow-x:auto"><table><tr><th>'+vtr('What people did','مردم چه کردند')+'</th><th>'+vtr('Total in this period','مجموع در این بازه')+'</th><th>'+vtr('Per visitor, on a day they visit','برای هر بازدیدکننده، در روزی که می‌آید')+'</th></tr>'+evRows.map(r=>'<tr><td>'+vtr(r[1],r[2])+'</td><td>'+fmt(T[r[0]])+'</td><td>'+(vd?per1(T[r[0]]):'—')+'</td></tr>').join('')+'</table></div>';
+ /* ---- day by day ---- */
+ const rowsT=per.slice().reverse().map((r,i,a)=>{const prev=a[i+1],isT=r.day===today,c=prev&&prev.active>0&&!isT?chg(r.active,prev.active):null,d1=r.day<=dAgo(2),d7=r.day<=dAgo(8),np='<span class="sub">'+vtr('not final yet','هنوز نهایی نیست')+'</span>';
+  return '<tr><td dir="ltr">'+esc(r.day)+' <small>'+vtr(VWD_EN[wdi(r.day)],VWD_FA[wdi(r.day)])+'</small>'+(isT?' <small>'+vtr('(today so far)','(امروز تا الان)')+'</small>':'')+'</td><td><b>'+fmt(r.active)+'</b></td><td dir="ltr">'+(c==null?'—':(c>=0?'▲ ':'▼ ')+Math.abs(c)+'%')+'</td><td>'+(d1?fmt(r.back_1d)+' <small>('+P(pc(r.back_1d,r.active))+')</small>':np)+'</td><td>'+(d7?fmt(r.back_7d)+' <small>('+P(pc(r.back_7d,r.active))+')</small>':np)+'</td></tr>'}).join('');
+ const dayTbl='<div class="card" style="overflow-x:auto"><table><tr><th>'+vtr('Day','روز')+'</th><th>'+vtr('Visitors','بازدیدکننده')+'</th><th>'+vtr('Compared with the day before','نسبت به روز قبل')+'</th><th>'+vtr('Of them, came back the next day','از آن‌ها، روز بعد برگشتند')+'</th><th>'+vtr('Of them, came back within 7 days','از آن‌ها، تا ۷ روز بعد برگشتند')+'</th></tr>'+rowsT+'</table></div>';
+ const gl=[['A visitor','بازدیدکننده','One person using one phone or browser. If the same person opens the app ten times in a day, they count as one visitor that day.','یک نفر با یک گوشی یا مرورگر. اگر همان نفر در یک روز ده بار برنامه را باز کند، برای آن روز فقط یک بازدیدکننده حساب می‌شود.'],
+  ['Visitors per day','بازدیدکننده در هر روز','How many different visitors opened the app at least once that day.','چند بازدیدکننده‌ی متفاوت آن روز دست‌کم یک بار برنامه را باز کرده‌اند.'],
+  ['Different visitors this month','بازدیدکننده‌های متفاوتِ این ماه','How many different visitors came at least once since the 1st of this month. Everyone is counted once.','چند بازدیدکننده‌ی متفاوت از اول این ماه دست‌کم یک بار آمده‌اند. هر نفر فقط یک بار شمرده می‌شود.'],
+  ['Come back the next day','روز بعد برمی‌گردند','Of the people seen on a day, the share who came again the following day.','از کسانی که در یک روز دیده شدند، چند درصدشان روز بعدش دوباره آمدند.'],
+  ['Come back within 7 days','تا ۷ روز بعد برمی‌گردند','Of the people seen on a day, the share who came again at least once in the next 7 days.','از کسانی که در یک روز دیده شدند، چند درصدشان دست‌کم یک بار در ۷ روز بعد دوباره آمدند.'],
+  ['Regular visitors (stickiness)','بازدیدکننده‌های همیشگی (چسبندگی)','The average visitors per day divided by the different visitors of the month. The higher it is, the more often the same people come back to the app.','میانگین بازدیدکننده در روز تقسیم بر بازدیدکننده‌های متفاوتِ ماه. هرچه بیشتر باشد، یعنی همان آدم‌ها بیشتر به برنامه سر می‌زنند.'],
+  ['Wallpapers looked at closely','والپیپرهایی که از نزدیک دیده شد','Each time someone opens a wallpaper in the viewer from a list.','هر بار که کسی یک والپیپر را از داخل فهرست باز می‌کند تا بزرگ ببیند.']];
+ const notes=[['These numbers are estimates. A visitor is recognised by an anonymous code made from the address and browser; no name, account or raw IP address is saved.','این عددها تخمینی‌اند. هر بازدیدکننده با یک کد ناشناس (ساخته‌شده از آدرس و مرورگر) شناخته می‌شود؛ هیچ نام، حساب یا آدرس IP خامی ذخیره نمی‌شود.'],
+  ['People on the same Wi-Fi with the same browser count as one, and people who turned on Do Not Track are not counted. So the real number is probably a little higher.','آدم‌هایی که با یک وای‌فای و یک مرورگر می‌آیند یکی حساب می‌شوند و کسانی که Do Not Track را روشن کرده‌اند اصلاً شمرده نمی‌شوند. پس عدد واقعی احتمالاً کمی بیشتر است.'],
+  ['Today is not over, so it is shown on its own and left out of the averages. A return rate only uses days whose follow-up days are over (for the next day: up to 2 days ago; for 7 days: up to 8 days ago).','امروز هنوز تمام نشده، برای همین جدا نشان داده می‌شود و در میانگین‌ها نیست. نرخ بازگشت فقط از روزهایی حساب می‌شود که روزهای بعدشان تمام شده (برای روز بعد: تا ۲ روز پیش؛ برای ۷ روز: تا ۸ روز پیش).'],
+  ['The codes are deleted after 35 days, so this page cannot look further back than 35 days. The codes also change every month, so around the 1st of a month the return numbers come out a little low.','کدها بعد از ۳۵ روز پاک می‌شوند، برای همین این صفحه بیشتر از ۳۵ روز عقب نمی‌رود. کدها هر ماه هم عوض می‌شوند، پس نزدیک اول هر ماه عددهای بازگشت کمی پایین‌تر درمی‌آید.'],
+  ['The levels used for the green, orange and red notes (for example 10% and 20% for coming back the next day) are rough rules of thumb, not an official standard. Judge them by how your own numbers change over time.','سطح‌هایی که برای یادداشت‌های سبز، نارنجی و قرمز استفاده شده (مثلاً ۱۰٪ و ۲۰٪ برای بازگشت روز بعد) فقط یک قاعده‌ی تقریبی است، نه استاندارد رسمی. مهم‌تر این است که ببینید عددهای خودتان در طول زمان چطور تغییر می‌کنند.']];
+ return H+'<p class="sub">'+vtr('How many different people use Wallzz, how often they come back, and what they do. Everything below is explained in simple words.','چند نفر متفاوت از والز استفاده می‌کنند، هر چند وقت برمی‌گردند و چه کار می‌کنند. همه‌چیز پایین با زبان ساده توضیح داده شده.')+'</p>'
+  +'<div class="card"><div class="row"><label>'+vtr('Period','بازه')+'</label><select id="vi_d">'+[7,14,30].map(x=>'<option value="'+x+'"'+(x===days?' selected':'')+'>'+vtr('Last '+x+' days',''+FAN(x)+' روز اخیر')+'</option>').join('')+'</select></div><p class="sub" style="margin:6px 0 0">'+vtr('The period changes the charts, the tables and “what people do”. The averages and the trend always use all the days we have (up to 35).','بازه روی نمودارها، جدول‌ها و بخش «مردم چه می‌کنند» اثر دارد. میانگین‌ها و روند همیشه از همه‌ی روزهایی که داریم (تا ۳۵ روز) حساب می‌شوند.')+'</p></div>'
+  +'<h3 class="vsec">'+vtr('Summary in plain words','خلاصه با زبان ساده')+'<small>'+vtr('What the numbers mean, and what you could do about it.','عددها چه می‌گویند و چه کاری می‌شود کرد.')+'</small></h3><div class="card">'+insHtml+'</div>'
+  +'<h3 class="vsec">'+vtr('The main numbers','عددهای اصلی')+'</h3><div class="kpis">'+k1+k2+k3+k4+k5+k6+k7+'</div>'
+  +(all.length?charts:'')
+  +'<h3 class="vsec">'+vtr('What people do','مردم چه کار می‌کنند')+'<small>'+vtr('Actions inside the app in the chosen period, and the average per visitor on a day they visit.','کارهایی که در برنامه انجام شده، در بازه‌ی انتخاب‌شده، و میانگین آن برای هر بازدیدکننده در روزی که می‌آید.')+'</small></h3>'+doTbl
+  +'<h3 class="vsec">'+vtr('Day by day','روز به روز')+'<small>'+vtr('Newest day first. “Not final yet” means the follow-up days are not over.','تازه‌ترین روز اول است. «هنوز نهایی نیست» یعنی روزهای بعد از آن هنوز تمام نشده‌اند.')+'</small></h3>'+(per.length?dayTbl:'<p class="sub">'+vtr('No visitor data in this period yet.','در این بازه هنوز داده‌ی بازدیدکننده نیست.')+'</p>')
+  +'<details class="dflt"><summary>'+vtr('What do these words mean?','این عبارت‌ها یعنی چه؟')+'</summary><div class="card"><dl class="vgl">'+gl.map(g=>'<dt>'+vtr(g[0],g[1])+'</dt><dd>'+vtr(g[2],g[3])+'</dd>').join('')+'</dl></div></details>'
+  +'<details class="dflt"><summary>'+vtr('How are these numbers counted? (good to know)','این عددها چطور شمرده می‌شوند؟ (خوب است بدانید)')+'</summary><div class="card"><ul class="vnote">'+notes.map(x=>'<li>'+vtr(x[0],x[1])+'</li>').join('')+'</ul></div></details>'};
 after.visitors=function(){const d=$('#vi_d');if(d)d.onchange=e=>{Q.visitors.days=+e.target.value;draw()}};
 
 /* v2.55.0: Newsletter (migration 029). Counts from newsletter_summary(); the CSV of active subscribers comes from newsletter_export() in pages of 1000 (admins only). The CSV has the email, source, date and the personal unsubscribe link to put in every mail. Every value is escaped. */
@@ -856,6 +930,18 @@ async function dirHandle(pick){let h=null;try{h=await DB.get('kv','dir')}catch(e
  await DB.set('kv','dir',h);return h}
 async function putDirFile(d,path,data){const ps=path.split('/'),n=ps.pop();for(const p of ps)d=await d.getDirectoryHandle(p,{create:true});const f=await d.getFileHandle(n,{create:true}),w=await f.createWritable();await w.write(data);await w.close()}
 async function writeFolder(dir,files){for(const[p,d]of files)await putDirFile(dir,p,d)}
+/* v2.67.2: Save to folder only writes what changed. A file whose bytes already match the folder is left alone (content.js is compared without its "generated" time), and thumbnails of a picture that did not change are not rebuilt. A small record kept in this browser (kv/thsync) remembers hashes and thumbnail sets; it is only a shortcut: the folder itself is always checked (size, and bytes when the shortcut does not apply), so a missing or edited file is simply written again. */
+const shaHex=async u=>{const h=new Uint8Array(await crypto.subtle.digest('SHA-1',u));let s='';for(const b of h)s+=b.toString(16).padStart(2,'0');return s};
+async function diskFile(dir,path){try{let d=dir;const ps=path.split('/'),n=ps.pop();for(const p of ps)d=await d.getDirectoryHandle(p);return await(await d.getFileHandle(n)).getFile()}catch(e){return null}}
+async function loadSync(dir){let T=null;try{T=await DB.get('kv','thsync')}catch(e){}if(!T||T.v!==1||T.dir!==(dir.name||'')||!T.items||!T.sigs)T={v:1,dir:dir.name||'',items:{},sigs:{}};return T}
+async function putIfChanged(dir,path,data,T){const f=await diskFile(dir,path),GEN=/"generated":"[^"]*"/;let h='';
+ if(f&&f.size===data.length){
+  if(path==='content.js'){try{if((await f.text()).replace(GEN,'')===new TextDecoder().decode(data).replace(GEN,''))return false}catch(e){}}
+  else{h=await shaHex(data);const c=T&&T.sigs[path];if(c&&c[0]===h&&c[1]===f.size&&c[2]===f.lastModified)return false;
+   if(await shaHex(new Uint8Array(await f.arrayBuffer()))===h){if(T)T.sigs[path]=[h,f.size,f.lastModified];return false}}}
+ await putDirFile(dir,path,data);
+ if(T&&path!=='content.js'){try{const g=await diskFile(dir,path);if(g)T.sigs[path]=[h||await shaHex(data),g.size,g.lastModified]}catch(e){}}
+ return true}
 /* v2.41.0: files that content.js no longer uses (deleted wallpapers, replaced images) can be removed from media/, only after you confirm.
    Safe by design: nothing is offered for a wallpaper whose files are incomplete or lost, only media/<id>/<file> is ever touched, and nothing runs when the library is empty. */
 async function staleMedia(dir,files){if(!C.walls.length)return [];let m;try{m=await dir.getDirectoryHandle('media')}catch(e){return []}
@@ -878,28 +964,30 @@ async function exportColours(a){/* v2.41.0: smart colour collections need each w
  const L=C.walls.filter(w=>!missing(w).length&&!w.dom);a.prog(0,L.length);let ch=false,i=0;
  for(const w of L){a.cur((w.title||w.id)+' — اندازه‌گیری رنگ');i++;try{const cd=await colourOf(w,false);if(cd){w.dom=cd;ch=true;a.item(w.title||w.id,'ok')}}catch(e){a.item(w.title||w.id,'warn','رنگ غالب محاسبه نشد.',String(e&&e.message||e))}a.prog(i,L.length)}
  if(ch)await save()}
-async function exportBuild(a){const files=[],ok=C.walls.filter(w=>!missing(w).length),enc=new TextEncoder();let unread=0;/* v2.44.1: a file that cannot be read (e.g. page opened from file://) keeps its media/ path and nothing is pruned */
+async function exportBuild(a,dir){const files=[],ok=C.walls.filter(w=>!missing(w).length),enc=new TextEncoder(),SY=dir?await loadSync(dir):null,pend={},THCFG=WIDTHS.join(',')+(CAN_WEBP?'w':'');let unread=0,_av;const avNow=async()=>_av===undefined?(_av=!!(await loadAvif().catch(()=>null))):_av;/* v2.44.1: a file that cannot be read (e.g. page opened from file://) keeps its media/ path and nothing is pruned */
  const out={version:1,adminVer:ADMIN_VER,generated:new Date().toISOString(),appUrl:C.appUrl,categories:C.categories.map(c=>({...c,cover:effId(c)})),authors:C.authors,collections:C.collections,plans:C.plans,ads:C.ads,colour:C.colour,notif:{on:C.notif.on!==false},notifications:C.notifications.filter(n=>(n.title||n.body)&&!n.off).map(n=>({id:n.id,title:n.title,body:n.body,...(n.titleEn?{titleEn:n.titleEn}:{}),...(n.bodyEn?{bodyEn:n.bodyEn}:{}),type:n.type,link:n.link,aud:n.aud,date:n.date,exp:n.exp||'',sys:n.sys!==false})),walls:[],_admin:{all:C}};
  const bad=C.walls.filter(w=>missing(w).length),T=ok.length+bad.length;a.prog(0,T);let n=0;
  for(const w of ok){const nm=w.title||w.id;a.cur(nm+' — خواندن فایل‌ها');const f={};let th='',okw=true;
   for(const[k,m]of Object.entries(w.files)){const p=`media/${w.id}/${k}.${m.ext}`,b=await blobOf(w,k);if(!b){if(m.url){f[k]=m.url;unread++;okw=false;a.item(nm,'warn','فایل «'+k+'» خوانده نشد؛ آدرس قبلی نگه داشته شد و چیزی از media/ پاک نمی‌شود.')}continue}
-   files.push([p,new Uint8Array(await b.arrayBuffer())]);f[k]=p;
-   if(k===PRIM[w.type]&&/^image\//.test(b.type)&&!th){a.cur(nm+' — ساخت بندانگشتی');try{const V3=await mkVariants(b);if(V3){const av=V3.avif?'-av':'';for(const x of WIDTHS){files.push([`media/${w.id}/thumb${av}-w${x}.webp`,new Uint8Array(await V3[x].arrayBuffer())]);if(V3.avif)files.push([`media/${w.id}/thumb${av}-w${x}.avif`,new Uint8Array(await V3.avif[x].arrayBuffer())])}th=`media/${w.id}/thumb${av}-w360.webp`}}catch(e){okw=false;a.item(nm,'warn','بندانگشتی ساخته نشد؛ والپیپر بدون بندانگشتی جدید ذخیره شد.',String(e&&e.message||e))}}}
+   const u8=new Uint8Array(await b.arrayBuffer());files.push([p,u8]);f[k]=p;
+   if(k===PRIM[w.type]&&/^image\//.test(b.type)&&!th){let src='',reused=false;
+    if(SY){try{src=await shaHex(u8);const e0=SY.items[w.id];if(e0&&e0.src===src&&e0.cfg===THCFG&&e0.th&&e0.paths&&(e0.av||!(await avNow()))){let all=true;for(const q of e0.paths){const df=await diskFile(dir,q);if(!df||!df.size){all=false;break}}if(all){for(const q of e0.paths)files.push([q,null]);th=e0.th;reused=true}}}catch(e1){reused=false;th=''}}
+    if(!reused){a.cur(nm+' — ساخت بندانگشتی');try{const V3=await mkVariants(b);if(V3){const av=V3.avif?'-av':'',tp=[];for(const x of WIDTHS){const q1=`media/${w.id}/thumb${av}-w${x}.webp`;tp.push(q1);files.push([q1,new Uint8Array(await V3[x].arrayBuffer())]);if(V3.avif){const q2=`media/${w.id}/thumb${av}-w${x}.avif`;tp.push(q2);files.push([q2,new Uint8Array(await V3.avif[x].arrayBuffer())])}}th=`media/${w.id}/thumb${av}-w360.webp`;if(SY&&src)pend[w.id]={src,cfg:THCFG,th,av:!!V3.avif,paths:tp}}}catch(e){okw=false;a.item(nm,'warn','بندانگشتی ساخته نشد؛ والپیپر بدون بندانگشتی جدید ذخیره شد.',String(e&&e.message||e))}}}}
   out.walls.push({id:w.id,type:w.type,cat:w.cat,cats:wCats(w),author:w.author,title:w.title,pop:w.pop,files:f,...(th?{thumb:th}:(w.thumb?{thumb:w.thumb}:{})),...(w.dom?{dom:w.dom}:{}),...(w.qo?{qo:w.qo}:{})});
   if(okw)a.item(nm,'ok');a.prog(++n,T)}
  /* incomplete wallpapers' files are kept in the backup but not in the app list */
  for(const w of bad){const nm=w.title||w.id;a.cur(nm+' — والپیپر ناقص');for(const[k,m]of Object.entries(w.files||{})){const b=await blobOf(w,k);if(b)files.push([`media/${w.id}/${k}.${m.ext}`,new Uint8Array(await b.arrayBuffer())])}a.item(nm,'skip','ناقص است ('+missing(w).join('، ')+')؛ در فهرست برنامه نیامد، فایل‌هایش فقط در پشتیبان ماند.');a.prog(++n,T)}
  const app={...out};app._admin=undefined;
  const tail=[['content.js',enc.encode('/* generated by Wallzz Admin */\nwindow.WALLS_CONTENT='+JSON.stringify(app)+';\n')],['admin-backup.json',enc.encode(JSON.stringify(C))]];
- return{files,tail,ok,unread}}
+ return{files,tail,ok,unread,pend,SY}}
 async function exportDir(dir){
  if(PUBBUSY)return;
  const steps=[
   {id:'conn',title:'دسترسی به پوشه',hint:'بررسی اجازه‌ی نوشتن در پوشه‌ی برنامه'},
   {id:'prep',title:'آماده‌سازی و ذخیره در مرورگر',hint:'بررسی والپیپرها، امتیاز کیفیت و آدرس برنامه'},
   {id:'dom',title:'رنگ غالب والپیپرها',hint:'فقط والپیپرهایی که هنوز رنگ ندارند'},
-  {id:'build',title:'ساخت content.js و فایل‌های والپیپر',hint:FAN(C.walls.length)+' والپیپر؛ خواندن فایل‌ها و ساخت بندانگشتی — سنگین‌ترین مرحله'},
-  {id:'write',title:'نوشتن فایل‌ها در پوشه',hint:'اول فایل‌های media/ و در آخر content.js و admin-backup.json'},
+  {id:'build',title:'ساخت content.js و فایل‌های والپیپر',hint:FAN(C.walls.length)+' والپیپر؛ خواندن فایل‌ها و ساخت بندانگشتی (فقط برای تصویرهای تازه یا تغییرکرده)'},
+  {id:'write',title:'نوشتن فایل‌ها در پوشه',hint:'فقط فایل‌های تغییرکرده نوشته می‌شوند؛ اول media/ و در آخر content.js و admin-backup.json'},
   {id:'prune',title:'پاک‌سازی فایل‌های بلااستفاده',hint:'فقط بعد از تأیید شما'},
   {id:'fin',title:'گزارش',hint:'خلاصه‌ی آنچه ذخیره شد'}];
  const U=pubUI(steps,'ذخیره در پوشه‌ی برنامه'),res=[],total=steps.length;let blocked='',built=null,allFiles=[],wroteErr=0;
@@ -912,10 +1000,15 @@ async function exportDir(dir){
   if(r&&r.fatal)blocked='به‌خاطر خطای دسترسی به پوشه انجام نشد.';
   r=await step(1,a=>exportPrep(dir,a));if(r&&r.fatal)blocked='به‌خاطر خطا در آماده‌سازی انجام نشد؛ چیزی در پوشه نوشته نشد.';
   await step(2,a=>exportColours(a));
-  r=await step(3,async a=>{built=await exportBuild(a)});if(r&&r.fatal){built=null;blocked='به‌خاطر خطا در ساخت فایل‌ها انجام نشد؛ چیزی در پوشه نوشته نشد.'}
-  await step(4,async a=>{allFiles=[...built.files,...built.tail];a.prog(0,allFiles.length);let i=0;
-   for(const[p,d]of allFiles){a.cur(p);try{await putDirFile(dir,p,d);a.item(p,'ok')}catch(e){wroteErr++;a.item(p,'err','نوشتن فایل در پوشه ناموفق بود؛ دسترسی پوشه یا فضای دیسک را بررسی کنید.',String(e&&e.message||e))}a.prog(++i,allFiles.length)}});
-  await step(5,async a=>{if(built.unread){a.note('چون '+FAN(built.unread)+' فایل خوانده نشد، چیزی پاک نمی‌شود. پنل را روی http باز کنید (مثلاً http://localhost:8000/admin.html) و دوباره ذخیره کنید؛ نه روی file://.','warn');return}
+  r=await step(3,async a=>{built=await exportBuild(a,dir)});if(r&&r.fatal){built=null;blocked='به‌خاطر خطا در ساخت فایل‌ها انجام نشد؛ چیزی در پوشه نوشته نشد.'}
+  await step(4,async a=>{allFiles=[...built.files,...built.tail];const todo=allFiles.filter(x=>x[1]),T=built.SY,badp=new Set();a.prog(0,todo.length);let i=0,same=allFiles.length-todo.length;
+    for(const[p,d]of todo){a.cur(p);try{if(await putIfChanged(dir,p,d,T))a.item(p,'ok');else same++}catch(e){wroteErr++;badp.add(p);a.item(p,'err','نوشتن فایل در پوشه ناموفق بود؛ دسترسی پوشه یا فضای دیسک را بررسی کنید.',String(e&&e.message||e))}a.prog(++i,todo.length)}
+    if(same)a.item(FAN(same)+' فایل بدون تغییر بود و دوباره نوشته نشد','ok');
+    if(T){try{for(const id in built.pend){const e=built.pend[id];if(e.paths.every(q=>!badp.has(q)))T.items[id]=e}
+     const ids=new Set(C.walls.map(w=>w.id));for(const id in T.items)if(!ids.has(id))delete T.items[id];
+     const keep=new Set(allFiles.map(x=>x[0]));for(const q in T.sigs)if(!keep.has(q))delete T.sigs[q];
+     await DB.set('kv','thsync',T)}catch(e){}}});
+   await step(5,async a=>{if(built.unread){a.note('چون '+FAN(built.unread)+' فایل خوانده نشد، چیزی پاک نمی‌شود. پنل را روی http باز کنید (مثلاً http://localhost:8000/admin.html) و دوباره ذخیره کنید؛ نه روی file://.','warn');return}
    if(wroteErr){a.note('چون نوشتن بعضی فایل‌ها خطا داشت، چیزی پاک نمی‌شود.','warn');return}
    a.cur('بررسی فایل‌های بلااستفاده…');const st=await staleMedia(dir,allFiles);if(!st.length)return;
    a.cur('منتظر تأیید شما…');const n=await pruneMedia(dir,allFiles,st,a);if(!n)a.item('پاک‌سازی ('+FAN(st.length)+' فایل)','skip','تأیید نکردید؛ فایل‌ها در پوشه ماندند.')});
@@ -1434,12 +1527,11 @@ VIEW.walls=async function(){const L=wList(),th=await Promise.all(L.map(w=>url(w.
  co=C.categories.map(c=>`<option value="${c.slug}">${esc(c.name)}</option>`).join(''),ao=C.authors.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
  const bar=SELM?`<div class="card selbar"><b id="selc">${SEL.size}</b><span>selected</span><button class="btn" data-act="selall">Select all (${L.length})</button><button class="btn" data-act="selnone">Clear</button><button class="btn" data-act="bcats">Categories…</button><select data-ba><option value="">Set author…</option>${ao}</select>${Q.seg==='m'?'<button class="btn d" data-act="droplostsel">Remove lost files of selected</button>':''}<button class="btn d" data-act="bdel">🗑 Delete selected</button></div>`:'';
  return `<h2>Wallpapers</h2><p class="sub">Add images here; each wallpaper shows in the app with its own files. Drag a card onto another card (left or right half) to change the order. Drag a rectangle over empty space, or use Select, to select several with the mouse. Drop image files here to add them.</p>
- <div class="seg"><button class="${Q.seg!=='u'?'on':''}" data-seg="a">All <small>${C.walls.length}</small></button><button class="${Q.seg==='u'?'on':''}" data-seg="u">Unassigned <small>${nu}</small></button>${nm||Q.seg==='m'?`<button class="${Q.seg==='m'?'on':''}" data-seg="m">Missing files <small>${nm}</small></button>`:''}</div>
  ${Q.seg==='m'?`<div class="bar"><span class="sub" style="margin:0">Wallpapers whose files are missing or were not found. Nothing is deleted automatically: find the files in a folder, open a wallpaper to upload again, or use Select to remove the lost files (or the wallpapers) of several at once.</span><button class="btn p" data-act="findlost">Find in a folder…</button><button class="btn" data-act="rescan">Check again</button></div>`:''}
  ${Q.seg==='u'?`<div class="bar"><span class="sub" style="margin:0">Wallpapers without a category or author. They still show in the app (under “Other” / “Wallzz”) until you fill them in.</span><button class="btn" data-act="autocat">Auto-detect categories</button></div>`:''}
- <div class="bars"><div class="card"><div class="pvl">Add</div><div class="bar"><button class="btn p" data-act="new">+ New wallpaper</button><button class="btn" data-act="bulk">Bulk upload images…</button><button class="btn" data-act="folder">Add a folder…</button><button class="btn" data-act="dups">Find duplicates…</button><button class="btn ${SELM?'p':''}" data-act="selm">${SELM?'✓ Selecting':'☑ Select'}</button></div></div><div class="card fl"><div class="pvl">Filters</div><div class="bar">
+ <div class="bars"><div class="card fl"><div class="pvl">Filters</div><div class="seg" style="margin-bottom:8px"><button class="${Q.seg!=='u'?'on':''}" data-seg="a">All <small>${C.walls.length}</small></button><button class="${Q.seg==='u'?'on':''}" data-seg="u">Unassigned <small>${nu}</small></button>${nm||Q.seg==='m'?`<button class="${Q.seg==='m'?'on':''}" data-seg="m">Missing files <small>${nm}</small></button>`:''}</div><div class="bar">
  <input id="fq" placeholder="Search title" value="${esc(Q.q)}"><select id="fc"><option value="">All categories</option><option value="__u" ${Q.cat==='__u'?'selected':''}>Unassigned</option>${C.categories.map(c=>`<option value="${c.slug}" ${Q.cat===c.slug?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
- <select id="ft"><option value="">All types</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${Q.type===k?'selected':''}>${v}</option>`).join('')}</select><select id="fs"><option value="">${qt('All scores')}</option>${SCORE_BANDS.map(([k,v])=>`<option value="${k}" ${Q.score===k?'selected':''}>${qt(v)}</option>`).join('')}</select></div></div></div>${bar}
+ <select id="ft"><option value="">All types</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${Q.type===k?'selected':''}>${v}</option>`).join('')}</select><select id="fs"><option value="">${qt('All scores')}</option>${SCORE_BANDS.map(([k,v])=>`<option value="${k}" ${Q.score===k?'selected':''}>${qt(v)}</option>`).join('')}</select></div></div><div class="card"><div class="pvl">Add</div><div class="bar"><button class="btn p" data-act="new">+ New wallpaper</button><button class="btn" data-act="bulk">Bulk upload images…</button><button class="btn" data-act="folder">Add a folder…</button><button class="btn" data-act="dups">Find duplicates…</button><button class="btn ${SELM?'p':''}" data-act="selm">${SELM?'✓ Selecting':'☑ Select'}</button></div></div></div>${bar}
  <div class="grid">${L.map((w,i)=>`<div class="w ${SEL.has(w.id)?'sel':''}" data-wid="${w.id}" ${SELM?`data-sel="${w.id}"`:`data-edit="${w.id}" draggable="true"`}><div class="im" style="${th[i]?`background-image:url(${th[i]})`:''}">${th[i]?'':'no image'}</div><span class="tag">${TYPES[w.type].split(' ')[0]}</span>${!SELM&&C.categories.some(c=>c.cover===w.id)?'<span class="cvs" title="Category cover">★</span>':''}${U_(w)?`<span class="un">${!w.cat?'No category':'No author'}</span>`:''}${SELM?`<span class="ck ${SEL.has(w.id)?'on':''}"></span>`:`${mfiles(w).length?'<span class="warn" title="Missing files">!</span>':''}<div class="acts"><button class="ab" data-edit="${w.id}">✎ Edit</button><button class="ab d" data-delw="${w.id}">🗑 Delete</button></div>`}<div class="t"><div class="tr">${scoreBadge(w)}<b>${esc(w.title||w.id)}</b></div><span>${esc(catsLabel(w))}</span></div></div>`).join('')||'<p class="sub">No wallpapers match these filters. Clear them or press Add.</p>'}</div>`};
 after.walls=function(){$('#fq').oninput=e=>{Q.q=e.target.value;clearTimeout(after.t);after.t=setTimeout(draw,200)};$('#fc').onchange=e=>{Q.cat=e.target.value;draw()};$('#ft').onchange=e=>{Q.type=e.target.value;draw()};$('#fs').onchange=e=>{Q.score=e.target.value;draw()}};
 /* guess title + category from a file name */
@@ -1662,12 +1754,12 @@ function qScore(m){if(!m||!m.w)return{score:0,tier:'?',notes:['Could not read th
  let sh=0;const r=l/s;if(m.w<m.h)sh=Math.abs(r-2.1)<=0.35?10:Math.abs(r-16/9)<=0.25?6:4;else notes.push('Landscape: phones show it cropped');
  if(s<1080)notes.push('Below Full HD (1080 px short side)');
  return{score:Math.round(res+sz+sh),tier,notes}}
-const qCol=n=>n>=80?'#2ecc71':n>=60?'#e8a33a':'#e5484d';
+const qCol=n=>n>=80?'#117a37':n>=60?'#a84f00':'#c4161c';
 /* v2.37.0: score filter for the wallpapers list. A wallpaper's score is the lowest recorded score of its files (the same rule as the quality box); null when no file has a recorded measurement yet. */
 const SCORE_BANDS=[['hi','Score 80+'],['mid','Score 60–79'],['lo','Score under 60'],['none','Not measured']];
 function wScore(w){const s=(ROLES[w.type]||[]).filter(r=>(w.files||{})[r[0]]&&w.qo&&w.qo[r[0]]).map(r=>qScore(w.qo[r[0]]).score);return s.length?Math.min(...s):null}
 function scoreBand(s){return s==null?'none':s>=80?'hi':s>=60?'mid':'lo'}
-function scoreBadge(w){const s=wScore(w);return s==null?'<span class="qbg" style="background:#6b6b75" title="'+qt('Not measured')+'">—</span>':`<span class="qbg" style="background:${qCol(s)}" title="Image quality score">${s}</span>`}
+function scoreBadge(w){const s=wScore(w);return s==null?'<span class="qbg" style="background:#4b4b55" title="'+qt('Not measured')+'">—</span>':`<span class="qbg" style="background:${qCol(s)}" title="Image quality score">${s}</span>`}
 async function fillQuality(){const box=document.getElementById('e_q');if(!box||!ED)return;const w=ED,tok=(w._qt=(w._qt||0)+1);
  const rows=[];for(const[k,l] of ROLES[w.type]){
   if(!(w.files||{})[k]){rows.push({k,l,missing:1});continue}

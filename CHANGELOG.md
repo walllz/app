@@ -1,5 +1,27 @@
 # Changelog
 
+## App 1.9.252 / Admin 2.68.0 - 2026-12-19 (Visitors page in plain words)
+
+- The **Visitors** page is rewritten so that every number is explained. Each card has a short sentence under it (for example "of every 100 visitors, about 14 return the next day"), the names are simpler, and a **glossary** and a **"how are these numbers counted"** note sit at the bottom.
+- New **Summary in plain words** card: it reads the numbers and tells you the trend (last 7 days against the 7 before), the next-day and 7-day return, regular use, unusual peaks or very quiet days (with a pointer to Speed & errors), the busiest and quietest day, the busiest weekday, what visitors do and the device split. Green = good, orange = look at it, blue = for information. The thresholds are rough rules of thumb and the page says so.
+- More complete report: visitors yesterday / today so far / average per day with change, different visitors this month, return rates, regular use; charts for visitors per day, next-day return per day, **busiest weekdays** and **devices**; a **What people do** table (opens, wallpapers looked at, downloads, set as wallpaper, likes, shares, searches, installs, with the average per visitor); a day-by-day table with change against the day before.
+- More correct numbers: return rates now only use days whose follow-up days are over (yesterday and last week are "not final yet"); today is shown separately and left out of averages; days without visitors count as 0 in charts and averages; regular use (stickiness) compares the same days as the month's visitor count.
+- The period list is now 7 / 14 / 30 days (the visit codes are deleted after 35 days, so 90 days could never show more).
+- No database migration (same functions: visit_summary, visit_month_to_date, analytics_summary); the app is unchanged.
+
+## App 1.9.252 / Admin 2.67.2 - 2026-12-19 (Save to folder writes only what changed)
+
+- **Save to folder** now compares with what is already in the app folder and writes only the difference. A media file whose bytes are the same is skipped, and `content.js` is skipped when only its "generated" time differs. The report lists the files written and one line with the count of unchanged files.
+- **Thumbnails** (WebP + AVIF) are no longer rebuilt for pictures that did not change: they are reused when the picture is the same and the thumbnail files are still in the folder. A new or replaced picture, a deleted thumbnail or a missing AVIF set is rebuilt as before. The first save after this update still builds them once.
+- A small record in this browser only speeds the check up. The folder itself is always checked, so a missing or edited file is just written again; if a write fails, that item is not remembered and is retried next time.
+- The .zip export and Publish (Supabase) are unchanged. No database migration; the app is unchanged.
+
+## App 1.9.252 / Admin 2.67.1 - 2026-12-19 (wallpapers page: clearer score badge, filters first)
+
+- The **quality score badge** on wallpaper cards is easier to read: darker green / amber / red backgrounds, bold white number, a thin white ring and a soft shadow so it stands out on any picture. The same colours are used in the quality panel.
+- **Wallpapers page:** the **All / Unassigned (/ Missing files)** chips now sit inside the **Filters** frame, and **Filters** come before **Add** (above it when the frames stack, first when side by side).
+- No database migration; the app is unchanged.
+
 ## App 1.9.252 / Admin 2.67.0 - 2026-12-19 (drop a folder: check, separate, decide)
 
 - Drop images **or a whole folder** (any depth) anywhere on the Wallpapers page, or press the new **Add a folder…** button. The admin first **checks every file** against the library and against the other files in the same drop, then shows a list instead of asking one duplicate at a time.
