@@ -60,7 +60,7 @@ import { createRequire as _cr } from 'node:module';
 const _C = _cr(import.meta.url)('../services/color.js');
 test('emoji: one per colour bucket, tones share their bucket emoji, moods have their own', () => {
   assert.equal(_C.emoji('red'), '🔴'); assert.equal(_C.emoji('blue-dark'), '🔵');
-  assert.equal(_C.emoji('mood:warm'), '🔥'); assert.equal(_C.emoji('nope'), ''); assert.equal(_C.emoji(''), '');
+  assert.equal(_C.emoji('mood:neutral'), '☁️'); assert.equal(_C.emoji('mood:warm'), ''); assert.equal(_C.emoji('mood:cool'), ''); assert.equal(_C.emoji('pink'), '🩷'); assert.equal(_C.emoji('nope'), ''); assert.equal(_C.emoji(''), '');
   for (const b of _C.BUCKETS) assert.ok(_C.emoji(b.k), b.k);
 });
 test('names: the admin override (n, e, m) goes on top of the defaults; empty overrides are ignored', () => {

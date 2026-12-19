@@ -1,5 +1,20 @@
 # Changelog
 
+## App 1.9.253 / Admin 2.70.0 - 2026-12-20 (old cloud files are cleaned up; AVIF for existing wallpapers is automatic)
+
+- **Publish (Supabase) removes what it replaces.** When a wallpaper's picture or thumbnail is replaced, the old picture and the old thumbnail sizes (WebP 360/720/1080 and their AVIF twins) are deleted from the cloud storage after the new ones are registered. A file that the new version still uses is never deleted, and if the delete fails the wallpaper is still published (a warning is shown).
+- **A deleted wallpaper** (one you deleted yourself here) now also loses its files in the cloud storage, not just its database row.
+- **AVIF for existing wallpapers is automatic.** As soon as the AVIF encoder loads (needs WebAssembly and `vendor/avif/`), every wallpaper that has no AVIF is listed as a change and gets WebP + AVIF thumbnails on the next Publish; the confirmation window says how many. This happens once per wallpaper. The "Add AVIF to existing wallpapers" button is gone. If AVIF cannot be made for a wallpaper, it is marked and not tried again on every Publish (replacing its picture resets the mark).
+- No database migration. The app is unchanged.
+
+## App 1.9.253 / Admin 2.69.0 - 2026-12-20 (Publish skips what did not change; warm / cool removed; better pink)
+
+- **Publish to Supabase** no longer re-checks everything every time. The step "dominant colour of earlier wallpapers" used to read the whole list of online wallpapers on every Publish and retry each wallpaper whose colour could not be measured; now it reads nothing when there is nothing to measure, and a wallpaper that could not be measured is marked and not tried again (it is tried again when its picture is replaced, or with "Measure colours").
+- Steps that had nothing to do now end with a **grey tick (✔️)** and the text "no change"; steps that sent something keep the **green tick (✅)**. The final report uses the same marks. (Save to folder uses the same checklist, so it shows the same grey tick.)
+- The **warm** and **cool** smart collections are removed, with their detection code (services/color.js: the moods and their emoji). The admin forgets everything stored for them (names, order, cover, wallpapers, colour); the next Publish deletes the two collections online. The neutral mood is unchanged.
+- **Pink** is its own colour collection (name "صورتی", emoji 🩷, pink colour code). Detection is better: a light rose / baby pink (bright, hue near red) and a deep magenta-pink are now pink instead of red or purple.
+- No database migration.
+
 ## App 1.9.252 / Admin 2.68.0 - 2026-12-19 (Visitors page in plain words)
 
 - The **Visitors** page is rewritten so that every number is explained. Each card has a short sentence under it (for example "of every 100 visitors, about 14 return the next day"), the names are simpler, and a **glossary** and a **"how are these numbers counted"** note sit at the bottom.

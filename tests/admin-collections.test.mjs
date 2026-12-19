@@ -81,7 +81,7 @@ test('Collections page: every card has a drag handle, a cover button, ▲▼ and
   vm.runInContext(html.slice(s0, s1), ctx);
   vm.runInContext('const VIEWX={' + html.slice(m0, m1).replace(/,\s*$/, '') + '}', ctx);
   const out = await vm.runInContext('VIEWX.collections()', ctx);
-  const n = 6; // two curated + red + green + the two mood groups (warm, cool)
+  const n = 4; // two curated + red + green (the warm / cool mood groups were removed)
   assert.equal((out.match(/data-colrow=/g) || []).length, n);
   assert.equal((out.match(/data-colh=/g) || []).length, n);
   assert.equal((out.match(/data-ccvpick=/g) || []).length, n);

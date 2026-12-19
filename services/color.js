@@ -60,6 +60,7 @@ function bucket(hex){
   if(l<0.14)return 'black';
   if(l>0.9)return 'white';
   if(s<0.14)return 'gray';
+  if((h<8||h>=335)&&l>=0.7)return 'pink';/* v1.9.253: a light rose / baby pink (hue near red, bright) is pink, not red */
   if(h<15||h>=345)return 'red';
   if(h<45)return (l<0.4||(s<0.45&&l<0.55))?'brown':'orange';/* v1.9.189: a muted dark orange is brown */
   if(h<70)return 'yellow';
@@ -67,7 +68,7 @@ function bucket(hex){
   if(h<200)return 'teal';
   if(h<255)return 'blue';
   if(h<300)return 'purple';
-  return l>=0.45?'pink':'purple';
+  return l>=0.45||(h>=315&&l>=0.38&&s>=0.5)?'pink':'purple';/* v1.9.253: a deep magenta-pink is pink too */
 }
 
 /* v1.9.189: dominant colour that also finds a colour which is present but not the most frequent one.
@@ -125,14 +126,12 @@ function dominant(data,w,h){
    A colour family is a hue bucket plus a tone for the chromatic colours: 'blue-dark', 'red-vivid', 'teal-soft' ...
    Neutral colours (black, white, gray) have no tone and stay one bucket each.
    A colour collection is built only when there are enough wallpapers (SMART_MIN). A bucket with two or more big
-   enough tones is split into those tones; otherwise the whole bucket is one group. Moods (warm, cool, neutral)
-   are a second, overlapping dimension. */
+   enough tones is split into those tones; otherwise the whole bucket is one group. Moods (neutral)
+   are a second, overlapping dimension (v1.9.253: the warm and cool moods are gone; only neutral is left). */
 const SMART_MIN=6;
 const TONES={dark:{fa:'تیره',en:'Dark'},light:{fa:'روشن',en:'Light'},soft:{fa:'ملایم',en:'Soft'},vivid:{fa:'پررنگ',en:'Vivid'}};
 const NEUTRAL={black:1,white:1,gray:1,mono:1};
 const MOODS={
-  warm:{fa:'گرم',en:'Warm',hex:'#f76b15',b:['red','orange','yellow','brown','pink']},
-  cool:{fa:'سرد',en:'Cool',hex:'#3e63dd',b:['green','teal','blue','purple']},
   neutral:{fa:'خنثی',en:'Neutral',hex:'#8a8f98',b:['black','white','gray','mono']}
 };
 const FAMILY_RE=/^[a-z]+-(dark|light|soft|vivid)$/;
@@ -204,7 +203,7 @@ function label(k){
 /* ---- v1.9.178: names + emoji of a group. The admin can change the Persian name, the English name and the emoji of each
    group; these are the defaults (what the app and the admin show until something is changed). */
 const EMOJI={black:'⚫',white:'⚪',gray:'🩶',mono:'🎞️',brown:'🤎',red:'🔴',orange:'🟠',yellow:'🟡',green:'🟢',teal:'🩵',blue:'🔵',purple:'🟣',pink:'🩷'};
-const MOOD_EMOJI={warm:'🔥',cool:'❄️',neutral:'☁️'};
+const MOOD_EMOJI={neutral:'☁️'};
 function emoji(k){
   if(!k)return '';
   if(k.indexOf('mood:')===0)return MOOD_EMOJI[k.slice(5)]||'';

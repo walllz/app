@@ -153,7 +153,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{vw:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notif:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.68.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.70.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=async()=>{await keepScores();return DB.set('kv','content',C)},uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -172,7 +172,7 @@ async function digestHex(b){if(!(window.crypto&&crypto.subtle))return '';const d
 async function dhash(b){try{if(!b||!/^image\//.test(b.type))return '';const im=await createImageBitmap(b),mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},c1=mk(64,64),x1=c1.getContext('2d');x1.imageSmoothingQuality='high';x1.drawImage(im,0,0,64,64);if(im.close)im.close();
  const c2=mk(9,8),x2=c2.getContext('2d',{willReadFrequently:true});x2.imageSmoothingQuality='high';x2.drawImage(c1,0,0,9,8);const d=x2.getImageData(0,0,9,8).data,g=i=>d[i]*.299+d[i+1]*.587+d[i+2]*.114;let bits='';for(let y=0;y<8;y++)for(let x=0;x<8;x++)bits+=g((y*9+x)*4)>g((y*9+x+1)*4)?'1':'0';let h='';for(let i=0;i<64;i+=4)h+=parseInt(bits.slice(i,i+4),2).toString(16);return h}catch(e){return ''}}
 async function prepFile(file){const src=await mediaMeta(file);const b=await fit(file);return {b,src,name:file.name||'file',size:b.size,sha:await digestHex(b),osize:file.size,w:src.w||0,h:src.h||0,ph:await dhash(b)}}
-async function storeFile(w,role,p){const old=(w.files||{})[role];if(old)drop(w.id+'/'+role);if(role===PRIM[w.type])w.dom='';await DB.set('blobs',w.id+'/'+role,p.b);(w.files=w.files||{})[role]={ext:ext(p.b,p.name),sha:p.sha,size:p.size,name:p.name,osize:p.osize,w:p.w,h:p.h,ph:p.ph};(w.qo=w.qo||{})[role]=p.src}
+async function storeFile(w,role,p){const old=(w.files||{})[role];if(old)drop(w.id+'/'+role);if(role===PRIM[w.type]){w.dom='';delete w.domFail;delete w.avFail}await DB.set('blobs',w.id+'/'+role,p.b);(w.files=w.files||{})[role]={ext:ext(p.b,p.name),sha:p.sha,size:p.size,name:p.name,osize:p.osize,w:p.w,h:p.h,ph:p.ph};(w.qo=w.qo||{})[role]=p.src}
 async function putFile(w,role,file){await storeFile(w,role,await prepFile(file))}
 async function delFile(w,role){await DB.del('blobs',w.id+'/'+role);drop(w.id+'/'+role);delete w.files[role]}
 
@@ -405,7 +405,7 @@ async cloud(){
  return `<h2>Cloud (Supabase)</h2><p class="sub">Signed in as <b>${esc(em)}</b>. ${adm===true?'<span class="ok">Admin access OK.</span>':'<span class="bad">This account is not in the <code>admins</code> table: publishing will be refused.</span>'}</p>
   <div class="card"><b>${CB?(n?n+' change(s) not published yet':'Everything is published'):'This browser has never synced with the cloud'}</b>
   <p class="sub" style="margin:6px 0 10px">${CB?'':'<b>Publish</b> uploads everything you have here (categories, authors, collections, wallpapers, notifications, plans, ads). <b>Pull</b> replaces what is here with what is online.'}${dels?` <span class="bad">${dels} item(s) will be deleted online.</span>`:''}${kept?` <span class="ok">${kept} wallpaper(s) are online but not in this browser: they are kept online, nothing is deleted.</span>`:''}${inc?` <span class="bad">${inc} wallpaper(s) are missing files and are skipped.</span>`:''}</p>
-  <div class="bar"><button class="btn p" data-act="cl-publish">Publish changes${n?' ('+n+')':''}</button><button class="btn" data-act="cl-pull">Pull from cloud</button><button class="btn" data-act="cl-forcecols" title="Sends every collection and its wallpapers again, and the settings of the automatic colour collections (names, order, covers, wallpapers), even if nothing changed here">Re-send all collections</button>${(()=>{const k=C.walls.filter(w=>needsAv(w)).length;return k?`<button class="btn${AVBF?' p':''}" data-act="cl-avif" title="Re-creates the thumbnail sizes of existing wallpapers with an AVIF version next to the WebP one; press Publish afterwards">${AVBF?'✓ AVIF queued':'Add AVIF to existing wallpapers'} (${k})</button>`:''})()}<a class="btn" href="index.html?preview=1" target="_blank" rel="noopener" style="text-decoration:none">Preview in app ↗</a><button class="btn d" data-act="cl-logout">Sign out</button></div>
+  <div class="bar"><button class="btn p" data-act="cl-publish">Publish changes${n?' ('+n+')':''}</button><button class="btn" data-act="cl-pull">Pull from cloud</button><button class="btn" data-act="cl-forcecols" title="Sends every collection and its wallpapers again, and the settings of the automatic colour collections (names, order, covers, wallpapers), even if nothing changed here">Re-send all collections</button>${(()=>{const k=0;return k?`<button class="btn${AVBF?' p':''}" data-act="cl-avif" title="Re-creates the thumbnail sizes of existing wallpapers with an AVIF version next to the WebP one; press Publish afterwards">${AVBF?'✓ AVIF queued':'Add AVIF to existing wallpapers'} (${k})</button>`:''})()}<a class="btn" href="index.html?preview=1" target="_blank" rel="noopener" style="text-decoration:none">Preview in app ↗</a><button class="btn d" data-act="cl-logout">Sign out</button></div>
   <p class="sub" id="cl_msg" style="margin:6px 0 0"></p></div>
   <p class="sub">The app shows published content only. Edits made here stay in this browser until you press Publish; on another device press Pull first so you start from the latest online version.</p>`},
 async publish(){const n=C.walls.filter(w=>missing(w).length).length;return `${LOST.size?lostCard():''}<h2>Publish & backup</h2><p class="sub"><b>Save to folder</b> writes <code>content.js</code>, <code>admin-backup.json</code> and <code>media/</code> straight into your app’s folder (the one with <code>index.html</code>). Pick the folder once; it is remembered. Chrome / Edge only. Otherwise export the .zip and unzip it there.</p>${(await(async()=>{try{const h=await DB.get('kv','dir');return h&&h.name?'<p class="fdir">📁 '+esc(h.name)+'</p>':''}catch(e){return ''}})())}
@@ -908,7 +908,10 @@ async function scanLost(){let chg=0;LOST=new Set();for(const w of C.walls)for(co
 async function heal(){return await scanLost()}
 async function findLost(){const i=document.createElement('input');i.type='file';i.webkitdirectory=true;i.multiple=true;i.onchange=async()=>{const L=[...i.files];let got=0,chg=0;const only=Q.seg==='m'&&SELM&&SEL.size;for(const key of[...LOST].filter(k=>!only||SEL.has(k.split('/')[0]))){const[id,k]=key.split('/'),w=C.walls.find(x=>x.id===id),m=w&&(w.files||{})[k];if(!m)continue;const tail='/'+id+'/'+k+'.'+m.ext,f=L.find(x=>('/'+(x.webkitRelativePath||x.name)).endsWith(tail));if(f){const sb=new Blob([f],{type:MIME[m.ext]||f.type});await DB.set('blobs',key,sb);got++;if(await mediaSynced(w,k,sb))chg=1}}if(chg)await save();await scanLost();toast(got+' file(s) found'+(LOST.size?', '+LOST.size+' still not found':''));draw()};i.click()}
 const lostCard=()=>`<div class="card"><b class="bad">${LOST.size} file(s) not found</b><p class="sub">These files are listed in the dashboard but are not stored in this browser. Nothing was deleted. Choose: find them in a folder (the one that contains <code>media/</code>), open the wallpaper and upload the file again, or remove the entries yourself.</p><ul class="iss">${[...LOST].slice(0,30).map(k=>{const[id,r]=k.split('/'),w=C.walls.find(x=>x.id===id);return `<li class="bad"><a href="#" data-edit="${esc(id)}">${esc(w&&w.title||id)}</a> · ${esc(r)}</li>`}).join('')}</ul><div class="bar"><button class="btn p" data-act="findlost">Find in a folder…</button><button class="btn" data-act="rescan">Check again</button><button class="btn d" data-act="droplost">Remove these entries…</button></div></div>`
-function norm(){const D=DEF();C.tomb=Array.isArray(C.tomb)?C.tomb:[];C.colour=Object.assign({on:true},C.colour);C.notif=Object.assign({on:true},C.notif);C.notif.on=C.notif.on!==false;for(const k of['categories','authors','collections','walls','plans','notifications'])if(!Array.isArray(C[k]))C[k]=D[k];
+function norm(){const D=DEF();C.tomb=Array.isArray(C.tomb)?C.tomb:[];C.colour=Object.assign({on:true},C.colour);
+ /* v2.69.0: the warm and cool smart collections are gone; forget everything stored for them (names, order, covers, wallpapers, colour) */
+ {const o=C.colour,bad=k=>k==='mood:warm'||k==='mood:cool';['add','rm','names','covers','sort','hex'].forEach(f=>{if(o[f]&&typeof o[f]==='object'&&!Array.isArray(o[f]))for(const k of Object.keys(o[f]))if(bad(k))delete o[f][k]});['off','order'].forEach(f=>{if(Array.isArray(o[f]))o[f]=o[f].filter(k=>!bad(k))})}
+C.notif=Object.assign({on:true},C.notif);C.notif.on=C.notif.on!==false;for(const k of['categories','authors','collections','walls','plans','notifications'])if(!Array.isArray(C[k]))C[k]=D[k];
  {const o=C.colour,ids=new Set(C.walls.map(w=>w.id)),ar=x=>Array.isArray(x)?x.filter(y=>typeof y==='string'):[],mp=x=>{const r={};if(x&&typeof x==='object')for(const k of Object.keys(x)){const a=ar(x[k]).filter(id=>ids.has(id));if(a.length)r[k]=a}return r};o.on=o.on!==false;o.off=ar(o.off);o.add=mp(o.add);o.rm=mp(o.rm);o.sort=mp(o.sort);o.order=ar(o.order);o.covers=(()=>{const r={},m=o.covers&&typeof o.covers==='object'?o.covers:{};for(const k of Object.keys(m))if(typeof m[k]==='string'&&ids.has(m[k]))r[k]=m[k];return r})();o.names=(()=>{const r={},m=o.names&&typeof o.names==='object'?o.names:{},t=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):'';for(const k of Object.keys(m)){const v=m[k]||{},x={},n=t(v.n,60),e=t(v.e,60),em=t(v.m,8);if(n)x.n=n;if(e)x.e=e;if(em)x.m=em;if(Object.keys(x).length)r[k]=x}return r})();o.hex=(()=>{const r={},m=o.hex&&typeof o.hex==='object'?o.hex:{};for(const k of Object.keys(m))if(typeof m[k]==='string'&&/^#[0-9a-f]{6}$/i.test(m[k]))r[k]=m[k].toLowerCase();return r})()}C.ads=adMig(Object.assign({vw:'',scripts:[],feed:{}},C.ads));{const f=C.ads.feed&&typeof C.ads.feed==='object'?C.ads.feed:{},n=v=>{v=Math.round(+v);return v>0?Math.min(60,v):0};C.ads.feed={first:n(f.first),every:n(f.every)}}C.ads.items=(Array.isArray(C.ads.items)?C.ads.items:[]).map(bnNorm).filter(Boolean);C.appUrl=C.appUrl||'';C.notifications.forEach(n=>{n.link=n.link||{k:'none',v:''};n.aud=n.aud||'all'});C.collections.forEach(c=>{if(!c.id)c.id=uid('c')});C.walls.forEach(w=>setCats(w,wCats(w)));C.categories.forEach(c=>{if(typeof c.cover!=='string')c.cover=''});fixCovers()}
 
 /* ---------- zip (stored) writer / reader ---------- */
@@ -1018,7 +1021,7 @@ async function exportDir(dir){
  const sum={ok:0,warn:0,err:0,skip:0};res.forEach(x=>{for(const k in sum)sum[k]+=x[k]||0});
  const bad=[];res.forEach(x=>(x.items||[]).forEach(y=>{if(y.state!=='ok')bad.push({step:(steps.find(s=>s.id===x.id)||{}).title,...y})}));
  const lbl={err:'خطا',warn:'هشدار',skip:'ردشده'};
- const lines=['گزارش ذخیره در پوشه — '+new Date().toLocaleString('fa-IR'),'پوشه: '+(dir.name||''),'ثبت‌شده: '+sum.ok+' | هشدار: '+sum.warn+' | ردشده: '+sum.skip+' | خطا: '+sum.err,'',...res.map(x=>{const s=steps.find(t=>t.id===x.id);return '['+(PUB_IC[x.state]||'')+'] '+s.title+' — '+(x.state==='skip'&&!x.ok?'بدون تغییر':(x.ok||0)+' ثبت، '+(x.warn||0)+' هشدار، '+(x.skip||0)+' ردشده، '+(x.err||0)+' خطا')+(x.ms?' ('+(x.ms/1000).toFixed(1)+'s)':'')}),'',...bad.map(y=>'- ['+lbl[y.state]+'] '+y.step+' / '+y.name+': '+y.fa+(y.tech?'\n    '+y.tech:''))];
+ const lines=['گزارش ذخیره در پوشه — '+new Date().toLocaleString('fa-IR'),'پوشه: '+(dir.name||''),'ثبت‌شده: '+sum.ok+' | هشدار: '+sum.warn+' | ردشده: '+sum.skip+' | خطا: '+sum.err,'',...res.map(x=>{const s=steps.find(t=>t.id===x.id);return '['+(PUB_IC[x.state]||'')+'] '+s.title+' — '+((x.state==='same'||(x.state==='skip'&&!x.ok))?'بدون تغییر':(x.ok||0)+' ثبت، '+(x.warn||0)+' هشدار، '+(x.skip||0)+' ردشده، '+(x.err||0)+' خطا')+(x.ms?' ('+(x.ms/1000).toFixed(1)+'s)':'')}),'',...bad.map(y=>'- ['+lbl[y.state]+'] '+y.step+' / '+y.name+': '+y.fa+(y.tech?'\n    '+y.tech:''))];
  const wrote=!!built&&!wroteErr&&!blocked,okAll=wrote&&sum.err===0&&sum.warn===0&&sum.skip===0;
  U.st('fin',sum.err?'err':okAll?'ok':'warn',okAll?'تمام شد':'تمام شد، با ملاحظه');
  U.top(okAll?'همه‌چیز در پوشه‌ی برنامه ذخیره شد.':!wrote?'ذخیره کامل نشد؛ جزئیات را ببینید.':sum.err?'ذخیره تمام شد، ولی بعضی موارد خطا داشتند.':'ذخیره تمام شد، با چند ملاحظه.',1);
@@ -1113,9 +1116,10 @@ const isVarThumb=u=>/-w360\.webp(\?.*)?$/.test(u||''),legacyThumb=w=>!!w.thumb&&
 /* v2.24.0: AVIF next to the WebP sizes. A thumbnail named ...-av-w360.webp has ...-w360/-w720/-w1080.avif beside its WebP files; the app asks for AVIF only
    when that marker is there and the browser can decode it (app v1.9.164). Browsers cannot write AVIF from a canvas, so vendor/avif/ holds a single-thread
    WebAssembly encoder (loaded on demand, same origin). If it cannot be loaded (no WebAssembly, blocked, offline) everything works as before: WebP only, no marker. */
-const hasAvThumb=u=>/-av-w360\.webp(\?.*)?$/.test(u||''),needsAv=w=>isVarThumb(w.thumb)&&!hasAvThumb(w.thumb);
-const AVQ={360:52,720:56,1080:58};let AVE=null,AVBF=false;
+const hasAvThumb=u=>/-av-w360\.webp(\?.*)?$/.test(u||''),needsAv=w=>isVarThumb(w.thumb)&&!hasAvThumb(w.thumb)&&!w.avFail;
+const AVQ={360:52,720:56,1080:58};let AVE=null,AVBF=false;/* v2.70.0: AVBF is switched on by itself when the encoder loads (see below), so every wallpaper without AVIF gets it on the next Publish */
 function loadAvif(){if(!AVE)AVE=import('./vendor/avif/avif-encoder.mjs').then(m=>m.encodeAvif).catch(()=>{AVE=null;return false});return AVE}
+loadAvif().then(f=>{if(f){AVBF=true;try{if(typeof nav==='function'&&CL.on()&&CB)nav()}catch(e){}}});/* v2.70.0: encoder available (WebAssembly + vendor/avif) = existing wallpapers get AVIF automatically; no encoder = nothing is queued */
 async function mkVariants(blob){if(!CAN_WEBP)return null;const im=await createImageBitmap(blob),out={},av={},enc=await loadAvif();let avOk=!!enc;try{for(const n of WIDTHS){const k=Math.min(1,n/im.width),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/webp',n===360?.78:.82));if(!b||b.type!=='image/webp')return null;out[n]=b;
  if(avOk){try{const a=await enc(x.getImageData(0,0,c.width,c.height),AVQ[n],8);if(a&&a.size&&a.type==='image/avif')av[n]=a;else avOk=false}catch(e){avOk=false}}}}finally{if(im.close)im.close()}
  out.avif=avOk&&WIDTHS.every(n=>av[n])?av:null;return out}
@@ -1156,7 +1160,7 @@ function pubFa(e){
  if(s===400)return 'Supabase درخواست را نپذیرفت (داده‌ی نامعتبر).';
  return 'خطای ناشناخته؛ جزئیات فنی را در گزارش ببینید.'}
 const pubTech=e=>e&&e.fa&&!e.tech?'':((e&&e.status)?'HTTP '+e.status+' · ':'')+String((e&&e.tech)||(e&&e.message)||e||'').slice(0,500);
-const PUB_IC={wait:'⏳',run:'🔄',ok:'✅',warn:'⚠️',err:'❌',skip:'⏭️'};
+const PUB_IC={wait:'⏳',run:'🔄',ok:'✅',same:'✔️',warn:'⚠️',err:'❌',skip:'⏭️'};/* v2.69.0: ✅ = something was changed and sent; ✔️ (grey) = the step had nothing to do */
 function pubUI(steps,title){
  const old=document.getElementById('pubov');if(old)old.remove();
  const ov=document.createElement('div');ov.className='ov';ov.id='pubov';ov.dir='rtl';
@@ -1178,7 +1182,7 @@ async function pubRun(U,id,fn,res){
   cur:t=>U.cur(id,t),note:(t,c)=>U.log(id,t,c||''),prog(i,n){R.total=n;U.st(id,'run',FAN(i)+' از '+FAN(n))}};
  try{await fn(api)}catch(e){R.fatal=true;R.err++;R.items.push({name:'خودِ مرحله',state:'err',fa:pubFa(e),tech:pubTech(e)});U.log(id,'خطا — '+pubFa(e),'err',pubTech(e))}
  U.endCur(id);R.ms=Date.now()-R.t0;
- const none=!R.ok&&!R.warn&&!R.err&&!R.skip,st=none?'skip':(R.err&&!R.ok&&!R.warn&&!R.skip)?'err':R.err?'warn':(R.warn||R.skip)?'warn':'ok';
+ const none=!R.ok&&!R.warn&&!R.err&&!R.skip,st=none?'same':(R.err&&!R.ok&&!R.warn&&!R.skip)?'err':R.err?'warn':(R.warn||R.skip)?'warn':'ok';
  R.state=st;U.st(id,st,none?'تغییری نداشت':pubCount(R));return R}
 function pubCount(R){const p=[];if(R.ok)p.push(FAN(R.ok)+' ثبت شد');if(R.warn)p.push(FAN(R.warn)+' هشدار');if(R.skip)p.push(FAN(R.skip)+' ردشده');if(R.err)p.push(FAN(R.err)+' خطا');return p.join(' · ')||'…'}
 /* one request for the whole list; if it fails, one request per item so the bad one is named */
@@ -1188,35 +1192,43 @@ async function pubEach(api,list,doBatch,doOne,fail){
  let i=0;for(const x of list){api.cur('('+FAN(++i)+' از '+FAN(list.length)+') '+x.name);try{await doOne(x);api.item(x.name,'ok')}catch(e){fail&&fail(x.id);api.item(x.name,'err',pubFa(e),pubTech(e))}}}
 async function pubWall(api,w,x){
  const {R,old,stamp,cid,aid}=x,id=w.id,name=w.title||id,ph=t=>api.cur(name+' — '+t),warns=[];
+ /* v2.70.0: files this publish replaces are removed from the cloud storage afterwards (old pictures, old thumbnail sizes, old AVIF twins) */
+ const oldFiles=(()=>{try{return JSON.parse(old.walls[id]).files||{}}catch(e){return{}}})(),oldThumb=w.thumb||'',stale=[];
+ const grp=u=>{const pa=CL.pathOf&&CL.pathOf('wallpapers',u);if(!pa)return[];if(/-w360\.webp$/.test(pa)){const b=pa.replace(/-w360\.webp$/,''),r=[b+'-w360.webp',b+'-w720.webp',b+'-w1080.webp'];if(/-av-w360\.webp$/.test(pa))r.push(b+'-w360.avif',b+'-w720.avif',b+'-w1080.avif');return r}return[pa]};
  const mis=missing(w);if(mis.length)return{state:'skip',fa:'ناقص است؛ این فایل‌ها را اضافه کنید: '+mis.join('، ')};
  if(w.cat&&!cid[w.cat])throw new PubErr('دسته‌ی «'+w.cat+'» آنلاین نیست (مرحله‌ی دسته‌ها خطا خورده یا دسته پاک شده).');
  let au=null;if(w.author){au=aid[w.author]||null;if(!au){if(C.authors.some(a=>a.id===w.author))throw new PubErr('سازنده‌ی «'+w.author+'» آنلاین نیست (مرحله‌ی سازندگان خطا خورده).');warns.push('سازنده‌ی «'+w.author+'» در فهرست سازندگان نیست؛ بدون سازنده ثبت شد.')}}
  let prim=false;
  for(const[k,m]of Object.entries(w.files||{})){
   if(m.url&&/^https:\/\//i.test(m.url))continue;
-  ph('آپلود فایل «'+k+'»');const b=await blobOf(w,k);
+  if(/^https:\/\//i.test(oldFiles[k]||''))stale.push(...grp(oldFiles[k]));
+   ph('آپلود فایل «'+k+'»');const b=await blobOf(w,k);
   if(!b)throw new PubErr('فایل «'+k+'» پیدا نشد'+(m.url?' (آدرسِ ثبت‌شده‌ی «'+String(m.url).slice(0,70)+'» https نیست و از آن خوانده نشد)':'')+'. در بخش «Publish & backup» پوشه‌ی media را انتخاب کنید یا این فایل را دوباره اضافه کنید.');
   const ext=String(m.ext||(String(m.url||'').split('?')[0].split('.').pop())||'').toLowerCase(),tm=MIME_SET.has(b.type)?b.type:(MIME_OK[ext]||'');
   if(!tm&&b.type!=='image/avif')throw new PubErr('نوع فایل «'+k+'» ('+(b.type||ext||'نامشخص')+') مجاز نیست؛ فقط JPG، PNG، WebP، MP4 و WebM.');
   m.url=await CL.upload('wallpapers',w.id+'/'+cRole(w.type,k)+'-'+stamp+'.'+(m.ext||ext||'jpg'),(tm&&b.type!==tm)?new Blob([b],{type:tm}):b);m.mime=tm||null;if(k===PRIM[w.type])prim=true}
  const thumbOk=u=>!!u&&/^https:\/\//i.test(u);
  if(prim||!thumbOk(w.thumb)||(legacyThumb(w)&&CAN_WEBP)||(AVBF&&needsAv(w))){
-  ph('ساخت تصویر بندانگشتی');const b=await blobOf(w,PRIM[w.type]);
+  if(prim)delete w.avFail;
+   if(/^https:\/\//i.test(oldThumb))stale.push(...grp(oldThumb));
+   ph('ساخت تصویر بندانگشتی');const b=await blobOf(w,PRIM[w.type]);
   if(b&&/^image\//.test(b.type)){const V3=await mkVariants(b);
    if(V3){const base=w.id+'/thumb-'+stamp+(V3.avif?'-av':'');
     if(V3.avif)for(const n of[720,1080,360])await CL.upload('wallpapers',base+'-w'+n+'.avif',V3.avif[n]);
     await CL.upload('wallpapers',base+'-w720.webp',V3[720]);await CL.upload('wallpapers',base+'-w1080.webp',V3[1080]);w.thumb=await CL.upload('wallpapers',base+'-w360.webp',V3[360])}
    else w.thumb=await CL.upload('wallpapers',w.id+'/thumb-'+stamp+'.jpg',await mkThumb(b))}
-  else if(!thumbOk(w.thumb))warns.push('تصویر بندانگشتی ساخته نشد (فایل تصویر اصلی خوانده نشد)؛ بدون بندانگشتی ثبت شد.')}
+  else if(!thumbOk(w.thumb))warns.push('تصویر بندانگشتی ساخته نشد (فایل تصویر اصلی خوانده نشد)؛ بدون بندانگشتی ثبت شد.');
+   if(AVBF&&needsAv(w)){w.avFail=1;warns.push('نسخه‌ی AVIF ساخته نشد؛ همان WebP می‌ماند و دیگر هر بار تلاش نمی‌شود.')}}
  ph('ثبت در دیتابیس');
  const row=(await R.upsert('wallpapers',[{slug:w.id,title:w.title||'',type:w.type,category_id:w.cat?cid[w.cat]:null,author_id:au,likes_all:+w.pop||0,status:w.st||'published'}],'slug',true))[0];
- if(!w.dom||prim){ph('محاسبه‌ی رنگ غالب');let cd='';try{cd=await colourOf(w,prim)}catch(e){}if(cd&&cd!==w.dom){w.dom=cd;try{await R.patch('wallpapers','id=eq.'+row.id,{dominant_color:cd})}catch(er){warns.push('رنگ غالب ثبت نشد: '+pubFa(er))}}}
+ if(prim)delete w.domFail;if(!w.dom||prim){ph('محاسبه‌ی رنگ غالب');let cd='';try{cd=await colourOf(w,prim)}catch(e){}if(cd&&cd!==w.dom){w.dom=cd;try{await R.patch('wallpapers','id=eq.'+row.id,{dominant_color:cd})}catch(er){warns.push('رنگ غالب ثبت نشد: '+pubFa(er))}}}
  {const oc=old.walls[id]?JSON.parse(old.walls[id]).cats:null,cl=wCats(w);if(cl.length>1||(oc&&oc.length>1)){ph('دسته‌های اضافه');try{await R.del('wallpaper_categories','wallpaper_id=eq.'+row.id);if(cl.length>1)await R.post('wallpaper_categories',cl.map((sl,j)=>({wallpaper_id:row.id,category_id:cid[sl],position:j})).filter(y=>y.category_id))}catch(er){warns.push('دسته‌های اضافه ثبت نشد: '+pubFa(er))}}}
  ph('ثبت فایل‌ها');
  const media=Object.entries(w.files).map(([k,m])=>({wallpaper_id:row.id,role:cRole(w.type,k),url:m.url,mime:m.mime||null}));
  if(thumbOk(w.thumb))media.push({wallpaper_id:row.id,role:'thumb',url:w.thumb,mime:isVarThumb(w.thumb)?'image/webp':'image/jpeg'});
  for(const r of media)if(!/^https:\/\/\S+$/.test(r.url||'')||r.url.length>1000)throw new PubErr('آدرس فایل «'+r.role+'» معتبر نیست (باید https:// باشد): '+String(r.url||'خالی').slice(0,90));
  await R.upsert('wallpaper_media',media,'wallpaper_id,role');await save();
+ if(stale.length){const keep=new Set(media.map(r=>CL.pathOf('wallpapers',r.url)).filter(Boolean));if(thumbOk(w.thumb))grp(w.thumb).forEach(q=>keep.add(q));const gone=[...new Set(stale)].filter(q=>!keep.has(q));if(gone.length){ph('پاک کردن فایل‌های قدیمی');try{await CL.remove('wallpapers',gone)}catch(er){warns.push('فایل‌های قدیمی از فضای ابری پاک نشد (چیزی خراب نشد): '+pubFa(er))}}}
  return{state:warns.length?'warn':'ok',fa:warns.join(' · ')}}
 async function cloudPublish(){
  const R=CL.rest,old=CB||EMPTYB,cur=SNAP(),D=dif(cur,old),stamp=Date.now().toString(36),F={cats:new Set(),auth:new Set(),cols:new Set(),walls:new Set(),notifs:new Set(),set:false};
@@ -1275,12 +1287,15 @@ async function cloudPublish(){
    catch(e){F.walls.add(id);a.item(name,'err',pubFa(e),pubTech(e))}}
   await save()});
  /* 7 */ await step(6,async a=>{
-  const W=await getWid(),todo=C.walls.filter(w=>!w.dom&&!D.walls.up.includes(w.id)&&!D.walls.del.includes(w.id)&&W[w.id]&&!missing(w).length);
-  let i=0;for(const w of todo){a.prog(++i,todo.length);a.cur((w.title||w.id)+' — محاسبه‌ی رنگ غالب');let cd='';try{cd=await colourOf(w,false)}catch(e){}
-   if(!cd){a.item(w.title||w.id,'warn','رنگ محاسبه نشد.');continue}
-   try{await R.patch('wallpapers','id=eq.'+W[w.id],{dominant_color:cd});w.dom=cd;a.item(w.title||w.id,'ok')}catch(er){a.item(w.title||w.id,'warn','رنگ ثبت نشد: '+pubFa(er),pubTech(er))}}
-  if(todo.length)await save()});
- /* 8 */ await step(7,async a=>{
+   /* v2.69.0: nothing to measure = nothing is read online (no list of all wallpapers); a wallpaper whose colour could not be measured is marked (domFail) and is not tried again on every Publish */
+   const cand=C.walls.filter(w=>!w.dom&&!w.domFail&&!D.walls.up.includes(w.id)&&!D.walls.del.includes(w.id)&&!missing(w).length);
+   if(!cand.length)return;
+   const W=await getWid(),todo=cand.filter(w=>W[w.id]);
+   let i=0;for(const w of todo){a.prog(++i,todo.length);a.cur((w.title||w.id)+' — محاسبه‌ی رنگ غالب');let cd='';try{cd=await colourOf(w,false)}catch(e){}
+    if(!cd){w.domFail=1;a.item(w.title||w.id,'warn','رنگ محاسبه نشد؛ دیگر هر بار تلاش نمی‌شود (با «اندازه‌گیری رنگ‌ها» در صفحه‌ی مجموعه‌ها می‌توانید دوباره امتحان کنید).');continue}
+    try{await R.patch('wallpapers','id=eq.'+W[w.id],{dominant_color:cd});w.dom=cd;delete w.domFail;a.item(w.title||w.id,'ok')}catch(er){a.item(w.title||w.id,'warn','رنگ ثبت نشد: '+pubFa(er),pubTech(er))}}
+   if(todo.length)await save()});
+  /* 8 */ await step(7,async a=>{
   const L=D.cats.up.filter(sl=>!F.cats.has(sl)).map(sl=>{const i=C.categories.findIndex(y=>y.slug===sl),c=C.categories[i];return{id:sl,name:c.name||sl,i,c,had:!!(old.cats[sl]&&JSON.parse(old.cats[sl]).cover)}}).filter(y=>effId(y.c)||y.had);
   if(!L.length)return;const W=await getWid();
   const row=y=>({slug:y.id,name:y.c.name,sort:y.i,h1:hue(y.id),h2:(hue(y.id)+45)%360,cover_wallpaper_id:effId(y.c)?(W[effId(y.c)]||null):null});
@@ -1307,6 +1322,7 @@ async function cloudPublish(){
   const run=(L,tbl,key,set)=>pubEach(a,L,l=>R.del(tbl,'slug='+qin(l.map(y=>y.id))),y=>R.del(tbl,'slug='+qin([y.id])),id=>set.add(id));
   await run(mk(D.cols.del,old.cols,'مجموعه'),'collections','cols',F.cols);
   await run(mk(D.walls.del,old.walls,'والپیپر').map(y=>({id:y.id,name:'والپیپر «'+y.id+'»'})),'wallpapers','walls',F.walls);
+   {const gone=D.walls.del.filter(id=>!F.walls.has(id));if(gone.length){a.cur('پاک کردن فایل‌های والپیپرهای حذف‌شده…');for(const id of gone){try{const ls=await CL.list('wallpapers',id+'/'),ps=(Array.isArray(ls)?ls:[]).filter(y=>y&&y.name).map(y=>id+'/'+y.name);if(ps.length)await CL.remove('wallpapers',ps)}catch(er){a.item('فایل‌های «'+id+'»','warn','فایل‌های ابریِ این والپیپر پاک نشد: '+pubFa(er),pubTech(er))}}}}
   await run(mk(D.cats.del,old.cats,'دسته'),'categories','cats',F.cats);
   await run(mk(D.auth.del,old.auth,'سازنده'),'authors','auth',F.auth)});
  /* 11 */ tick(10);U.st('fin','run','…');
@@ -1319,7 +1335,7 @@ async function cloudPublish(){
  const sum={ok:0,warn:0,err:0,skip:0};res.forEach(x=>{if(x.id!=='conn'&&x.id!=='fin')for(const k in sum)sum[k]+=x[k]||0});
  const bad=[];res.forEach(x=>(x.items||[]).forEach(y=>{if(y.state!=='ok')bad.push({step:(steps.find(s=>s.id===x.id)||{}).title,...y})}));
  const lbl={err:'خطا',warn:'هشدار',skip:'ردشده'};
- const lines=['گزارش انتشار — '+new Date().toLocaleString('fa-IR'),'ثبت‌شده: '+sum.ok+' | هشدار: '+sum.warn+' | ردشده: '+sum.skip+' | خطا: '+sum.err,'',...res.map(x=>{const s=steps.find(t=>t.id===x.id);return '['+(PUB_IC[x.state]||'')+'] '+s.title+' — '+(x.state==='skip'&&!x.ok?'بدون تغییر':(x.ok||0)+' ثبت، '+(x.warn||0)+' هشدار، '+(x.skip||0)+' ردشده، '+(x.err||0)+' خطا')+(x.ms?' ('+(x.ms/1000).toFixed(1)+'s)':'')}),'',...bad.map(y=>'- ['+lbl[y.state]+'] '+y.step+' / '+y.name+': '+y.fa+(y.tech?'\n    '+y.tech:''))];
+ const lines=['گزارش انتشار — '+new Date().toLocaleString('fa-IR'),'ثبت‌شده: '+sum.ok+' | هشدار: '+sum.warn+' | ردشده: '+sum.skip+' | خطا: '+sum.err,'',...res.map(x=>{const s=steps.find(t=>t.id===x.id);return '['+(PUB_IC[x.state]||'')+'] '+s.title+' — '+((x.state==='same'||(x.state==='skip'&&!x.ok))?'بدون تغییر':(x.ok||0)+' ثبت، '+(x.warn||0)+' هشدار، '+(x.skip||0)+' ردشده، '+(x.err||0)+' خطا')+(x.ms?' ('+(x.ms/1000).toFixed(1)+'s)':'')}),'',...bad.map(y=>'- ['+lbl[y.state]+'] '+y.step+' / '+y.name+': '+y.fa+(y.tech?'\n    '+y.tech:''))];
  const all=sum.err===0&&sum.skip===0&&sum.warn===0;
  U.top(all?'همه‌چیز با موفقیت منتشر شد.':sum.err?'انتشار تمام شد، ولی بعضی موارد خطا داشتند.':'انتشار تمام شد، با چند هشدار.',1);
  U.rep('<div class="card" style="margin:12px 0 0"><b>گزارش نهایی</b><p style="margin:6px 0">✅ '+FAN(sum.ok)+' ثبت شد &nbsp;·&nbsp; ⚠️ '+FAN(sum.warn)+' هشدار &nbsp;·&nbsp; ⏭️ '+FAN(sum.skip)+' ردشده &nbsp;·&nbsp; ❌ '+FAN(sum.err)+' خطا</p>'
@@ -1337,6 +1353,7 @@ function pubSummary(d,cur,old){const nm=(m,id)=>{try{const j=JSON.parse(m[id]);r
   h+='<div class="gl"><b>'+lb+'</b> — '+parts.join(' · ')+ls(nw,cur[k],'جدید:')+ls(ed,cur[k],'ویرایش:')+ls(dl,old[k],'حذف از فضای ابری:')+'</div>'}
  if(d.set){any=true;h+='<div class="gl"><b>تنظیمات برنامه</b> — تغییر کرده<small>پلن‌ها، تبلیغات، آدرس برنامه، اعلان و مجموعه‌های رنگی خودکار</small></div>'}
  if(d.walls.up.length){const up=d.walls.up.map(id=>C.walls.find(w=>w.id===id)).filter(Boolean),inc=up.filter(w=>missing(w).length),files=up.filter(w=>!missing(w).length).reduce((n,w)=>n+Object.values(w.files||{}).filter(m=>!(m.url&&/^https:\/\//i.test(m.url))).length,0);
+  {const av=up.filter(w=>!missing(w).length&&needsAv(w)).length;if(av)h+='<div class="gl"><b>نسخه‌ی AVIF</b> — برای '+FAN(av)+' والپیپر ساخته می‌شود<small>چند ثانیه برای هر والپیپر؛ فقط یک بار</small></div>'}
   if(files)h+='<div class="gl"><b>آپلود فایل</b> — '+FAN(files)+' فایل جدید به فضای ابری فرستاده می‌شود<small>سنگین‌ترین بخش انتشار</small></div>';
   if(inc.length)h+='<div class="gl"><span class="wr">'+FAN(inc.length)+' والپیپر ناقص است و رد می‌شود</span><small>'+inc.slice(0,5).map(w=>esc2(w.title||w.id)).join('، ')+(inc.length>5?' و '+FAN(inc.length-5)+' مورد دیگر':'')+'</small></div>'}
  return{h:h,any:any}}

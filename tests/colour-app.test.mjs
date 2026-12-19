@@ -74,11 +74,13 @@ test('colIds: a colour collection with a family or mood key follows that group',
   const many = [];
   for (let i = 0; i < 6; i++) many.push({ id: 'd' + i, dom: '#1c2a9a' });
   many.push({ id: 'x', dom: '#e5484d' });
+  for (let i = 0; i < 6; i++) many.push({ id: 'g' + i, dom: '#8a8f98' });
   const c = load(many);
   const dark = JSON.parse(JSON.stringify(vm.runInContext("colIds({ colour: 'blue-dark', ids: [] })", c)));
   assert.equal(dark.length, 6);
-  const cool = JSON.parse(JSON.stringify(vm.runInContext("colIds({ colour: 'mood:cool', ids: [] })", c)));
-  assert.equal(cool.length, 6);
+  const neutral = JSON.parse(JSON.stringify(vm.runInContext("colIds({ colour: 'mood:neutral', ids: [] })", c)));
+  assert.equal(neutral.length, 6);
+  assert.equal(JSON.parse(JSON.stringify(vm.runInContext("colIds({ colour: 'mood:cool', ids: [] })", c))).length, 0, 'the cool group no longer exists');
   assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext("colIds({ colour: 'red', ids: [] })", c))), ['x']);
 });
 

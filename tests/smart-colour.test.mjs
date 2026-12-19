@@ -20,9 +20,12 @@ test('tone and family keys are recognised; bucket keys are not families', () => 
   assert.equal(C.isFamily('mood:warm'), false);
 });
 
-test('mood: warm, cool and neutral buckets', () => {
-  assert.equal(C.mood('red'), 'warm');
-  assert.equal(C.mood('blue'), 'cool');
+test('mood: only neutral is left (warm and cool were removed in 1.9.253)', () => {
+  assert.equal(C.mood('red'), '');
+  assert.equal(C.mood('blue'), '');
+  assert.equal(C.mood('pink'), '');
+  assert.equal(C.MOODS.warm, undefined);
+  assert.equal(C.MOODS.cool, undefined);
   assert.equal(C.mood('gray'), 'neutral');
   assert.equal(C.mood('mono'), 'neutral');
 });
@@ -31,15 +34,18 @@ test('matches: bucket, family and mood keys', () => {
   assert.equal(C.matches('#1c2a9a', 'blue'), true);
   assert.equal(C.matches('#1c2a9a', 'blue-dark'), true);
   assert.equal(C.matches('#1c2a9a', 'blue-light'), false);
-  assert.equal(C.matches('#1c2a9a', 'mood:cool'), true);
+  assert.equal(C.matches('#1c2a9a', 'mood:cool'), false);
   assert.equal(C.matches('#1c2a9a', 'mood:warm'), false);
+  assert.equal(C.matches('#8a8f98', 'mood:neutral'), true);
   assert.equal(C.matches('', 'blue'), false);
 });
 
 test('label: Persian and English names for families and moods', () => {
   assert.equal(C.label('blue-dark').fa, 'آبی تیره');
   assert.equal(C.label('blue-dark').en, 'Blue Dark');
-  assert.equal(C.label('mood:warm').fa, 'گرم');
+  assert.equal(C.label('mood:warm'), null);
+  assert.equal(C.label('mood:cool'), null);
+  assert.equal(C.label('pink').fa, 'صورتی');
   assert.equal(C.label('red').en, 'Red');
   assert.equal(C.label('nope'), null);
 });
@@ -89,9 +95,25 @@ test('smartGroups: mood groups overlap colour groups and are marked as mood', ()
   const items = [];
   for (let i = 0; i < 6; i++) items.push({ id: 'r' + i, dom: '#e5484d' });
   for (let i = 0; i < 6; i++) items.push({ id: 'o' + i, dom: '#ff8800' });
+  for (let i = 0; i < 6; i++) items.push({ id: 'g' + i, dom: '#8a8f98' });
   const gs = C.smartGroups(items);
-  const warm = gs.find((g) => g.key === 'mood:warm');
-  assert.equal(warm.kind, 'mood');
-  assert.equal(warm.ids.length, 12);
+  assert.equal(gs.find((g) => g.key === 'mood:warm'), undefined, 'no warm group');
+  assert.equal(gs.find((g) => g.key === 'mood:cool'), undefined, 'no cool group');
+  const ne = gs.find((g) => g.key === 'mood:neutral');
+  assert.equal(ne.kind, 'mood');
+  assert.equal(ne.ids.length, 6);
   assert.ok(gs.some((g) => g.key === 'red'), 'one tone only: the bucket is the colour group');
+});
+
+test('pink: its own colour group, found by its colour code', () => {
+  for (const hex of ['#d6409f', '#ff69b4', '#ff1493', '#ffb6c1', '#ffc0cb', '#ff8fa3', '#f8bbd0'])
+    assert.equal(C.bucket(hex), 'pink', hex);
+  assert.equal(C.bucket('#e5484d'), 'red');
+  assert.equal(C.bucket('#8e4ec6'), 'purple');
+  const items = [];
+  for (let i = 0; i < 6; i++) items.push({ id: 'p' + i, dom: '#d6409f' });
+  const gs = C.smartGroups(items);
+  assert.deepEqual(gs.map((g) => g.key), ['pink']);
+  assert.equal(C.label('pink').en, 'Pink');
+  assert.equal(C.matches('#ffc0cb', 'pink'), true);
 });
