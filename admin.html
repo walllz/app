@@ -153,7 +153,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{vw:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notif:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.65.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.67.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=async()=>{await keepScores();return DB.set('kv','content',C)},uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -364,7 +364,7 @@ async overview(){const nbad=C.notifications.filter(n=>(n.link.k==='wall'&&!C.wal
 async walls(){const L=C.walls.filter(w=>(!Q.cat||w.cat===Q.cat)&&(!Q.type||w.type===Q.type)&&(!Q.q||(w.title||'').includes(Q.q)));
  const th=await Promise.all(L.map(w=>url(w.id+'/'+(w.type==='24h'?'day':w.type==='dual'?'lock':'cover'))));
  return `<h2>Wallpapers</h2><p class="sub">Add images here; each wallpaper shows in the app with its own files.</p>
- <div class="bar"><button class="btn p" data-act="new">+ New wallpaper</button><button class="btn" data-act="bulk">Bulk upload images…</button><input id="bulkf" type="file" accept="image/*" multiple hidden>
+ <div class="bar"><button class="btn p" data-act="new">+ New wallpaper</button><button class="btn" data-act="bulk">Bulk upload images…</button><button class="btn" data-act="folder">Add a folder…</button><input id="bulkf" type="file" accept="image/*" multiple hidden>
  <input id="fq" placeholder="Search title" value="${esc(Q.q)}"><select id="fc"><option value="">All categories</option>${C.categories.map(c=>`<option value="${c.slug}" ${Q.cat===c.slug?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
  <select id="ft"><option value="">All types</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${Q.type===k?'selected':''}>${v}</option>`).join('')}</select></div>
  <div class="grid">${L.map((w,i)=>`<div class="w" data-edit="${w.id}"><div class="im" style="${th[i]?`background-image:url(${th[i]})`:''}">${th[i]?'':'no image'}</div><span class="tag">${TYPES[w.type].split(' ')[0]}</span>${missing(w).length?'<span class="warn" title="Missing files">!</span>':''}<div class="acts"><button class="ab" data-edit="${w.id}">✎ Edit</button><button class="ab d" data-delw="${w.id}">🗑 Delete</button></div><div class="t"><b>${esc(w.title||w.id)}</b><span>${esc(catName(w.cat))}</span></div></div>`).join('')||'<p class="sub">No wallpapers match these filters. Clear them or press Add.</p>'}</div>`},
@@ -1437,7 +1437,7 @@ VIEW.walls=async function(){const L=wList(),th=await Promise.all(L.map(w=>url(w.
  <div class="seg"><button class="${Q.seg!=='u'?'on':''}" data-seg="a">All <small>${C.walls.length}</small></button><button class="${Q.seg==='u'?'on':''}" data-seg="u">Unassigned <small>${nu}</small></button>${nm||Q.seg==='m'?`<button class="${Q.seg==='m'?'on':''}" data-seg="m">Missing files <small>${nm}</small></button>`:''}</div>
  ${Q.seg==='m'?`<div class="bar"><span class="sub" style="margin:0">Wallpapers whose files are missing or were not found. Nothing is deleted automatically: find the files in a folder, open a wallpaper to upload again, or use Select to remove the lost files (or the wallpapers) of several at once.</span><button class="btn p" data-act="findlost">Find in a folder…</button><button class="btn" data-act="rescan">Check again</button></div>`:''}
  ${Q.seg==='u'?`<div class="bar"><span class="sub" style="margin:0">Wallpapers without a category or author. They still show in the app (under “Other” / “Wallzz”) until you fill them in.</span><button class="btn" data-act="autocat">Auto-detect categories</button></div>`:''}
- <div class="bars"><div class="card"><div class="pvl">Add</div><div class="bar"><button class="btn p" data-act="new">+ New wallpaper</button><button class="btn" data-act="bulk">Bulk upload images…</button><button class="btn" data-act="dups">Find duplicates…</button><button class="btn ${SELM?'p':''}" data-act="selm">${SELM?'✓ Selecting':'☑ Select'}</button></div></div><div class="card fl"><div class="pvl">Filters</div><div class="bar">
+ <div class="bars"><div class="card"><div class="pvl">Add</div><div class="bar"><button class="btn p" data-act="new">+ New wallpaper</button><button class="btn" data-act="bulk">Bulk upload images…</button><button class="btn" data-act="folder">Add a folder…</button><button class="btn" data-act="dups">Find duplicates…</button><button class="btn ${SELM?'p':''}" data-act="selm">${SELM?'✓ Selecting':'☑ Select'}</button></div></div><div class="card fl"><div class="pvl">Filters</div><div class="bar">
  <input id="fq" placeholder="Search title" value="${esc(Q.q)}"><select id="fc"><option value="">All categories</option><option value="__u" ${Q.cat==='__u'?'selected':''}>Unassigned</option>${C.categories.map(c=>`<option value="${c.slug}" ${Q.cat===c.slug?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
  <select id="ft"><option value="">All types</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${Q.type===k?'selected':''}>${v}</option>`).join('')}</select><select id="fs"><option value="">${qt('All scores')}</option>${SCORE_BANDS.map(([k,v])=>`<option value="${k}" ${Q.score===k?'selected':''}>${qt(v)}</option>`).join('')}</select></div></div></div>${bar}
  <div class="grid">${L.map((w,i)=>`<div class="w ${SEL.has(w.id)?'sel':''}" data-wid="${w.id}" ${SELM?`data-sel="${w.id}"`:`data-edit="${w.id}" draggable="true"`}><div class="im" style="${th[i]?`background-image:url(${th[i]})`:''}">${th[i]?'':'no image'}</div><span class="tag">${TYPES[w.type].split(' ')[0]}</span>${!SELM&&C.categories.some(c=>c.cover===w.id)?'<span class="cvs" title="Category cover">★</span>':''}${U_(w)?`<span class="un">${!w.cat?'No category':'No author'}</span>`:''}${SELM?`<span class="ck ${SEL.has(w.id)?'on':''}"></span>`:`${mfiles(w).length?'<span class="warn" title="Missing files">!</span>':''}<div class="acts"><button class="ab" data-edit="${w.id}">✎ Edit</button><button class="ab d" data-delw="${w.id}">🗑 Delete</button></div>`}<div class="t"><div class="tr">${scoreBadge(w)}<b>${esc(w.title||w.id)}</b></div><span>${esc(catsLabel(w))}</span></div></div>`).join('')||'<p class="sub">No wallpapers match these filters. Clear them or press Add.</p>'}</div>`};
@@ -1451,9 +1451,10 @@ function openBulk(){const o=document.getElementById('bov')||Object.assign(docume
  o.innerHTML=`<div class="card"><h2>Bulk upload</h2><p class="sub">Auto-detect reads the file names: title, category (when the name contains a category name), videos (the poster is taken from the first frame) and pairs such as name-lock + name-home (Dual) or name-day + name-night (24-hour). Anything not detected stays Unassigned, so you can list it first and fill it in later.</p>
  <div class="row"><label>Category</label><select id="bu_c"><option value="auto">Auto-detect (else Unassigned)</option><option value="__u">Unassigned</option>${C.categories.map(c=>`<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select></div>
  <div class="row"><label>Type</label><select id="bu_t"><option value="auto">Auto-detect (image; name-lock + name-home = dual, name-day + name-night = 24-hour)</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div class="row"><label>Author</label><select id="bu_a"><option value="">Unassigned</option>${C.authors.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
- <div class="row"><label></label><label class="sub" style="width:auto;flex:1"><input type="checkbox" id="bu_s" checked> Short automatic names (like 2MJO03). Untick to use the file names as display names</label></div><label class="dz" id="bdz"><span><b>Choose or drop images / videos here</b><span id="bu_m"></span></span><input type="file" id="bulkf" multiple accept="image/*,video/*" hidden></label>
+ <div class="row"><label></label><label class="sub" style="width:auto;flex:1"><input type="checkbox" id="bu_s" checked> Short automatic names (like 2MJO03). Untick to use the file names as display names</label></div><div class="row"><label>Duplicates</label><select id="bu_d"><option value="ask">Ask me each time (shows which file has the higher quality)</option><option value="better">Automatic: replace the old one when the new file is better, skip it when it is not</option><option value="skip">Always skip a same or look-alike picture</option></select></div><label class="dz" id="bdz"><span><b>Choose or drop images / videos here</b><span id="bu_m"></span></span><input type="file" id="bulkf" multiple accept="image/*,video/*" hidden></label>
  <div class="bar" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="bclose">Close</button></div></div>`;
- if(Q.cat&&Q.cat!=='__u')$('#bu_c').value=Q.cat}
+ if(Q.cat&&Q.cat!=='__u')$('#bu_c').value=Q.cat;getDupPol().then(v=>{const s=$('#bu_d');if(s)s.value=v})}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='bu_d')DB.set('kv','dupPolicy',e.target.value).catch(()=>{})});
 /* v2.39.0: duplicate check on adding. Same picture (SHA-256 of the stored copy) or same file name as a wallpaper
    already in the library, or the same picture twice in this batch: both pictures are shown and you choose
    keep both / keep the old / replace the old with the new. "Apply to all" repeats the choice for the rest of the batch. */
@@ -1479,11 +1480,29 @@ async function findDup(parts,skipId){
     if(best&&best.rank===4)break}
   return best}
 const dupMsg=h=>'این فایل شبیه «'+(h.w.title||autoTitle(h.w.id))+'» ('+h.w.id+') است: '+(h.reasons||[]).join('، ')+'.\n\nبه‌هرحال استفاده شود؟';
-/* asks what to do with a duplicate; resolves 'add' | 'skip' | 'replace'. st.all remembers "apply to all" for the rest of the batch */
-async function dupDecide(hit,parts,f,st){let act=st.all;
-  if(!act||(act==='replace'&&(!hit.w||hit.batch))){const oldUrl=hit.w?await previewUrl(await blobOf(hit.w,PREVIEW_ROLE(hit.w))):'',pv=(parts.find(x=>/^(cover|lock|day|main)$/.test(x.role))||parts[0]).p.b,newUrl=await previewUrl(pv);
-    const r=await askDup(hit,parts,{f},oldUrl,newUrl);if(oldUrl)URL.revokeObjectURL(oldUrl);if(newUrl)URL.revokeObjectURL(newUrl);act=r.act;if(r.all)st.all=act}
-  return act==='both'?'add':act}
+/* v2.66.0: quality-aware duplicates. qCmp compares the stored wallpaper with the new file (quality score of the ORIGINAL upload, then pixel count) and says whether the new one is better / worse / about the same. */
+const DUPPOL_DEF='ask';
+async function getDupPol(){try{const v=await DB.get('kv','dupPolicy');return v==='better'||v==='skip'?v:DUPPOL_DEF}catch(e){return DUPPOL_DEF}}
+function qCmpM(oldM,newM){const os=qScore(oldM).score,ns=qScore(newM).score,pr=(newM.w*newM.h)/(oldM.w*oldM.h),d=ns-os;
+ let v='same';if(d>=3||(Math.abs(d)<3&&pr>=1.15))v='better';else if(d<=-3||(Math.abs(d)<3&&pr<=0.87))v='worse';
+ return{v,os,ns,pr,oldM,newM}}
+function qCmp(hit,parts){try{
+ if(!hit||!hit.w||parts.some(x=>x.role==='video')||hit.w.type==='video')return{v:'unknown'};
+ const role=hit.role||PREVIEW_ROLE(hit.w),q=hit.w.qo&&hit.w.qo[role],r=hit.rec,
+  oldM=q&&q.w?q:(r&&r.w?{w:r.w,h:r.h,bytes:r.osize||r.size||0,video:0}:null),
+  np=(parts.find(x=>x.role===role)||parts.find(x=>/^(cover|lock|day|main)$/.test(x.role))||parts[0]).p,
+  newM={w:np.w,h:np.h,bytes:np.osize||np.size||0,video:0};
+ if(!oldM||!oldM.w||!newM.w)return{v:'unknown'};
+ return qCmpM(oldM,newM)}catch(e){return{v:'unknown'}}}
+/* asks what to do with a duplicate; resolves 'add' | 'skip' | 'replace'. st.all remembers "apply to all" for the rest of the batch.
+   Policy (saved in this browser): ask = always ask; better = a same / look-alike picture is replaced when the new file is better and skipped when it is not; skip = a same / look-alike picture is always skipped. Weak matches (same size or name only) and duplicates inside the same batch are always asked. */
+async function dupDecide(hit,parts,f,st){let act=st.all;hit.cmp=qCmp(hit,parts);
+ if(!act&&hit.w&&!hit.batch){if(!st.pol)st.pol=await getDupPol();const strong=hit.kind==='same'||hit.kind==='similar';
+  if(strong&&st.pol==='skip')return 'skip';
+  if(strong&&st.pol==='better'&&hit.cmp.v!=='unknown')return hit.cmp.v==='better'?'replace':'skip'}
+ if(!act||(act==='replace'&&(!hit.w||hit.batch))){const oldUrl=hit.w?await previewUrl(await blobOf(hit.w,PREVIEW_ROLE(hit.w))):'',pv=(parts.find(x=>/^(cover|lock|day|main)$/.test(x.role))||parts[0]).p.b,newUrl=await previewUrl(pv);
+  const r=await askDup(hit,parts,{f},oldUrl,newUrl);if(oldUrl)URL.revokeObjectURL(oldUrl);if(newUrl)URL.revokeObjectURL(newUrl);act=r.act;if(r.all)st.all=act}
+ return act==='both'?'add':act}
 async function planUnit(it,pair,ft){
   if(pair){const by=Object.fromEntries(pair.map(x=>[x.role,x.f]));const origName=pair.map(x=>x.f.name).join(' + ');
     return by.lock?{type:'dual',base:it.base,origName,parts:[{role:'lock',file:by.lock},{role:'home',file:by.home}]}
@@ -1500,20 +1519,24 @@ function askDup(hit,parts,it,oldUrl,newUrl){return new Promise(res=>{
   const WHY={same:'این تصویر از قبل در کتابخانه است (کاملاً یکسان).',similar:'تصویری بسیار شبیه به این از قبل در کتابخانه هست؛ احتمالاً همان تصویر با اندازه یا کیفیت دیگر.',size:'فایلی با همین حجم و ابعاد از قبل در کتابخانه هست؛ احتمالاً همان فایل است.',name:'نام اصلی این فایل با یک فایل موجود یکی است؛ تصویرها ممکن است متفاوت باشند.'};
   const why=(hit.batch?'در همین افزودن: ':'')+(WHY[hit.kind]||WHY.name),rs=(hit.reasons||[]).join(' · ');
   const info=r=>esc((r.name||'')+(r.osize||r.size?' · '+fmtMB(r.osize||r.size):'')+(r.w?' · '+r.w+'×'+r.h:''));
+  const cm=hit.cmp||{v:'unknown'},chip=m=>m?'امتیاز '+qScore(m).score+' · '+m.w+'×'+m.h+' · '+fmtMB(m.bytes||0):'';
+  const VT={better:['#2ecc71','فایل جدید کیفیت بالاتر دارد (پیشنهاد: جایگزین کردن قدیمی با جدید)'],worse:['#e5484d','فایل جدید کیفیت پایین‌تر است؛ جایگزین کردن کیفیت را کم می‌کند (پیشنهاد: نگه داشتن قدیمی)'],same:['#e8a33a','کیفیت دو فایل تقریباً برابر است']};
+  const cmpBox=cm.v!=='unknown'&&VT[cm.v]?`<div style="border:1px solid ${VT[cm.v][0]};border-radius:12px;padding:8px 12px;margin:8px 0"><b style="color:${VT[cm.v][0]}">${VT[cm.v][1]}</b><div class="sub" dir="ltr">${esc('قدیمی: '+chip(cm.oldM))}</div><div class="sub" dir="ltr">${esc('جدید: '+chip(cm.newM))}</div></div>`:'';
+  const pRep=cm.v==='better',pSkip=cm.v==='worse'||cm.v==='same';
   const newSize=parts.reduce((t,x)=>t+(x.p.osize||x.p.size||0),0);
   const oldName=old?(((old.files||{})[hit.role]||{}).name||old.origName||''):'';
   const el=document.createElement('div');el.id='dupov';
   el.setAttribute('style','position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px');
-  el.innerHTML=`<div class="card" style="max-width:720px;width:100%;max-height:92vh;overflow:auto"><h2 style="margin-top:0">تصویر تکراری</h2><p class="sub">${esc(why)}</p>${rs?`<p class="sub" dir="auto"><b>${esc(rs)}</b></p>`:''}
+  el.innerHTML=`<div class="card" style="max-width:720px;width:100%;max-height:92vh;overflow:auto"><h2 style="margin-top:0">تصویر تکراری</h2><p class="sub">${esc(why)}</p>${rs?`<p class="sub" dir="auto"><b>${esc(rs)}</b></p>`:''}${cmpBox}
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0">
    <div><b>${hit.batch?'مورد قبلی در همین افزودن':'موجود در کتابخانه'}</b>${oldUrl?`<img alt="" src="${oldUrl}" style="width:100%;border-radius:12px;margin-top:6px">`:'<div class="sub">پیش‌نمایش نیست</div>'}<div class="sub" dir="auto">${esc(title)}${old?' · '+esc(old.id):''}</div><div class="sub" dir="ltr">${hit.rec?info(hit.rec):esc(oldName)}</div></div>
    <div><b>فایل جدید</b>${newUrl?`<img alt="" src="${newUrl}" style="width:100%;border-radius:12px;margin-top:6px">`:'<div class="sub">پیش‌نمایش نیست</div>'}<div class="sub" dir="ltr">${hit.nrec?info(hit.nrec):esc(it.f.name)+' · '+fmtMB(newSize)}</div></div>
   </div>
   <label class="row" style="gap:8px"><input type="checkbox" id="dupall"> برای همه‌ی موارد تکراری در این افزودن</label>
   <div class="bar" style="flex-wrap:wrap">
-   <button class="btn p" data-dup="both">نگه داشتن هر دو</button>
-   <button class="btn" data-dup="skip">${canRep?'نگه داشتن قدیمی و رد جدید':'رد کردن این مورد'}</button>
-   ${canRep?'<button class="btn d" data-dup="replace">جایگزین کردن قدیمی با جدید</button>':''}
+   <button class="btn" data-dup="both">نگه داشتن هر دو</button>
+   <button class="btn ${pSkip?'p':''}" data-dup="skip">${canRep?'نگه داشتن قدیمی و رد جدید':'رد کردن این مورد'}</button>
+   ${canRep?`<button class="btn ${pRep?'p':'d'}" data-dup="replace">جایگزین کردن قدیمی با جدید</button>`:''}
   </div></div>`;
   document.body.appendChild(el);
   el.querySelectorAll('[data-dup]').forEach(b=>b.onclick=()=>{const all=!!el.querySelector('#dupall').checked;el.remove();res({act:b.dataset.dup,all})});
@@ -1529,13 +1552,15 @@ async function openDups(){
 async function paintDups(){
   const o=document.getElementById('dupsv');if(!o)return;
   DUPG=DUP.groups(DUPI,{minRank:DUPN?1:2});
+  const qk=id=>{const w=C.walls.find(x=>x.id===id),r=((DUPI.find(x=>x.id===id)||{recs:[]}).recs||[])[0],q=w&&w.qo&&w.qo[PREVIEW_ROLE(w)],m=q&&q.w?q:(r&&r.w?{w:r.w,h:r.h,bytes:r.osize||r.size||0}:null);return m?{s:qScore(m).score,px:m.w*m.h}:{s:-1,px:0}};
+  DUPG.forEach(g=>{g.ids=g.ids.map((id,i)=>({id,i,k:qk(id)})).sort((a,b)=>b.k.s-a.k.s||b.k.px-a.k.px||a.i-b.i).map(x=>x.id);g.q=Object.fromEntries(g.ids.map(id=>[id,qk(id)]))});
   DUPSEL=new Set([...DUPSEL].filter(id=>C.walls.some(w=>w.id===id)));
   DUPG.forEach(g=>g.ids.slice(1).forEach(id=>{if(!g._init)DUPSEL.add(id)}));DUPG.forEach(g=>g._init=1);
   const ths={};for(const g of DUPG)for(const id of g.ids){const w=C.walls.find(x=>x.id===id);if(w)ths[id]=await url(w.id+'/'+PRIM[w.type])}
   const info=r=>esc((r.name||'')+(r.osize||r.size?' · '+fmtMB(r.osize||r.size):'')+(r.w?' · '+r.w+'×'+r.h:''));
   const card=(g,gi)=>{const why=[...new Set(g.links.flatMap(l=>DUP.reasons(l.sig)))].join(' · ');
     return `<div class="card" style="margin:10px 0"><b>گروه ${gi+1}</b> <span class="sub" dir="auto">${esc(why)}</span><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">${g.ids.map((id,i)=>{const w=C.walls.find(x=>x.id===id);if(!w)return '';const rs=(DUPI.find(x=>x.id===id)||{recs:[]}).recs,r=rs[0];
-      return `<label style="width:150px;display:block"><div class="im" style="height:200px;border-radius:12px;background-size:cover;background-position:center;${ths[id]?`background-image:url(${ths[id]})`:''}"></div><div dir="auto"><b>${esc(w.title||autoTitle(w.id))}</b></div><div class="sub" dir="ltr">${esc(w.id)}</div>${r?`<div class="sub" dir="ltr">${info(r)}</div>`:''}<div class="row" style="gap:6px"><input type="checkbox" data-dupdel="${esc(id)}" ${DUPSEL.has(id)?'checked':''}> ${i===0?'(پیشنهاد: نگه داشتن) حذف':'حذف'}</div></label>`}).join('')}</div></div>`};
+      return `<label style="width:150px;display:block"><div class="im" style="height:200px;border-radius:12px;background-size:cover;background-position:center;${ths[id]?`background-image:url(${ths[id]})`:''}"></div><div dir="auto"><b>${esc(w.title||autoTitle(w.id))}</b></div><div class="sub" dir="ltr">${esc(w.id)}</div>${r?`<div class="sub" dir="ltr">${info(r)}${g.q&&g.q[id]&&g.q[id].s>=0?' · امتیاز '+g.q[id].s:''}</div>`:''}<div class="row" style="gap:6px"><input type="checkbox" data-dupdel="${esc(id)}" ${DUPSEL.has(id)?'checked':''}> ${i===0?'(بهترین کیفیت؛ پیشنهاد: نگه داشتن) حذف':'حذف'}</div></label>`}).join('')}</div></div>`};
   o.innerHTML=`<div class="card" style="max-width:900px;width:100%;max-height:92vh;overflow:auto"><h2 style="margin-top:0">تصویرهای تکراری</h2><p class="sub">${DUPG.length?DUPG.length+' گروه تکراری پیدا شد. از هر گروه اولی پیشنهاد می‌شود نگه داشته شود؛ مواردی که تیک دارند حذف می‌شوند. از هر گروه دست‌کم یکی نگه داشته می‌شود.':'تکراری پیدا نشد.'}</p>
    <label class="row" style="gap:8px"><input type="checkbox" id="dupnm" ${DUPN?'checked':''}> هم‌نام بودن به‌تنهایی هم حساب شود</label>${DUPG.map(card).join('')}
    <div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-dupx="1">بستن</button>${DUPG.length?`<button class="btn d" data-dupgo="1">حذف موارد تیک‌خورده (${DUPSEL.size})</button>`:''}</div></div>`;
@@ -1570,7 +1595,7 @@ async function bulkImport(fs){fs=fs.filter(f=>/^(image|video)\//.test(f.type));i
   C.walls.push(w);added.push({w,shas:parts.map(x=>x.p.sha)});n++;if(U_(w))un++}
  await save();const o=$('#bov');o&&o.remove();if(un)Q.seg='u';
  toast(n+' wallpapers added'+(skipped?' · '+skipped+' skipped':'')+(replaced?' · '+replaced+' replaced':'')+' · '+un+' unassigned');draw()}
-['dragover','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('#bdz');if(!z)return;e.preventDefault();if(ev==='drop')bulkImport([...e.dataTransfer.files])}));
+['dragover','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('#bdz');if(!z)return;e.preventDefault();if(ev==='drop'){const dt=e.dataTransfer,en=[...(dt.items||[])].map(i=>i.webkitGetAsEntry?i.webkitGetAsEntry():null),fl=[...dt.files];collectDrop(en,fl).then(r=>bulkImport(r.files))}}));
 let DRG=null;
 document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('[data-crow]');if(r){DRG=+r.dataset.crow;e.dataTransfer.effectAllowed='move'}});
 document.addEventListener('dragover',e=>{if(DRG!==null&&e.target.closest&&e.target.closest('[data-crow]'))e.preventDefault()});
@@ -1662,6 +1687,7 @@ async function fillQuality(){const box=document.getElementById('e_q');if(!box||!
 /* ---------- v2.20.0: mouse selection, drag & drop order, drop files to add ---------- */
 let RV=null;const DND={id:null,t:0};
 (function(){const st=document.createElement('style');st.textContent='.grid .w.dl{box-shadow:inset 5px 0 0 #3b82f6}.grid .w.dr{box-shadow:inset -5px 0 0 #3b82f6}.grid.gdrop{outline:2px dashed #3b82f6;outline-offset:-6px}.grid .w.dragging{opacity:.4}.rbox{position:fixed;border:1px solid #3b82f6;background:rgba(59,130,246,.15);pointer-events:none;z-index:50}.rvl{max-height:55vh;overflow:auto;display:grid;gap:8px}.rvr{display:grid;grid-template-columns:56px 1fr 1fr 1fr;gap:8px;align-items:center}.rvth{width:56px;height:56px;border-radius:8px;background:#222 center/cover no-repeat}';document.head.append(st)})();
+document.head.insertAdjacentHTML('beforeend','<style>.rv2{border:1px solid var(--ln);border-radius:12px;padding:8px}.rv2 .t{display:grid;grid-template-columns:56px 56px 1fr 210px;gap:8px;align-items:center}.rv2 .d{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:8px;margin-top:8px}.rvchip{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid currentColor;font-size:12px}.rvfl .btn.on{outline:2px solid #3b82f6}</style>');
 const isFiles=e=>!!(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'));
 const isMedia=f=>/^(image|video)\//.test(f.type);
 
@@ -1677,8 +1703,8 @@ document.addEventListener('drop',async e=>{const grid=e.target.closest&&e.target
  if(DND.id&&grid){e.preventDefault();const id=DND.id;DND.id=null;const c=e.target.closest('.grid .w[data-wid]'),side=c&&c.classList.contains('dr')?1:0,tid=c&&c.dataset.wid!==id?c.dataset.wid:null;
   const from=C.walls.findIndex(x=>x.id===id);if(from<0)return;const[m]=C.walls.splice(from,1);
   let to=tid?C.walls.findIndex(x=>x.id===tid)+side:C.walls.length;C.walls.splice(to,0,m);await save();draw();return}
- if(!isFiles(e)||e.target.closest('#bdz'))return;e.preventDefault();grid&&grid.classList.remove('gdrop');
- const fs=[...e.dataTransfer.files].filter(isMedia);if(!fs.length)return;if(fs.length===1)addOne(fs[0]);else openReview(fs)});
+ if(!isFiles(e)||e.target.closest('.ov,[data-dz],[data-setupdrop]'))return;e.preventDefault();grid&&grid.classList.remove('gdrop');
+ const dt=e.dataTransfer,en=[...(dt.items||[])].map(i=>i.webkitGetAsEntry?i.webkitGetAsEntry():null),fl=[...dt.files];startDrop(await collectDrop(en,fl))});
 
 /* a single dropped file opens the full new-wallpaper form with the file already attached */
 async function addOne(f){await edit(null);ED.origName=f.name;if(/^video\//.test(f.type)){ED.type='video';ED._p={};await paintEd();await setFile('video',f);const ps=await poster(f);if(ps){ED._p.cover=ps;ED.files.cover={ext:ext(ps,'poster.jpg')};readEd();paintEd()}}else await setFile('cover',f)}
@@ -1686,16 +1712,89 @@ async function addOne(f){await edit(null);ED.origName=f.name;if(/^video\//.test(
 /* several dropped files open a review form: title, category and author for each; nothing is added until Confirm */
 /* v2.21.0: the type choices for a file. A video can only be a video; an image can be any image type (24-hour and dual need their second image, added in the editor). */
 function typeOpts(f){const v=/^video\//.test(f.type);return Object.entries(TYPES).filter(([k])=>v?k==='video':k!=='video').map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}
-function openReview(fs){RV=fs;const o=document.getElementById('rvv')||Object.assign(document.createElement('div'),{id:'rvv',className:'ov'});document.body.append(o);
+/* v2.67.0: dropping several files or a whole folder (on the Wallpapers page, or with "Add a folder…") first CHECKS every file against the library and against the other files of the drop, then lists them: new / identical / better / lower quality / same quality / possible duplicate / duplicate in this drop. Each row has its own action (add as new, replace the existing wallpaper, skip), suggested from the result. Nothing changes until Apply. */
+const RVST={new:['New','#2ecc71'],same:['Identical to','#8a8f98'],better:['Better quality than','#2ecc71'],worse:['Lower quality than','#e5484d'],equal:['Same quality as','#e8a33a'],weak:['Possible duplicate of','#e8a33a'],batch:['Duplicate in this drop','#8a8f98']};
+const RVGRP={new:'new',better:'better',worse:'worse',same:'dup',equal:'dup',batch:'dup',weak:'weak'};
+let RVR=null,RVU=[],RVF='all';
+const rvMeta=p=>({w:p.w,h:p.h,bytes:p.osize||p.size||0,video:0});
+const rvRec=p=>({sha:p.sha,size:p.size,osize:p.osize,name:p.name,w:p.w,h:p.h,ph:p.ph||''});
+const rvFolder=f=>{const s=String(f._path||f.webkitRelativePath||'').split('/').filter(Boolean);return s.length>1?s[s.length-2]:''};
+function rvFree(){RVU.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});RVU=[];RVR=null}
+/* reads dropped items (files and folders, any depth). Entries must be taken from the event before any await: collectDrop(entries, files) */
+async function collectDrop(ents,fl){const out=[];let ign=0,dirs=false;
+ const rd=async d=>{const r=d.createReader(),all=[];for(;;){const b=await new Promise((ok,no)=>r.readEntries(ok,no));if(!b.length)break;all.push(...b)}return all};
+ const walk=async en=>{try{if(en.isFile){const f=await new Promise((ok,no)=>en.file(ok,no));if(isMedia(f)){f._path=en.fullPath||'';out.push(f)}else ign++}else if(en.isDirectory){dirs=true;for(const c of await rd(en))await walk(c)}}catch(e){ign++}};
+ if(ents&&ents.length&&ents.every(Boolean)){for(const en of ents)await walk(en)}else for(const f of fl||[]){isMedia(f)?out.push(f):ign++}
+ out.sort((a,b)=>String(a._path||a.name).localeCompare(String(b._path||b.name),undefined,{numeric:true}));
+ return{files:out,ign,dirs}}
+function startDrop(r){if(!r.files.length){toast(r.ign?'No images or videos found in what you dropped':'Nothing to add');return}
+ if(r.files.length===1&&!r.dirs)addOne(r.files[0]);else openReview(r.files,r.ign)}
+function pickFolder(){const i=document.createElement('input');i.type='file';i.webkitdirectory=true;i.multiple=true;i.onchange=()=>{const all=[...i.files],fs=all.filter(isMedia);fs.forEach(f=>f._path=f.webkitRelativePath);startDrop({files:fs,ign:all.length-fs.length,dirs:true})};i.click()}
+async function analyzeDrop(fs,tick){const rows=[];
+ for(let i=0;i<fs.length;i++){if(RV!==fs)return null;tick&&tick(i+1);
+  const f=fs[i],row={f,i,status:'new',act:'add',vid:/^video\//.test(f.type),note:''};
+  const gs=guess(f.name),gf=guess(rvFolder(f));row.cat=gs.cat||gf.cat||(Q.cat&&Q.cat!=='__u'?Q.cat:'');
+  if(/^image\//.test(f.type)){row.th=URL.createObjectURL(f);RVU.push(row.th)}
+  if(!row.vid){const p=row.p=await prepFile(f),parts=[{role:'cover',p}];row.rec=rvRec(p);
+   let hit=await findDup(parts);
+   if(!hit){const nm=baseName(f.name);const w=nm?C.walls.find(x=>!Object.values(x.files||{}).some(q=>q&&q.name)&&baseName(x.origName)===nm):null;if(w)hit={w,kind:'name',rank:1,reasons:[]}}
+   if(hit){row.hit=hit;const c=row.cmp=qCmp(hit,parts);
+    if(hit.kind==='same'){row.status='same';row.act='skip'}
+    else if(hit.kind==='similar'){if(c.v==='better'){row.status='better';row.act='replace'}else if(c.v==='worse'){row.status='worse';row.act='skip'}else if(c.v==='same'){row.status='equal';row.act='skip'}else{row.status='weak';row.act='skip'}}
+    else if(hit.kind==='size'){row.status='weak';row.act='skip'}
+    else{row.status='weak';row.act='add'}
+    try{row.oth=await url(hit.w.id+'/'+PRIM[hit.w.type])||''}catch(e){row.oth=''}}
+   let best=null;for(const r of rows){if(!r.rec)continue;const c=DUP.compare(row.rec,r.rec);if(c.rank>=2&&(!best||c.rank>best.rank))best={r,rank:c.rank,kind:c.kind}}
+   if(best){const c=qCmpM(rvMeta(best.r.p),rvMeta(p));
+    if(c.v==='better'&&best.kind!=='same'){best.r.act='skip';best.r.note='Skipped: a better version is in this drop'}
+    else{row.status='batch';row.act='skip';row.dupOf=best.r;row.cmp=c;row.hit=null}}}
+  rows.push(row)}
+ return rows}
+async function openReview(fs,ign){RV=fs;RVR=null;RVF='all';const o=document.getElementById('rvv')||Object.assign(document.createElement('div'),{id:'rvv',className:'ov'});document.body.append(o);
+ o.innerHTML=`<div class="card" style="max-width:900px"><h2>Checking ${fs.length} file(s)…</h2><p class="sub" data-rvprog>0 / ${fs.length}</p><div class="bar" style="justify-content:flex-end"><button class="btn" data-rvx="1">Cancel</button></div></div>`;
+ const rows=await analyzeDrop(fs,n=>{const p=o.querySelector('[data-rvprog]');p&&(p.textContent=n+' / '+fs.length)});
+ if(!rows||RV!==fs)return;RVR=rows;paintReview(ign||0)}
+function paintReview(ign){const o=document.getElementById('rvv');if(!o||!RVR)return;
  const cats=C.categories.map(c=>`<option value="${c.slug}">${esc(c.name)}</option>`).join(''),auth=C.authors.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
- o.innerHTML=`<div class="card" style="max-width:820px"><h2>Add ${fs.length} wallpaper(s)</h2><p class="sub">Fill in the details, then confirm. Nothing is added until you confirm. Videos get their poster from the first frame.</p><div class="rvl">${fs.map((f,i)=>`<div class="rvr"><div class="rvth" style="${/^image\//.test(f.type)?`background-image:url(${URL.createObjectURL(f)})`:''}"></div><input dir="auto" data-rvt="${i}" value="" placeholder="Short automatic name (original: ${esc(f.name)})"><select data-rvc="${i}"><option value="">Unassigned</option>${cats}</select><select data-rva="${i}"><option value="">Unassigned</option>${auth}</select><select data-rvk="${i}">${typeOpts(f)}</select></div>`).join('')}</div><div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-rvx="1">Cancel</button><button class="btn p" data-rvok="1">Add ${fs.length}</button></div></div>`;
- const dc=Q.cat&&Q.cat!=='__u'?Q.cat:((C.categories[0]||{}).slug||'');o.querySelectorAll('[data-rvc]').forEach(s=>s.value=dc)}
+ const cnt={};RVR.forEach(r=>{const g=RVGRP[r.status];cnt[g]=(cnt[g]||0)+1});
+ const FL=[['all','All',RVR.length],['new','New',cnt.new||0],['better','Better quality',cnt.better||0],['worse','Lower quality',cnt.worse||0],['dup','Identical / duplicate',cnt.dup||0],['weak','Possible duplicates',cnt.weak||0]].filter(x=>x[0]==='all'||x[2]);
+ const row=r=>{const S=RVST[r.status],c=r.cmp&&r.cmp.oldM?r.cmp:null,mm=r.p?rvMeta(r.p):null,sc=mm&&mm.w?' · score '+qScore(mm).score:'';
+  const who=r.hit&&r.hit.w?(r.hit.w.title||autoTitle(r.hit.w.id)):r.dupOf?r.dupOf.f.name:'';
+  const canRep=!!(r.hit&&r.hit.w&&!r.vid),opts=[['add','Add as new'],...(canRep?[['replace','Replace the existing one']]:[]),['skip','Skip']].map(([v,l])=>`<option value="${v}" ${r.act===v?'selected':''}>${l}</option>`).join('');
+  const old=c&&r.hit?`<div class="sub" dir="ltr">${esc('Existing: score '+c.os+' · '+c.oldM.w+'×'+c.oldM.h+' · '+fmtMB(c.oldM.bytes||0))}</div>`:'';
+  return `<div class="rv2" data-rvrow="${r.i}" data-rvg="${RVGRP[r.status]}"><div class="t"><div class="rvth" style="${r.th?`background-image:url(${r.th})`:''}"></div><div class="rvth" style="${r.oth?`background-image:url(${r.oth})`:'background:none'}"></div><div style="min-width:0"><div><span class="rvchip" style="color:${S[1]}">${S[0]}</span> <b dir="auto">${esc(who)}</b></div><div class="sub" dir="ltr">${esc(r.f.name+' · '+fmtMB(r.f.size)+(mm&&mm.w?' · '+mm.w+'×'+mm.h:''))+sc}</div>${old}${r.note?`<div class="sub">${esc(r.note)}</div>`:''}</div><select data-rvact="${r.i}">${opts}</select></div>
+  <div class="d" data-rvdet="${r.i}"><input dir="auto" data-rvt="${r.i}" value="" placeholder="Short automatic name"><select data-rvc="${r.i}"><option value="">Unassigned</option>${cats}</select><select data-rva="${r.i}"><option value="">Unassigned</option>${auth}</select><select data-rvk="${r.i}">${typeOpts(r.f)}</select></div></div>`};
+ o.innerHTML=`<div class="card" style="max-width:900px"><h2>Add ${RVR.length} file(s)</h2><p class="sub">Every file was checked against the library and against the other files in this drop. Choose what to do with each one; nothing changes until you press Apply.${ign?' '+ign+' other file(s) (not images or videos) were ignored.':''}</p>
+ <div class="bar rvfl" style="flex-wrap:wrap">${FL.map(([k,l,n])=>`<button class="btn ${RVF===k?'on':''}" data-rvf="${k}">${l} (${n})</button>`).join('')}</div>
+ <div class="bar" style="flex-wrap:wrap;align-items:center"><span class="sub" style="margin:0">Shown files:</span><select data-rvall><option value="add">Add as new</option><option value="replace">Replace the existing one</option><option value="skip">Skip</option></select><button class="btn" data-rvapplyall="1">Set</button><span class="sub" style="margin:0 12px 0 6px">New files:</span><select data-rvbc><option value="">Category…</option><option value="__u">Unassigned</option>${cats}</select><select data-rvba><option value="">Author…</option><option value="__u">Unassigned</option>${auth}</select></div>
+ <div class="rvl" style="margin-top:8px">${RVR.map(row).join('')}</div>
+ <div class="bar" style="justify-content:flex-end;margin-top:12px"><span class="sub" data-rvsum style="margin:0 auto 0 0"></span><button class="btn" data-rvx="1">Cancel</button><button class="btn p" data-rvok="1">Apply</button></div></div>`;
+ RVR.forEach(r=>{const c=o.querySelector(`[data-rvc="${r.i}"]`);if(c)c.value=C.categories.some(x=>x.slug===r.cat)?r.cat:''});
+ rvSync()}
+function rvSync(){const o=document.getElementById('rvv');if(!o||!RVR)return;let a=0,p=0,s=0;
+ for(const r of RVR){const el=o.querySelector(`[data-rvrow="${r.i}"]`);if(!el)continue;const v=el.querySelector('[data-rvact]').value;el.querySelector('[data-rvdet]').style.display=v==='add'?'':'none';el.style.display=(RVF==='all'||RVF===el.dataset.rvg)?'':'none';el.style.opacity=v==='skip'?'.6':'';v==='add'?a++:v==='replace'?p++:s++}
+ const m=o.querySelector('[data-rvsum]');if(m)m.textContent='Add '+a+' · Replace '+p+' · Skip '+s;
+ const ok=o.querySelector('[data-rvok]');if(ok)ok.disabled=!(a+p)}
+document.addEventListener('change',e=>{const o=e.target.closest&&e.target.closest('#rvv');if(!o||!RVR)return;
+ if(e.target.matches('[data-rvact]'))rvSync();
+ if(e.target.matches('[data-rvbc]')&&e.target.value){const v=e.target.value==='__u'?'':e.target.value;o.querySelectorAll('[data-rvc]').forEach(s=>s.value=v);e.target.value=''}
+ if(e.target.matches('[data-rvba]')&&e.target.value){const v=e.target.value==='__u'?'':e.target.value;o.querySelectorAll('[data-rva]').forEach(s=>s.value=v);e.target.value=''}});
+document.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest('#rvv');if(!o||!RVR)return;
+ const f=e.target.closest('[data-rvf]');if(f){RVF=f.dataset.rvf;o.querySelectorAll('[data-rvf]').forEach(b=>b.classList.toggle('on',b.dataset.rvf===RVF));rvSync();return}
+ if(e.target.closest('[data-rvapplyall]')){const v=o.querySelector('[data-rvall]').value;for(const r of RVR){const el=o.querySelector(`[data-rvrow="${r.i}"]`);if(!el||el.style.display==='none')continue;const s=el.querySelector('[data-rvact]');if([...s.options].some(x=>x.value===v))s.value=v}rvSync()}});
 async function addWallFile(f,o){const t=o.type||(/^video\//.test(f.type)?'video':'img');const w={id:newWid(),type:t,cat:'',cats:[],author:o.author||'',title:o.title||'',pop:0,files:{},origName:f.name};
- if(t==='video'){await putFile(w,'video',f);const ps=await poster(f);if(ps)await putFile(w,'cover',ps)}else{const role=PRIM[t]||'cover',p=await prepFile(f),parts=[{role,p}],hit=o.st?await findDup(parts):null;if(hit){hit.batch=o.st.added.has(hit.w.id);const act=await dupDecide(hit,parts,f,o.st);if(act==='skip')return null;if(act==='replace'&&!hit.batch){await replaceWall(hit.w,{type:t,origName:f.name},parts);hit.w._rep=1;return hit.w}}await storeFile(w,role,p)}
+ if(t==='video'){await putFile(w,'video',f);const ps=await poster(f);if(ps)await putFile(w,'cover',ps)}else{const role=PRIM[t]||'cover',p=o.p||await prepFile(f),parts=[{role,p}],hit=o.st?await findDup(parts):null;if(hit){hit.batch=o.st.added.has(hit.w.id);const act=await dupDecide(hit,parts,f,o.st);if(act==='skip')return null;if(act==='replace'&&!hit.batch){await replaceWall(hit.w,{type:t,origName:f.name},parts);hit.w._rep=1;return hit.w}}await storeFile(w,role,p)}
  setCats(w,o.cat?[o.cat]:[]);w.title=w.title||autoTitle(w.id);C.walls.push(w);return w}
-async function confirmReview(){const fs=RV||[];if(!fs.length)return;const rows=[...document.querySelectorAll('#rvv .rvr')];let un=0,skip=0,rep=0;const st={all:null,added:new Set()};
- for(let i=0;i<rows.length;i++){const t=rows[i].querySelector('[data-rvt]').value.trim(),c=rows[i].querySelector('[data-rvc]').value,a=rows[i].querySelector('[data-rva]').value;const k=rows[i].querySelector('[data-rvk]').value;const w=await addWallFile(fs[i],{title:t,cat:c,author:a,type:k,st});if(!w){skip++;continue}if(w._rep){delete w._rep;rep++;continue}st.added.add(w.id);if(!w.cat||!w.author)un++}
- RV=null;document.getElementById('rvv')?.remove();if(un)Q.seg='u';await save();toast((fs.length-skip-rep)+' wallpapers added'+(skip?' · '+skip+' skipped':'')+(rep?' · '+rep+' replaced':'')+(un?' · '+un+' unassigned':''));draw()}
+async function confirmReview(){const fs=RV||[],R=RVR,o=document.getElementById('rvv');if(!fs.length||!R||!o)return;
+ const ok=o.querySelector('[data-rvok]');ok&&(ok.disabled=true);let add=0,rep=0,skip=0,un=0,n=0;const todo=R.filter(r=>o.querySelector(`[data-rvrow="${r.i}"] [data-rvact]`).value!=='skip').length;
+ for(const r of R){const el=o.querySelector(`[data-rvrow="${r.i}"]`),act=el.querySelector('[data-rvact]').value;
+  if(act==='skip'){skip++;continue}
+  const m=o.querySelector('[data-rvsum]');if(m)m.textContent='Working… '+(++n)+' / '+todo;
+  if(act==='replace'&&r.hit&&r.hit.w&&!r.vid){const w=r.hit.w,role=r.hit.role||PRIM[w.type]||'cover';await storeFile(w,role,r.p);if(!w.type||w.type==='img'||w.type==='battery')w.origName=r.f.name;rep++;continue}
+  const w=await addWallFile(r.f,{title:el.querySelector('[data-rvt]').value.trim(),cat:el.querySelector('[data-rvc]').value,author:el.querySelector('[data-rva]').value,type:el.querySelector('[data-rvk]').value,p:r.p});
+  if(!w){skip++;continue}add++;if(!w.cat||!w.author)un++}
+ RV=null;rvFree();o.remove();if(un&&add)Q.seg='u';await save();
+ toast(add+' wallpapers added'+(rep?' · '+rep+' replaced':'')+(skip?' · '+skip+' skipped':'')+(un?' · '+un+' unassigned':''));draw()}
 
 /* drag a rectangle over the grid to select every card it touches (Ctrl/Shift adds to the current selection) */
 document.head.insertAdjacentHTML('beforeend','<style>body.rbon{user-select:none;-webkit-user-select:none;cursor:crosshair}</style>');
@@ -1743,7 +1842,7 @@ document.addEventListener('click',async e=>{const t=e.target,g=s=>t.closest(s);l
  if(x=g('[data-nedit]')){editN(x.dataset.nedit);return}
  if(x=g('[data-rm]')){e.stopPropagation();ED._dirty=true;delete ED.files[x.dataset.rm];delete ED._p[x.dataset.rm];readEd();paintEd();return}
  if(x=g('[data-dz]')){x.querySelector('input').click();return}
- if(x=g('[data-delcat]')){openDelCat(+x.dataset.delcat);return}if(x=g('[data-rvx]')){document.getElementById('rvv')?.remove();RV=null;return}if(x=g('[data-rvok]')){return confirmReview()}if(x=g('[data-dcclose]')){document.getElementById('dcv')?.remove();return}if(x=g('[data-dcdo]')){const i=+x.dataset.dcdo,img=!!document.getElementById('dc_img')?.checked;document.getElementById('dcv')?.remove();return delCat(i,img)}
+ if(x=g('[data-delcat]')){openDelCat(+x.dataset.delcat);return}if(x=g('[data-rvx]')){document.getElementById('rvv')?.remove();RV=null;rvFree();return}if(x=g('[data-rvok]')){return confirmReview()}if(x=g('[data-dcclose]')){document.getElementById('dcv')?.remove();return}if(x=g('[data-dcdo]')){const i=+x.dataset.dcdo,img=!!document.getElementById('dc_img')?.checked;document.getElementById('dcv')?.remove();return delCat(i,img)}
  if(x=g('[data-delauth]')){const a=C.authors[+x.dataset.delauth];if(C.walls.some(w=>w.author===a.id)||C.collections.some(c=>c.author===a.id))return toast('This author is still in use. Move its wallpapers to another author first.');C.authors.splice(+x.dataset.delauth,1);await save();draw();return}
  if(x=g('[data-addw]')){CGPK=x.dataset.addw;CGPKF='sel';CGPKD=false;draw();return}
  if(x=g('[data-pkdone]')){CGPK='';CGPKD=false;draw();return}
@@ -1755,7 +1854,7 @@ document.addEventListener('click',async e=>{const t=e.target,g=s=>t.closest(s);l
  if(a==='bn-add')bnAdd();else if(a==='cgmeasure'){await cgMeasure()}else if(a==='bn-run'){const b=bnGet(ds.i);if(!b)return;if(!String(b.html).trim())return toast('Add the ad snippet first');BNR[b.id]=!BNR[b.id];draw()}else if(a==='new')edit();else if(a==='bcats')openBcats();else if(a==='bcclose'){const o=$('#bcv');o&&o.remove()}else if(a==='bcadd')bcApply('add');else if(a==='bcrem')bcApply('rem');else if(a==='bcset')bcApply('set');else if(a==='cvclose'){const o=$('#cvv');o&&o.remove()}
   else if(a==='useorig'){const o=$('#e_o'),t=$('#e_t');if(o&&t&&o.value.trim()){t.value=o.value.trim().replace(/\.[^.]+$/,'');const q=document.querySelector('.pvt');q&&(q.textContent=t.value||'Untitled')}}
    else if(a==='copyid'){const id=ED&&ED.id,u=(C.appUrl||'').trim().split('#')[0].split('?')[0],link=(u||'https://wallzz.ir/').replace(/\/?$/,'/')+'w/'+encodeURIComponent(String(id))+'/';try{await navigator.clipboard.writeText(link);toast('Copied')}catch(er){const i=$('#e_id');i&&i.select();toast('Automatic copy failed; select the address and copy it')}}
-  else if(a==='bulk')openBulk();else if(a==='dups')openDups();else if(a==='cancel')closeEd();else if(a==='savew')saveEd();
+  else if(a==='bulk')openBulk();else if(a==='folder')pickFolder();else if(a==='dups')openDups();else if(a==='cancel')closeEd();else if(a==='savew')saveEd();
  else if(a==='newn')editN();else if(a==='savn')saveN();else if(a==='canceln')closeN();
  else if(a==='deln'){if(!confirm('Delete this notification?'))return;C.notifications=C.notifications.filter(x=>x.id!==NE.id);await save();closeN();draw()}
  else if(a==='pushn'){if(!CL.on()||!CL.signedIn())return toast('Sign in to Cloud (Supabase) first');if(!confirm('Send this notification as a push to every device that allowed notifications?\nIt must already be published (Publish changes).'))return;
@@ -1829,7 +1928,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&input.t){c
   cgpv:o=>[!CGPKD,()=>{CGPK='';CGPKD=false;draw()}],
   crv:o=>[!DIRTY.has(o)&&!(CR&&CR.moves),cropClose],
   cvv:o=>[true,()=>o.remove()],dcv:o=>[!DIRTY.has(o),()=>o.remove()],bcv:o=>[!DIRTY.has(o),()=>o.remove()],
-  bov:o=>[!DIRTY.has(o),()=>o.remove()],rvv:o=>[!DIRTY.has(o),()=>{RV=null;o.remove()}],
+  bov:o=>[!DIRTY.has(o),()=>o.remove()],rvv:o=>[!DIRTY.has(o),()=>{RV=null;rvFree();o.remove()}],
   impv:o=>[!DIRTY.has(o),()=>{IMP=null;o.remove()}],dupsv:o=>[true,()=>o.remove()],mediaask:o=>[true,()=>o.remove()]};
  document.addEventListener('click',e=>{const o=e.target;if(!o||!o.classList||!o.classList.contains('ov')||!same(dn,o))return;const r=RULE[o.id];if(!r)return;const[ok,close]=r(o);if(ok&&close)close()})})();
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const id of['cvv','bcv','bov','dcv','rvv']){const o=document.getElementById(id);if(o){o.remove();return}}});
@@ -1842,6 +1941,9 @@ document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('
 document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-setupdrop]');if(!z)return;e.preventDefault();const f=e.dataTransfer.files[0];if(f)doImport(f)});
 Object.assign(FA,{'Import content':'ورود محتوا','Select all':'انتخاب همه','Select none':'برداشتن همه','Import selected':'ورود موارد انتخاب‌شده','Wallpapers':'والپیپرها','Colour collections (names, order, covers, changes)':'مجموعه‌های رنگی (نام، ترتیب، کاور، تغییرها)','App address and notifications switch':'آدرس برنامه و کلید اعلان‌ها','Empty in the file':'در فایل خالی است','Tick what you want to bring in. Each ticked part replaces the same part here; the rest stays as it is.':'مواردی را که می‌خواهید وارد شود تیک بزنید. هر بخش تیک‌خورده جایگزین همان بخش در این پنل می‌شود و بقیه دست‌نخورده می‌ماند.'});
 RULES.push([/^In the file: (\d+)$/,m=>'در فایل: '+m[1]],[/^(\d+) wallpaper\(s\) use categories that will not exist\. Tick Categories too\.$/,m=>m[1]+' والپیپر از دسته‌هایی استفاده می‌کنند که وجود نخواهند داشت. «دسته‌ها» را هم تیک بزنید.'],[/^(\d+) wallpaper\(s\) use authors that will not exist\. Tick Authors too\.$/,m=>m[1]+' والپیپر از سازنده‌هایی استفاده می‌کنند که وجود نخواهند داشت. «سازندگان» را هم تیک بزنید.'],[/^Wallpapers are replaced: collections and colour settings that point to the old wallpapers lose them unless you tick them too\.$/,m=>'والپیپرها جایگزین می‌شوند: مجموعه‌ها و تنظیمات رنگی که به والپیپرهای قبلی اشاره دارند، اگر تیکشان را نزنید آن‌ها را از دست می‌دهند.'],[/^Imported: (.*)$/,m=>'وارد شد: '+m[1]]);
+Object.assign(FA,{'Duplicates':'تصویر تکراری','Ask me each time (shows which file has the higher quality)':'هر بار از من بپرس (نشان می‌دهد کدام فایل کیفیت بالاتری دارد)','Automatic: replace the old one when the new file is better, skip it when it is not':'خودکار: اگر فایل جدید بهتر بود قدیمی را جایگزین کن، اگر نبود رد کن','Always skip a same or look-alike picture':'تصویر یکسان یا بسیار شبیه همیشه رد شود'});
+Object.assign(FA,{'Add a folder…':'افزودن پوشه…','Every file was checked against the library and against the other files in this drop. Choose what to do with each one; nothing changes until you press Apply.':'همه‌ی فایل‌ها با کتابخانه و با بقیه‌ی فایل‌های همین انتخاب مقایسه شدند. برای هر کدام تعیین تکلیف کنید؛ تا «اعمال» را نزنید چیزی تغییر نمی‌کند.','New':'جدید','Identical to':'یکسان با','Better quality than':'کیفیت بالاتر از','Lower quality than':'کیفیت پایین‌تر از','Same quality as':'کیفیت برابر با','Possible duplicate of':'احتمالاً تکراری از','Duplicate in this drop':'تکراری در همین انتخاب','Better quality':'کیفیت بالاتر','Lower quality':'کیفیت پایین‌تر','Identical / duplicate':'یکسان / تکراری','Possible duplicates':'احتمالاً تکراری','Add as new':'افزودن به‌عنوان جدید','Replace the existing one':'جایگزین کردن موجود','Skip':'رد کردن','Shown files:':'فایل‌های نمایش‌داده‌شده:','Set':'اعمال روی همه','New files:':'فایل‌های جدید:','Category…':'دسته…','Author…':'سازنده…','Apply':'اعمال','Skipped: a better version is in this drop':'رد شد: نسخه‌ی بهتر آن در همین انتخاب هست','No images or videos found in what you dropped':'در موارد انداخته‌شده تصویر یا ویدیویی پیدا نشد','Nothing to add':'چیزی برای افزودن نیست'});
+RULES.push([/^Add (\d+) file\(s\)$/,m=>'افزودن '+m[1]+' فایل'],[/^Checking (\d+) file\(s\)…$/,m=>'در حال بررسی '+m[1]+' فایل…'],[/^Add (\d+) · Replace (\d+) · Skip (\d+)$/,m=>'افزودن '+m[1]+' · جایگزین '+m[2]+' · رد '+m[3]],[/^Working… (\d+) \/ (\d+)$/,m=>'در حال انجام… '+m[1]+' / '+m[2]],[/^(\d+) other file\(s\) \(not images or videos\) were ignored\.$/,m=>m[1]+' فایل دیگر (غیر از تصویر و ویدیو) نادیده گرفته شد.'],[/^Existing: score (\d+) · (.*)$/,m=>'موجود: امتیاز '+m[1]+' · '+m[2]]);
 Object.assign(FA,{"File not found. Choose the media folder and try again.": "فایل پیدا نشد. پوشه‌ی media را انتخاب کنید و دوباره تلاش کنید.", "Could not open the folder. Allow access and try again.": "پوشه باز نشد. دسترسی را مجاز کنید و دوباره تلاش کنید.", "That slug is already in use. Choose another.": "این اسلاگ قبلاً استفاده شده؛ اسلاگ دیگری انتخاب کنید.", "Add the ad snippet first": "اول کد تبلیغ را اضافه کنید", "No changes to publish": "تغییری برای انتشار نیست", "File entries removed": "ورودی‌های فایل حذف شد", "Reported errors deleted": "خطاهای گزارش‌شده حذف شد", "Content imported": "محتوا وارد شد", "Automatic copy failed; select the address and copy it": "کپی خودکار نشد؛ آدرس را انتخاب و کپی کنید", "This author is still in use. Move its wallpapers to another author first.": "این سازنده هنوز استفاده می‌شود؛ اول والپیپرهایش را به سازنده‌ی دیگری منتقل کنید.", "Enter the price text": "متن قیمت را وارد کنید", "No notifications yet. Press “+ New notification” to add one.": "هنوز اعلانی نیست. «+ اعلان جدید» را بزنید.", "No entries yet. Changes to cloud data appear here.": "هنوز موردی ثبت نشده است. تغییرات داده‌های ابری اینجا نمایش داده می‌شود.", "No data in this period yet. Try a longer period.": "در این بازه هنوز داده‌ای نیست؛ بازه‌ی بلندتری را امتحان کنید.", "No wallpapers match these filters. Clear them or press Add.": "والپیپری با این فیلترها پیدا نشد. فیلترها را پاک کنید یا «افزودن» را بزنید.", "No collections yet.": "هنوز مجموعه‌ای نیست.", "Duplicated": "نسخه‌ی جدید ساخته شد"}); Object.assign(FA,{'Re-send all collections':'ارسال دوباره‌ی همه‌ی مجموعه‌ها'}); /* v2.53.0: ad places for the shared link pages */ (async()=>{await DB.open();C=await DB.get('kv','content');if(!C||!(C.walls||[]).length){const s=await seed(),DS=DEF().categories.map(c=>c.slug).join(),untouched=!C||(C.categories||[]).map(c=>c.slug).join()===DS;if(untouched||(s.walls||[]).length){C=s;await save()}}norm();await heal();CB=await DB.get('kv','cloudBase')||null;
 try{await keepScores(await scoresNearby());await save()}catch(e){}
 try{if(CL.on()&&CL.signedIn()&&CB&&!nDiff(dif(SNAP(),CB)))await cloudPull()}catch(e){}draw()})();

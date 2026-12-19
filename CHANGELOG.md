@@ -1,5 +1,21 @@
 # Changelog
 
+## App 1.9.252 / Admin 2.67.0 - 2026-12-19 (drop a folder: check, separate, decide)
+
+- Drop images **or a whole folder** (any depth) anywhere on the Wallpapers page, or press the new **Add a folder…** button. The admin first **checks every file** against the library and against the other files in the same drop, then shows a list instead of asking one duplicate at a time.
+- Each file gets a status: **New**, **Identical**, **Better quality**, **Lower quality**, **Same quality**, **Possible duplicate** (same size or only the same name) or **Duplicate in this drop**. Existing and new pictures are shown side by side with scores. If two files of the drop are the same picture, the better one is kept and the other is skipped.
+- Every row has its own action: **Add as new**, **Replace the existing one** or **Skip**, pre-set from the result (new: add; better: replace; identical, lower or same quality: skip). Filter buttons (All / New / Better / Lower / Duplicates / Possible) and a "set all shown files to…" control make big drops quick. A live summary shows how many will be added, replaced and skipped. Nothing changes until **Apply**.
+- New files can get a category and author for all at once; the category is guessed from the file name or the folder name. Replacing only swaps the matched picture (a dual or 24-hour wallpaper keeps its other picture) and keeps id, title, category, author and popularity.
+- Dropping a folder on the Bulk upload window works too. Dropping files on an open window (editor, setup card) no longer opens this list by mistake.
+- No database migration; the app is unchanged.
+
+## App 1.9.252 / Admin 2.66.0 - 2026-12-19 (replace with a higher-quality image)
+
+- When an uploaded file is a duplicate of a wallpaper, the admin now **compares quality**: the quality score of the original uploads, then the pixel count. The duplicate window shows both sides (score, size in pixels, file size) with a verdict: higher quality / lower quality / about the same. The recommended button is highlighted; replacing keeps the wallpaper's id, title, category, author and popularity and only swaps the files.
+- New setting **Duplicates** in Bulk upload (remembered in this browser): **Ask me each time**, **Automatic** (a same or look-alike picture replaces the old one when the new file is better and is skipped when it is not) or **Always skip** a same or look-alike picture. Weak matches (same file size or name only) and duplicates inside the same upload are always asked.
+- **Find duplicates…** now lists the best-quality wallpaper of each group first (suggested to keep) and shows each one's score.
+- No database migration; the app is unchanged.
+
 ## App 1.9.252 / Admin 2.65.0 - 2026-12-19 (choose what to import)
 
 - **Import a previous export** now opens a review window first. It lists what the file contains with counts (wallpapers, categories, collections, colour collections, authors, notifications, Wallzz+ plans, ads, app address and notifications switch). Tick or untick each part, then press **Import selected**.
