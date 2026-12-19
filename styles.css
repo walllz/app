@@ -1226,10 +1226,5 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 .pm:not(.lg) .pb li i{display:inline-block;font-size:1.2em;line-height:1;font-weight:700;-webkit-text-stroke:.5px currentColor;margin-inline-end:7px;vertical-align:-.05em}
 /* v1.9.247: Wallzz+ plan tag (em): font 11.5px -> 9.5px, smaller frame */
 .pl em{font-size:9.5px;padding:2px 7px;border-radius:5px}
-/* v1.9.250: splash background - one big, already-loaded picture like the login screen (same slow zoom), slightly darkened, NOT blurred. index.html adds .sp-bg only when the picture is already in the device cache. */
-#splash .sp-bg{position:absolute;inset:0;z-index:0;overflow:hidden;opacity:0;transition:opacity .7s ease;pointer-events:none}
-#splash .sp-bg.on{opacity:1}
-#splash .sp-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5;filter:none;transform:scale(1.02);animation:spz 9s linear forwards}
-#splash .sp-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.12) 0%,rgba(0,0,0,.32) 45%,rgba(0,0,0,.68) 100%)}
-@keyframes spz{to{transform:scale(1.12)}}
-@media(prefers-reduced-motion:reduce){#splash .sp-bg img{animation:none}}
+/* v1.9.252: login - the heading and the line under it sit a little higher (extra space under the line, the buttons stay) */
+.lgc .lgs{margin-bottom:clamp(14px,3dvh,26px)}

@@ -1,5 +1,17 @@
 # Changelog
 
+## App 1.9.252 - 2026-12-19 (splash once per visit, plain black; login texts)
+
+- Splash is shown once, when the app is opened. `index.html` marks the visit in `sessionStorage` (`wz-sp`, valid 6 h) and removes the splash from any later page load of the same visit (reload after an update, language change, the boot-guard clean-up...). In that case `app.js` ends the "splash" state (`BOOT.done`, `walls:splashgone`) once the home page is ready (2.5 s at most), so the what's-new sheet, notification toasts and update handling behave as before.
+- The splash that was shown again after 10+ minutes in the background (installed app) is gone; coming back only does a quiet notification check. (An app the system closed and re-opens normally still shows the splash.)
+- Splash background picture removed again (plain black): `wz-splash-bg` is cleared on start, `splashPick()` and the `.sp-bg` CSS are deleted.
+- Login: "امکانات تازه را زودتر ببینید" has no full stop (i18n-en.js key updated); the heading and this line sit higher (`.lgs` margin below); the terms line is 11px (from 1.9.251).
+- Not tested on a device.
+
+## App 1.9.251 - 2026-12-19 (login footer size)
+
+- Login page: the "با ورود، شرایط استفاده را می‌پذیرید." line 12px -> 11px.
+
 ## App 1.9.250 - 2026-12-19 (Wallzz+ plus marks, splash picture)
 
 - Wallzz+ page: the "+" marks of the feature list 1.35em -> 1.2em (stroke .5px) and the gap to the text 4px -> 7px.
