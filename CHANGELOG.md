@@ -1,5 +1,44 @@
 # Changelog
 
+## App 1.9.252 / Admin 2.65.0 - 2026-12-19 (choose what to import)
+
+- **Import a previous export** now opens a review window first. It lists what the file contains with counts (wallpapers, categories, collections, colour collections, authors, notifications, Wallzz+ plans, ads, app address and notifications switch). Tick or untick each part, then press **Import selected**.
+- Only the ticked parts are replaced; everything else stays untouched. Parts that are empty in the file are greyed out.
+- Warnings appear when the choice would leave wallpapers pointing at categories or authors that will not exist.
+- Works for the .zip, content.js and drag-and-drop. The window closes on an outside click only if nothing was ticked or unticked.
+- No database migration; the app is unchanged.
+
+## App 1.9.252 / Admin 2.64.0 - 2026-12-19 (Publish to Supabase in the sidebar, with a confirmation)
+
+- New sidebar button **Publish to Supabase** under **Save to folder**; the number on it is how many changes are waiting.
+- **Publish** (this button, and "Publish changes" on the Publish, backup & Supabase page) first opens a **confirmation with a summary**: per group (authors, categories, collections, wallpapers, notifications) how many are new / edited / deleted with their names, app settings changed, how many new files will be uploaded, incomplete wallpapers that will be skipped, and a red warning when something will be deleted from the cloud. Nothing is sent until you press **Publish**; **Cancel** (or Esc) leaves everything as it was. This replaces the old plain deletion question.
+- Fixed: "Send all collections again" failed at once with a script error (a list was used before it was created).
+- No database migration; the app is unchanged.
+
+## App 1.9.252 / Admin 2.63.0 - 2026-12-19 (icon-only sidebar tools)
+
+- The sidebar buttons **Theme**, **Language** and **Preview in app** are now three small icon buttons in one row under "Save to folder" (sun / moon / half circle for the theme, globe, phone). Names show as a tooltip; the click behaviour is unchanged.
+- No database migration; the app is unchanged.
+
+## App 1.9.252 / Admin 2.62.0 - 2026-12-19 (picture preview beside wallpaper names)
+
+- A small **picture preview** now sits beside a wallpaper's name wherever the admin only showed the name: the "is missing files" list on the Overview, the most-favourited / most-downloaded rows on the Overview and Analytics (charts and ranking table), notifications that open a wallpaper, the Errors page (when the failing file belongs to a wallpaper), and the Audit log (wallpaper rows). Hover (or tap) the preview to see it bigger.
+- Pickers that already show pictures (covers, collection wallpapers, notification link, duplicates) are unchanged. The preview uses the stored image (local file or cloud address) and is left out when no image exists.
+- No database migration; the app is unchanged.
+
+## App 1.9.252 / Admin 2.61.0 - 2026-12-19 (Save to folder shows a step report)
+
+- **Save to folder** now opens a live checklist window like **Publish changes** (Supabase): folder access, preparation and browser save, colour measuring, building content.js and the wallpaper files (one line per wallpaper), writing files (progress per file), cleaning unused files (still asks first), final report. Each step shows its own count of saved / warnings / skipped / errors.
+- A problem in one file or wallpaper no longer stops the whole save: it is listed in the report with a plain Persian reason and the next ones continue. Failed files can be tried again with **Try again**; **Copy report** copies the full text.
+- Files in `media/` are written first, and `content.js` and `admin-backup.json` last, so the app never points to a file that is not there yet.
+- Nothing is deleted from `media/` when some file could not be read or written; the report says why.
+- The .zip export uses the same build code (no window). Publish (Supabase) is unchanged. No database migration; the app is unchanged.
+
+## App 1.9.252 / Admin 2.60.0 - 2026-12-19 (System menu merged into Analytics)
+
+- The sidebar group **System** is gone. Its pages (**Speed & errors**, **Errors**, **Audit log**) now sit inside the **Analytics** group, after Analytics, Visitors, Where people leave and Ads & Wallzz+. The group opens as one list and keeps its dot when the current page is inside it.
+- Pages, data and links are unchanged. No database migration; the app is unchanged.
+
 ## App 1.9.252 / Admin 2.59.0 - 2026-12-19 (menu merge, colour filter move, charts)
 
 - **Colour filter & colour collections** switch moved from Publish & backup to the **Collections** page (a card of its own under "+ New collection"; the old duplicate checkbox in that bar is gone).
