@@ -690,6 +690,7 @@ const WHATS={
   '1.9.242':["صفحه‌ی والز+: متن «یک طرح انتخاب کنید» و ویژگی‌ها کوچک‌تر و کم‌فاصله‌تر شدند و سایه‌ی زیر تصاویر پررنگ‌تر شد."],
   '1.9.243':["صفحه‌ی ورود: جای دو جمله عوض شد، متن پایین کوتاه شد و نام «Wallzz» کمی پایین‌تر آمد.","صفحه‌ی اسپلش پس‌زمینه‌ی تمام‌صفحه‌ی کم‌رنگ شبیه صفحه‌ی ورود دارد، نام برنامه پایین‌تر آمد و شماره‌ی نسخه کوچک‌تر شد."],
   '1.9.244':["ایموجی متن اشتراک‌گذاری اول جمله آمد.","بنر زیر تصویر در نمایش‌گر دیگر هر چند دقیقه عوض نمی‌شود و ثابت می‌ماند تا تبلیغ‌کننده آن را تغییر دهد؛ اگر بنر پیش‌فرض بار نشد، دوباره تلاش می‌شود.","صفحه‌ی ورود: جمله‌ی علاقه‌مندی‌ها حذف شد و متن پایین به پذیرش شرایط استفاده تغییر کرد.","پس‌زمینه‌ی اسپلش دوباره مشکی ساده شد."],
+  '1.9.250':["صفحهٔ والز پلاس: علامت + ویژگی‌ها کمی کوچک‌تر شد و فاصله‌اش با متن کمی بیشتر شد.","اسپلش: پس‌زمینه یک عکس بزرگ مثل صفحهٔ ورود است، کمی تیره و بدون بلر، فقط از عکس‌هایی که قبلاً روی دستگاه لود شده‌اند."],
   '1.9.249':["خبرنامه: ایمیل‌هایی که اخبار را روشن کرده‌اند در پایگاه‌داده ثبت می‌شوند و هر ایمیل پیوند لغو اشتراک دارد."],
   '1.9.248':["ویرایش مشخصات: گزینهٔ «اخبار والز را به ایمیلم بفرستید» به‌صورت پیش‌فرض روشن است (برای مهمان هم) و جملهٔ زیرش حذف شد.","دکمهٔ ذخیره مشخصات را در پایگاه‌دادهٔ اصلی هم ذخیره می‌کند، حتی برای ورود مهمان، همراه با شناسهٔ یکتای دستگاه و چند مشخصهٔ ساده‌ی دستگاه."],
   '1.9.247':["صفحهٔ ورود: «شرایط استفاده» در جملهٔ آخر لینک شد و صفحهٔ شرایط را باز می‌کند.","صفحهٔ والز پلاس: برچسب طرح‌ها (مثلاً «یک بار پرداخت برای همیشه») کمی کوچک‌تر شد و قاب دورش هم کوچک‌تر."],
@@ -1649,6 +1650,9 @@ const DEVP=(()=>{const K='walls:devid',P='walls:devp';let busy=0;
  addEventListener('online',()=>{send()});
  return {id,save(){try{localStorage.setItem(P,'1')}catch(e){}send()},retry(){send()}}})();
 BOOT.np.then(()=>setTimeout(()=>DEVP.retry(),4000)).catch(()=>{});
+/* v1.9.250: remember one picture that is already on this device for the next splash (index.html shows it only if it is in the cache, so it never starts a download). Stills first, abstract first; runs after the catalog is ready and again a little after the splash has gone, when more pictures have been seen. */
+const splashPick=()=>{try{const A=walls.filter(w=>w.src&&w.type!=='video'&&(mosSeen(w)||LD.has(w.id)));if(!A.length)return;const w=byQuality(A)[0];if(w&&w.src)localStorage.setItem('wz-splash-bg',art(w))}catch(e){}};
+BOOT.np.then(()=>{splashPick();if(BOOT.done)setTimeout(splashPick,6000);else addEventListener('walls:splashgone',()=>setTimeout(splashPick,6000),{once:true})}).catch(()=>{});
 const SYNC=(()=>{const K='walls:sync';let base=null,tm=0,busy=0,more=0,last=0,lastSet=0,force=0;
 try{base=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
 const sv=()=>{try{localStorage.setItem(K,JSON.stringify(base))}catch(e){}};

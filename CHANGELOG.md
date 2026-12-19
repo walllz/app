@@ -1,5 +1,10 @@
 # Changelog
 
+## App 1.9.250 - 2026-12-19 (Wallzz+ plus marks, splash picture)
+
+- Wallzz+ page: the "+" marks of the feature list 1.35em -> 1.2em (stroke .5px) and the gap to the text 4px -> 7px.
+- Splash background: one big picture like the login screen (same slow zoom), at 50% opacity under a light dark veil, no blur. The address is kept in localStorage `wz-splash-bg` (chosen by `splashPick()` after the catalog is ready and again 6 s after the splash is gone, from pictures already loaded on the device: `mosSeen` / `LD`, stills first, abstract first). `index.html` looks it up with `caches.match()` and only then loads it, so it can never start a download; first launch ever, or a picture no longer in the cache, stays plain black. Thumbnails are small, so the picture is soft when stretched full screen. Not tested on a device.
+
 ## App 1.9.249 / Admin 2.55.0 - 2026-12-19 (newsletter list in the database)
 
 - New migration `029_newsletter.sql`: table `newsletter_subscribers` (one row per lower-case e-mail, `subscribed`, source, `unsub_token`, dates). Filled by `save_device_profile()` (guests and signed-in users) and by a trigger on `profiles` (Google accounts); existing profiles / device profiles are back-filled once.
