@@ -1,5 +1,20 @@
 # Changelog
 
+## App 1.9.252 / Admin 2.58.0 - 2026-12-19 (text check: Persian and English)
+
+- Fixed: the Publish page showed the raw code `'+ADMIN_VER+'` instead of the version number.
+- Fixed: two translation rules never matched (“is missing: …” on the overview and “Working… n/m” in bulk work), so those messages stayed in English.
+- Persian added for what was still English: Newsletter, Visitors, Speed & errors, Where people leave and Ads & Wallzz+ pages (headings, tables, explanations, setup hints), the Cloud and Publish page paragraphs, the Wallpapers, Categories, Collections and Plans page texts, “Sign in first”, and about 25 toasts, confirmations and tooltips (crop, measuring, AVIF, push, delete, queued…).
+- Persian wording: the Collections page text changed earlier is translated again (it had lost its translation); Latin “position” and “المنت” replaced by Persian words, one informal imperative made polite, “پیوند” → “لینک” like everywhere else, “لینک تصویر” → “لینک والپیپر”, a stray “)” in the lost-files message removed, digits in three banner-size lines made Persian, small fixes (“همین حالا”, “پاک کردن انتخاب”, “تشخیص خودکار دسته‌ها”, “ورودی‌های فایل حذف شد”).
+- English: Favorites → Favourites (the admin uses British spelling: colour, grey), E-mail → Email, the stale “v2.12.0” in the page title removed (the title is set from the version).
+- The “Not measured” tooltip on a wallpaper card is translated.
+
+## App 1.9.252 / Admin 2.57.0 - 2026-12-19 (wallpapers page layout, full-width tiles, media sync)
+
+- Wallpapers page: **Add** (new, bulk upload, duplicates, select) and **Filters** (search, category, type, score) are now two separate frames, side by side when they fit and wrapped when they do not.
+- Wallpapers, Categories and Collections use the whole width of the workspace (the 1200 px limit is removed there), so tiles fill each row instead of leaving empty space at the side. The wallpaper picker window is wider too.
+- When a file is found in the media folder (automatic check, Find in a folder, or the media folder picker), its picture is shown on the card at once and its quality score is measured and recorded when none exists, so the card shows the score badge.
+
 ## App 1.9.252 / Admin 2.56.0 - 2026-12-19 (collections: one Edit wallpapers window; click outside closes windows)
 
 - Collections: the "Measure all colours again" card is gone (its useful part, how to measure one collection again, is now a sentence in the page text).
