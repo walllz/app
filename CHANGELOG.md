@@ -1,5 +1,13 @@
 # Changelog
 
+## App 1.9.252 / Admin 2.59.0 - 2026-12-19 (menu merge, colour filter move, charts)
+
+- **Colour filter & colour collections** switch moved from Publish & backup to the **Collections** page (a card of its own under "+ New collection"; the old duplicate checkbox in that bar is gone).
+- **Publish & backup and Cloud (Supabase) are one menu item**, "Publish, backup & Supabase": the cloud part first, then the backup / app files part. Old links to the Publish page open it.
+- **Charts** (plain inline SVG, no library, follow the light/dark theme) on Analytics (KPI tiles, donuts by device, download-rate bars, most favourited / downloaded), Speed & errors (web.dev good/needs work/poor bars per metric and device, errors per 1000 visits by version), Where people leave (stacked bars by screen and device, device donut), Ads & Wallzz+ (ad views by screen/device, speed with and without ads, Wallzz+ views and buy-tap rate) and Visitors (daily active line, next-day return line). The old tables are still there under "Show the tables".
+- **Overview** now shows live app numbers when signed in to the cloud: daily / monthly visitors, views, downloads, ad views, buy taps, errors per 1000 visits of the latest version, a daily-visitors chart, most favourited wallpapers and top exit screens (last 7 days; loaded after the page draws and kept 90 seconds).
+- Persian added for all new texts. No database migration; the app is unchanged.
+
 ## App 1.9.252 / Admin 2.58.0 - 2026-12-19 (text check: Persian and English)
 
 - Fixed: the Publish page showed the raw code `'+ADMIN_VER+'` instead of the version number.
