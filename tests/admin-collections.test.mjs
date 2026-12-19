@@ -25,6 +25,7 @@ function load(walls, collections, colour = {}) {
   vm.runInContext('function cgBase(){return window.WZColor.smartGroups(C.walls.map(w=>({id:w.id,dom:w.dom||""})),window.WZColor.SMART_MIN)}' +
     'function cgIds(g){const o=C.colour,rm=new Set(o.rm[g.key]||[]),have=new Set(C.walls.map(w=>w.id)),s=new Set(g.ids.filter(id=>!rm.has(id)));(o.add[g.key]||[]).forEach(id=>{if(have.has(id))s.add(id)});return s}' +
     'function cgNm(k){return window.WZColor.names(k,(C.colour.names||{})[k])}', ctx);
+  vm.runInContext("let CGPK='',CGPKD=false;", ctx);
   vm.runInContext(block, ctx);
   return ctx;
 }
@@ -65,7 +66,7 @@ test('cgCoverShow: the chosen cover if it is still inside, else the app default'
 });
 
 // the Collections page really renders handles, cover buttons, move buttons and draggable wallpaper tiles
-test('Collections page: every card has a drag handle, a cover button, ▲▼ and (in edit mode) draggable tiles', async () => {
+test('Collections page: every card has a drag handle, a cover button, ▲▼ and (in the Edit wallpapers window) draggable tiles', async () => {
   const s0 = html.indexOf("let CG_OPEN='',CGPK='';");
   const s1 = html.indexOf('/* ---------- navigation ----------');
   const m0 = html.indexOf('async collections(){');
@@ -86,8 +87,24 @@ test('Collections page: every card has a drag handle, a cover button, ▲▼ and
   assert.equal((out.match(/data-ccvpick=/g) || []).length, n);
   assert.equal((out.match(/data-colmv=/g) || []).length, n * 2);
   assert.ok(out.indexOf('data-colrow="green"') < out.indexOf('data-colrow="c:c1"'), 'the saved order is used');
-  vm.runInContext("CG_OPEN='#c0'", ctx);
+  // the cards no longer have an inline edit mode: Edit wallpapers opens ONE window (selected only by default)
+  assert.equal((out.match(/data-cgopen=/g) || []).length, n);
+  assert.equal((out.match(/data-cgrefresh=/g) || []).length, 0, 'Measure again is inside the window');
+  assert.equal((out.match(/data-cgreset=/g) || []).length, 0, 'Reset is inside the window');
+  assert.ok(!/data-act="cgremeasure"/.test(out), 'the Measure all colours again button is gone');
+  vm.runInContext("CGPK='#c0'", ctx);
   const ed = await vm.runInContext('VIEWX.collections()', ctx);
+  assert.match(ed, /id="cgpv"/);
+  assert.match(ed, /class="pick big pk only"/, 'selected only is the default filter');
   assert.equal((ed.match(/data-memw="#c0\|/g) || []).length, 3);
   assert.match(ed, /class="cvm">★/);
+  assert.match(ed, /data-pkdone="1"/);
+  assert.doesNotMatch(ed, /data-cgrefresh=|data-cgreset=/, 'a curated collection has no Measure again / Reset');
+  vm.runInContext("CGPKF='all'", ctx);
+  const all = await vm.runInContext('VIEWX.collections()', ctx);
+  assert.doesNotMatch(all, /class="pick big pk only"/);
+  assert.ok((all.match(/data-mw="#c0\|/g) || []).length > 3, 'All lists the unchosen wallpapers too');
+  vm.runInContext("CGPK='red'", ctx);
+  const sm = await vm.runInContext('VIEWX.collections()', ctx);
+  assert.match(sm, /data-cgrefresh="red"/, 'a colour collection has Measure again in the window');
 });

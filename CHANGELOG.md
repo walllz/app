@@ -1,5 +1,12 @@
 # Changelog
 
+## App 1.9.252 / Admin 2.56.0 - 2026-12-19 (collections: one Edit wallpapers window; click outside closes windows)
+
+- Collections: the "Measure all colours again" card is gone (its useful part, how to measure one collection again, is now a sentence in the page text).
+- Collection cards keep only **Edit wallpapers**. It opens one window: selected wallpapers only by default (**All** shows the rest so more can be added), tap = add / take out, drag = order, ★ = cover (press again = automatic), colour collections also get **Measure again** and **Reset** there. Reset asks for confirmation. **Done** closes the window; every change is still saved at once. The old inline edit mode on the card is removed.
+- Every admin window (wallpaper, notification, collection wallpapers, crop, bulk upload / review, bulk categories, delete category, cover, duplicates, media folder) closes when you click the dark area outside it, but only if nothing was changed in it; with two windows open only the top one closes. The publish window and the duplicate-image question are left as they were.
+- Test `admin-collections` updated to the new window.
+
 ## App 1.9.252 - 2026-12-19 (splash once per visit, plain black; login texts)
 
 - Splash is shown once, when the app is opened. `index.html` marks the visit in `sessionStorage` (`wz-sp`, valid 6 h) and removes the splash from any later page load of the same visit (reload after an update, language change, the boot-guard clean-up...). In that case `app.js` ends the "splash" state (`BOOT.done`, `walls:splashgone`) once the home page is ready (2.5 s at most), so the what's-new sheet, notification toasts and update handling behave as before.
