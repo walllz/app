@@ -1,5 +1,15 @@
 # Changelog
 
+## App 1.9.253 / Admin 2.71.1 - 2026-12-20 (score number colour)
+
+- The number on the **image score badge** (wallpaper cards, cover pickers) is white in the light theme and black in the dark theme, like the page background. The badge colour (green / orange / red) and its ring are unchanged.
+
+## App 1.9.253 / Admin 2.71.0 - 2026-12-20 (icons in the menus and on the buttons)
+
+- Every item of the **sidebar** menu has a line icon now (overview, wallpapers, categories, collections, authors, notifications, newsletter, ads, plans, analytics, visitors, exits, ads & Wallzz+, speed, errors, audit log, publish & backup). The Save to folder and Publish to Supabase buttons use the same icons instead of emoji.
+- **Buttons get icons by themselves**: Publish, Cancel / Close, Save / Confirm, Delete, Duplicate, Refresh, Export, Import, Preview, Sign in / Sign out, Pull, Open ... The icon is chosen from the button's action or its words (English or Persian). A button whose label already starts with a symbol (+, ✎, 🗑, ▲ ...) is left as it is, and no label text is changed, so translation works as before.
+- No change to what any button does. No database migration; the app is unchanged.
+
 ## App 1.9.253 / Admin 2.70.0 - 2026-12-20 (old cloud files are cleaned up; AVIF for existing wallpapers is automatic)
 
 - **Publish (Supabase) removes what it replaces.** When a wallpaper's picture or thumbnail is replaced, the old picture and the old thumbnail sizes (WebP 360/720/1080 and their AVIF twins) are deleted from the cloud storage after the new ones are registered. A file that the new version still uses is never deleted, and if the delete fails the wallpaper is still published (a warning is shown).
