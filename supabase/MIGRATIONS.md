@@ -63,3 +63,5 @@ Before enabling automated migration deploy on an existing database:
 - New migrations must use the documented 14-digit UTC timestamp format and be added after this controlled legacy transition (do not create another three-digit version).
 - `schema.sql` is a bootstrap snapshot. After initial setup, use forward numbered migrations for changes; do not treat re-running the bootstrap as the normal upgrade path.
 - `supabase/functions/api/index.ts` is the canonical Supabase entry wrapper and imports the implementation from `api/edge/index.ts`.
+
+- `030_phone_login.sql` — phone number on new profiles, `login_events` sign-in log.

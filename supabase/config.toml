@@ -6,6 +6,10 @@ project_id = "wallzz"
 enabled = true
 verify_jwt = false
 
+[functions.send-sms]
+enabled = true
+verify_jwt = false
+
 [functions.send-push]
 enabled = true
 verify_jwt = false

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.254
+- Phone sign-in (SMS code, Supabase Auth, Kavenegar hook) replaces Google sign-in on the login screen. Server setup: PHONE-LOGIN-FA.md.
+
 ## App 1.9.253 / Admin 2.71.1 - 2026-12-20 (score number colour)
 
 - The number on the **image score badge** (wallpaper cards, cover pickers) is white in the light theme and black in the dark theme, like the page background. The badge colour (green / orange / red) and its ring are unchanged.
