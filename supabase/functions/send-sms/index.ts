@@ -1,5 +1,5 @@
-// Supabase Auth "Send SMS" hook: delivers the one-time code through Kavenegar.
-// Secrets: SEND_SMS_HOOK_SECRET, KAVENEGAR_API_KEY, KAVENEGAR_TEMPLATE
+// Supabase Auth "Send SMS" hook: delivers the one-time code through IPPanel.
+// Secrets: SEND_SMS_HOOK_SECRET, IPPANEL_API_KEY, IPPANEL_SENDER, IPPANEL_PATTERN
 import { Webhook } from "npm:standardwebhooks@1.0.0";
 
 const fail = (code: number, message: string) =>
@@ -19,13 +19,25 @@ Deno.serve(async (req) => {
   const m = /^\+?98(9\d{9})$/.exec(data.user.phone);
   if (!m) return fail(400, "phone number not allowed");   // Iranian mobiles only: limits SMS abuse
 
-  const q = new URLSearchParams({
-    receptor: "0" + m[1], token: data.sms.otp, template: Deno.env.get("KAVENEGAR_TEMPLATE")!,
-  });
+  // Same request as sendPattern() in github.com/ippanelcom/node-sdk
   try {
-    const r = await fetch(`https://api.kavenegar.com/v1/${Deno.env.get("KAVENEGAR_API_KEY")}/verify/lookup.json?${q}`,
-      { signal: AbortSignal.timeout(4000) });
-    if (!r.ok) return fail(502, "sms provider error " + r.status);
+    const r = await fetch("https://edge.ippanel.com/v1/api/send", {
+      method: "POST",
+      headers: { "Authorization": Deno.env.get("IPPANEL_API_KEY")!, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sending_type: "pattern",
+        from_number: Deno.env.get("IPPANEL_SENDER"),
+        recipients: ["+98" + m[1]],
+        code: Deno.env.get("IPPANEL_PATTERN"),
+        params: { user_code: data.sms.otp },
+      }),
+      signal: AbortSignal.timeout(4000),
+    });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || j?.meta?.status !== true) {
+      console.error("ippanel", r.status, j?.meta?.message_code);
+      return fail(502, "sms provider error " + r.status);
+    }
   } catch {
     return fail(502, "sms provider unreachable");
   }
