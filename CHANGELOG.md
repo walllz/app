@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.256
+- Account sync: each table is sent independently.
+
 ## 1.9.255
 - SMS sign-in errors show the status and server reason.
 

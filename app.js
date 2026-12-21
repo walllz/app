@@ -691,6 +691,7 @@ const WHATS={
   '1.9.243':["صفحه‌ی ورود: جای دو جمله عوض شد، متن پایین کوتاه شد و نام «Wallzz» کمی پایین‌تر آمد.","صفحه‌ی اسپلش پس‌زمینه‌ی تمام‌صفحه‌ی کم‌رنگ شبیه صفحه‌ی ورود دارد، نام برنامه پایین‌تر آمد و شماره‌ی نسخه کوچک‌تر شد."],
   '1.9.244':["ایموجی متن اشتراک‌گذاری اول جمله آمد.","بنر زیر تصویر در نمایش‌گر دیگر هر چند دقیقه عوض نمی‌شود و ثابت می‌ماند تا تبلیغ‌کننده آن را تغییر دهد؛ اگر بنر پیش‌فرض بار نشد، دوباره تلاش می‌شود.","صفحه‌ی ورود: جمله‌ی علاقه‌مندی‌ها حذف شد و متن پایین به پذیرش شرایط استفاده تغییر کرد.","پس‌زمینه‌ی اسپلش دوباره مشکی ساده شد."],
   '1.9.251':["صفحهٔ ورود: جملهٔ «با ورود، شرایط استفاده را می‌پذیرید» یک سایز کوچک‌تر شد."],
+  '1.9.256':["دانلودها، علاقه‌مندی‌ها و مجموعه‌های ذخیره‌شده هر کدام جدا به سرور فرستاده می‌شوند."],
   '1.9.255':["اگر ورود با پیامک انجام نشود، علت خطا هم نشان داده می‌شود."],
   '1.9.254':["ورود با شماره‌ی همراه و کد پیامکی جای ورود با گوگل را گرفت."],
   '1.9.253':["مجموعه‌های رنگیِ «سرد» و «گرم» حذف شدند.","تشخیص رنگ صورتی بهتر شد: صورتیِ روشن و صورتیِ پررنگ هم در مجموعه‌ی «صورتی» می‌آیند."],
@@ -1720,14 +1721,26 @@ async function pull(){if(!live())return;last=Date.now();
  walls.forEach(w=>{w.own=rf.includes(w.id)?1:0});
  save();if(ui.d==null)render();await push()}
 async function push(){if(!live()||!base||base.u!==me())return;const u=me(),R=CL.rest,b=base;
- const pr=prof();if(JSON.stringify(pr)!==JSON.stringify(b.prof)){await R.upsert('profiles',[{id:u,name:pr.name||'کاربر والز',email:S.user.email||null,birth:pr.birth||null,news:pr.news,avatar_url:pr.avatar||null}],'id');b.prof=pr;sv()}
- if(cur()!==b.setj&&!force&&Date.now()-lastSet<=45e3)arm(46e3-(Date.now()-lastSet));
+ let bad=null;
+  /* each part is sent on its own: one failing table must not stop the others; the first error is re-thrown for the retry */
+  const step=async fn=>{try{await fn()}catch(e){bad=bad||e;console.warn('sync part',e)}};
+  await step(async()=>{
+  const pr=prof();if(JSON.stringify(pr)!==JSON.stringify(b.prof)){await R.upsert('profiles',[{id:u,name:pr.name||'کاربر والز',email:S.user.email||null,birth:pr.birth||null,news:pr.news,avatar_url:pr.avatar||null}],'id');b.prof=pr;sv()}
+  });
+  await step(async()=>{
+  if(cur()!==b.setj&&!force&&Date.now()-lastSet<=45e3)arm(46e3-(Date.now()-lastSet));
  const sc=cur();if(sc!==b.setj&&(force||Date.now()-lastSet>45e3)){lastSet=Date.now();await R.upsert('user_settings',[{user_id:u,data:pick(mine()),updated_at:new Date().toISOString()}],'user_id');b.setj=sc;sv()}
- const ps=(S.psug||[]).map(x=>x.text).filter(t=>t&&!(b.psent||[]).includes(t));if(ps.length){await R.post('category_suggestions',ps.map(t=>({user_id:u,text:String(t).slice(0,60)})));b.psent=[...(b.psent||[]),...ps];sv()}
- const fa=S.favs.filter(known).filter(x=>!b.favs.includes(x)),fd=b.favs.filter(x=>!S.favs.includes(x)&&known(x));
+  });
+  await step(async()=>{
+  const ps=(S.psug||[]).map(x=>x.text).filter(t=>t&&!(b.psent||[]).includes(t));if(ps.length){await R.post('category_suggestions',ps.map(t=>({user_id:u,text:String(t).slice(0,60)})));b.psent=[...(b.psent||[]),...ps];sv()}
+  });
+  await step(async()=>{
+  const fa=S.favs.filter(known).filter(x=>!b.favs.includes(x)),fd=b.favs.filter(x=>!S.favs.includes(x)&&known(x));
  if(fa.length){await R.post('favorites',fa.map(x=>({user_id:u,wallpaper_id:uidOf(x)})),{qs:'on_conflict=user_id,wallpaper_id',prefer:'resolution=ignore-duplicates,return=minimal'});b.favs=[...b.favs,...fa];sv()}
  if(fd.length){await R.del('favorites','user_id=eq.'+uq(u)+'&wallpaper_id='+inl(fd.map(uidOf)));b.favs=b.favs.filter(x=>!fd.includes(x));sv()}
- const seen=new Set();
+  });
+  await step(async()=>{
+  const seen=new Set();
  for(const c of S.cols){if(c.colour||seen.has(c.name))continue;seen.add(c.name);let id=b.colIds[c.name];
   if(!id){const o=await R.post('user_collections',[{user_id:u,name:c.name}],{prefer:'return=representation'});id=o&&o[0]&&o[0].id;if(!id)continue;b.colIds[c.name]=id;b.cols[c.name]=[];sv()}
   const have=b.cols[c.name]||[],a=c.ids.filter(known).filter(x=>!have.includes(x)),d=have.filter(x=>!c.ids.includes(x)&&known(x));
@@ -1735,11 +1748,17 @@ async function push(){if(!live()||!base||base.u!==me())return;const u=me(),R=CL.
   if(d.length)await R.del('user_collection_items','collection_id=eq.'+uq(id)+'&wallpaper_id='+inl(d.map(uidOf)));
   b.cols[c.name]=[...have.filter(x=>!d.includes(x)),...a];sv()}
  for(const n of Object.keys(b.colIds))if(!seen.has(n)){await R.del('user_collections','id=eq.'+uq(b.colIds[n]));delete b.colIds[n];delete b.cols[n];sv()}
- const want=S.cfav.map(colU).filter(Boolean),sa=want.filter(x=>!b.saved.includes(x)),sd=b.saved.filter(x=>!want.includes(x)&&colI(x)>=0);
+  });
+  await step(async()=>{
+  const want=S.cfav.map(colU).filter(Boolean),sa=want.filter(x=>!b.saved.includes(x)),sd=b.saved.filter(x=>!want.includes(x)&&colI(x)>=0);
  if(sa.length){await R.post('saved_collections',sa.map(x=>({user_id:u,collection_id:x})),{qs:'on_conflict=user_id,collection_id',prefer:'resolution=ignore-duplicates,return=minimal'});b.saved=[...b.saved,...sa];sv()}
  if(sd.length){await R.del('saved_collections','user_id=eq.'+uq(u)+'&collection_id='+inl(sd));b.saved=b.saved.filter(x=>!sd.includes(x));sv()}
- const da=S.dl.filter(known).filter(x=>!b.dl.includes(x));
- if(da.length){await R.post('downloads',da.map(x=>({user_id:u,wallpaper_id:uidOf(x)})));b.dl=[...b.dl,...da];sv()}}
+  });
+  await step(async()=>{
+  const da=S.dl.filter(known).filter(x=>!b.dl.includes(x));
+ if(da.length){await R.post('downloads',da.map(x=>({user_id:u,wallpaper_id:uidOf(x)})));b.dl=[...b.dl,...da];sv()}
+  });
+  if(bad)throw bad}
 function arm(ms){clearTimeout(tm);tm=setTimeout(run,ms)}
 async function run(){if(busy){more=1;return}if(!live()||!base||base.u!==me())return;busy=1;try{await push()}catch(e){console.warn('sync',e);arm(6e4);try{BGS.reg('walls-user')}catch(x){}}finally{busy=0;if(more){more=0;arm(1500)}}}
 window.__sync=()=>{if(live()&&base)arm(1500)};
