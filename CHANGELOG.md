@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.255
+- SMS sign-in errors show the status and server reason.
+
 ## 1.9.254
 - Phone sign-in (SMS code, Supabase Auth, IPPanel hook) replaces Google sign-in on the login screen. Server setup: PHONE-LOGIN-FA.md.
 

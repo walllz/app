@@ -31,7 +31,7 @@ function api(path,o){
     return go(t).then(function(r){
       if(r.status===401&&ses)return refresh().then(function(s){return s?go(s.access_token):r});
       return r})})}
-function fail(r,t){var m='';try{var j=JSON.parse(t);m=j.message||j.msg||j.error_description||j.error||''}catch(e){}var e=new Error(m||('HTTP '+r.status));e.status=r.status;return e}
+function fail(r,t){var m='';try{var j=JSON.parse(t);m=j.message||j.msg||j.error_description||j.error||''}catch(e){}var e=new Error(m||('HTTP '+r.status));e.status=r.status;try{e.code=JSON.parse(t).error_code||''}catch(x){}return e}
 function json(path,o){return api(path,o).then(function(r){return r.text().then(function(t){if(!r.ok){if(r.status>=500&&window.WZERR)window.WZERR.report('api','HTTP '+r.status+' '+String(path).split('?')[0].slice(0,100),{fpExtra:String(path).split('?')[0].slice(0,60)});throw fail(r,t)}return t?JSON.parse(t):null})})}
 var JH={'Content-Type':'application/json'};
 function mix(a,b){var o={};for(var k in a)o[k]=a[k];for(var j in b)o[j]=b[j];return o}

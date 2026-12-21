@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
     const j = await r.json().catch(() => null);
     if (!r.ok || j?.meta?.status !== true) {
       console.error("ippanel", r.status, j?.meta?.message_code);
-      return fail(502, "sms provider error " + r.status);
+      return fail(502, `sms provider error ${r.status} ${j?.meta?.message_code ?? ""} ${j?.meta?.message ?? ""}`.slice(0, 160));
     }
   } catch {
     return fail(502, "sms provider unreachable");

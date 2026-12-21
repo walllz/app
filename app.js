@@ -691,6 +691,7 @@ const WHATS={
   '1.9.243':["صفحه‌ی ورود: جای دو جمله عوض شد، متن پایین کوتاه شد و نام «Wallzz» کمی پایین‌تر آمد.","صفحه‌ی اسپلش پس‌زمینه‌ی تمام‌صفحه‌ی کم‌رنگ شبیه صفحه‌ی ورود دارد، نام برنامه پایین‌تر آمد و شماره‌ی نسخه کوچک‌تر شد."],
   '1.9.244':["ایموجی متن اشتراک‌گذاری اول جمله آمد.","بنر زیر تصویر در نمایش‌گر دیگر هر چند دقیقه عوض نمی‌شود و ثابت می‌ماند تا تبلیغ‌کننده آن را تغییر دهد؛ اگر بنر پیش‌فرض بار نشد، دوباره تلاش می‌شود.","صفحه‌ی ورود: جمله‌ی علاقه‌مندی‌ها حذف شد و متن پایین به پذیرش شرایط استفاده تغییر کرد.","پس‌زمینه‌ی اسپلش دوباره مشکی ساده شد."],
   '1.9.251':["صفحهٔ ورود: جملهٔ «با ورود، شرایط استفاده را می‌پذیرید» یک سایز کوچک‌تر شد."],
+  '1.9.255':["اگر ورود با پیامک انجام نشود، علت خطا هم نشان داده می‌شود."],
   '1.9.254':["ورود با شماره‌ی همراه و کد پیامکی جای ورود با گوگل را گرفت."],
   '1.9.253':["مجموعه‌های رنگیِ «سرد» و «گرم» حذف شدند.","تشخیص رنگ صورتی بهتر شد: صورتیِ روشن و صورتیِ پررنگ هم در مجموعه‌ی «صورتی» می‌آیند."],
   '1.9.252':["اسپلش فقط یک‌بار، هنگام ورود به برنامه نشان داده می‌شود؛ بعد از به‌روزرسانی، بارگذاری دوباره یا برگشت از پس‌زمینه تکرار نمی‌شود.","پس‌زمینهٔ اسپلش دوباره مشکی ساده است.","صفحهٔ ورود: جملهٔ پایین کمی کوچک‌تر شد و «امکانات تازه را زودتر ببینید» بدون نقطه و کمی بالاتر آمد."],
@@ -1441,7 +1442,7 @@ function otpStop(){clearInterval(otpTm);if(otpAb){otpAb.abort();otpAb=null}}
 function otpTick(){const b=$('#otprs');if(!b)return;const n=Math.ceil((OTP().until-Date.now())/1000);b.disabled=n>0;b.textContent=n>0?tl('ارسال دوباره‌ی کد')+' ('+n+')':tl('ارسال دوباره‌ی کد')}
 function otpListen(){if(!('OTPCredential' in window))return;if(otpAb)otpAb.abort();otpAb=new AbortController();
  navigator.credentials.get({otp:{transport:['sms']},signal:otpAb.signal}).then(c=>{const d=c&&latin(c.code);if(!d)return;OTP().code=d;const i=$('#otpcd');i&&(i.value=d);otpVerify()}).catch(()=>{})}
-function otpErr(e){const m=String(e&&e.message||'');toast(e&&e.status===429||/rate limit|security purposes/i.test(m)?'درخواست‌ها زیاد بود؛ کمی صبر کنید':/expired|invalid.*(token|otp)|token.*invalid/i.test(m)?'کد اشتباه است یا مهلتش تمام شده':/provider|disabled|unsupported|not enabled|not allowed/i.test(m)?'ورود با پیامک در سرور فعال نیست':!navigator.onLine?'ورود انجام نشد؛ اینترنت را چک کنید':'ورود انجام نشد؛ دوباره تلاش کنید',null,null,1)}
+function otpErr(e){const m=String(e&&e.message||'');toast(e&&e.status===429||/rate limit|security purposes/i.test(m)?'درخواست‌ها زیاد بود؛ کمی صبر کنید':/expired|invalid.*(token|otp)|token.*invalid/i.test(m)?'کد اشتباه است یا مهلتش تمام شده':/unsupported phone|phone.*disabled|not enabled|signups not allowed/i.test(m)?'ورود با پیامک در سرور فعال نیست':!navigator.onLine?'ورود انجام نشد؛ اینترنت را چک کنید':tl('ورود انجام نشد؛ دوباره تلاش کنید')+' ('+[e&&e.status,e&&e.code,m.slice(0,90)].filter(Boolean).join(' · ')+')',null,null,1)}
 async function otpSend(){const o=OTP();if(o.busy||o.step===2&&Date.now()<o.until)return;const p=ir09(o.phone);
  if(!p){toast('شماره‌ی همراه معتبر نیست؛ مثل ۰۹۱۲۳۴۵۶۷۸۹',null,null,1);return}
  if(!DB.cloudOn()){toast('ورود آنلاین در حال حاضر در دسترس نیست؛ بعداً دوباره تلاش کنید.',null,null,1);return}
