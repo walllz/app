@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.259 / Admin 2.73.0 (SMS settings in the dashboard)
+
+- Admin > Cloud has an **SMS login (IPPanel)** card: API key, sender number and pattern code are saved in the database (table `private_settings`, admins only; run `supabase/migrations/031_private_settings.sql` once). The `send-sms` function reads them from there and falls back to the `IPPANEL_*` secrets. The key is never put in the app files.
+- `send-sms` logs why the provider call failed (timeout or network) and trims stray spaces in the values. Redeploy it: `supabase functions deploy send-sms --no-verify-jwt`.
+
 ## 1.9.259
 - Video cover fallback in the app (first frame of the video); admin 2.72.0: every video gets an automatic, replaceable cover.
 
