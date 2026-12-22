@@ -57,6 +57,7 @@ Before enabling automated migration deploy on an existing database:
 | 029 | `029_newsletter.sql` | Newsletter list: table `newsletter_subscribers` (e-mail, subscribed, source, `unsub_token`), filled by `save_device_profile()` and a trigger on `profiles`; `newsletter_unsubscribe(token)` for `unsubscribe.html`; admin-only `newsletter_summary()` and `newsletter_export()` (CSV in the admin Newsletter page, admin 2.55.0). Re-creates `save_device_profile()`. Run after 028. |
 | 031 | `031_private_settings.sql` | Admin-only settings for the SMS provider; follows 030. |
 | 032 | `032_popularity.sql` | Per-wallpaper views/downloads and popularity score; follows 031. |
+| 033 | `033_admin_insights.sql` | Admin-only summary of the database for the Analytics page; follows 032. |
 
 ## Notes
 

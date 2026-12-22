@@ -75,7 +75,7 @@ h1{font-size:22px;margin:0}h2{margin:0;font-size:18px}h3{margin:0;font-size:18px
 .av{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#6c5ce7);display:grid;place-items:center;font-size:36px;font-weight:700;color:#fff}
 .ban{position:relative;border-radius:14px;padding:18px;text-align:center;background:linear-gradient(135deg,#2a1f5c,#123d2a);color:#fff;margin:8px 0}.ban p{margin:6px 0 12px;opacity:.85}.ban .ib2{position:absolute;top:10px;inset-inline-end:10px;width:36px;height:36px;color:#fff;background:rgba(255,255,255,.14)}
 .cr{display:inline-flex;align-items:center;gap:6px;font-size:20px}.cr .i{stroke:url(#wpg)}
-.rc{flex:none;width:104px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;padding:0;background:var(--ph)}.rc img{width:100%;height:100%;object-fit:cover}
+.rc{position:relative;flex:none;width:104px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;padding:0;background:var(--ph)}.rc img{width:100%;height:100%;object-fit:cover}
 .li{display:flex;align-items:center;gap:20px;padding:14px 4px;width:100%;text-align:start}.li small{display:block;color:var(--mu)}
 .pm{position:relative;min-height:100vh;overflow:hidden;background:#0b0b0f;color:#fff;margin:0 -14px}
 .pm::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,#0b0b0f 46%)}
@@ -423,7 +423,7 @@ button.sh{width:100%;text-align:start;padding:6px 0}.sh .i{color:var(--mu)}
 .zg .card .fc{transition:transform .6s cubic-bezier(.2,.8,.3,1)}@media(hover:hover){.zg .card:hover .fc{transform:scale(1.06)}}
 .zg .card .bd{top:8px;inset-inline-start:8px;inset-inline-end:auto;width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;background:rgba(0,0,0,.5)}
 .zg .card .bd .i{width:17px;height:17px}.zg .card .bd .i:first-child:not(:last-child){display:none}
-.grid .vb,.grid .ls{display:none}.zg .grid .vb{display:inline-flex}.zg .grid .ls{display:grid}
+.grid .ls{display:none}.zg .grid .ls{display:grid}
 .ls{position:absolute;inset-inline:0;bottom:42px;place-items:center;height:26px;color:#fff;font-size:12.5px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.5) 25%,rgba(0,0,0,.5) 75%,transparent);pointer-events:none}
 .ls i{grid-area:1/1;font-style:normal;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .ls i:first-child{animation:xfi 8s ease-in-out infinite;animation-delay:var(--d,0s)}.ls i:last-child{opacity:0;animation:xf 8s ease-in-out infinite;animation-delay:var(--d,0s)}

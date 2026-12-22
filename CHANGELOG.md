@@ -1,5 +1,32 @@
 # Changelog
 
+## Admin 2.74.0 (complete Analytics from the database)
+
+- Analytics now shows wallpaper views, downloads and favourites (totals, per day, top wallpapers, by category), users (registered, new, phone, signed in), notification devices, newsletter, collections, active plans, requested categories and user reports. Run `supabase/migrations/033_admin_insights.sql` after 032.
+
+## Admin 2.77.0 (covers in statistics)
+
+- Thumbnails beside categories, authors, types and reported items in Overview, Analytics and the audit log.
+
+## Admin 2.76.0 (grouped analytics)
+
+- Analytics has five tabs: Summary, Wallpapers, Devices, Users & plans, Requests & reports, with new charts.
+
+## Admin 2.75.0 (overview infographics)
+
+- Content health, wallpapers by type, category and author; views to downloads and most downloaded; stat tiles open their page.
+
+## 1.9.262 (notifications)
+
+- Status bar badge is a transparent monochrome icon (icons/badge-96.png).
+- *.github.io mirrors no longer send notifications.
+
+## 1.9.261 (login, video badge, theme)
+
+- Login: removed "See new features first"; guest button and terms sentence are English in English mode.
+- Video badge on every wallpaper grid and in Recent activity.
+- Me: removed the Auto theme button.
+
 ## 1.9.260 (real, fixed popularity)
 
 - Popular lists are never shuffled any more. Each range (7 days, 30 days, all time) is ordered by favourites x5 + downloads x3 + views of the enlarged wallpaper x1 in that range.

@@ -14,12 +14,12 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
                everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
                Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
    Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
-const VER='1.9.260',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const VER='1.9.262',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
 const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
 const CORE=['index.html','app.js?v='+VER,'chunks/me.js?v='+VER,'errlog.js?v='+VER,'analytics.js?v='+VER,'rum.js?v='+VER,'styles.css?v='+VER,'i18n-en.js?v=1.9.202','boot-guard.js?v='+VER,'services/catalog-source.js?v='+VER,'services/image-loader.js?v='+VER,'services/color.js?v='+VER,'chunks/share.js?v='+VER,'chunks/celebrate.js?v='+VER,'offline.html','manifest.webmanifest','cloud-config.js','supabase-lite.js','data/catalog.json'];
-const MORE=['icons/icon-192.png','icons/icon-512.png','icons/icon-144.png','icons/icon.svg','icons/maskable-512.png','icons/monochrome-512.png','icons/apple-touch-icon.png','fonts/vazirmatn-arabic-400.woff2','fonts/vazirmatn-latin-400.woff2','fonts/vazirmatn-arabic-600.woff2','fonts/vazirmatn-latin-600.woff2','fonts/vazirmatn-arabic-700.woff2','fonts/vazirmatn-latin-700.woff2','terms.html','privacy.html'];
+const MORE=['icons/icon-192.png','icons/badge-96.png','icons/icon-512.png','icons/icon-144.png','icons/icon.svg','icons/maskable-512.png','icons/monochrome-512.png','icons/apple-touch-icon.png','fonts/vazirmatn-arabic-400.woff2','fonts/vazirmatn-latin-400.woff2','fonts/vazirmatn-arabic-600.woff2','fonts/vazirmatn-latin-600.woff2','fonts/vazirmatn-arabic-700.woff2','fonts/vazirmatn-latin-700.woff2','terms.html','privacy.html'];
 const SBH=(()=>{try{return new URL(self.WALLS_CLOUD.url).hostname}catch(e){return''}})();
 
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
@@ -164,7 +164,7 @@ async function setAuto(a){try{const c=await caches.open(KNOWN);await c.put(AKEY,
 async function checkAuto(force){const a=await getAuto();if(!a||!a.on||a.sys===false||Notification.permission!=='granted'||(!force&&(!a.due||a.due>Date.now())))return;
   if(a.wifi){try{const c=self.navigator.connection;if(c&&c.type==='cellular')return}catch(e){}}
   a.due=Date.now()+(a.every||864e5);await setAuto(a);
-  const o={body:a.body||'برای دیدن و تنظیم والپیپر بعدی لمس کنید',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-auto',data:{go:'next',wid:a.wid||''},actions:[{action:'dl',title:a.dl||'دانلود'}]};if(a.img)o.image=a.img;
+  const o={body:a.body||'برای دیدن و تنظیم والپیپر بعدی لمس کنید',icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:'walls-auto',data:{go:'next',wid:a.wid||''},actions:[{action:'dl',title:a.dl||'دانلود'}]};if(a.img)o.image=a.img;
   await self.registration.showNotification(a.title||'والپیپر جدید آماده است',o)}
 async function checkNew(){
   let c;const cl=self.WALLS_CLOUD;
@@ -172,7 +172,7 @@ async function checkNew(){
   else{try{const r=await fetch('content.js',{cache:'no-cache'});if(!r.ok)return;const t=await r.text(),k='window.WALLS_CONTENT=',i=t.indexOf(k);if(i<0)throw 0;c=JSON.parse(t.slice(i+k.length).trim().replace(/;\s*$/,''))}catch(e){return}}
   if(!c||!Array.isArray(c.notifications)||Notification.permission!=='granted')return;
   const known=await getKnown(),now=Date.now(),fresh=c.notifications.filter(n=>n&&n.id&&!known.includes(String(n.id))&&n.sys!==false&&(!n.aud||n.aud==='all')&&(!n.date||Date.parse(n.date)<=now)&&(!n.exp||Date.parse(n.exp)>now));
-  for(const n of fresh.slice(0,3))await self.registration.showNotification(n.title||'Wallzz',{body:n.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-'+n.id,data:{id:String(n.id)}});
+  for(const n of fresh.slice(0,3))await self.registration.showNotification(n.title||'Wallzz',{body:n.body||'',icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:'walls-'+n.id,data:{id:String(n.id)}});
   await setKnown([...known,...c.notifications.map(n=>String(n.id))])}
 /* v1.9.183: smart local notifications that need no server (the page half is NW in app.js).
    The page keeps two small records in the 'walls-known' cache: '/__life' (when the app was last used, the on/off switches, the texts) and '/__wids' (ids of the wallpapers this device already knows).
@@ -200,14 +200,14 @@ async function checkWalls(){
   W.nu=n;await putJ(WIDS,W);
   if(!n||n<=(W.told||0)||quietNow()||Date.now()-(L.shown||0)<432e5||await appVisible())return;
   const en=L.lang==='en',N=fmtN(n,L.lang);
-  await self.registration.showNotification(en?(n===1?'1 new wallpaper':N+' new wallpapers'):(n===1?'یک والپیپر جدید':N+' والپیپر جدید'),{body:en?'Fresh wallpapers just landed. Tap to see them':'والپیپرهای تازه اضافه شد؛ برای دیدن لمس کنید',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-new',dir:'auto',data:{go:'new'}});
+  await self.registration.showNotification(en?(n===1?'1 new wallpaper':N+' new wallpapers'):(n===1?'یک والپیپر جدید':N+' والپیپر جدید'),{body:en?'Fresh wallpapers just landed. Tap to see them':'والپیپرهای تازه اضافه شد؛ برای دیدن لمس کنید',icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:'walls-new',dir:'auto',data:{go:'new'}});
   W.told=n;await putJ(WIDS,W);L.shown=Date.now();await putJ(LIFE,L)}
 async function checkLife(){
   const L=await getJ(LIFE);if(!L||L.lo===false||L.sys===false||Notification.permission!=='granted'||!L.last||!Array.isArray(L.tx))return;
   const d=(Date.now()-L.last)/864e5;let k=-1;AWAY.forEach((x,i)=>{if(d>=x)k=i});
   if(k<0||(L.sent||[]).includes(k)||quietNow()||Date.now()-(L.shown||0)<432e5||await appVisible())return;
   const t=L.tx[k];if(!t)return;const W=await getJ(WIDS),nu=W&&W.nu>0?W.nu:0;
-  await self.registration.showNotification(t.t,{body:nu&&t.bn?t.bn.replace('{n}',fmtN(nu,L.lang)):t.b,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'walls-back',dir:'auto',data:{go:'back'}});
+  await self.registration.showNotification(t.t,{body:nu&&t.bn?t.bn.replace('{n}',fmtN(nu,L.lang)):t.b,icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:'walls-back',dir:'auto',data:{go:'back'}});
   L.sent=AWAY.map((x,i)=>i).filter(i=>i<=k);L.shown=Date.now();await putJ(LIFE,L)}
 self.addEventListener('periodicsync',e=>{if(e.tag==='walls-notifs')e.waitUntil(Promise.all([checkNew(),checkAuto(),(async()=>{await checkWalls();await checkLife()})()]))});
 /* Web Push (v1.9.82). Payload from the send-push Edge Function: {id,title,body,type,link}. A tap opens the notification (#n-<id>) like the in-app list does.
@@ -218,7 +218,7 @@ self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x)
     const l=await clients.matchAll({type:'window',includeUncontrolled:true});
     if(l.some(c=>c.visibilityState==='visible'&&c.focused)){l.forEach(c=>c.postMessage({t:'npull'}));return}
     const id=d.id?String(d.id):'';
-    await self.registration.showNotification(d.title||'Wallzz',{body:d.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:id?'walls-'+id:'walls-push',dir:'auto',data:{id}});
+    await self.registration.showNotification(d.title||'Wallzz',{body:d.body||'',icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:id?'walls-'+id:'walls-push',dir:'auto',data:{id}});
     if(id)await setKnown([...(await getKnown()),id])})())});
 /* the browser renewed or dropped our subscription: subscribe again and tell the server (no sign-in token here, the functions accept the public key) */
 const b64u2u8=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
@@ -265,3 +265,12 @@ self.addEventListener('message',e=>{const d=e.data||{};
       if(self.registration.sync)return self.registration.sync.register('walls-outbox').catch(()=>flushOnce().catch(()=>{}));
       return flushOnce().catch(()=>{})}).catch(()=>{}))}
   else if(d.t==='flush')e.waitUntil(flushOnce().catch(()=>{}))});
+
+/* v1.9.262: a *.github.io copy is a mirror, not the real app (wallzz.ir). Browsers treat it as a separate site with its own notifications, so the person got every suggestion twice. The mirror never notifies. */
+if(/\.github\.io$/i.test(self.location.hostname)){
+ self.registration.showNotification=()=>Promise.resolve();
+ self.addEventListener('activate',e=>e.waitUntil((async()=>{const r=self.registration;
+  try{(await r.getNotifications()).forEach(n=>n.close())}catch(x){}
+  try{await r.periodicSync.unregister('walls-notifs')}catch(x){}
+  try{const s=await r.pushManager.getSubscription();s&&await s.unsubscribe()}catch(x){}})()));
+}
