@@ -280,7 +280,7 @@ const bcs=w=>w&&typeof w.dom==='string'&&/^#[0-9a-f]{6}$/i.test(w.dom)?` style="
 function face(w,live,big){const M=MEDIA[w.id]||{},A=esc(art(w)),d='--d:'+(-(w.seed%(w.type==='dual'?8:11)))+'s',Q=IMGP.take(big),S=u=>(Q.d?' data-src="':' src="')+u+'"';
 if(w.type==='dual')return `<div class="dx" style="${d}"><div><img alt="${esc(tl(w.title)||'Wallzz')}"${Q.a}${S(M.lock||A)}>${LKUI}</div><div class="ly2"><img alt=""${Q.a}${S(M.home||A)}${M.home?'':' style="filter:hue-rotate(70deg)"'}>${HMUI}</div></div>`;
 if(w.type==='24h')return `<img alt="${esc(tl(w.title)||'Wallzz')}"${Q.a}${S(M.day||A)}>`+(M.night?`<img class="nx" alt=""${Q.a}${S(M.night)} style="${d}">`:`<span class="nt" style="${d}"></span>`);
-if(w.type==='video'&&M.video)return `<video data-lv muted loop playsinline preload="none" ${Q.d?'data-poster':'poster'}="${A}" src="${M.video}"></video>`;
+if(w.type==='video'&&M.video)return `<video data-lv muted loop playsinline preload="none" ${Q.d?'data-poster':'poster'}="${A}" src="${!big&&M.preview||M.video}"></video>`;
 return (big&&hasVar(art(w))?`<img class="lq" alt="" aria-hidden="true" decoding="async" src="${esc(u360(art(w)))}">`:'')+`<img alt="${esc(tl(w.title)||'Wallzz')}"${Q.a}${imgAttrs(w,big,Q.d)}>`+(w.type==='battery'?'<span class="bt">٪۸۰</span>':'')}
 
 const pfa=t=>LANG==='en'?t:t.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -696,6 +696,7 @@ const WHATS={
   '1.9.243':["صفحه‌ی ورود: جای دو جمله عوض شد، متن پایین کوتاه شد و نام «Wallzz» کمی پایین‌تر آمد.","صفحه‌ی اسپلش پس‌زمینه‌ی تمام‌صفحه‌ی کم‌رنگ شبیه صفحه‌ی ورود دارد، نام برنامه پایین‌تر آمد و شماره‌ی نسخه کوچک‌تر شد."],
   '1.9.244':["ایموجی متن اشتراک‌گذاری اول جمله آمد.","بنر زیر تصویر در نمایش‌گر دیگر هر چند دقیقه عوض نمی‌شود و ثابت می‌ماند تا تبلیغ‌کننده آن را تغییر دهد؛ اگر بنر پیش‌فرض بار نشد، دوباره تلاش می‌شود.","صفحه‌ی ورود: جمله‌ی علاقه‌مندی‌ها حذف شد و متن پایین به پذیرش شرایط استفاده تغییر کرد.","پس‌زمینه‌ی اسپلش دوباره مشکی ساده شد."],
   '1.9.251':["صفحهٔ ورود: جملهٔ «با ورود، شرایط استفاده را می‌پذیرید» یک سایز کوچک‌تر شد."],
+  '1.9.263':['کارت‌های ویدیو پیش‌نمایش سبک‌تری بارگذاری می‌کنند.'],
   '1.9.262':['آیکن ناتیفیکیشن در نوار وضعیت دیگر مربع سفید نیست و نسخه‌ی آینه‌ی گیت‌هاب دیگر ناتیفیکیشن تکراری نمی‌فرستد.'],
   '1.9.261':['صفحهٔ ورود کوتاه‌تر و در انگلیسی کامل ترجمه شد، نشان ویدیو همه‌جا روی کارت‌ها آمد و گزینه‌ی «خودکار» پوسته از صفحه‌ی من حذف شد.'],
   '1.9.260':["«محبوب‌ترین‌ها» حالا واقعی و ثابت است: بر اساس پسند، دانلود و بازدید هر والپیپر در همان بازه مرتب می‌شود."],
@@ -1568,7 +1569,7 @@ const e2=$('#idg');if(e2)e2.innerHTML=h}
 function adminToCatalog(c){const hue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h%360},COLORS=['#e8893a','#4f7cff','#b44cff','#ff4c5c','#2ecc71','#8aa0b8','#ff6fa5','#f5b800'];
 const cats=(c.categories||[]).map(x=>({slug:x.slug,name:x.name,nameEn:x.nameEn||'',cover:x.cover||'',h1:hue(x.slug),h2:(hue(x.slug)+45)%360})),authors=(c.authors||[]).map(a=>({slug:a.id,name:a.name,nameEn:a.nameEn||'',verified:!!a.verified}));
 const wallpapers=(c.walls||[]).map(w=>{const f=w.files||{},p=Math.max(0,+w.pop||0),m={};
-if(w.type==='video'){m.video=f.video;m.poster=f.cover}else if(w.type==='24h'){m.day=f.day;m.night=f.night}else if(w.type==='dual'){m.lock=f.lock;m.home=f.home}else m.main=f.cover;
+if(w.type==='video'){m.video=f.video;m.poster=f.cover;if(f.preview)m.preview=f.preview}else if(w.type==='24h'){m.day=f.day;m.night=f.night}else if(w.type==='dual'){m.lock=f.lock;m.home=f.home}else m.main=f.cover;
 if(w.thumb)m.thumb=w.thumb;
 let added;const t=parseInt(String(w.id).slice(1,9),36);if(t>1.6e12&&t<4.1e12)added=new Date(t).toISOString();
 return {id:w.id,title:w.title||'',type:w.type,category:w.cat,categories:w.cats,author:w.author,added,likes:{week:p,month:p,all:p},media:m,dom:w.dom||''}});
@@ -1596,7 +1597,7 @@ const cm={};c.categories.forEach(x=>cm[x.slug]=x);const OTH='_other',isOth=x=>x.
 const TYPES=['img','video','24h','dual','battery'];
 Object.keys(MEDIA).forEach(k=>delete MEDIA[k]);Object.keys(cache).forEach(k=>delete cache[k]);
 const W=[];c.wallpapers.forEach((x,i)=>{const xl=(Array.isArray(x.categories)&&x.categories.length?x.categories:[x.category]).filter(s=>cm[s]),ct=cm[x.category]||cm[xl[0]]||cm[OTH];if(!ct)return;const cl=[...new Set([ct.slug,...xl])];const m=x.media||{},a=aN[x.author]||(au.find(z=>z.name===UA.name)||UA),id=String(x.id||x.slug||'w'+(i+1)),ty=TYPES.includes(x.type)?x.type:'img',L=x.likes||{};
-MEDIA[id]={video:m.video||undefined,day:m.day||m.main,night:m.night||undefined,lock:m.lock||m.main,home:m.home||undefined};
+MEDIA[id]={video:m.video||undefined,preview:m.preview||undefined,day:m.day||m.main,night:m.night||undefined,lock:m.lock||m.main,home:m.home||undefined};
 const t={id,cat:ct.slug,cats:cl,type:ty,dom:x.dom||'',author:a.name,ver:!!a.verified,title:x.title||ct.name+' '+fa(i+1),tags:[ct.name],seed:i+1,h:[ct.h1==null?200:ct.h1,ct.h2==null?260:ct.h2],likes:{week:+L.week||0,month:+L.month||0,all:+L.all||0},pop:x.pop?{week:+x.pop.week||0,month:+x.pop.month||0,all:+x.pop.all||0,dl:+x.pop.dl||0}:null};
 const s=m.thumb||m.main||m.day||m.lock||m.poster||'',f=m.main||m.day||m.lock||m.thumb||'';if(s)t.src=s;if(f)t.full=f;if(x.added)t.date=x.added;if(x.uid)t.uid=x.uid;if(c._cloud&&window.__own&&window.__own(id))t.own=1;W.push(t)});
 if(!W.length)return false;

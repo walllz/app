@@ -98,7 +98,7 @@ create table if not exists collection_wallpapers (
 create table if not exists wallpaper_media (
   id           uuid primary key default gen_random_uuid(),
   wallpaper_id uuid not null references wallpapers(id) on delete cascade,
-  role         text not null check (role in ('main','thumb','video','poster','day','night','lock','home')),
+  role         text not null check (role in ('main','thumb','video','poster','day','night','lock','home','preview')),
   url          text not null,
   width int, height int, bytes bigint, mime text,
   unique (wallpaper_id, role)

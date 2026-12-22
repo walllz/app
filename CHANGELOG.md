@@ -4,6 +4,16 @@
 
 - Analytics now shows wallpaper views, downloads and favourites (totals, per day, top wallpapers, by category), users (registered, new, phone, signed in), notification devices, newsletter, collections, active plans, requested categories and user reports. Run `supabase/migrations/033_admin_insights.sql` after 032.
 
+## Admin 2.79.0 (silent, sharper video compression)
+
+- All videos are stored without audio; WebCodecs conversion (vendor/mediabunny 1.66.5, MPL-2.0). "Optimize videos" also converts existing ones.
+
+## Admin 2.78.0 / app 1.9.263 (video optimisation)
+
+- New videos are compressed (max 1080x1920) and get a 360 px preview; "Optimize videos" makes previews for existing ones.
+- Card grids play the preview; the viewer and downloads use the main file.
+- Run `supabase/migrations/034_video_preview.sql` before publishing.
+
 ## Admin 2.77.0 (covers in statistics)
 
 - Thumbnails beside categories, authors, types and reported items in Overview, Analytics and the audit log.
