@@ -127,13 +127,16 @@ function applyTheme(){const r=document.documentElement;if(S.theme==='dark'||S.th
 const ui={cs:{},sh:null,fcol:null,ntab:'all',tab:'home',sub:null,hist:[],htab:'all',cat:null,q:'',range:'month',pcat:null,d:null,pv:'',plan:2};
 let cur=[];
 const isFav=w=>S.favs.includes(w.id),likes=(w,r)=>w.likes[r]+(isFav(w)?1:0)-(w.own||0);
-/* v1.9.174: popularity. Ordering by likes only makes sense when the catalog really has popularity numbers (popReal, set in applyCatalog). Without them every popular list is shuffled: the order is random on each visit, stays the same while the screen is open, and is shuffled again when the time-range tab changes (ui.rrev). */
-const SEED0=Math.random();
-const hkey=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
-const popReal=()=>walls.some(w=>w.popReal);
-const byPop=(list,range,key,score)=>{if(popReal()){const f=score||(w=>w.likes[range]);return list.slice().sort((a,b)=>f(b)-f(a))}const r=rng(hkey(SEED0+'|'+key)),a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* v1.9.260: popularity is real and fixed. The score (w.pop, from the database) = favourites x5 + downloads x3 + views of the enlarged wallpaper x1,
+   per range. Nothing is shuffled: equal scores are ordered by the all-time score, then the admin's number, then newest, then id. */
+const W_FAV=5;
+const score=(w,r)=>w.pop?w.pop[r]+((isFav(w)?1:0)-(w.own||0))*W_FAV:likes(w,r);
+const byPop=(list,range,key,fn)=>{const f=fn||(w=>score(w,range));return list.slice().sort((a,b)=>f(b)-f(a)||score(b,'all')-score(a,'all')||b.likes.all-a.likes.all||String(b.date||'').localeCompare(String(a.date||''))||String(a.id).localeCompare(String(b.id)))};
+/* one view / download per wallpaper per day from this page; the database applies the same limit per address */
+const tracked={};
+function trackW(w,kind){const sb=window.SB;if(!w||!w.uid||!sb||!sb.on()||!navigator.onLine)return;const k=kind+new Date().toISOString().slice(0,10)+w.id;if(tracked[k])return;tracked[k]=1;try{Promise.resolve(sb.rest.rpc('track_wallpaper',{p_slug:w.id,p_kind:kind})).catch(()=>{})}catch(e){}}
 const setRange=r=>{if(ui.range!==r){ui.range=r;ui.rrev=(ui.rrev||0)+1}};
-const dls=w=>Math.round(w.likes.all*1.7+w.seed%50)+(S.dl.includes(w.id)?1:0);
+const dls=w=>(w.pop&&w.pop.dl)||0;
 const wdate=w=>Date.now()-(w.seed%120+1)*864e5;
 const wuid=w=>{const r=rng(w.seed*7+3),h=n=>Math.floor(r()*16**n).toString(16).padStart(n,'0');return h(8)+'-'+h(4)+'-'+h(4)+'-'+h(4)};
 const wdesc=w=>(w.type==='img'?'والپیپر':'والپیپر '+TL[w.type])+(cname(w.cat)?' با حال‌وهوای «'+cname(w.cat)+'»؛':'؛')+' ساخته‌ی '+w.author+'، مناسب صفحه‌ی اصلی و صفحه‌ی قفل.';
@@ -405,7 +408,7 @@ let DEVX='',OSV='';
 try{const ud=navigator.userAgentData;if(ud&&ud.getHighEntropyValues)ud.getHighEntropyValues(['model','platformVersion']).then(v=>{if(v.model)DEVX=v.model;if(v.platformVersion&&/android/i.test(navigator.userAgent)){const mj=String(v.platformVersion).split('.')[0];if(+mj)OSV=mj}if(WZME)document.querySelectorAll('.dv').forEach(e=>e.textContent=WZME.devName())}).catch(()=>{})}catch(e){}
 const PG={
 home:()=>`<div class="bar-top"><button class="sr sfld" data-act="opensearch" aria-label="جستجو در والز">${ic('search')}<span>جستجو در والز</span></button>${NT.bell()}${prem()?'':`<button class="pill" data-go="premium">${ic('crown')}والز+</button>`}</div><div class="tabs">${HT.map(t=>`<button class="tab ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span>${t[1]}</button>`).join('')}<i class="tind"></i></div><div id="hb" class="zg">${homeBody()}</div>`,
-popular:()=>{cur=byPop(walls,ui.range,'pop|'+ui.range+'|'+(ui.rrev||0),w=>likes(w,ui.range)).slice(0,27);
+popular:()=>{cur=byPop(walls,ui.range,'pop|'+ui.range).slice(0,27);
 return `<div class="ph pr"><h1>محبوب‌ترین‌ها</h1><div class="seg">${RANGES.map(r=>`<button class="${ui.range===r[0]?'on':''}" data-range="${r[0]}">${r[1]}</button>`).join('')}</div></div><p class="sub">${SUB[ui.range]}</p>${cur.length?grid(cur,1):emp('popular','هنوز والپیپر محبوبی نیست','وقتی کاربران والپیپرها را بپسندند، اینجا نمایش داده می‌شوند.')}`},
 categories:()=>`<div class="ph"><h1>دسته‌بندی‌ها</h1></div><div class="cats">${catsOrdered().map(wide).join('')}</div>${ADP('cats')}`,
 me:()=>{const u=S.user;cur=S.recent.map(byId).filter(Boolean);
@@ -530,7 +533,7 @@ const WK=[],WS=new Set();function warm(w,k){const M=MEDIA[w.id]||{};const list=P
 /* v1.9.69: the viewer banner used to stay the same while swiping. Now it is reloaded after 5 new wallpapers AND at least 30 s since it was last loaded (never while the page is hidden or for Wallzz+ / gift users). */
 let advW=null,advN=0,advT=0;
 function advTick(){if(ui.d==null){advW=null;return}const w=cur&&cur[ui.d];if(!w)return;if(advW===null){advW=w.id;advN=0;advT=Date.now();return}if(w.id===advW)return;advW=w.id;advN++;/* v1.9.244: no timed reload any more - the viewer banner stays as it is until the advertiser changes it (ADS.refresh) */}
-function detail(){wzScreen();if(ui.d!=null)lzShare().catch(()=>{});advTick();document.body.classList.toggle('dtopen',ui.d!=null);detail0();{const o=$('#dt');if(ui.d==null){if(fx)fxAbort();ui.fs=0;ui.fh=0;if(o)o.classList.remove('fdrag','fsx-in','fsx-out')}if(o){o.classList.toggle('fs',!!ui.fs);o.classList.toggle('fh',!!ui.fh)}}if(ui.d!=null&&cur.length>1)PF.offsets().forEach(k=>{const x=cur[(ui.d+k+cur.length)%cur.length];if(x)warm(x,k)});const c=$('#dt .car');if(c){c.classList.add('ntr');lay(0);/* v1.4.1: a recycled neighbour fades in at the edge instead of popping */const rc=[...c.querySelectorAll('[data-rc]')];rc.forEach(p=>{p.style.opacity=0;delete p.dataset.rc});requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.remove('ntr');if(rc.length)lay(0)}))}}
+function detail(){if(ui.d!=null&&cur[ui.d])trackW(cur[ui.d],'view');wzScreen();if(ui.d!=null)lzShare().catch(()=>{});advTick();document.body.classList.toggle('dtopen',ui.d!=null);detail0();{const o=$('#dt');if(ui.d==null){if(fx)fxAbort();ui.fs=0;ui.fh=0;if(o)o.classList.remove('fdrag','fsx-in','fsx-out')}if(o){o.classList.toggle('fs',!!ui.fs);o.classList.toggle('fh',!!ui.fh)}}if(ui.d!=null&&cur.length>1)PF.offsets().forEach(k=>{const x=cur[(ui.d+k+cur.length)%cur.length];if(x)warm(x,k)});const c=$('#dt .car');if(c){c.classList.add('ntr');lay(0);/* v1.4.1: a recycled neighbour fades in at the edge instead of popping */const rc=[...c.querySelectorAll('[data-rc]')];rc.forEach(p=>{p.style.opacity=0;delete p.dataset.rc});requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.remove('ntr');if(rc.length)lay(0)}))}}
 function srcLbl(){
  const catL=n=>LANG==='en'?n+' category':'دسته‌بندی '+n;/* v1.9.232: "دسته‌بندی انتزاعی", "مجموعه‌ی رنگ قرمز" instead of "دسته‌بندی‌ها · انتزاعی", "رنگ · قرمز" */
  if(ui.src==='@today'){const v=cur&&cur[ui.d];return v&&v.id===TODAY_ID?'والپیپر روز':'برای شما'}
@@ -691,6 +694,7 @@ const WHATS={
   '1.9.243':["صفحه‌ی ورود: جای دو جمله عوض شد، متن پایین کوتاه شد و نام «Wallzz» کمی پایین‌تر آمد.","صفحه‌ی اسپلش پس‌زمینه‌ی تمام‌صفحه‌ی کم‌رنگ شبیه صفحه‌ی ورود دارد، نام برنامه پایین‌تر آمد و شماره‌ی نسخه کوچک‌تر شد."],
   '1.9.244':["ایموجی متن اشتراک‌گذاری اول جمله آمد.","بنر زیر تصویر در نمایش‌گر دیگر هر چند دقیقه عوض نمی‌شود و ثابت می‌ماند تا تبلیغ‌کننده آن را تغییر دهد؛ اگر بنر پیش‌فرض بار نشد، دوباره تلاش می‌شود.","صفحه‌ی ورود: جمله‌ی علاقه‌مندی‌ها حذف شد و متن پایین به پذیرش شرایط استفاده تغییر کرد.","پس‌زمینه‌ی اسپلش دوباره مشکی ساده شد."],
   '1.9.251':["صفحهٔ ورود: جملهٔ «با ورود، شرایط استفاده را می‌پذیرید» یک سایز کوچک‌تر شد."],
+  '1.9.260':["«محبوب‌ترین‌ها» حالا واقعی و ثابت است: بر اساس پسند، دانلود و بازدید هر والپیپر در همان بازه مرتب می‌شود."],
   '1.9.259':["اگر کاور یک ویدیو بارگذاری نشود، به‌جای کادر «بارگذاری نشد» اولین فریم خود ویدیو نشان داده می‌شود."],
   '1.9.258':["دسته‌ی «سایر» دیگر کارت و برچسب ندارد؛ والپیپرهایش همچنان در خانه و محبوب‌ها دیده می‌شوند."],
   '1.9.257':["گزینه‌ی «خودکار» پوسته حذف شد؛ در شروع پوسته مطابق دستگاه است و بعد می‌توانید بین تیره و روشن جابه‌جا شوید."],
@@ -782,7 +786,7 @@ function step(d){if(ui.d==null||ui.fs)return;ui.d=(ui.d+d+cur.length)%cur.length
 async function dl(w,msg){wzEv('download');const B=$('.dlb');if(!navigator.onLine){toast('دانلود انجام نشد؛ اینترنت وصل نیست','تلاش دوباره','retrydl',1);return}
 if(B){if(B.classList.contains('busy'))return;B.classList.add('busy')}
 try{const o=await origFile(w),a=document.createElement('a');a.href=URL.createObjectURL(o.blob);a.download='wallzz-'+w.id+'.'+o.ext;S.dlz[w.id]=o.blob.size;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
-if(!S.dl.includes(w.id))S.dl.unshift(w.id);save();toast(msg||'دانلود شروع شد');if(B){B.classList.add('done');B.innerHTML=ic('check');setTimeout(()=>{B.classList.remove('done');B.innerHTML=ic('download')},1400)}}
+trackW(w,'download');if(!S.dl.includes(w.id))S.dl.unshift(w.id);save();toast(msg||'دانلود شروع شد');if(B){B.classList.add('done');B.innerHTML=ic('check');setTimeout(()=>{B.classList.remove('done');B.innerHTML=ic('download')},1400)}}
 catch(e){toast('دانلود انجام نشد','تلاش دوباره','retrydl',1)}
 if(B)B.classList.remove('busy')}
 /* v1.9.114: share links use the static address structure (/w/<id>/, /collection/<slug>/) instead of hash routes. Hash links stay valid in the app but crawlers and link previews cannot read them. */
@@ -1589,7 +1593,7 @@ const TYPES=['img','video','24h','dual','battery'];
 Object.keys(MEDIA).forEach(k=>delete MEDIA[k]);Object.keys(cache).forEach(k=>delete cache[k]);
 const W=[];c.wallpapers.forEach((x,i)=>{const xl=(Array.isArray(x.categories)&&x.categories.length?x.categories:[x.category]).filter(s=>cm[s]),ct=cm[x.category]||cm[xl[0]]||cm[OTH];if(!ct)return;const cl=[...new Set([ct.slug,...xl])];const m=x.media||{},a=aN[x.author]||(au.find(z=>z.name===UA.name)||UA),id=String(x.id||x.slug||'w'+(i+1)),ty=TYPES.includes(x.type)?x.type:'img',L=x.likes||{};
 MEDIA[id]={video:m.video||undefined,day:m.day||m.main,night:m.night||undefined,lock:m.lock||m.main,home:m.home||undefined};
-const t={id,cat:ct.slug,cats:cl,type:ty,dom:x.dom||'',author:a.name,ver:!!a.verified,title:x.title||ct.name+' '+fa(i+1),tags:[ct.name],seed:i+1,h:[ct.h1==null?200:ct.h1,ct.h2==null?260:ct.h2],likes:{week:+L.week||0,month:+L.month||0,all:+L.all||0},popReal:!!(+L.week||+L.month||+L.all)};
+const t={id,cat:ct.slug,cats:cl,type:ty,dom:x.dom||'',author:a.name,ver:!!a.verified,title:x.title||ct.name+' '+fa(i+1),tags:[ct.name],seed:i+1,h:[ct.h1==null?200:ct.h1,ct.h2==null?260:ct.h2],likes:{week:+L.week||0,month:+L.month||0,all:+L.all||0},pop:x.pop?{week:+x.pop.week||0,month:+x.pop.month||0,all:+x.pop.all||0,dl:+x.pop.dl||0}:null};
 const s=m.thumb||m.main||m.day||m.lock||m.poster||'',f=m.main||m.day||m.lock||m.thumb||'';if(s)t.src=s;if(f)t.full=f;if(x.added)t.date=x.added;if(x.uid)t.uid=x.uid;if(c._cloud&&window.__own&&window.__own(id))t.own=1;W.push(t)});
 if(!W.length)return false;
 walls.splice(0,walls.length,...W);Object.keys(CCOV).forEach(k=>delete CCOV[k]);c.categories.forEach(x=>{if(x.cover)CCOV[x.slug]=x.cover});

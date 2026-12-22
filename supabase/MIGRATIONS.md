@@ -55,6 +55,8 @@ Before enabling automated migration deploy on an existing database:
 | 027 | `027_collection_name_en.sql` | Adds `collections.name_en` (English collection name edited in the admin); `catalog_light()` returns it as `titleEn`. Admin 2.54.1. Run after 026. |
 | 028 | `028_device_profiles.sql` | Table `device_profiles` + `save_device_profile(p_device, p_data)`: the app's Edit profile > Save stores name, birth date, email, phone, news flag, login method and app version with a per-install device id and coarse device facts, for guests and signed-in users. No direct table access; admins can read. Rate limited. App 1.9.248. Run after 027. |
 | 029 | `029_newsletter.sql` | Newsletter list: table `newsletter_subscribers` (e-mail, subscribed, source, `unsub_token`), filled by `save_device_profile()` and a trigger on `profiles`; `newsletter_unsubscribe(token)` for `unsubscribe.html`; admin-only `newsletter_summary()` and `newsletter_export()` (CSV in the admin Newsletter page, admin 2.55.0). Re-creates `save_device_profile()`. Run after 028. |
+| 031 | `031_private_settings.sql` | Admin-only settings for the SMS provider; follows 030. |
+| 032 | `032_popularity.sql` | Per-wallpaper views/downloads and popularity score; follows 031. |
 
 ## Notes
 

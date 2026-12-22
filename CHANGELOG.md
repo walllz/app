@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.260 (real, fixed popularity)
+
+- Popular lists are never shuffled any more. Each range (7 days, 30 days, all time) is ordered by favourites x5 + downloads x3 + views of the enlarged wallpaper x1 in that range.
+- Views and downloads are counted per wallpaper, anonymously, once per address per day (`track_wallpaper`). Run `supabase/migrations/032_popularity.sql` after 031.
+- The download numbers shown in the app are the real counts (they were estimates made from likes).
+
 ## 1.9.259 / Admin 2.73.0 (SMS settings in the dashboard)
 
 - Admin > Cloud has an **SMS login (IPPanel)** card: API key, sender number and pattern code are saved in the database (table `private_settings`, admins only; run `supabase/migrations/031_private_settings.sql` once). The `send-sms` function reads them from there and falls back to the `IPPANEL_*` secrets. The key is never put in the app files.
