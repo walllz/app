@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.257
+- Theme: the "Auto" button is removed; the first run follows the device, then dark/light only.
+
 ## 1.9.256
 - Account sync: each table is sent independently.
 

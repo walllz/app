@@ -331,8 +331,8 @@ if(ty==='all')h+=bdBan()+`<div class="hrow zr">${catsOrdered().map(wide).join(''
 else h+=typeHead(ty);
 cur=personalize(byPop(walls.filter(w=>T(w)&&(ty==='all'||!ui.cat||inCat(w,ui.cat))),'week','feed|'+ty+'|'+(ui.cat||'')+'|'+(ui.color||'')));const k=ty+'|'+(ui.cat||'')+'|'+(ui.color||'');if(ui.pk!==k){ui.pk=k;ui.n=18}ui.pl=cur;cur=cur.slice(0,ui.n);
 return h+(cur.length?grid(cur)+(ui.pl.length>cur.length?'<div id="more" class="mr"></div>':''):ty!=='all'&&!walls.some(w=>w.type===ty)?emp(TIC[ty]||'image',EMT[ty],'وقتی والپیپر تازه‌ای اضافه شود، اینجا نمایش داده می‌شود.'):emp('image','هنوز والپیپری در این دسته نیست','همه‌ی والپیپرها را ببینید یا بعداً دوباره سر بزنید.',['نمایش همه','clearcat']))}
-function themeBlock(){const dk=matchMedia('(prefers-color-scheme: dark)').matches;const O=[['light','روشن','sun'],['dark','تیره','moon'],['system','خودکار','monitor']];
-return `<b>پوسته‌ی برنامه</b><div class="seg" style="display:flex;margin:8px 0">${O.map(o=>`<button style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px" class="${S.theme===o[0]?'on':''}" data-theme-set="${o[0]}">${ic(o[2])}${o[1]}</button>`).join('')}</div><p class="sub" style="margin-bottom:18px">${S.theme==='system'?'پوسته با تنظیمات دستگاه همگام است و خودکار عوض می‌شود. اکنون: '+(dk?'تیره':'روشن'):'پوسته‌ی انتخابی شما ثابت می‌ماند.'}</p>`}
+function themeBlock(){const dk=matchMedia('(prefers-color-scheme: dark)').matches,on=S.theme==='system'?(dk?'dark':'light'):S.theme;const O=[['light','روشن','sun'],['dark','تیره','moon']];
+return `<b>پوسته‌ی برنامه</b><div class="seg" style="display:flex;margin:8px 0">${O.map(o=>`<button style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px" class="${on===o[0]?'on':''}" data-theme-set="${o[0]}">${ic(o[2])}${o[1]}</button>`).join('')}</div>${S.theme==='system'?'<p class="sub" style="margin-bottom:18px">تا وقتی انتخاب نکنید، پوسته مطابق تنظیمات دستگاه شماست.</p>':''}`}
 
 
 const fsz=b=>b<1024?fa(b)+' بایت':b<1048576?fa(+(b/1024).toFixed(1))+' کیلوبایت':fa(+(b/1048576).toFixed(2))+' مگابایت';
@@ -691,6 +691,7 @@ const WHATS={
   '1.9.243':["صفحه‌ی ورود: جای دو جمله عوض شد، متن پایین کوتاه شد و نام «Wallzz» کمی پایین‌تر آمد.","صفحه‌ی اسپلش پس‌زمینه‌ی تمام‌صفحه‌ی کم‌رنگ شبیه صفحه‌ی ورود دارد، نام برنامه پایین‌تر آمد و شماره‌ی نسخه کوچک‌تر شد."],
   '1.9.244':["ایموجی متن اشتراک‌گذاری اول جمله آمد.","بنر زیر تصویر در نمایش‌گر دیگر هر چند دقیقه عوض نمی‌شود و ثابت می‌ماند تا تبلیغ‌کننده آن را تغییر دهد؛ اگر بنر پیش‌فرض بار نشد، دوباره تلاش می‌شود.","صفحه‌ی ورود: جمله‌ی علاقه‌مندی‌ها حذف شد و متن پایین به پذیرش شرایط استفاده تغییر کرد.","پس‌زمینه‌ی اسپلش دوباره مشکی ساده شد."],
   '1.9.251':["صفحهٔ ورود: جملهٔ «با ورود، شرایط استفاده را می‌پذیرید» یک سایز کوچک‌تر شد."],
+  '1.9.257':["گزینه‌ی «خودکار» پوسته حذف شد؛ در شروع پوسته مطابق دستگاه است و بعد می‌توانید بین تیره و روشن جابه‌جا شوید."],
   '1.9.256':["دانلودها، علاقه‌مندی‌ها و مجموعه‌های ذخیره‌شده هر کدام جدا به سرور فرستاده می‌شوند."],
   '1.9.255':["اگر ورود با پیامک انجام نشود، علت خطا هم نشان داده می‌شود."],
   '1.9.254':["ورود با شماره‌ی همراه و کد پیامکی جای ورود با گوگل را گرفت."],
