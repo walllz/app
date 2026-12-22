@@ -79,7 +79,7 @@ const l7=Math.floor(r()*r()*700),l30=l7+Math.floor(r()*1800);
 walls.push({id:'w'+(++n),cat:slug,type:TY[i],author:AU[sd%6],ver:sd%2===0,title:name+' '+fa(i+1),tags:[name],seed:sd,h:[h1+r()*30,h2+r()*30],likes:{week:l7,month:l30,all:l30+Math.floor(r()*6000)}})}});
 const TY2=['video','24h','dual','battery','video','dual','24h','battery'];
 CATS.forEach(([slug,name,h1,h2],ci)=>{for(let i=9;i<9+TY2.length;i++){const sd=ci*100+i+7,r=rng(sd),l7=Math.floor(r()*r()*700),l30=l7+Math.floor(r()*1800);walls.push({id:'w'+(++n),cat:slug,type:TY2[i-9],author:AU[sd%6],ver:sd%2===0,title:name+' '+fa(i+1),tags:[name],seed:sd,h:[h1+r()*30,h2+r()*30],likes:{week:l7,month:l30,all:l30+Math.floor(r()*6000)}})}});
-const byId=id=>walls.find(w=>w.id===id),cname=s=>CATS.find(c=>c[0]===s)[1],colWalls=i=>COL[i][3]?COL[i][3].map(byId).filter(Boolean):walls.filter(w=>COL[i][1].some(s=>inCat(w,s))),wcats=w=>w.cats&&w.cats.length?w.cats:[w.cat],inCat=(w,s)=>wcats(w).includes(s),CCOV={},catCover=s=>(CCOV[s]&&walls.find(w=>w.id===CCOV[s]&&inCat(w,s)))||walls.find(w=>inCat(w,s));
+const byId=id=>walls.find(w=>w.id===id),cname=s=>{const c=CATS.find(c=>c[0]===s);return c?c[1]:''},colWalls=i=>COL[i][3]?COL[i][3].map(byId).filter(Boolean):walls.filter(w=>COL[i][1].some(s=>inCat(w,s))),wcats=w=>w.cats&&w.cats.length?w.cats:[w.cat],inCat=(w,s)=>wcats(w).includes(s),CCOV={},catCover=s=>(CCOV[s]&&walls.find(w=>w.id===CCOV[s]&&inCat(w,s)))||walls.find(w=>inCat(w,s));
 const AUV=[],verK=k=>AUV[k]!=null?AUV[k]:k%2===0;
 const U=u=>u.replace(/\(/g,'%28').replace(/\)/g,'%29').replace(/'/g,'%27');
 const cache={};
@@ -136,8 +136,8 @@ const setRange=r=>{if(ui.range!==r){ui.range=r;ui.rrev=(ui.rrev||0)+1}};
 const dls=w=>Math.round(w.likes.all*1.7+w.seed%50)+(S.dl.includes(w.id)?1:0);
 const wdate=w=>Date.now()-(w.seed%120+1)*864e5;
 const wuid=w=>{const r=rng(w.seed*7+3),h=n=>Math.floor(r()*16**n).toString(16).padStart(n,'0');return h(8)+'-'+h(4)+'-'+h(4)+'-'+h(4)};
-const wdesc=w=>(w.type==='img'?'والپیپر':'والپیپر '+TL[w.type])+' با حال‌وهوای «'+cname(w.cat)+'»؛ ساخته‌ی '+w.author+'، مناسب صفحه‌ی اصلی و صفحه‌ی قفل.';
-const wtags=w=>[cname(w.cat),TL[w.type],'والپیپر'];
+const wdesc=w=>(w.type==='img'?'والپیپر':'والپیپر '+TL[w.type])+(cname(w.cat)?' با حال‌وهوای «'+cname(w.cat)+'»؛':'؛')+' ساخته‌ی '+w.author+'، مناسب صفحه‌ی اصلی و صفحه‌ی قفل.';
+const wtags=w=>[cname(w.cat),TL[w.type],'والپیپر'].filter(Boolean);
 /* v1.9.165: colour filter and colour collections. colourOf(w) is the bucket name from services/color.js ('red', 'teal', ...), '' when the wallpaper has no colour yet. */
 const CLR=()=>window.WZColor||null;
 /* the admin switch (catalog_light 'colour', applySettings) turns the whole feature off for everyone */
@@ -554,7 +554,7 @@ function srcLbl(){
  return ''}
 function detail0(){const o=$('#dt');if(ui.d==null){o.hidden=true;o.innerHTML='';return}
 const L=cur.length,w=cur[ui.d],f=isFav(w),at=i=>cur[(ui.d+i+L)%L],fc=x=>`<div class="fc t-${x.type}" data-wid="${x.id}">${face(x,0,1).split('loading="lazy"').join('loading="eager"')}</div>`;const wasOpen=!o.hidden&&!!o.querySelector('.car');o.hidden=false;
-const html=`<div class="dh"><button class="ib2" data-act="close" aria-label="بازگشت"><span class="ibb">${ic('back')}</span><span class="ibx">${ic('x')}</span></button><button class="au" data-act="author" aria-label="${esc(w.author)}"><span class="av2 pav">${AVLOGO}</span></button><span class="wtw"><b class="wt">${esc(w.title)}</b>${(x=>x?`<small class="ws">${esc(x)}</small>`:'')(srcLbl())}</span><span class="sp"></span><span class="tp">${TL[w.type]}<i class="tc"> · ${cname(w.cat)}</i></span><label class="fsc"><input type="checkbox" data-fh aria-label="پیش‌نمایش" ${ui.fh?'checked':''}><span class="e1">${ic('eye')}</span><span class="eo">${ic('eyeoff')}</span></label></div>
+const html=`<div class="dh"><button class="ib2" data-act="close" aria-label="بازگشت"><span class="ibb">${ic('back')}</span><span class="ibx">${ic('x')}</span></button><button class="au" data-act="author" aria-label="${esc(w.author)}"><span class="av2 pav">${AVLOGO}</span></button><span class="wtw"><b class="wt">${esc(w.title)}</b>${(x=>x?`<small class="ws">${esc(x)}</small>`:'')(srcLbl())}</span><span class="sp"></span><span class="tp">${TL[w.type]}${cname(w.cat)?`<i class="tc"> · ${cname(w.cat)}</i>`:''}</span><label class="fsc"><input type="checkbox" data-fh aria-label="پیش‌نمایش" ${ui.fh?'checked':''}><span class="e1">${ic('eye')}</span><span class="eo">${ic('eyeoff')}</span></label></div>
 <div class="car">${L>1?`<div class="pk" style="--o:${RTL?-1:1}" data-act="next">${fc(at(1))}</div><div class="pk" style="--o:${RTL?1:-1}" data-act="prev">${fc(at(-1))}</div>`:''}<div class="pk" style="--o:0" data-main>${fc(w)}</div><div class="fab"><button class="fbp" data-act="setwp">${ic('phone')}تنظیم والپیپر</button></div></div>
 <div class="ctl"><button class="ib2" data-act="share" aria-label="اشتراک‌گذاری">${ic('share')}</button><button class="dlb" data-act="setwp" aria-label="تنظیم والپیپر">${ic('download')}</button><button class="ib2 ${f?'on':''}" data-act="like" aria-label="پسندیدن">${ic('favorites')}</button><button class="ib2" data-act="more" aria-label="بیشتر">${ic('more')}</button></div><div class="dad">${DAD()}</div>`
 +(ui.pv?`<div class="pvw ${ui.pv}" data-act="unpv"><img src="${esc(art(w))}" alt="${esc(tl(w.title)||'Wallzz')}"><div class="fake"><div class="clk">۹:۴۱</div><div class="dt">شنبه ۷ آذر</div><div class="dock"></div></div></div>`:'');
@@ -691,6 +691,8 @@ const WHATS={
   '1.9.243':["صفحه‌ی ورود: جای دو جمله عوض شد، متن پایین کوتاه شد و نام «Wallzz» کمی پایین‌تر آمد.","صفحه‌ی اسپلش پس‌زمینه‌ی تمام‌صفحه‌ی کم‌رنگ شبیه صفحه‌ی ورود دارد، نام برنامه پایین‌تر آمد و شماره‌ی نسخه کوچک‌تر شد."],
   '1.9.244':["ایموجی متن اشتراک‌گذاری اول جمله آمد.","بنر زیر تصویر در نمایش‌گر دیگر هر چند دقیقه عوض نمی‌شود و ثابت می‌ماند تا تبلیغ‌کننده آن را تغییر دهد؛ اگر بنر پیش‌فرض بار نشد، دوباره تلاش می‌شود.","صفحه‌ی ورود: جمله‌ی علاقه‌مندی‌ها حذف شد و متن پایین به پذیرش شرایط استفاده تغییر کرد.","پس‌زمینه‌ی اسپلش دوباره مشکی ساده شد."],
   '1.9.251':["صفحهٔ ورود: جملهٔ «با ورود، شرایط استفاده را می‌پذیرید» یک سایز کوچک‌تر شد."],
+  '1.9.259':["اگر کاور یک ویدیو بارگذاری نشود، به‌جای کادر «بارگذاری نشد» اولین فریم خود ویدیو نشان داده می‌شود."],
+  '1.9.258':["دسته‌ی «سایر» دیگر کارت و برچسب ندارد؛ والپیپرهایش همچنان در خانه و محبوب‌ها دیده می‌شوند."],
   '1.9.257':["گزینه‌ی «خودکار» پوسته حذف شد؛ در شروع پوسته مطابق دستگاه است و بعد می‌توانید بین تیره و روشن جابه‌جا شوید."],
   '1.9.256':["دانلودها، علاقه‌مندی‌ها و مجموعه‌های ذخیره‌شده هر کدام جدا به سرور فرستاده می‌شوند."],
   '1.9.255':["اگر ورود با پیامک انجام نشود، علت خطا هم نشان داده می‌شود."],
@@ -961,7 +963,10 @@ tapT=setTimeout(()=>{tapT=0;if(ui.d!=null&&!ui.fs&&!fx&&!ui.sh&&!ui.pv&&!busy)fs
 let dtAt=0;function dtLike(){if(Date.now()-dtAt<600)return;dtAt=Date.now();const w=cur[ui.d];if(!w)return;if(!isFav(w)){S.favs=[...S.favs,w.id];save();detail();const x=$('#dt [data-act=like] .i');x&&x.classList.add('pop');likeFx()}heart()}
 document.addEventListener('dblclick',e=>{if(ui.d==null||ui.sh||ui.fs||fx||!e.target.closest('[data-main]'))return;dtLike()});
 document.addEventListener('pointerdown',e=>{const t=e.target.closest('.btn,.lb,.chip,.pill,.pl,.dlb');if(!t)return;const r=t.getBoundingClientRect(),z=Math.max(r.width,r.height),d=document.createElement('span');d.className='rp';d.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;t.appendChild(d);setTimeout(()=>d.remove(),600)});
-addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'){const p=t.closest('.card,.rc,.wide,.tall,.pk');p&&p.classList.add('err')}},true);
+/* v1.9.259: when the picture of a video fails to load (no cover yet, or its file is missing), the first frame of the video itself is shown instead of the "could not load" box. */
+ const wallKey=u=>String(u||'').split('?')[0].replace(/-(?:av-)?w(?:360|720|1080)\.(?:webp|avif)$/,'');
+ function vidFall(img){try{if(img.dataset.vf)return false;const k=wallKey(img.currentSrc||img.src);if(!k)return false;const w=walls.find(x=>x.type==='video'&&(MEDIA[x.id]||{}).video&&wallKey(art(x))===k);if(!w)return false;img.dataset.vf=1;const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.setAttribute('aria-hidden','true');v.className=img.className;v.style.cssText='width:100%;height:100%;object-fit:cover;display:block';v.src=MEDIA[w.id].video+'#t=0.1';v.onloadeddata=()=>{const p=v.closest('.rc');p&&p.classList.add('imok')};v.onerror=()=>{const p=v.closest('.card,.rc,.wide,.tall,.pk');p&&p.classList.add('err')};img.replaceWith(v);return true}catch(x){return false}}
+ addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'){if(vidFall(t))return;const p=t.closest('.card,.rc,.wide,.tall,.pk');p&&p.classList.add('err')}},true);
 addEventListener('offline',()=>{net();render()});addEventListener('online',()=>{net();toast('اینترنت وصل شد');render()});
 const Wd=c=>{const m=c&&c.querySelector('.pk[data-main]');return m?m.offsetWidth*.92+26:1};
 function lay(dx){const c=$('#dt .car');if(!c)return;const w=Wd(c);c.querySelectorAll('.pk').forEach(p=>{const o=+p.style.getPropertyValue('--o'),x=o+dx/w,a=Math.min(1,Math.abs(x));p.style.transform=`translateX(calc(-50% + ${x*w}px)) scale(${1-.16*a})`;p.style.opacity=1-.3*a;p.style.zIndex=a<.5?2:1})}
@@ -1579,7 +1584,7 @@ function applyCatalog(c){
 if(!c||!Array.isArray(c.wallpapers)||!c.wallpapers.length||!Array.isArray(c.categories)||!c.categories.length)return false;
 c=sanCat(c);
 const au=c.authors&&c.authors.length?c.authors:[{slug:'walls',name:'Wallzz',verified:true}],aN={};au.forEach(a=>aN[a.slug]=a);
-const cm={};c.categories.forEach(x=>cm[x.slug]=x);const OTH='_other',UA={slug:'_walls',name:'Wallzz',verified:true};if(c.wallpapers.some(x=>!cm[x.category]))cm[OTH]={slug:OTH,name:'سایر',h1:200,h2:260};
+const cm={};c.categories.forEach(x=>cm[x.slug]=x);const OTH='_other',isOth=x=>x.slug===OTH||/^(سایر|other|others)$/i.test(String(x.name||'').trim())||/^(other|others)$/i.test(String(x.nameEn||'').trim()),UA={slug:'_walls',name:'Wallzz',verified:true};if(c.wallpapers.some(x=>!cm[x.category]))cm[OTH]={slug:OTH,name:'سایر',h1:200,h2:260};
 const TYPES=['img','video','24h','dual','battery'];
 Object.keys(MEDIA).forEach(k=>delete MEDIA[k]);Object.keys(cache).forEach(k=>delete cache[k]);
 const W=[];c.wallpapers.forEach((x,i)=>{const xl=(Array.isArray(x.categories)&&x.categories.length?x.categories:[x.category]).filter(s=>cm[s]),ct=cm[x.category]||cm[xl[0]]||cm[OTH];if(!ct)return;const cl=[...new Set([ct.slug,...xl])];const m=x.media||{},a=aN[x.author]||(au.find(z=>z.name===UA.name)||UA),id=String(x.id||x.slug||'w'+(i+1)),ty=TYPES.includes(x.type)?x.type:'img',L=x.likes||{};
@@ -1589,7 +1594,7 @@ const s=m.thumb||m.main||m.day||m.lock||m.poster||'',f=m.main||m.day||m.lock||m.
 if(!W.length)return false;
 walls.splice(0,walls.length,...W);Object.keys(CCOV).forEach(k=>delete CCOV[k]);c.categories.forEach(x=>{if(x.cover)CCOV[x.slug]=x.cover});
 const used=new Set(W.flatMap(w=>w.cats));
-CATS.splice(0,CATS.length,...[...c.categories,...(cm[OTH]?[cm[OTH]]:[])].filter(x=>used.has(x.slug)).map(x=>[x.slug,x.name,x.h1==null?200:x.h1,x.h2==null?260:x.h2]));c.categories.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});
+CATS.splice(0,CATS.length,...[...c.categories,...(cm[OTH]?[cm[OTH]]:[])].filter(x=>used.has(x.slug)&&!isOth(x)).map(x=>[x.slug,x.name,x.h1==null?200:x.h1,x.h2==null?260:x.h2]));c.categories.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});
 /* v1.9.172: optional English texts from the admin for authors and collections (shown when the app language is English) */
 au.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});(c.collections||[]).forEach(x=>{if(x.titleEn&&window.catNameEn)window.catNameEn(x.title,x.titleEn)});
 const auUsed=(au.some(a=>a.name===UA.name)?au:[...au,UA]).filter(a=>W.some(w=>w.author===a.name));

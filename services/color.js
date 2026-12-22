@@ -60,7 +60,7 @@ function bucket(hex){
   if(l<0.14)return 'black';
   if(l>0.9)return 'white';
   if(s<0.14)return 'gray';
-  if((h<8||h>=335)&&l>=0.7)return 'pink';/* v1.9.257: a light rose / baby pink (hue near red, bright) is pink, not red */
+  if((h<8||h>=335)&&l>=0.7)return 'pink';/* v1.9.259: a light rose / baby pink (hue near red, bright) is pink, not red */
   if(h<15||h>=345)return 'red';
   if(h<45)return (l<0.4||(s<0.45&&l<0.55))?'brown':'orange';/* v1.9.189: a muted dark orange is brown */
   if(h<70)return 'yellow';
@@ -68,7 +68,7 @@ function bucket(hex){
   if(h<200)return 'teal';
   if(h<255)return 'blue';
   if(h<300)return 'purple';
-  return l>=0.45||(h>=315&&l>=0.38&&s>=0.5)?'pink':'purple';/* v1.9.257: a deep magenta-pink is pink too */
+  return l>=0.45||(h>=315&&l>=0.38&&s>=0.5)?'pink':'purple';/* v1.9.259: a deep magenta-pink is pink too */
 }
 
 /* v1.9.189: dominant colour that also finds a colour which is present but not the most frequent one.
@@ -127,7 +127,7 @@ function dominant(data,w,h){
    Neutral colours (black, white, gray) have no tone and stay one bucket each.
    A colour collection is built only when there are enough wallpapers (SMART_MIN). A bucket with two or more big
    enough tones is split into those tones; otherwise the whole bucket is one group. Moods (neutral)
-   are a second, overlapping dimension (v1.9.257: the warm and cool moods are gone; only neutral is left). */
+   are a second, overlapping dimension (v1.9.259: the warm and cool moods are gone; only neutral is left). */
 const SMART_MIN=6;
 const TONES={dark:{fa:'تیره',en:'Dark'},light:{fa:'روشن',en:'Light'},soft:{fa:'ملایم',en:'Soft'},vivid:{fa:'پررنگ',en:'Vivid'}};
 const NEUTRAL={black:1,white:1,gray:1,mono:1};

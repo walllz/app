@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.259
+- Video cover fallback in the app (first frame of the video); admin 2.72.0: every video gets an automatic, replaceable cover.
+
+## 1.9.258
+- The "Other" category (unknown or named Other/سایر) has no card, chip or label.
+
 ## 1.9.257
 - Theme: the "Auto" button is removed; the first run follows the device, then dark/light only.
 

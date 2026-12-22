@@ -20,7 +20,7 @@ test('tone and family keys are recognised; bucket keys are not families', () => 
   assert.equal(C.isFamily('mood:warm'), false);
 });
 
-test('mood: only neutral is left (warm and cool were removed in 1.9.257)', () => {
+test('mood: only neutral is left (warm and cool were removed in 1.9.259)', () => {
   assert.equal(C.mood('red'), '');
   assert.equal(C.mood('blue'), '');
   assert.equal(C.mood('pink'), '');
