@@ -1234,3 +1234,12 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 .cp.cpf{min-height:0;padding:0 0 84px}
 .cp.cpf .ct{margin:0;padding:18px 0 0;text-align:start}
 .cp.cpf .cpn{margin:0 0 20px;max-width:none}
+
+/* v1.9.267: tablets and computers enlarge a wallpaper inside a 9:16 phone frame, so its crop never follows the screen shape */
+html:not(.is-phone) #dt.fs{background:#000}
+html:not(.is-phone) #dt.fs .pk{top:calc(50% - min(50%,88.889vw));height:min(100%,177.778vw);width:auto;aspect-ratio:9/16;max-width:none}
+html:not(.is-phone) .pvw{display:flex;align-items:center;justify-content:center}
+html:not(.is-phone) .pvw img,html:not(.is-phone) .pvw .fake{position:absolute;inset:auto;width:auto;height:min(100%,177.778vw);aspect-ratio:9/16}
+/* v1.9.267: phone held sideways where the orientation cannot be locked */
+#rot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:#101014;color:#fff;font-size:18px;font-weight:700;text-align:center;touch-action:none}
+#rot[hidden]{display:none}

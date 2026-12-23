@@ -178,7 +178,7 @@ const colKeyOf=sl=>{sl=String(sl||'');if(sl.indexOf('colour-')!==0)return '';con
 const colKey=i=>{const x=COLX[i]||[],ck=colKeyOf(x[3]);if(ck)return ck;const id=x[3]||x[4];return id?'c:'+id:'c:#'+i};/* v1.9.237: an online colour row keeps the colour key, so the cover / outline colour / order set in the admin for that colour apply to it */
 const colCoverBy=(key,l)=>{const id=(COLOV.covers||{})[key];return (id&&l.find(w=>w.id===id))||l[0]};
 const colCover=(i,l)=>colCoverBy(colKey(i),l);
-function colItems(){const c=CLR(),it=colOrder().map(i=>({k:'c',i:i,key:colKey(i)})).concat(smartGroupsNow().map(g=>({k:'s',g:g,key:g.key})));return c&&c.arrange?c.arrange(it,COLOV.order,x=>x.key):it}
+function colItems(){const c=CLR(),it=colOrder().map(i=>({k:'c',i:i,key:colKey(i)})).concat(smartGroupsNow().map(g=>({k:'s',g:g,key:g.key})));const a=c&&c.arrange?c.arrange(it,COLOV.order,x=>x.key):it,p=x=>x.k==='c'&&colScore(x.i)>0;/* v1.9.268: collections holding a chosen category stay ahead of the admin order */return[...a.filter(p),...a.filter(x=>!p(x))]}
 function colSorted(key,l){const so=(COLOV.sort||{})[key];if(!so||!so.length)return l;const p=new Map(so.map((id,n)=>[id,n]));return l.filter(w=>p.has(w.id)).sort((x,y)=>p.get(x.id)-p.get(y.id)).concat(l.filter(w=>!p.has(w.id)))}
 function colourSection(bare){const c=CLR();if(!c||!colourOn())return '';const gs=smartGroupsNow();if(!gs.length)return '';
  return (bare?`<div class="cats" style="margin-top:14px">`:`<div class="sh"><h3>${tl('مجموعه‌های هوشمند رنگ')}</h3></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 8px">`)+gs.map(g=>{const l=c.names(g.key,(COLOV.names||{})[g.key])||{fa:g.key,en:g.key,emoji:''},nm=(l.emoji?l.emoji+' ':'')+(window.LANG==='en'?l.en:l.fa),cv=g.cover?art(g.cover):'';
@@ -337,7 +337,7 @@ function homeBody(){const q=ui.q.trim(),ty=ui.htab,T=w=>(ty==='all'||w.type===ty
 if(q){ui.pl=null;cur=walls.filter(w=>T(w)&&(w.title.includes(q)||w.tags[0].includes(q)||w.author.includes(q)||tl(w.title).toLowerCase().includes(q.toLowerCase())||tl(w.tags[0]).toLowerCase().includes(q.toLowerCase())||tl(w.author).toLowerCase().includes(q.toLowerCase())));cur=byPref(cur);return cur.length?grid(cur):emp('search','نتیجه‌ای برای «'+esc(q)+'» پیدا نشد','چیز دیگری جستجو کنید یا نوع والپیپر را عوض کنید.',['پاک کردن جستجو','clearq'])}
 if(ty==='all')h+=bdBan()+`<div class="hrow zr">${catsOrdered().map(wide).join('')}</div>`+homeColRow()+AD(1)+`<div class="sh"><h3>${hasPrefs()?'برای شما':'محبوب'}</h3></div>`;
 else h+=typeHead(ty);
-cur=personalize(byPop(walls.filter(w=>T(w)&&(ty==='all'||!ui.cat||inCat(w,ui.cat))),'week','feed|'+ty+'|'+(ui.cat||'')+'|'+(ui.color||'')));const k=ty+'|'+(ui.cat||'')+'|'+(ui.color||'');if(ui.pk!==k){ui.pk=k;ui.n=18}ui.pl=cur;cur=cur.slice(0,ui.n);
+cur=byPref(byPop(walls.filter(w=>T(w)&&(ty==='all'||!ui.cat||inCat(w,ui.cat))),'week','feed|'+ty+'|'+(ui.cat||'')+'|'+(ui.color||'')));const k=ty+'|'+(ui.cat||'')+'|'+(ui.color||'');if(ui.pk!==k){ui.pk=k;ui.n=18}ui.pl=cur;cur=cur.slice(0,ui.n);
 return h+(cur.length?grid(cur)+(ui.pl.length>cur.length?'<div id="more" class="mr"></div>':''):ty!=='all'&&!walls.some(w=>w.type===ty)?emp(TIC[ty]||'image',EMT[ty],'وقتی والپیپر تازه‌ای اضافه شود، اینجا نمایش داده می‌شود.'):emp('image','هنوز والپیپری در این دسته نیست','همه‌ی والپیپرها را ببینید یا بعداً دوباره سر بزنید.',['نمایش همه','clearcat']))}
 function themeBlock(){const dk=matchMedia('(prefers-color-scheme: dark)').matches,on=S.theme==='system'?(dk?'dark':'light'):S.theme;const O=[['light','روشن','sun'],['dark','تیره','moon']];
 return `<b>پوسته‌ی برنامه</b><div class="seg" style="display:flex;margin:8px 0">${O.map(o=>`<button style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px" class="${on===o[0]?'on':''}" data-theme-set="${o[0]}">${ic(o[2])}${o[1]}</button>`).join('')}</div>${S.theme==='system'?'<p class="sub" style="margin-bottom:18px">تا وقتی انتخاب نکنید، پوسته مطابق تنظیمات دستگاه شماست.</p>':''}`}
@@ -377,8 +377,6 @@ const hasPrefs=()=>!!((S.prefs&&S.prefs.length)||(S.pcustom&&S.pcustom.length));
 const prefScore=w=>{if(!w)return 0;if(S.prefs&&wcats(w).some(s=>S.prefs.includes(s)))return 2;const k=S.pcustom||[];if(k.length&&k.some(x=>wMatch(w,x)))return 1;return 0};
 /* stable: preferred first (keeps the incoming order inside each group) */
 const byPref=l=>hasPrefs()?l.map((w,i)=>[w,i,prefScore(w)]).sort((a,b)=>b[2]-a[2]||a[1]-b[1]).map(x=>x[0]):l;
-/* feed: preferred first, but one non-preferred item after every 4 preferred ones so new things still get discovered */
-const personalize=l=>{if(!hasPrefs())return l;const P=byPref(l.filter(w=>prefScore(w)>0)),O=l.filter(w=>prefScore(w)===0);if(!P.length||!O.length)return l;const r=[];let i=0,j=0;while(i<P.length||j<O.length){for(let k=0;k<4&&i<P.length;k++)r.push(P[i++]);if(j<O.length)r.push(O[j++]);else while(i<P.length)r.push(P[i++])}return r};
 const colScore=i=>{const c=COL[i];return c[1].reduce((t,x)=>t+((S.prefs||[]).includes(x)?1:0),0)};
 const colOrder=()=>COL.map((c,i)=>i).sort((a,b)=>colScore(b)-colScore(a)||a-b);
 const wMatch=(w,q)=>{const n=norm(q);return norm(w.title).includes(n)||norm(w.tags[0]).includes(n)||norm(w.author).includes(n)||wcats(w).some(s=>norm(cname(s)).includes(n))||norm(tl(w.title)).includes(n)||norm(tl(w.author)).includes(n)||wcats(w).some(s=>norm(tl(cname(s))).includes(n))};
@@ -419,7 +417,7 @@ categories:()=>`<div class="ph"><h1>دسته‌بندی‌ها</h1></div><div cl
 me:()=>{const u=S.user;cur=S.recent.map(byId).filter(Boolean);
 return (u?'':`<div class="ph phm"><h1>من</h1>${NT.meBell()}</div>`)+(u?`<div class="prof"><div class="av ${prem()?'vip':''}">${avInner(u.avatar)}</div><div class="pi"><h1>${esc(u.name)}</h1><button class="btn o sm" data-go="profile">ویرایش مشخصات</button></div><span class="mebell">${NT.meBell()}</span></div>`:`<div class="plan"><div><b>وارد شوید تا از همه‌ی امکانات استفاده کنید</b><small>علاقه‌مندی‌ها و دانلودهایتان یک‌جا می‌ماند.</small></div><button class="btn" data-go="login">ورود</button></div>`)
 +(S.user?(S.sub?subCard():promoBan()):'')
-+(cur.length?`<div class="sh"><h3>فعالیت اخیر</h3></div><div class="hrow">${cur.map((w,i)=>`<button class="rc" data-open="${i}" aria-label="${esc(w.title)}"><img alt=""${IMGP.flat()} src="${esc(art(w))}">${w.type!=='img'?`<span class="vb">${ic('play')}</span>`:''}</button>`).join('')}</div>`:`<div class="sh"><h3>فعالیت اخیر</h3></div><div class="mini">${ic('image')}<span>هنوز والپیپری ندیده‌اید</span></div>`)
++(cur.length?`<div class="sh"><h3>فعالیت اخیر</h3></div><div class="hrow">${cur.map((w,i)=>`<button class="rc${w.type==='video'?' imok':''}" data-open="${i}" aria-label="${esc(w.title)}">${w.type==='video'?`<div class="fc t-video" data-wid="${w.id}">${face(w)}</div>`:`<img alt=""${IMGP.flat()} src="${esc(art(w))}">`}${w.type!=='img'?`<span class="vb">${ic('play')}</span>`:''}</button>`).join('')}</div>`:`<div class="sh"><h3>فعالیت اخیر</h3></div><div class="mini">${ic('image')}<span>هنوز والپیپری ندیده‌اید</span></div>`)
 +ADP('me')+WZME.settingsBody()},
 notifs:()=>NT.page(),
 cat:a=>{cur=walls.filter(w=>inCat(w,a));return hdr(cname(a))+grid(cur)},
@@ -699,6 +697,9 @@ const WHATS={
   '1.9.243':["صفحه‌ی ورود: جای دو جمله عوض شد، متن پایین کوتاه شد و نام «Wallzz» کمی پایین‌تر آمد.","صفحه‌ی اسپلش پس‌زمینه‌ی تمام‌صفحه‌ی کم‌رنگ شبیه صفحه‌ی ورود دارد، نام برنامه پایین‌تر آمد و شماره‌ی نسخه کوچک‌تر شد."],
   '1.9.244':["ایموجی متن اشتراک‌گذاری اول جمله آمد.","بنر زیر تصویر در نمایش‌گر دیگر هر چند دقیقه عوض نمی‌شود و ثابت می‌ماند تا تبلیغ‌کننده آن را تغییر دهد؛ اگر بنر پیش‌فرض بار نشد، دوباره تلاش می‌شود.","صفحه‌ی ورود: جمله‌ی علاقه‌مندی‌ها حذف شد و متن پایین به پذیرش شرایط استفاده تغییر کرد.","پس‌زمینه‌ی اسپلش دوباره مشکی ساده شد."],
   '1.9.251':["صفحهٔ ورود: جملهٔ «با ورود، شرایط استفاده را می‌پذیرید» یک سایز کوچک‌تر شد."],
+  '1.9.269':["ویدیوهای «فعالیت اخیر» با روشن بودن پیش‌نمایش زنده پخش می‌شوند."],
+  '1.9.268':["دسته‌های انتخابی شما در «اولویت دلخواه» حالا بالاتر نمایش داده می‌شوند."],
+  '1.9.267':["گوشی فقط عمودی است و در تبلت و کامپیوتر والپیپر بزرگ در قاب عمودی موبایل دیده می‌شود."],
   '1.9.266':["متن اعلان‌های خودکار به‌روز شد."],
   '1.9.265':["خاموش کردن «پیش‌نمایش زنده» حالا همه‌ی کارت‌ها را ثابت می‌کند."],
   '1.9.264':["متن‌های باقی‌مانده‌ی فارسی در حالت انگلیسی اصلاح شد."],
@@ -1243,6 +1244,20 @@ const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigat
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isTouchDev=()=>isIOS()||/android|mobile|tablet/i.test(navigator.userAgent);
 let PW=null,T=null,ICO='',REG=null,HAD=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);const isDesk=()=>!isTouchDev();
+/* v1.9.267: phone = touch device whose SHORT screen side is under 600 CSS px (tablets, unfolded foldables and computers are not).
+   Phones stay portrait: the orientation is locked where the browser allows it (installed app / TWA on Android); where it does not
+   (browser tab, iOS) a "turn your phone upright" cover is shown in landscape. The screen's orientation is used, not the viewport's,
+   so an open keyboard is never mistaken for landscape. */
+const isPhone=()=>{const m=Math.min(screen.width,screen.height);return m>0&&m<600&&(isTouchDev()||matchMedia('(hover:none) and (pointer:coarse)').matches)};
+(function(){const r=document.documentElement;if(!isPhone()){return}r.classList.add('is-phone');
+const lock=()=>{try{const p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait');if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+const land=()=>{const t=screen.orientation&&screen.orientation.type;return t?t.indexOf('landscape')===0:Math.abs(+window.orientation||0)===90};
+let c=null;const upd=()=>{const on=isPhone()&&land();if(on&&!c){c=document.createElement('div');c.id='rot';c.setAttribute('role','alert');document.body.appendChild(c)}
+if(c){c.textContent=r.lang==='en'?'Turn your phone upright':'گوشی را عمودی نگه دارید';c.hidden=!on}};
+const all=()=>{lock();upd()};
+try{screen.orientation.addEventListener('change',upd)}catch(e){}
+addEventListener('orientationchange',upd);addEventListener('resize',upd);addEventListener('pageshow',all);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)all()});all()})();
 const desktopManual=()=>isDesk()&&/macintosh|mac os x/i.test(navigator.userAgent)&&/safari/i.test(navigator.userAgent)&&!/chrome|chromium|crios|edg|firefox|fxios|opr\//i.test(navigator.userAgent);
 const canInstall=()=>!isStandalone()&&(!!PW||isTouchDev()||desktopManual());
 function mkIcon(n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),s=n/512,g=x.createLinearGradient(0,0,n,n);g.addColorStop(0,'#2ecc71');g.addColorStop(1,'#6c5ce7');x.fillStyle=g;x.fillRect(0,0,n,n);
@@ -1340,7 +1355,7 @@ const TCFG={video:{cats:['live','nature','car','neon','space','game','abstract']
 const tw=(ty,sl,i)=>{const w=walls.find(x=>inCat(x,sl)&&x.type===ty)||walls.find(x=>inCat(x,sl)),M=MEDIA[w.id]||{},A=esc(art(w));
 const im=ty==='dual'?`<span class="sp2"><img alt="" loading="lazy" src="${M.lock||A}"><img alt="" loading="lazy" src="${M.home||A}" style="filter:hue-rotate(70deg)"></span>`:`<img alt="" loading="lazy" src="${M.day||A}">`;
 return `<button class="wide" style="--k:${i}" data-tpick="${ty}:${sl}">${im}<div><b>${cname(sl)}</b></div><span class="bd">${ic(ty==='video'&&i===0?'check':BD[ty])}</span></button>`};
-function typeHead(ty){if(!walls.some(w=>w.type===ty))return '';const C=TCFG[ty]||{cats:[]};let h='';const own=new Set(walls.filter(w=>w.type===ty).flatMap(wcats)),cs=C.cats.filter(s=>own.has(s));
+function typeHead(ty){if(!walls.some(w=>w.type===ty))return '';const C=TCFG[ty]||{cats:[]};let h='';const own=new Set(walls.filter(w=>w.type===ty).flatMap(wcats)),cs=C.cats.filter(s=>own.has(s)).sort((a,b)=>S.prefs.includes(b)-S.prefs.includes(a));
 if(cs.length)h+=`<div class="hrow zr">${cs.map((s,i)=>tw(ty,s,i)).join('')}</div>`;
 if(C.col){const L=COL.map((c,i)=>i).filter(i=>colWalls(i).some(w=>w.type==='video'));if(L.length)h+=sh('مجموعه‌های محبوب','cpop')+`<div class="hrow">${L.map(i=>tall(i)).join('')}</div>`+AD(1)}
 return h+'<div class="sh"><h3>'+(TL[ty]||'محبوب')+'</h3></div>'}

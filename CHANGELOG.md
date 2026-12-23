@@ -1,5 +1,19 @@
 # Changelog
 
+## App 1.9.269
+
+- Me > recent activity: video cards play when live preview is on (still when it is off).
+
+## App 1.9.268
+
+- Me: "background change suggestion" moved above "preferred content".
+- Preferred content: chosen categories come first in the feed, category rows and collections; all others follow at the end.
+
+## App 1.9.267
+
+- Phones (not tablets) stay portrait: orientation lock where supported, otherwise a "turn your phone upright" cover.
+- Tablets and computers: the enlarged wallpaper and the lock/home preview use a 9:16 frame, so the crop no longer follows the screen.
+
 ## Admin 2.82.0 / App 1.9.266
 
 - Notifications page lists every automatic notification; Persian and English texts are editable and used by the app.
