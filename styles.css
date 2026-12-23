@@ -1228,3 +1228,9 @@ main{--gx:14px}.nonav main{--gx:0px}body.nonav.pfp main{--gx:14px}.fbar,.sheet{-
 .pl em{font-size:9.5px;padding:2px 7px;border-radius:5px}
 /* v1.9.252: login - the heading and the line under it sit a little higher (extra space under the line, the buttons stay) */
 .lgc .lgs{margin-bottom:clamp(14px,3dvh,26px)}
+
+/* v1.9.265: live preview off freezes every card (slideshows, cross-fades, pans, videos) */
+.nolive .fc,.nolive .fc *,.nolive .dx *,.nolive .ly2,.nolive .nt,.nolive .ls i,.nolive .wide img,.nolive .tall img,.nolive .cli img,.nolive .hrow img,.nolive [class*="t-live"] img,.nolive .mrow .trk{animation:none!important}
+.cp.cpf{min-height:0;padding:0 0 84px}
+.cp.cpf .ct{margin:0;padding:18px 0 0;text-align:start}
+.cp.cpf .cpn{margin:0 0 20px;max-width:none}

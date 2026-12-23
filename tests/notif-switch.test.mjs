@@ -27,9 +27,9 @@ test('app: admin setting is read from the saved copy first and from the catalog'
 
 test('admin: master switch is saved, exported, imported and published', () => {
   assert.match(admin, /id="notifon"/);
-  assert.match(admin, /notif:\{on:C\.notif\.on!==false\}/);
-  assert.match(admin, /key:'notif',value:\{on:C\.notif\.on!==false\}/);
-  assert.match(admin, /notif:\{on:!\(set\.notif&&set\.notif\.on===false\)\}/);
+  assert.match(admin, /notif:\{on:C\.notif\.on!==false/);
+  assert.match(admin, /key:'notif',value:\{on:C\.notif\.on!==false/);
+  assert.match(admin, /notif:\{on:!\(set\.notif&&set\.notif\.on===false\)/);
 });
 
 test('database: migration 025 returns notif from catalog_light()', () => {

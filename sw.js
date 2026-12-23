@@ -14,7 +14,7 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
                everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
                Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
    Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
-const VER='1.9.263',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const VER='1.9.266',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
 const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
@@ -181,7 +181,7 @@ const LIFE='/__life',WIDS='/__wids',AWAY=[3,7,14,30];
 async function getJ(k){try{const c=await caches.open(KNOWN),r=await c.match(k);return r?await r.json():null}catch(e){return null}}
 async function putJ(k,v){try{const c=await caches.open(KNOWN);await c.put(k,new Response(JSON.stringify(v)))}catch(e){}}
 self.addEventListener('message',e=>{const d=e.data||{};
-  if(d.t==='life')e.waitUntil((async()=>{const o=(await getJ(LIFE))||{},n=Object.assign({},o,{last:d.last,nw:d.nw,lo:d.lo,sys:d.sys,lang:d.lang,tx:d.tx});if(!o.last||d.last>o.last+1000)n.sent=[];await putJ(LIFE,n)})());
+  if(d.t==='life')e.waitUntil((async()=>{const o=(await getJ(LIFE))||{},n=Object.assign({},o,{last:d.last,nw:d.nw,lo:d.lo,sys:d.sys,lang:d.lang,tx:d.tx,nx:d.nx});if(!o.last||d.last>o.last+1000)n.sent=[];await putJ(LIFE,n)})());
   if(d.t==='wids'&&Array.isArray(d.ids))e.waitUntil(putJ(WIDS,{ids:d.ids.slice(-6000),tot:+d.tot||0,cloud:!!d.cloud,at:Date.now()}))});
 const quietNow=()=>{const h=new Date().getHours();return h<9||h>=22};
 async function appVisible(){try{return(await clients.matchAll({type:'window',includeUncontrolled:true})).some(c=>c.visibilityState==='visible')}catch(e){return false}}
@@ -199,8 +199,8 @@ async function checkWalls(){
   else{const ids=await localIds();if(!ids)return;const k=new Set(W.ids);n=ids.filter(i=>!k.has(i)).length}
   W.nu=n;await putJ(WIDS,W);
   if(!n||n<=(W.told||0)||quietNow()||Date.now()-(L.shown||0)<432e5||await appVisible())return;
-  const en=L.lang==='en',N=fmtN(n,L.lang);
-  await self.registration.showNotification(en?(n===1?'1 new wallpaper':N+' new wallpapers'):(n===1?'یک والپیپر جدید':N+' والپیپر جدید'),{body:en?'Fresh wallpapers just landed. Tap to see them':'والپیپرهای تازه اضافه شد؛ برای دیدن لمس کنید',icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:'walls-new',dir:'auto',data:{go:'new'}});
+  const en=L.lang==='en',N=fmtN(n,L.lang),X=L.nx||{};
+  await self.registration.showNotification(n===1?(X.one||(en?'1 new wallpaper':'یک والپیپر جدید')):(X.many||(en?'{n} new wallpapers':'{n} والپیپر جدید')).replace('{n}',N),{body:X.body||(en?'Fresh wallpapers just landed. Tap to see them':'والپیپرهای تازه اضافه شد؛ برای دیدن لمس کنید'),icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:'walls-new',dir:'auto',data:{go:'new'}});
   W.told=n;await putJ(WIDS,W);L.shown=Date.now();await putJ(LIFE,L)}
 async function checkLife(){
   const L=await getJ(LIFE);if(!L||L.lo===false||L.sys===false||Notification.permission!=='granted'||!L.last||!Array.isArray(L.tx))return;

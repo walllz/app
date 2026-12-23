@@ -1,5 +1,25 @@
 # Changelog
 
+## Admin 2.82.0 / App 1.9.266
+
+- Notifications page lists every automatic notification; Persian and English texts are editable and used by the app.
+
+## App 1.9.265
+
+- Me: Live preview moved below Downloads; turning it off freezes all cards and videos.
+- Edit profile: birthday moved below e-mail. Preferred content: profile-style header and pinned buttons.
+
+## Admin 2.81.0
+
+- Fixed: opening the admin could replace local collections and colour data with an incomplete online copy. Earlier versions can now be restored from the Collections page.
+- App in English: missing interface texts translated, update notes no longer shown in Persian.
+- Overview lists items without an English name.
+
+## Admin 2.80.0 (fuller content report and filters)
+
+- Overview: filterable content report (quality, resolution, file size, shape, type, author, problems, lowest scores) with collection and category tables. Numbers open the matching wallpapers.
+- Wallpapers: new filters for collection, author, resolution, file size, shape and condition.
+
 ## Admin 2.74.0 (complete Analytics from the database)
 
 - Analytics now shows wallpaper views, downloads and favourites (totals, per day, top wallpapers, by category), users (registered, new, phone, signed in), notification devices, newsletter, collections, active plans, requested categories and user reports. Run `supabase/migrations/033_admin_insights.sql` after 032.
