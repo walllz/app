@@ -120,7 +120,7 @@ async function pngOf(b){const im=new Image(),u=URL.createObjectURL(b);try{im.src
 const PREVIEW=/[?&]preview=1(&|$)/.test(location.search);
 let S={favs:[],cols:[],dl:[],recent:[],prefs:[],user:null,premium:false,theme:'system',seen:{},dlz:{},live:true};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('walls:v1')||'{}'))}catch(e){}
-S.nr=Object.assign({init:false,known:[],read:[],del:[],sys:true},S.nr);S.adm=!!S.adm;S.auto=Object.assign({on:false,every:'day',src:'favs',col:'',wifi:false,lock:false},S.auto);if(!S.auto.wv){S.auto.wifi=false;S.auto.wv=1}if(!S.auto.lv){S.auto.lock=false;S.auto.lv=1}S.seen=S.seen||{};S.dlz=S.dlz||{};S.cfav=S.cfav||[];S.cfavc=S.cfavc||[];S.inst=Object.assign({n:0,snooze:0,never:false},S.inst);S.visits=(S.visits||0)+1;
+S.nr=Object.assign({init:false,known:[],read:[],del:[],sys:true},S.nr);S.adm=!!S.adm;S.auto=Object.assign({on:false,every:'day',src:'favs',col:'',wifi:false,lock:false},S.auto);/* v1.9.270: "one collection" is now a filter inside favourites */if(!Array.isArray(S.auto.cols))S.auto.cols=S.auto.src==='col'&&S.auto.col?[S.auto.col]:[];if(S.auto.src==='col')S.auto.src='favs';S.auto.col='';if(!S.auto.wv){S.auto.wifi=false;S.auto.wv=1}if(!S.auto.lv){S.auto.lock=false;S.auto.lv=1}S.seen=S.seen||{};S.dlz=S.dlz||{};S.cfav=S.cfav||[];S.cfavc=S.cfavc||[];S.inst=Object.assign({n:0,snooze:0,never:false},S.inst);S.visits=(S.visits||0)+1;
 const save=()=>{if(PREVIEW)return;try{localStorage.setItem('walls:v1',JSON.stringify(S))}catch(e){}window.__sync&&window.__sync()};
 /* v1.7.0: back from Google sign-in -> Supabase puts the tokens in the URL hash; take them out before the router runs */
 try{if(window.SB&&SB.on())SB.json('/auth/v1/settings').then(s=>{window.__gok=!(s&&s.external&&s.external.google===false)}).catch(()=>{})}catch(e){}
@@ -131,8 +131,8 @@ let cur=[];
 const isFav=w=>S.favs.includes(w.id),likes=(w,r)=>w.likes[r]+(isFav(w)?1:0)-(w.own||0);
 /* v1.9.260: popularity is real and fixed. The score (w.pop, from the database) = favourites x5 + downloads x3 + views of the enlarged wallpaper x1,
    per range. Nothing is shuffled: equal scores are ordered by the all-time score, then the admin's number, then newest, then id. */
-const W_FAV=5;
-const score=(w,r)=>w.pop?w.pop[r]+((isFav(w)?1:0)-(w.own||0))*W_FAV:likes(w,r);
+/* v1.9.271: the order uses only the server's numbers, so every device shows the same list. This device's own favourites no longer add to the score. */
+const score=(w,r)=>w.pop?w.pop[r]:w.likes[r];
 const byPop=(list,range,key,fn)=>{const f=fn||(w=>score(w,range));return list.slice().sort((a,b)=>f(b)-f(a)||score(b,'all')-score(a,'all')||b.likes.all-a.likes.all||String(b.date||'').localeCompare(String(a.date||''))||String(a.id).localeCompare(String(b.id)))};
 /* one view / download per wallpaper per day from this page; the database applies the same limit per address */
 const tracked={};
@@ -378,6 +378,11 @@ const prefScore=w=>{if(!w)return 0;if(S.prefs&&wcats(w).some(s=>S.prefs.includes
 /* stable: preferred first (keeps the incoming order inside each group) */
 const byPref=l=>hasPrefs()?l.map((w,i)=>[w,i,prefScore(w)]).sort((a,b)=>b[2]-a[2]||a[1]-b[1]).map(x=>x[0]):l;
 const colScore=i=>{const c=COL[i];return c[1].reduce((t,x)=>t+((S.prefs||[]).includes(x)?1:0),0)};
+/* v1.9.272: a collection published without an English name is named after its (or its wallpapers') main categories, so English never shows Persian */
+function colFallbackEn(x,c){const fa=/[\u0600-\u06FF]/;if(!fa.test(window.trTxt(x.title)))return '';let sl=x.categories||[];if(!sl.length){const ids=new Set(x.wallIds||[]),n={};(c.wallpapers||[]).forEach(w=>{if(ids.has(String(w.id||w.slug))&&w.category)n[w.category]=(n[w.category]||0)+1});sl=Object.keys(n).sort((p,q)=>n[q]-n[p])}
+return sl.map(s=>{const k=(c.categories||[]).find(y=>y.slug===s),t=k?(k.nameEn||window.trTxt(k.name)):'';return t&&!fa.test(t)?t:''}).filter(Boolean).slice(0,2).join(' & ')||'Collection'}
+/* v1.9.272: a saved colour collection stores the name it was created with; show its English name in English */
+function regColourCols(){if(window.LANG!=='en'||!window.catNameEn)return;const C=CLR();if(!C)return;S.cols.forEach(x=>{if(!x.colour)return;const o=(COLOV.names||{})[x.colour],l=C.label(x.colour);if(!l)return;const base=(o&&o.n)||l.fa,en=C.names(x.colour,o).en;if(en&&x.name.indexOf(base)===0){const rest=x.name.slice(base.length);if(/^( [0-9۰-۹]+)?$/.test(rest))window.catNameEn(x.name,en+rest.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))}})}
 const colOrder=()=>COL.map((c,i)=>i).sort((a,b)=>colScore(b)-colScore(a)||a-b);
 const wMatch=(w,q)=>{const n=norm(q);return norm(w.title).includes(n)||norm(w.tags[0]).includes(n)||norm(w.author).includes(n)||wcats(w).some(s=>norm(cname(s)).includes(n))||norm(tl(w.title)).includes(n)||norm(tl(w.author)).includes(n)||wcats(w).some(s=>norm(tl(cname(s))).includes(n))};
 const TIC={img:'image',video:'video','24h':'clock',dual:'dual',battery:'battery'};
@@ -411,7 +416,7 @@ let DEVX='',OSV='';
 try{const ud=navigator.userAgentData;if(ud&&ud.getHighEntropyValues)ud.getHighEntropyValues(['model','platformVersion']).then(v=>{if(v.model)DEVX=v.model;if(v.platformVersion&&/android/i.test(navigator.userAgent)){const mj=String(v.platformVersion).split('.')[0];if(+mj)OSV=mj}if(WZME)document.querySelectorAll('.dv').forEach(e=>e.textContent=WZME.devName())}).catch(()=>{})}catch(e){}
 const PG={
 home:()=>`<div class="bar-top"><button class="sr sfld" data-act="opensearch" aria-label="جستجو در والز">${ic('search')}<span>جستجو در والز</span></button>${NT.bell()}${prem()?'':`<button class="pill" data-go="premium">${ic('crown')}والز+</button>`}</div><div class="tabs">${HT.map(t=>`<button class="tab ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span>${t[1]}</button>`).join('')}<i class="tind"></i></div><div id="hb" class="zg">${homeBody()}</div>`,
-popular:()=>{cur=byPop(walls,ui.range,'pop|'+ui.range).slice(0,27);
+popular:()=>{cur=byPop(walls,ui.range,'pop|'+ui.range).slice(0,30);
 return `<div class="ph pr"><h1>محبوب‌ترین‌ها</h1><div class="seg">${RANGES.map(r=>`<button class="${ui.range===r[0]?'on':''}" data-range="${r[0]}">${r[1]}</button>`).join('')}</div></div><p class="sub">${SUB[ui.range]}</p>${cur.length?grid(cur,1):emp('popular','هنوز والپیپر محبوبی نیست','وقتی کاربران والپیپرها را بپسندند، اینجا نمایش داده می‌شوند.')}`},
 categories:()=>`<div class="ph"><h1>دسته‌بندی‌ها</h1></div><div class="cats">${catsOrdered().map(wide).join('')}</div>${ADP('cats')}`,
 me:()=>{const u=S.user;cur=S.recent.map(byId).filter(Boolean);
@@ -511,7 +516,7 @@ function wzScreen(){try{if(!window.WZAN||!WZAN.screen)return;const sb=ui.sub||''
  if(ui.d!=null)s='w';else if(p==='cat'||p==='tcat')s='cat';else if(p==='col'||p==='color')s='col';else if(p==='author')s='author';else if(p==='sres')s='search';else if(p==='settings'||p==='prefs')s='settings';else if(p==='premium'||p==='plan')s='plan';else if(p==='notifs')s='notifs';else if(p==='favs')s='favs';else if(p)s='other';
  else if(ui.tab==='popular')s='popular';else if(ui.tab==='categories')s='cat';else if(ui.tab==='favs')s='favs';else if(ui.tab==='me')s='me';else if(ui.tab==='notifs')s='notifs';
  WZAN.screen(s)}catch(e){}}
-function render(nv){wzScreen();IMGP.reset();adRot={};const N=$('#nav');if(!N.querySelector('button'))N.innerHTML=NAV.map(k=>`<button data-tab="${k[0]}" aria-label="${k[1]}">${ic(k[2])}<span class="nl">${k[1]}</span></button>`).join('');[...N.children].forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));navMe();navPill();
+function render(nv){wzScreen();IMGP.reset();regColourCols();adRot={};const N=$('#nav');if(!N.querySelector('button'))N.innerHTML=NAV.map(k=>`<button data-tab="${k[0]}" aria-label="${k[1]}">${ic(k[2])}<span class="nl">${k[1]}</span></button>`).join('');[...N.children].forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));navMe();navPill();
 document.body.classList.toggle('nonav',/^(premium|login|search|sres|prefs|profile)$/.test(ui.sub||''));document.body.classList.toggle('pfp',ui.sub==='profile'||ui.sub==='prefs');
 if(meGate())return;const V=$('#view');clearTimeout(render.t);V.removeAttribute('aria-busy');if(ui.sk){ui.sk=0;V.classList.remove('enter');V.innerHTML=SK();render.t=setTimeout(()=>render(1),180);return}
 const sp=(ui.sub||'').split(':'),s=sp[0],a=sp.slice(1).join(':'),pg=s||ui.tab;
@@ -536,7 +541,7 @@ const WK=[],WS=new Set();function warm(w,k){const M=MEDIA[w.id]||{};const list=P
 /* v1.9.69: the viewer banner used to stay the same while swiping. Now it is reloaded after 5 new wallpapers AND at least 30 s since it was last loaded (never while the page is hidden or for Wallzz+ / gift users). */
 let advW=null,advN=0,advT=0;
 function advTick(){if(ui.d==null){advW=null;return}const w=cur&&cur[ui.d];if(!w)return;if(advW===null){advW=w.id;advN=0;advT=Date.now();return}if(w.id===advW)return;advW=w.id;advN++;/* v1.9.244: no timed reload any more - the viewer banner stays as it is until the advertiser changes it (ADS.refresh) */}
-function detail(){if(ui.d!=null&&cur[ui.d])trackW(cur[ui.d],'view');wzScreen();if(ui.d!=null)lzShare().catch(()=>{});advTick();document.body.classList.toggle('dtopen',ui.d!=null);detail0();{const o=$('#dt');if(ui.d==null){if(fx)fxAbort();ui.fs=0;ui.fh=0;if(o)o.classList.remove('fdrag','fsx-in','fsx-out')}if(o){o.classList.toggle('fs',!!ui.fs);o.classList.toggle('fh',!!ui.fh)}}if(ui.d!=null&&cur.length>1)PF.offsets().forEach(k=>{const x=cur[(ui.d+k+cur.length)%cur.length];if(x)warm(x,k)});const c=$('#dt .car');if(c){c.classList.add('ntr');lay(0);/* v1.4.1: a recycled neighbour fades in at the edge instead of popping */const rc=[...c.querySelectorAll('[data-rc]')];rc.forEach(p=>{p.style.opacity=0;delete p.dataset.rc});requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.remove('ntr');if(rc.length)lay(0)}))}}
+function detail(){if(ui.d!=null&&cur[ui.d])trackW(cur[ui.d],'view');wzScreen();if(ui.d!=null)lzShare().catch(()=>{});advTick();document.body.classList.toggle('dtopen',ui.d!=null);document.body.classList.toggle('nolive',S.live===false&&ui.d==null);detail0();{const o=$('#dt');if(ui.d==null){if(fx)fxAbort();ui.fs=0;ui.fh=0;if(o)o.classList.remove('fdrag','fsx-in','fsx-out')}if(o){o.classList.toggle('fs',!!ui.fs);o.classList.toggle('fh',!!ui.fh)}}if(ui.d!=null&&cur.length>1)PF.offsets().forEach(k=>{const x=cur[(ui.d+k+cur.length)%cur.length];if(x)warm(x,k)});const c=$('#dt .car');if(c){c.classList.add('ntr');lay(0);/* v1.4.1: a recycled neighbour fades in at the edge instead of popping */const rc=[...c.querySelectorAll('[data-rc]')];rc.forEach(p=>{p.style.opacity=0;delete p.dataset.rc});requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.remove('ntr');if(rc.length)lay(0)}))}}
 function srcLbl(){
  const catL=n=>LANG==='en'?n+' category':'دسته‌بندی '+n;/* v1.9.232: "دسته‌بندی انتزاعی", "مجموعه‌ی رنگ قرمز" instead of "دسته‌بندی‌ها · انتزاعی", "رنگ · قرمز" */
  if(ui.src==='@today'){const v=cur&&cur[ui.d];return v&&v.id===TODAY_ID?'والپیپر روز':'برای شما'}
@@ -697,6 +702,10 @@ const WHATS={
   '1.9.243':["صفحه‌ی ورود: جای دو جمله عوض شد، متن پایین کوتاه شد و نام «Wallzz» کمی پایین‌تر آمد.","صفحه‌ی اسپلش پس‌زمینه‌ی تمام‌صفحه‌ی کم‌رنگ شبیه صفحه‌ی ورود دارد، نام برنامه پایین‌تر آمد و شماره‌ی نسخه کوچک‌تر شد."],
   '1.9.244':["ایموجی متن اشتراک‌گذاری اول جمله آمد.","بنر زیر تصویر در نمایش‌گر دیگر هر چند دقیقه عوض نمی‌شود و ثابت می‌ماند تا تبلیغ‌کننده آن را تغییر دهد؛ اگر بنر پیش‌فرض بار نشد، دوباره تلاش می‌شود.","صفحه‌ی ورود: جمله‌ی علاقه‌مندی‌ها حذف شد و متن پایین به پذیرش شرایط استفاده تغییر کرد.","پس‌زمینه‌ی اسپلش دوباره مشکی ساده شد."],
   '1.9.251':["صفحهٔ ورود: جملهٔ «با ورود، شرایط استفاده را می‌پذیرید» یک سایز کوچک‌تر شد."],
+  '1.9.273':["لینک اشتراک مجموعه‌های رنگی صفحه‌ی مستقل خودش را دارد."],
+  '1.9.272':["نام مجموعه‌ها در زبان انگلیسی، انگلیسی نشان داده می‌شود."],
+  '1.9.271':["«محبوب‌ترین‌ها» ۳۰ والپیپر دارد و در همه‌ی دستگاه‌ها یک ترتیب نشان می‌دهد. خاموش‌کردن پیش‌نمایش زنده فقط تصویرهای کوچک را ثابت می‌کند."],
+  '1.9.270':["در پیشنهاد تغییر پس‌زمینه زمان پیشنهاد بعدی نشان داده می‌شود و مجموعه‌ها داخل «علاقه‌مندی‌ها» انتخاب می‌شوند."],
   '1.9.269':["ویدیوهای «فعالیت اخیر» با روشن بودن پیش‌نمایش زنده پخش می‌شوند."],
   '1.9.268':["دسته‌های انتخابی شما در «اولویت دلخواه» حالا بالاتر نمایش داده می‌شوند."],
   '1.9.267':["گوشی فقط عمودی است و در تبلت و کامپیوتر والپیپر بزرگ در قاب عمودی موبایل دیده می‌شود."],
@@ -750,7 +759,7 @@ function legalHtml(s){const d=s.d,c=LGC[d],fa=s.l==='fa',
  if(!c||c==='ld'){legalLoad(d);return hd+'<p class="sub c" style="padding:30px 16px">…</p>'}
  if(c==='err')return hd+`<p class="sub" style="padding:16px">بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.</p><a class="shl" href="${d}.html" target="_blank" rel="noopener">باز کردن در مرورگر</a>`;
  const k=c[s.l]?s.l:(c.fa?'fa':'en');return hd+`<div class="lgb" lang="${k}" dir="${k==='fa'?'rtl':'ltr'}">${c[k]}</div>`}
-function sheet(){const o=$('#sh'),s=ui.sh;if(s&&s.type==='auto'&&!WZME){lzMe().then(()=>sheet(),()=>toast('بارگذاری نشد؛ دوباره تلاش کنید',null,null,1));return}if(!s){if(!ui.ab)ui.ad=null;document.body.classList.remove('shopen');
+function sheet(){regColourCols();const o=$('#sh'),s=ui.sh;if(s&&s.type==='auto'&&!WZME){lzMe().then(()=>sheet(),()=>toast('بارگذاری نشد؛ دوباره تلاش کنید',null,null,1));return}if(!s){if(!ui.ab)ui.ad=null;document.body.classList.remove('shopen');
 if(!sheet.skip&&!o.hidden&&o.firstElementChild&&!matchMedia('(prefers-reduced-motion: reduce)').matches){if(!o.classList.contains('out')){o.classList.remove('in');o.classList.add('out');clearTimeout(sheet.t);sheet.t=setTimeout(()=>{if(!ui.sh){o.hidden=true;o.innerHTML='';o.classList.remove('out')}},260)}return}
 sheet.skip=0;clearTimeout(sheet.t);o.classList.remove('out');o.hidden=true;o.innerHTML='';return}
 clearTimeout(sheet.t);document.body.classList.toggle('shopen',!!s);const was=!o.hidden&&!o.classList.contains('out');o.classList.remove('out');o.hidden=false;o.classList.toggle('in',!was);let b='';
@@ -804,7 +813,7 @@ if(B)B.classList.remove('busy')}
 /* v1.9.114: share links use the static address structure (/w/<id>/, /collection/<slug>/) instead of hash routes. Hash links stay valid in the app but crawlers and link previews cannot read them. */
 function siteRoot(){try{return new URL('./',baseUrl()).href.split('#')[0].split('?')[0]}catch(e){return 'https://wallzz.ir/'}}
 function wallLink(id){return siteRoot()+'w/'+encodeURIComponent(String(id))+'/'}
-function colorLink(k){return siteRoot()+'color/'+encodeURIComponent(String(k))+'/'}
+function colorLink(k){return siteRoot()+'color/'+encodeURIComponent(String(k).replace(':','-'))+'/'}
 function collLink(c){const sl=COLX[c]&&COLX[c][3];return sl?siteRoot()+'collection/'+encodeURIComponent(sl)+'/':siteRoot()+'#col-'+c+'-'+encodeURIComponent(COL[c][0])}
 /* v1.9.174: share texts are laid out on lines with an emoji each. The link is passed separately (the share sheet puts it on its own line). */
 /* v1.9.181: wallpaper share text, filled from the wallpaper itself:
@@ -899,8 +908,8 @@ else if(a==='prefno'){ui.pd=null;ui.pc=null;goBack();return}
 else if(a==='clrask'){ui.sh={type:'clr',what:D.w};sheet();return}
 else if(a==='clrok'){clr(D.w);ui.sh=null;sheet();render();toast({seen:'تصاویر ذخیره‌شده و سابقه‌ی بازدیدها پاک شد',dl:'فهرست دانلودها پاک شد',all:'تصاویر ذخیره‌شده، سابقه‌ی بازدیدها و فهرست دانلودها پاک شد'}[D.w]||'پاک شد');return} else if(a==='rstask'){ui.sh={type:'rst'};sheet();return} else if(a==='rstok'){appCacheReset();return}
 else if(a==='liveset'){S.live=S.live===false;save();document.body.classList.toggle('nolive',S.live===false);render();document.querySelectorAll('video[data-lv]').forEach(v=>{vio.unobserve(v);vio.observe(v)})}
-else if(a==='autoset'){const A=ui.ad;if(!A)return;if(D.v==='t')A[D.k]=!A[D.k];else A[D.k]=D.v;if(ui.sh&&ui.sh.type==='auto')sheet()}
-else if(a==='autosave'){const N=ui.ad;if(!N)return;const O=S.auto,onCh=!!N.on!==!!O.on,evCh=N.every!==O.every;['on','every','src','col','wifi','lock'].forEach(k=>O[k]=N[k]);O.wv=1;O.lv=1;save();if(O.on&&(onCh||evCh))AUTON.arm();else AUTON.toSW();ui.ad=null;ui.sh=null;sheet();if(ui.d==null)render();toast(onCh?(O.on?'تغییر خودکار والپیپر فعال شد':'تغییر خودکار والپیپر خاموش شد'):'تنظیمات تغییر خودکار ذخیره شد');if(onCh&&O.on)AUTON.ask();return}
+else if(a==='autoset'){const A=ui.ad;if(!A)return;if(D.v==='t')A[D.k]=!A[D.k];else if(D.k==='cols')A.cols=!D.v?[]:A.cols.includes(D.v)?A.cols.filter(x=>x!==D.v):[...A.cols,D.v];else A[D.k]=D.v;if(ui.sh&&ui.sh.type==='auto')sheet()}
+else if(a==='autosave'){const N=ui.ad;if(!N)return;const O=S.auto,onCh=!!N.on!==!!O.on,evCh=N.every!==O.every;if(N.src!==O.src||String(N.cols)!==String(O.cols))O.nid=null;['on','every','src','wifi','lock'].forEach(k=>O[k]=N[k]);O.cols=N.cols.slice();O.wv=1;O.lv=1;save();if(O.on&&(onCh||evCh))AUTON.arm();else AUTON.toSW();ui.ad=null;ui.sh=null;sheet();if(ui.d==null)render();toast(onCh?(O.on?'تغییر خودکار والپیپر فعال شد':'تغییر خودکار والپیپر خاموش شد'):'تنظیمات تغییر خودکار ذخیره شد');if(onCh&&O.on)AUTON.ask();return}
 else if(a==='autonext'){$('#toast').classList.remove('on');nextWall();return}
 else if(a==='naskno'){ui.sh=null;sheet()}
 else if(a==='naskok'){ui.sh=null;sheet();AUTON.ask()}
@@ -1064,7 +1073,7 @@ document.addEventListener('pointermove',e=>{if(tm&&e.pointerId===pid&&(Math.abs(
 window.addEventListener('blur',rel);document.addEventListener('visibilitychange',()=>{if(document.hidden)rel()})})();
 document.addEventListener('keydown',e=>{if(ui.d==null||ui.sh||ui.pv||/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))return;if(ui.fs&&/^Arrow(Up|Down|Left|Right)$/.test(e.key))fsGo(0);else if(e.key==='ArrowDown'&&!ui.fs)fsGo(1)});
 let wl=0;document.addEventListener('wheel',e=>{if(ui.d==null||ui.sh||ui.pv||!e.target.closest('#dt'))return;e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(wl||Math.abs(d)<12)return;wl=1;setTimeout(()=>wl=0,500);if(ui.fs){fsGo(0);return}slide(d>0?1:-1)},{passive:false});
-const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&S.live!==false)v.play().catch(()=>{});else v.pause()}),{threshold:.4});
+const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&(S.live!==false||v.closest('#dt')))v.play().catch(()=>{});else v.pause()}),{threshold:.4});
 const lv=()=>document.querySelectorAll('video[data-lv]').forEach(v=>{if(!v.dataset.o){v.dataset.o=1;vio.observe(v)}});
 new MutationObserver(lv).observe(document.body,{childList:true,subtree:true});
 document.body.classList.toggle('nolive',S.live===false);
@@ -1082,12 +1091,16 @@ function openWall(l,i,src){wzEv('view');lzShare().catch(()=>{});cur=l;ui.d=i;ui.
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='pav'||!ui.pf)return;const f=t.files&&t.files[0];t.value='';if(!f)return;avProc(f).then(d=>{if(ui.pf){ui.pf.av=d;render()}}).catch(er=>toast(er==='big'?'حجم عکس زیاد است؛ عکس کوچک‌تری انتخاب کنید':er==='type'?'فقط فایل تصویر قابل انتخاب است':'این تصویر باز نشد؛ عکس دیگری انتخاب کنید',null,null,1))});
 /* v1.4.4: auto wallpaper change is announced as a system notification; after install we ask for the notification permission */
 const AUTOMS={h6:216e5,day:864e5,week:6048e5};
+/* v1.9.270: 'wifi' (or cable), 'other' (mobile data, Bluetooth, offline) or '' when the browser does not say (iOS, Firefox, most desktops).
+   effectiveType is a speed class, not the kind of network, so it is not used. */
+function netKind(){const t=(navigator.connection||{}).type;return t==='wifi'||t==='ethernet'?'wifi':t==='cellular'||t==='bluetooth'||t==='wimax'||t==='none'?'other':''}
+try{navigator.connection.addEventListener('change',()=>{AUTON.tick();if(WZME)WZME.autoLive()})}catch(e){}
 const AUTON={
  ms(){return AUTOMS[S.auto.every]||864e5},
  arm(){S.auto.due=Date.now()+this.ms();save();this.toSW()},
  prep(){if(!walls.length)return;if(!S.auto.nid||!byId(S.auto.nid)){const w=pickWall();if(w)S.auto.nid=w.id}},
  txt(id){const w=byId(id||S.auto.nid),o={title:ntx('auto_t',tl('والپیپر جدید شما آماده است')),body:ntx('auto_b',tl('برای دیدن و تنظیم لمس کنید یا همین حالا دانلودش کنید')),wid:w?w.id:''};if(w){o.body=tl(w.title)+' · '+o.body;let u=w.src;if(typeof u==='string'&&!/^data:/.test(u)){try{o.img=new URL(u,location.href).href}catch(e){}}}o.dl=ntx('auto_dl',tl('دانلود'));return o},
- netOk(){if(!S.auto.wifi)return true;try{const c=navigator.connection;return !(c&&c.type==='cellular')}catch(e){return true}},
+ netOk(){return !S.auto.wifi||netKind()!=='other'},
  toSW(){try{this.prep();if(S.auto.on&&this.sysOk())NT.periodic();const m=Object.assign({t:'auto',on:!!S.auto.on,due:S.auto.due||0,every:this.ms(),wifi:!!S.auto.wifi,sys:sysOn()},this.txt());navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage(m)).catch(()=>{})}catch(e){}},
  sysOk(){return 'Notification'in window&&Notification.permission==='granted'&&sysOn()&&!!navigator.serviceWorker},
  async tick(){if(!S.auto.on)return;if(!S.auto.due){this.arm();return}if(Date.now()<S.auto.due)return;if(!this.netOk())return;
@@ -1149,7 +1162,7 @@ visit(){const s=this.s(),now=Date.now(),d=now-(s.last||now);this.away=s.init&&d>
 leave(){const s=this.s();s.last=Date.now();this.put();this.toSW()},
 clear(){try{navigator.serviceWorker.ready.then(r=>['walls-back','walls-new'].forEach(g=>r.getNotifications({tag:g}).then(l=>l.forEach(n=>n.close())).catch(()=>{}))).catch(()=>{})}catch(e){}}};
 document.addEventListener('visibilitychange',()=>{document.hidden?NW.leave():NW.visit()});addEventListener('pagehide',()=>NW.leave());NW.visit();setInterval(()=>{if(!document.hidden){NW.s().last=Date.now();NW.put()}},3e5);
-function pickWall(skip){const A=S.auto,B=(ui.ab&&ui.ad)||A;let p=B.src==='favs'?S.favs.map(byId):B.src==='col'&&S.cols.find(c=>c.id===B.col)?colIds(S.cols.find(c=>c.id===B.col)).map(byId):[];p=p.filter(Boolean);if(!p.length){const pp=walls.filter(w=>prefScore(w)>0);p=pp.length&&Math.random()<.8?pp:walls}if(p.length>1)p=p.filter(w=>w.id!==A.last&&w.id!==skip);return p[Math.floor(Math.random()*p.length)]}
+function pickWall(skip){const A=S.auto,B=(ui.ab&&ui.ad)||A;let p=[];if(B.src==='favs'){const sel=S.cols.filter(c=>(B.cols||[]).includes(c.id));p=[...new Set(sel.flatMap(colIds))].map(byId).filter(Boolean);if(!p.length)p=S.favs.map(byId).filter(Boolean)}if(!p.length){const pp=walls.filter(w=>prefScore(w)>0);p=pp.length&&Math.random()<.8?pp:walls}if(p.length>1)p=p.filter(w=>w.id!==A.last&&w.id!==skip);return p[Math.floor(Math.random()*p.length)]}
 function nextWall(pv,wid){const A=S.auto;let w=wid&&byId(wid)||(!pv&&A.cur&&byId(A.cur))||pickWall();if(!pv&&A.cur){A.cur=null}A.last=w.id;ui.pv=pv||'';openWall([w],0,'والپیپر بعدی');if(!pv)requestAnimationFrame(showFab)}
 /* v1.9.53: the next auto wallpaper is chosen ahead of time, so the notification can name/show it and offer a Download button */
 function autoOpen(kind,wid){S.tourSeen=true;nextWall('',wid);if(kind==='dl')setTimeout(()=>{const w=cur&&cur[ui.d];w&&dl(w,'والپیپر دانلود شد؛ حالا تنظیمش کنید')},500)}
@@ -1627,7 +1640,7 @@ walls.splice(0,walls.length,...W);Object.keys(CCOV).forEach(k=>delete CCOV[k]);c
 const used=new Set(W.flatMap(w=>w.cats));
 CATS.splice(0,CATS.length,...[...c.categories,...(cm[OTH]?[cm[OTH]]:[])].filter(x=>used.has(x.slug)&&!isOth(x)).map(x=>[x.slug,x.name,x.h1==null?200:x.h1,x.h2==null?260:x.h2]));c.categories.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});if(window.LANG==='en'&&window.catNameEn)c.categories.forEach(x=>{if(!x.nameEn&&/^[a-z]+(-[a-z]+)*$/.test(x.slug||'')&&/[\u0600-\u06FF]/.test(window.trTxt(x.name)))window.catNameEn(x.name,x.slug.split('-').map(p=>p[0].toUpperCase()+p.slice(1)).join(' '))});
 /* v1.9.172: optional English texts from the admin for authors and collections (shown when the app language is English) */
-au.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});(c.collections||[]).forEach(x=>{if(x.titleEn&&window.catNameEn)window.catNameEn(x.title,x.titleEn)});
+au.forEach(x=>{if(x.nameEn&&window.catNameEn)window.catNameEn(x.name,x.nameEn)});(c.collections||[]).forEach(x=>{if(!window.catNameEn||!x.title)return;const en=x.titleEn||(window.LANG==='en'?colFallbackEn(x,c):'');if(en)window.catNameEn(x.title,en)});
 const auUsed=(au.some(a=>a.name===UA.name)?au:[...au,UA]).filter(a=>W.some(w=>w.author===a.name));
 AU.splice(0,AU.length,...auUsed.map(a=>a.name));AUS.splice(0,AUS.length,...auUsed.map(a=>a.slug||''));AUV.length=0;auUsed.forEach((a,i)=>AUV[i]=!!a.verified);
 /* v1.9.237: online rows named colour-<key> are the automatic colour collections (same as the categories: a row each). They are shown like any collection, but only for a colour this app cannot build by itself (a group it builds from the wallpaper colours always wins, so nothing appears twice) */

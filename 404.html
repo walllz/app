@@ -39,7 +39,7 @@ p{margin:0 0 26px;color:var(--mu);font-size:14.5px}
 (function(){
 /* A share link whose static page was not built (yet): open the same item inside the app through its hash route. */
 var m=location.pathname.match(/^(.*?)\/(w|c|a|collection|color)\/([^\/]+)\/?$/);
-if(m){location.replace(m[1]+'/#'+{w:'w-',c:'c-',a:'a-',collection:'cs-',color:'cc-'}[m[2]]+m[3]);return}
+if(m){location.replace(m[1]+'/#'+{w:'w-',c:'c-',a:'a-',collection:'cs-',color:'cc-'}[m[2]]+(m[2]==='color'?m[3].replace(/^mood-/,'mood:'):m[3]));return}
 var fa=true;
 try{var cfg=JSON.parse(localStorage.getItem("walls:v1")||"{}");if(cfg.lang==="en")fa=false}catch(e){}
 if(!fa){document.documentElement.lang="en";document.documentElement.dir="ltr";document.title="Page not found — Wallzz";

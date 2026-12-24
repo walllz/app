@@ -1243,3 +1243,6 @@ html:not(.is-phone) .pvw img,html:not(.is-phone) .pvw .fake{position:absolute;in
 /* v1.9.267: phone held sideways where the orientation cannot be locked */
 #rot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:#101014;color:#fff;font-size:18px;font-weight:700;text-align:center;touch-action:none}
 #rot[hidden]{display:none}
+
+/* v1.9.270: a selected chip keeps its colour while it is still hovered or focused after the tap */
+.sheet .af .chip.on:hover,.sheet .af .chip.on:focus{background:var(--ac);border-color:var(--ac)}

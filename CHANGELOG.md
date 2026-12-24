@@ -1,5 +1,30 @@
 # Changelog
 
+## Admin 2.84.0 / App 1.9.273
+
+- Overview: page addresses, sitemap link and rebuild (also runs after Publish).
+- Colour collections get their own /color/<key>/ page; content.js builds use stable collection addresses.
+
+## Admin 2.83.0
+
+- Wallpaper editor in three tabs (images, details, web page) with a fixed header and Save bar.
+- Web page tab: tags, title, description, hide from search engines, banner (default / none / own), extra meta tags. Run `035_wallpaper_page.sql`.
+
+## App 1.9.272
+
+- English mode: collections without an English name are named after their categories; saved colour collections show their English name.
+
+## App 1.9.271
+
+- Popular: ordered by server numbers only (same on every device); 30 items.
+- Live preview off stops thumbnails only; the enlarged wallpaper still plays.
+
+## App 1.9.270
+
+- Background suggestion: shows the next time (day, clock, time left).
+- Source: two options; collections are multi-select chips inside favourites, "All" by default.
+- Wi-Fi only: detects the connection type where the browser reports it, shows the current state, reacts to changes; disabled where it cannot be detected.
+
 ## App 1.9.269
 
 - Me > recent activity: video cards play when live preview is on (still when it is off).

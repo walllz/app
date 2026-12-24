@@ -59,7 +59,7 @@ export function buildPolicy(scriptHashes, opts = {}) {
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.yektanet.ir https://cdn.yektanet.com https://*.yektanet.ir https://*.yektanet.com",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.yektanet.ir https://cdn.yektanet.com https://*.yektanet.ir https://*.yektanet.com" + (opts.wasm ? ' https://api.github.com' : ''),
     'frame-src https:',
     "worker-src 'self'",
     "manifest-src 'self'",

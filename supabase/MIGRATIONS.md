@@ -68,3 +68,4 @@ Before enabling automated migration deploy on an existing database:
 - `supabase/functions/api/index.ts` is the canonical Supabase entry wrapper and imports the implementation from `api/edge/index.ts`.
 
 - `030_phone_login.sql` — phone number on new profiles, `login_events` sign-in log.
+- `035_wallpaper_page.sql` — per-wallpaper web page settings (`wallpapers.page`, `wallpaper_page_settings()`).

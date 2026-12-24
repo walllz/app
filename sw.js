@@ -14,7 +14,7 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
                everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
                Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
    Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
-const VER='1.9.269',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const VER='1.9.273',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
 const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
@@ -162,7 +162,7 @@ async function getAuto(){try{const c=await caches.open(KNOWN),r=await c.match(AK
 async function setAuto(a){try{const c=await caches.open(KNOWN);await c.put(AKEY,new Response(JSON.stringify(a)))}catch(e){}}
 /* sent by a real push (force=true, right away) or, when no push came, by Periodic Background Sync once the due time has passed; both move the due time on, so the same wallpaper is never announced twice */
 async function checkAuto(force){const a=await getAuto();if(!a||!a.on||a.sys===false||Notification.permission!=='granted'||(!force&&(!a.due||a.due>Date.now())))return;
-  if(a.wifi){try{const c=self.navigator.connection;if(c&&c.type==='cellular')return}catch(e){}}
+  if(a.wifi){try{const c=self.navigator.connection;if(c&&['cellular','bluetooth','wimax','none'].includes(c.type))return}catch(e){}}
   a.due=Date.now()+(a.every||864e5);await setAuto(a);
   const o={body:a.body||'برای دیدن و تنظیم والپیپر بعدی لمس کنید',icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:'walls-auto',data:{go:'next',wid:a.wid||''},actions:[{action:'dl',title:a.dl||'دانلود'}]};if(a.img)o.image=a.img;
   await self.registration.showNotification(a.title||'والپیپر جدید آماده است',o)}

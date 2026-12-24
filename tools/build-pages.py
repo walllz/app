@@ -39,7 +39,7 @@ OFFLINE_MAX_WALLPAPERS = 60  # cap the first-install offline catalog for small d
 OFFLINE_MAX_BYTES = 512 * 1024  # do not let the Service Worker precache a large metadata payload
 SITEMAP_MAX_URLS = 50000  # protocol limit per sitemap file
 SITEMAP_CHUNK = 45000     # where a sitemap is split: leaves room under the protocol limit (50,000 URLs, 50 MB)
-GENERATED_DIRS = ('c', 'w', 'a', 'collection', 'search', 'static', '24h', 'live', 'duo', 'categories')  # only these are wiped and regenerated
+GENERATED_DIRS = ('c', 'w', 'a', 'collection', 'color', 'search', 'static', '24h', 'live', 'duo', 'categories')  # only these are wiped and regenerated
 SITE_NAME = 'Wallzz'
 # v1.9.84: a page opened over plain http goes to https (never on localhost / .local), same line as in index.html
 HTTPS_JS = ("(function(l){if(l.protocol==='http:'&&!/^(localhost|127(\\.\\d+){3}|\\[::1\\]|[^.]+\\.local)$/.test(l.hostname))"
@@ -86,11 +86,11 @@ def admin_to_catalog(c):
                 added = datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat()
         except ValueError:
             pass
-        walls.append({'id': w.get('id'), 'title': w.get('title') or '', 'type': t, 'category': w.get('cat'),
+        walls.append({'id': w.get('id'), 'title': w.get('title') or '', 'type': t, 'tags': w.get('tags') or [], 'page': w.get('page') or {}, 'category': w.get('cat'),
                       'categories': w.get('cats'), 'author': w.get('author'), 'added': added,
                       'likes': {'week': pop, 'month': pop, 'all': pop}, 'media': {k: v for k, v in m.items() if v}})
     ids = {w['id'] for w in walls}
-    collections = [{'title': x.get('name'), 'emoji': x.get('emoji') or '', 'author': x.get('author'),
+    collections = [{'slug': x.get('id'), 'title': x.get('name'), 'emoji': x.get('emoji') or '', 'author': x.get('author'),
                     'wallIds': [i for i in (x.get('walls') or []) if i in ids]} for x in c.get('collections') or []]
     return {'categories': cats, 'authors': authors, 'collections': collections, 'wallpapers': walls, 'ads': c.get('ads') or {}}
 
@@ -131,11 +131,27 @@ def load_catalog(from_supabase, from_content=None):
         req = urllib.request.Request(url.rstrip('/') + '/rest/v1/rpc/catalog_json', data=b'{}', method='POST', headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
-                return json.load(r)
+                cat = json.load(r)
         except Exception as exc:
             raise SystemExit('ERROR: could not read public Supabase catalog_json(): %s' % exc)
+        add_page_settings(cat, url, headers)
+        return cat
     with open(os.path.join(ROOT, 'data', 'catalog.json'), encoding='utf-8') as f:
         return json.load(f)
+
+
+def add_page_settings(cat, url, headers):
+    """Per-wallpaper page settings (migration 035). Without them the pages are built with the automatic values."""
+    req = urllib.request.Request(url.rstrip('/') + '/rest/v1/rpc/wallpaper_page_settings', data=b'{}', method='POST', headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            settings = json.load(r)
+        for w in cat.get('wallpapers') or []:
+            p = settings.get(str(w.get('slug') or w.get('id')))
+            if p:
+                w['page'] = p
+    except Exception as exc:
+        print('WARNING: page settings not loaded (run migration 035): %s' % exc)
 
 
 def export_offline_catalog(out, catalog):
@@ -192,6 +208,7 @@ def norm(cat, base):
             'added': str(w.get('added') or ''),
             'likes': int((w.get('likes') or {}).get('all') or 0),
             'tags': [t for t in (w.get('tags') or []) if t],
+            'page': w.get('page') if isinstance(w.get('page'), dict) else {},
             'main': absu(base, main),
             'thumb': absu(base, m.get('thumb') or main),
         })
@@ -237,13 +254,14 @@ def write(out, rel, text):
         f.write(text)
 
 
-def page(base, path, title, desc, body, crumbs, image=None, ld=None):
+def page(base, path, title, desc, body, crumbs, image=None, ld=None, opt=None):
+    opt = opt or {}   # per-wallpaper settings from the admin
     url = base + path  # base already includes the prefix, so absolute URLs are always correct
     # v1.9.83: inside the installed app (standalone window) a link to a static page goes straight to the same screen of the app
-    mh = re.match(r'^/(w|c|a|collection)/([^/]+)/', path)
+    mh = re.match(r'^/(w|c|a|collection|color)/([^/]+)/', path)
     hop = ''
     if mh:
-        target = PREFIX + '/#' + {'w': 'w-', 'c': 'c-', 'a': 'a-', 'collection': 'cs-'}[mh.group(1)] + mh.group(2)
+        target = PREFIX + '/#' + {'w': 'w-', 'c': 'c-', 'a': 'a-', 'collection': 'cs-', 'color': 'cc-'}[mh.group(1)] + re.sub(r'^mood-', 'mood:', mh.group(2))
         hop = ('<script>(function(){try{if(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: minimal-ui)").matches'
                '||navigator.standalone)location.replace(%s)}catch(e){}})()</script>\n') % json.dumps(target).replace('<', '\\u003c')
     # v1.9.228: a shared link always previews the site card (introduces Wallzz), never the wallpaper itself; `image` is kept for callers but not used
@@ -282,7 +300,8 @@ def page(base, path, title, desc, body, crumbs, image=None, ld=None):
         '<meta name="twitter:description" content="%(desc)s">\n'
         '<meta name="twitter:image" content="%(img)s">\n'
         '<meta name="twitter:image:alt" content="%(title)s">\n'
-        '<meta name="robots" content="index,follow,max-image-preview:large">\n'
+        '<meta name="robots" content="%(robots)s">\n'
+        '%(extra)s'
         '<style>%(css)s</style>\n'
         '<script type="application/ld+json">%(ld)s</script>\n'
         '%(hop)s'
@@ -291,7 +310,8 @@ def page(base, path, title, desc, body, crumbs, image=None, ld=None):
         '<main>\n<nav aria-label="مسیر"><ol>%(trail)s</ol></nav>\n%(body)s\n</main>\n'
         '<footer><a href="/terms.html">قوانین</a> · <a href="/privacy.html">حریم خصوصی</a> · <a href="/">%(site)s</a></footer>\n'
         '%(adjs)s</body>\n</html>\n'
-    ) % {'adjs': ad_script(path), 'title': esc(title), 'desc': esc(desc), 'url': esc(url), 'img': esc(img), 'site': SITE_NAME,
+    ) % {'adjs': '' if opt.get('ad') in ('off', 'custom') else ad_script(path),
+         'robots': 'noindex,follow' if opt.get('noindex') else 'index,follow,max-image-preview:large', 'extra': meta_tags(opt), 'title': esc(title), 'desc': esc(desc), 'url': esc(url), 'img': esc(img), 'site': SITE_NAME,
          'css': CSS.replace('url(/', 'url(%s/' % PREFIX),
          'types': '<nav class="chips" aria-label="انواع والپیپر">%s</nav>' % ''.join(
              '<a href="%s"%s>%s</a>' % (p, ' aria-current="page"' if path.startswith(p) else '', esc(n))
@@ -340,6 +360,29 @@ AD_PLACE = {'w': 'sw', 'collection': 'sc'}      # page folder -> place id in the
 AD_FALLBACK = {'sw': 'viewer', 'sc': 'col'}     # no banner for the new place: the banners of the matching app screen are used
 AD_ON = {}                                      # place id -> True when this build has a banner for it (set by build())
 SHARE_ADS_JS = os.path.join(ROOT, 'share-ads.js')
+
+
+def meta_tags(opt):
+    out = []
+    if opt.get('keywords'):
+        out.append('<meta name="keywords" content="%s">\n' % esc(', '.join(opt['keywords'])))
+    for m in (opt.get('meta') or [])[:10]:
+        if not (isinstance(m, list) and len(m) == 2):
+            continue
+        name, value = str(m[0]), str(m[1])
+        if not re.match(r'^[\w:.-]{1,60}$', name) or name.lower() in ('robots', 'viewport', 'description', 'keywords', 'charset'):
+            continue
+        out.append('<meta %s="%s" content="%s">\n' % ('property' if name.startswith('og:') else 'name', esc(name), esc(value)))
+    return ''.join(out)
+
+
+def banner(p):
+    """The wallpaper's own image banner; only https addresses are accepted."""
+    if p.get('ad') != 'custom' or not all(re.match(r'^https://\S+$', str(p.get(k) or '')) for k in ('img', 'url')):
+        return ''
+    return ('<p style="text-align:center"><a href="%s" target="_blank" rel="sponsored noopener">'
+            '<img src="%s" alt="%s" loading="lazy" style="max-width:100%%;height:auto"></a></p>'
+            % (esc(p['url']), esc(p['img']), esc(p.get('alt') or '')))
 
 
 def share_ads(cat):
@@ -436,10 +479,12 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
     home = ('Wallzz', '/')   # (name, path), same order as every other crumb
     nav_links = []          # (name, path) of the listing pages that exist: used by the <noscript> fallback of index.html
 
-    def emit(path, title, desc, body, crumbs, lastmod, image=None, ld=None, images=None):
+    def emit(path, title, desc, body, crumbs, lastmod, image=None, ld=None, images=None, opt=None):
         # SEO step 2: search engines cut titles near 60 characters and descriptions near 155
         title, desc = seo_clip(title, 60) or 'Wallzz', seo_clip(desc, 155) or 'Wallzz: والپیپر موبایل رایگان'
-        write(out, path.lstrip('/') + 'index.html', page(base, path, title, desc, body, crumbs, image, ld))
+        write(out, path.lstrip('/') + 'index.html', page(base, path, title, desc, body, crumbs, image, ld, opt))
+        if (opt or {}).get('noindex'):
+            return
         entries.append({'loc': path, 'lastmod': lastmod, 'images': images or []})
 
     TYPE_NAV[:] = [(n, '/%s/' % d) for t, d, n in TYPE_PAGES if any(w['type'] == t for w in walls)]
@@ -470,7 +515,7 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
             '<p><a class="cta" href="/#w-%(id)s">تنظیم در اپلیکیشن</a>'
             '<a class="cta alt" href="%(main)s" download>دانلود تصویر</a></p>%(tags)s</div></section>%(ad)s%(related)s'
         ) % {'main': esc(w['main']), 'alt': esc(title + ((' - والپیپر ' + cat_name) if cat_name else '')),
-             'title': esc(title), 'meta': meta_line, 'id': esc(w['id']), 'tags': tags_html, 'related': related_html, 'ad': ad_host('sw')}
+             'title': esc(title), 'meta': meta_line, 'id': esc(w['id']), 'tags': tags_html, 'related': related_html, 'ad': banner(w['page']) if w['page'].get('ad') in ('off', 'custom') else ad_host('sw')}
         desc = '%s؛ دانلود رایگان والپیپر موبایل با کیفیت بالا%s در Wallzz.' % (
             seo_title, (' در دسته ' + cat_name) if cat_name else '')
         ld = {'@context': 'https://schema.org', '@type': 'ImageObject', 'name': title, 'contentUrl': w['main'],
@@ -482,9 +527,11 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
         # link preview: a small landscape JPEG made by build-share-cards.py (the full image is often MBs, portrait, or AVIF)
         # v1.9.241: every shared link previews icons/og-card.png (see page()); no per-wallpaper card is made
         share = None
-        emit('/w/%s/' % w['id'], '%s | والپیپر %s | %s' % (seo_title, cat_name or 'موبایل', SITE_NAME), desc, body,
+        desc = w['page'].get('desc') or desc
+        head = w['page'].get('title') or '%s | والپیپر %s | %s' % (seo_title, cat_name or 'موبایل', SITE_NAME)
+        emit('/w/%s/' % w['id'], head, desc, body,
              crumbs, day(w['added']), image=share, ld=ld,
-             images=[{'loc': w['main'], 'title': title}])
+             images=[{'loc': w['main'], 'title': title}], opt=dict(w['page'], keywords=w['tags']))
 
     # 2) category listings, paginated
     for slug, c in cats.items():
@@ -561,7 +608,8 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
             continue
         title = '%s %s' % (col.get('emoji') or '', col.get('title') or '')
         title = title.strip()
-        path = '/collection/%s/' % slug
+        # a colour collection is published as 'colour-<key>'; the app shares it as /color/<key>/
+        path = '/color/%s/' % slug[7:] if slug.startswith('colour-') else '/collection/%s/' % slug
         nav_links.append((title, path))
         body = '<h1>%s</h1><p class="lead">%d والپیپر در این مجموعه</p>%s%s' % (
             esc(title), len(members), grid([card(w, cats) for w in members]), ad_host('sc'))
