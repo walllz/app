@@ -1,5 +1,14 @@
 # Changelog
 
+## Admin 2.86.0
+
+- Fixed: measured wallpaper colours often never reached the database. They are now synced both ways on open, Publish and Measure; video colours fall back to the cover.
+
+## Admin 2.85.0
+
+- Save to folder syncs web pages and sitemap: existing kept, missing created, deleted removed.
+- Publish also stores a full admin backup in private_settings; browser storage is requested as persistent.
+
 ## Admin 2.84.0 / App 1.9.273
 
 - Overview: page addresses, sitemap link and rebuild (also runs after Publish).

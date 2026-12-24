@@ -160,7 +160,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{vw:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notif:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.84.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.86.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=async()=>{await keepScores();try{await colKeep(await DB.get('kv','content'),C)}catch(e){}return DB.set('kv','content',C)},uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -249,7 +249,7 @@ function cgCount(){try{return cgBase().filter(g=>!C.colour.off.includes(g.key)).
 function cgSet(g,id,on){const o=C.colour,inBase=g.ids.includes(id),rm=new Set(o.rm[g.key]||[]),ad=new Set(o.add[g.key]||[]);if(on){rm.delete(id);if(!inBase)ad.add(id)}else{ad.delete(id);if(inBase)rm.add(id)}
  const put=(m,s)=>{if(s.size)m[g.key]=[...s];else delete m[g.key]};put(o.rm,rm);put(o.add,ad)}
 function cgNText(g){const n=cgIds(g).size,d=n!==g.ids.length;return n+' wallpaper'+(n===1?'':'s')+(d?' (automatic: '+g.ids.length+')':'')}
-async function cgMeasure(all){let n=0;toast('Measuring colours...');for(const w of C.walls){if((w.dom&&!all)||missing(w).length)continue;try{const cd=await colourOf(w,false);if(cd&&cd!==w.dom){w.dom=cd;n++}}catch(e){}}await save();toast('Measured '+n+' colour(s)');draw()}
+async function cgMeasure(all){let n=0;toast('Measuring colours...');for(const w of C.walls){if((w.dom&&!all)||missing(w).length)continue;try{const cd=await colourOf(w,false);if(cd&&cd!==w.dom){w.dom=cd;n++}}catch(e){}}await save();toast('Measured '+n+' colour(s)');await syncColours();draw()}
 /* v2.47.0: measure ONE colour collection again. It re-reads only the wallpapers that are in this group now (and any wallpaper that has no colour yet),
    never the ones you removed by hand (C.colour.rm is not touched, so a removed wallpaper does not come back), and never the others. */
 async function cgRefresh(k){const E=window.WZColor,g=cgBase().find(x=>x.key===k);if(!E||!g)return toast('This collection has nothing to measure');const rm=new Set((C.colour.rm||{})[k]||[]),ids=new Set(g.ids);let n=0,out=0,inn=0;toast('Measuring this collection...');
@@ -1133,7 +1133,7 @@ async function pruneMedia(dir,files,st0,a){const st=st0||await staleMedia(dir,fi
  return n}
 async function doSave(pick){if(!FSA()){toast('This browser cannot write to a folder; use Chrome or Edge. Downloading the .zip instead');return doExport()}
  let h;try{h=await dirHandle(pick)}catch(e){if(e&&e.name==='AbortError')return;toast('Could not open the folder. Allow access and try again.');return}
- if(!h)return;try{await doExport(h)}catch(e){toast('Save failed: '+(e&&e.message||e))}}
+ if(!h)return;try{const prev=await dirText(h,'admin-backup.json');if(prev)await putDirFile(h,'admin-backup.prev.json',prev);await doExport(h);await syncFolderPages(h)}catch(e){toast('Save failed: '+(e&&e.message||e))}}
 /* v2.61.0: Save to folder shows a live checklist like Publish (Supabase). The work is split into steps that share helpers with the .zip export; a = report hooks (NOAPI = none). */
 const NOAPI={item(){},cur(){},prog(){},note(){}};
 async function exportPrep(dir,a){a.cur('بررسی و ترمیم والپیپرها…');await heal();a.item('بررسی والپیپرها','ok');
@@ -1301,7 +1301,7 @@ async function mkVariants(blob){if(!CAN_WEBP)return null;const im=await createIm
  out.avif=avOk&&WIDTHS.every(n=>av[n])?av:null;return out}
 /* v1.9.165: dominant colour (services/color.js). Measured on a 48x48 copy of the image. For a wallpaper that already has a
    thumbnail the small thumbnail is fetched first, so an old wallpaper does not download its full original just for its colour. */
-async function colourOf(w,prim){const pick=b=>b&&/^image\//.test(b.type)?b:null;const th=async()=>w.thumb?pick(await fetch(w.thumb).then(r=>r.ok?r.blob():null).catch(()=>null)):null;let b=!prim?await th():null;if(!b)b=pick(await blobOf(w,PRIM[w.type]));if(!b)b=await th();if(!b)return '';const im=await createImageBitmap(b);try{const s=48,c=document.createElement('canvas');c.width=s;c.height=s;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,s,s);return WZColor.dominant(x.getImageData(0,0,s,s).data,s,s)}finally{if(im.close)im.close()}}
+async function colourOf(w,prim){const pick=b=>b&&/^image\//.test(b.type)?b:null;const th=async()=>w.thumb?pick(await fetch(w.thumb).then(r=>r.ok?r.blob():null).catch(()=>null)):null;let b=!prim?await th():null;if(!b)b=pick(await blobOf(w,PRIM[w.type]));if(!b)b=await th();if(!b)for(const k of['cover','day','lock']){b=pick(await blobOf(w,k));if(b)break}if(!b)return '';const im=await createImageBitmap(b);try{const s=48,c=document.createElement('canvas');c.width=s;c.height=s;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,s,s);return WZColor.dominant(x.getImageData(0,0,s,s).data,s,s)}finally{if(im.close)im.close()}}
 async function cloudPull(auto){const R=CL.rest,g=(t,q)=>R.get(t,q);
  const[cat,au,co,cw,wl,md,nt,st,wc]=await Promise.all([g('categories','select=id,slug,name,name_en,sort,cover_wallpaper_id&order=sort.asc,name.asc').catch(()=>g('categories','select=id,slug,name,sort,cover_wallpaper_id&order=sort.asc,name.asc')).catch(()=>g('categories','select=id,slug,name,sort&order=sort.asc,name.asc')),g('authors','select=id,slug,name,verified&order=name.asc'),g('collections','select=id,slug,title,name_en,emoji,author_id&order=sort.asc,created_at.asc').catch(()=>g('collections','select=id,slug,title,emoji,author_id&order=sort.asc,created_at.asc')),pageAll('collection_wallpapers','collection_id,wallpaper_id,position','collection_id.asc,wallpaper_id.asc'),pageAll('wallpapers','id,slug,title,type,category_id,author_id,likes_all,status,dominant_color,tags,page','created_at.desc,id.asc').catch(()=>pageAll('wallpapers','id,slug,title,type,category_id,author_id,likes_all,status,dominant_color,tags','created_at.desc,id.asc')).catch(()=>pageAll('wallpapers','id,slug,title,type,category_id,author_id,likes_all,status','created_at.desc,id.asc')),pageAll('wallpaper_media','wallpaper_id,role,url','id.asc'),g('notifications','select=*&order=show_from.desc'),g('app_settings','select=key,value'),pageAll('wallpaper_categories','wallpaper_id,category_id,position','wallpaper_id.asc,category_id.asc').catch(()=>[])]);
  const cs={},as={},ws={},mb={},set={};cat.forEach(c=>cs[c.id]=c.slug);au.forEach(a=>as[a.id]=a.slug);wl.forEach(w=>ws[w.id]=w.slug);md.forEach(m=>(mb[m.wallpaper_id]=mb[m.wallpaper_id]||[]).push(m));st.forEach(x=>set[x.key]=x.value);const wcm={};(wc||[]).forEach(x=>(wcm[x.wallpaper_id]=wcm[x.wallpaper_id]||[]).push(x.category_id));
@@ -1312,6 +1312,7 @@ async function cloudPull(auto){const R=CL.rest,g=(t,q)=>R.get(t,q);
   notifications:nt.map(n=>({id:n.id,title:n.title,body:n.body,type:n.type,link:{k:n.link_kind,v:n.link_value},aud:n.audience,date:n.show_from,exp:n.hide_after||'',sys:n.system})),
   plans:Array.isArray(set.plans)&&set.plans.length?set.plans:D.plans,ads:adMig(Object.assign({vw:'',scripts:[],items:[]},set.ads)),appUrl:typeof set.app_url==='string'?set.app_url:'',notif:{on:!(set.notif&&set.notif.on===false),texts:(set.notif&&set.notif.texts)||{}},colour:set.colour&&typeof set.colour==='object'?{on:set.colour.on!==false,off:set.colour.off,add:set.colour.add,rm:set.colour.rm,names:set.colour.names,order:set.colour.order,covers:set.colour.covers,sort:set.colour.sort,hex:set.colour.hex}:{on:true}};
  pullKeep(C,N,!!(set.colour&&typeof set.colour==='object'));
+  const BK=await cloudBackupRead();if(BK){pullKeep(BK,N,!!(set.colour&&typeof set.colour==='object'));if(!N.collections.length&&(BK.collections||[]).length)N.collections=BK.collections;const M=new Map((BK.walls||[]).map(w=>[w.id,w]));for(const w of N.walls){const o=M.get(w.id);if(o)for(const k of['page','tags','qo'])if(o[k]!==undefined&&(w[k]===undefined||(Array.isArray(w[k])&&!w[k].length)))w[k]=o[k]}}
   if(auto&&colLoses(C,N)){toast('The online copy has fewer collections or colour data than this browser, so nothing was replaced.');return false}
   try{await colKeep(C,N)}catch(e){}
   await keepScores();await DB.clear('blobs');Object.keys(URLS).forEach(drop);C=N;norm();await save();CB=SNAP();await DB.set('kv','cloudBase',CB)}
@@ -1472,7 +1473,7 @@ async function cloudPublish(){
    if(!cand.length)return;
    const W=await getWid(),todo=cand.filter(w=>W[w.id]);
    let i=0;for(const w of todo){a.prog(++i,todo.length);a.cur((w.title||w.id)+' — محاسبه‌ی رنگ غالب');let cd='';try{cd=await colourOf(w,false)}catch(e){}
-    if(!cd){w.domFail=1;a.item(w.title||w.id,'warn','رنگ محاسبه نشد؛ دیگر هر بار تلاش نمی‌شود (با «اندازه‌گیری رنگ‌ها» در صفحه‌ی مجموعه‌ها می‌توانید دوباره امتحان کنید).');continue}
+    if(!cd){if(await blobOf(w,PRIM[w.type]))w.domFail=1;a.item(w.title||w.id,'warn','رنگ محاسبه نشد؛ دیگر هر بار تلاش نمی‌شود (با «اندازه‌گیری رنگ‌ها» در صفحه‌ی مجموعه‌ها می‌توانید دوباره امتحان کنید).');continue}
     try{await R.patch('wallpapers','id=eq.'+W[w.id],{dominant_color:cd});w.dom=cd;delete w.domFail;a.item(w.title||w.id,'ok')}catch(er){a.item(w.title||w.id,'warn','رنگ ثبت نشد: '+pubFa(er),pubTech(er))}}
    if(todo.length)await save()});
   /* 8 */ await step(7,async a=>{
@@ -1553,10 +1554,10 @@ async function doPublish(){try{await fixVideoCovers()}catch(e){}
  {const TB=new Set(C.tomb||[]);d.walls.del=d.walls.del.filter(x=>TB.has(x))}
  if(FORCECOLS){d.cols.up=allCols().map(c=>c.id);d.set=true}
  const total=nDiff(d);
- if(!total&&!FORCECOLS)return toast('تغییری برای انتشار نیست');
+ if(!total&&!FORCECOLS){const r=await syncColours();if(!r.sent&&!r.got&&!r.failed)toast('تغییری برای انتشار نیست');return}
  if(!await pubConfirm(d,cur,old,total)){FORCECOLS=false;return}
  PUBBUSY=true;window.addEventListener('beforeunload',pubGuard);
- try{const r=await cloudPublish();FORCECOLS=false;ghBuild(true);toast(r.failed?'انتشار تمام شد؛ '+FAN(r.failed)+' مورد خطا داشت':'انتشار تمام شد')}
+ try{const r=await cloudPublish();FORCECOLS=false;await syncColours(true);await cloudBackup();ghBuild(true);toast(r.failed?'انتشار تمام شد؛ '+FAN(r.failed)+' مورد خطا داشت':'انتشار تمام شد')}
  catch(e){FORCECOLS=false;toast('خطای برنامه در انتشار: '+(e&&e.message||e))}
  finally{PUBBUSY=false;window.removeEventListener('beforeunload',pubGuard)}}
 
@@ -2301,7 +2302,44 @@ document.addEventListener('click',ev=>{if(ev.target.closest('[data-ghrun]'))ghBu
 const xViewOv=VIEW.overview;
 VIEW.overview=async function(){return await xViewOv()+seoCard()};
 for(const[k,v]of Object.entries({"Web pages and sitemap": "صفحه‌های وب و سایت‌مپ", "Every wallpaper, category, author and collection gets its own page. Deleted items lose their page. Pages are rebuilt every hour, or right after Publish when the fields below are filled.": "هر والپیپر، دسته، سازنده و مجموعه صفحه‌ی خودش را دارد و با حذفش صفحه هم حذف می‌شود. صفحه‌ها هر ساعت، یا اگر کادرهای زیر پر باشند بلافاصله بعد از انتشار، دوباره ساخته می‌شوند.", "GitHub repository (owner/name)": "مخزن گیت‌هاب (owner/name)", "Branch": "شاخه", "GitHub token (Actions: write)": "توکن گیت‌هاب (Actions: write)", "Rebuild site pages now": "همین حالا صفحه‌ها را بساز", "Open sitemap": "باز کردن سایت‌مپ", "Wallpaper pages": "صفحه‌های والپیپر", "Category pages": "صفحه‌های دسته", "Author pages": "صفحه‌های سازنده", "Collection pages": "صفحه‌های مجموعه", "Enter the repository and token first": "اول مخزن و توکن را وارد کنید", "Site pages are being rebuilt; this takes a few minutes": "صفحه‌ها در حال ساخته شدن‌اند؛ چند دقیقه طول می‌کشد", "The rebuild did not start: GitHub could not be reached": "ساخت شروع نشد: گیت‌هاب در دسترس نبود"}))if(!FA[k])FA[k]=v;
+/* v2.85.0: "Save to folder" also keeps the web pages in step. Addresses come from stable ids, so they never move. A page already in the folder is kept until its item changes, missing pages are created, pages of deleted items are removed. */
+const dirText=async(d,path)=>{try{const ps=path.split('/'),n=ps.pop();for(const p of ps)d=await d.getDirectoryHandle(p);return await(await(await d.getFileHandle(n)).getFile()).text()}catch(e){if(e&&e.name==='NotFoundError')return null;throw e}};
+function pageList(app,root){const L=[],walls=(app.walls||[]).filter(w=>w.id&&(w.files||{})&&Object.keys(w.files||{}).length),byId=new Map(walls.map(w=>[w.id,w])),abs=u=>!u?'':/^(https?:|data:)/.test(u)?u:root+String(u).replace(/^\//,''),img=w=>abs(w.files.cover||w.files.day||w.files.lock||w.thumb),e=encodeURIComponent;
+ const card=w=>'<li><a href="/w/'+e(w.id)+'/"><img src="'+esc(abs(w.thumb)||img(w))+'" alt="'+esc(w.title||'والپیپر')+'" width="180" height="390" loading="lazy"><span>'+esc(w.title||'')+'</span></a></li>';
+ const add=(path,hop,title,desc,body,images,noindex,ld,extra)=>{const url=root+path;L.push({path,images,noindex,html:'<!doctype html>\n<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>'+esc(title)+' | Wallzz</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+esc(url)+'">'+(noindex?'<meta name="robots" content="noindex">':'')+(extra||'')+'\n<meta property="og:type" content="website"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+esc(url)+'"><meta property="og:image" content="'+esc(root)+'icons/og-card.png"><meta name="twitter:card" content="summary_large_image">\n<script>(function(){try{if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)location.replace('+JSON.stringify('/#'+hop).replace(/</g,'\\u003c')+')}catch(e){}})()<\/script>\n<script type="application/ld+json">'+JSON.stringify(ld||{'@context':'https://schema.org','@type':'CollectionPage',name:title,url}).replace(/</g,'\\u003c')+'<\/script>\n<style>body{margin:0 auto;max-width:960px;padding:16px;font-family:Vazirmatn,Tahoma,sans-serif;background:#101014;color:#f4f4f6}a{color:inherit}ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}img{max-width:100%;height:auto;border-radius:12px}</style></head><body><nav><a href="/">Wallzz</a></nav><main><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p>'+body+'<p><a href="/#'+esc(hop)+'">باز کردن در برنامه</a></p></main></body></html>\n'})};
+ for(const w of walls){const p=w.page||{},t=p.title||w.title||'والپیپر '+w.id,d=p.meta||p.description||('دانلود والپیپر «'+t+'» برای موبایل در Wallzz.'),cats=(app.categories||[]).filter(c=>(w.cats||[w.cat]).includes(c.slug)),au=(app.authors||[]).find(x=>x.id===w.author);
+  add('w/'+e(w.id)+'/','w-'+w.id,t,d,'<img src="'+esc(img(w))+'" alt="'+esc(p.alt||t)+'"><p>'+[...cats.map(c=>'<a href="/c/'+e(c.slug)+'/">'+esc(c.name)+'</a>'),au?'<a href="/a/'+e(au.id)+'/">'+esc(au.name)+'</a>':''].filter(Boolean).join(' · ')+'</p>',[{loc:img(w),title:t}],!!p.noindex,{'@context':'https://schema.org','@type':'ImageObject',name:t,description:d,contentUrl:img(w),thumbnailUrl:abs(w.thumb)||img(w),url:root+'w/'+e(w.id)+'/'},p.keywords?'<meta name="keywords" content="'+esc([].concat(p.keywords).join(', '))+'">':'')}
+ const group=(path,hop,name,desc,list)=>{if(list.length)add(path,hop,name,desc,'<ul>'+list.map(card).join('')+'</ul>',list.slice(0,1000).map(w=>({loc:img(w),title:w.title||name})))};
+ for(const c of app.categories||[])group('c/'+e(c.slug)+'/','c-'+c.slug,c.name,'والپیپرهای دسته‌ی '+c.name,walls.filter(w=>(w.cats||[w.cat]).includes(c.slug)));
+ for(const x of app.authors||[])group('a/'+e(x.id)+'/','a-'+x.id,x.name,'والپیپرهای '+x.name,walls.filter(w=>w.author===x.id));
+ for(const c of app.collections||[])group('collection/'+e(c.id)+'/','cs-'+c.id,c.name,'مجموعه‌ی '+c.name,(c.walls||[]).map(i=>byId.get(i)).filter(Boolean));
+ return L}
+async function syncPages(dir,app,tomb){const res={made:0,updated:0,kept:0,removed:0};if(!app||!(app.walls||[]).length)return res;
+ const root=String(app.appUrl||'https://wallzz.ir/').split('#')[0].replace(/\/*$/,'/'),raw=await dirText(dir,'pages-manifest.json');let old={};if(raw){try{old=JSON.parse(raw)}catch(e){throw new Error('pages-manifest.json is damaged')}}
+ const now=new Date().toISOString().slice(0,10),man={},enc=new TextEncoder(),list=pageList(app,root);
+ for(const p of list){const file=decodeURIComponent(p.path)+'index.html',h=await shaHex(enc.encode(p.html)),o=old[p.path],cur=await dirText(dir,file);
+  if(cur===null){await putDirFile(dir,file,p.html);res.made++;man[p.path]={h,d:now}}else if(o&&o.h!==h){await putDirFile(dir,file,p.html);res.updated++;man[p.path]={h,d:now}}else{res.kept++;man[p.path]=o||{h,d:now}}}
+ const gone=new Set([...Object.keys(old).filter(k=>!man[k]),...(tomb||[]).map(i=>'w/'+encodeURIComponent(i)+'/').filter(k=>!man[k])]);
+ for(const k of gone){const [top,id]=decodeURIComponent(k).split('/');if(!['w','c','a','collection'].includes(top)||!id||id==='..')continue;try{const g=await(await dir.getDirectoryHandle(top)).getDirectoryHandle(id);await g.removeEntry('index.html');res.removed++;await(await dir.getDirectoryHandle(top)).removeEntry(id)}catch(e){}}
+ const urls=[{path:''},{path:'terms.html'},{path:'privacy.html'},...list.filter(p=>!p.noindex)];
+ await putDirFile(dir,'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+urls.map(p=>'<url><loc>'+esc(root+p.path)+'</loc><lastmod>'+((man[p.path]||{}).d||now)+'</lastmod>'+(p.images||[]).map(i=>'<image:image><image:loc>'+esc(i.loc)+'</image:loc><image:title>'+esc(i.title)+'</image:title></image:image>').join('')+'</url>').join('\n')+'\n</urlset>\n');
+ await putDirFile(dir,'pages-manifest.json',JSON.stringify(man));return res}
+async function syncFolderPages(dir){try{const t=await dirText(dir,'content.js'),k='window.WALLS_CONTENT=';if(!t)return;const app=JSON.parse(t.slice(t.indexOf(k)+k.length).trim().replace(/;\s*$/,''));const r=await syncPages(dir,app,C.tomb);toast('Web pages: '+r.made+' new, '+r.updated+' updated, '+r.kept+' kept, '+r.removed+' removed')}catch(e){toast('Web pages were not synced: '+(e&&e.message||e))}}
+/* Full copy of the dashboard data in the database (admins only), so fields the public tables do not hold survive too. */
+async function cloudBackup(){try{await CL.rest.upsert('private_settings',[{key:'admin_backup',value:JSON.stringify(C)}],'key')}catch(e){toast('The database backup was not saved: '+(e&&e.message||e))}}
+async function cloudBackupRead(){try{const r=await CL.rest.get('private_settings','select=value&key=eq.admin_backup');return r&&r[0]?JSON.parse(r[0].value):null}catch(e){return null}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+/* v2.86.0: colours measured in this browser were only written online while a wallpaper had none yet, so most never reached the database. This compares both sides and fills whichever one is missing. */
+async function syncColours(quiet){const r={sent:0,got:0,failed:0};if(!CL.on()||!CL.signedIn())return r;
+ try{const read=async()=>new Map((await pageAll('wallpapers','id,slug,dominant_color','id.asc')).map(y=>[y.slug,y])),R=await read(),cur=SNAP().walls,sent=[];
+  for(const w of C.walls){const o=R.get(w.id);if(!o)continue;const d=String(w.dom||'').toLowerCase();
+   if(/^#[0-9a-f]{6}$/.test(d)){if(o.dominant_color!==d){try{await CL.rest.patch('wallpapers','id=eq.'+o.id,{dominant_color:d});sent.push([w.id,d])}catch(e){r.failed++}}}
+   else if(o.dominant_color&&CB&&CB.walls[w.id]===cur[w.id]){w.dom=o.dominant_color;delete w.domFail;r.got++}}
+  if(sent.length){const N=await read();for(const[id,d]of sent)(N.get(id)||{}).dominant_color===d?r.sent++:r.failed++}
+  if(r.got)await save();
+  if(r.failed)toast('Some colours were not saved online: '+r.failed+'. Sign in as admin and check migration 018.');else if(!quiet&&(r.sent||r.got))toast('Colours synced: '+r.sent+' saved online, '+r.got+' read back')}
+ catch(e){if(!quiet)toast('Colours could not be synced: '+(e&&e.message||e))}return r}
 (async()=>{await DB.open();C=await DB.get('kv','content');if(!C||!(C.walls||[]).length){const s=await seed(),DS=DEF().categories.map(c=>c.slug).join(),untouched=!C||(C.categories||[]).map(c=>c.slug).join()===DS;if(untouched||(s.walls||[]).length){C=s;await save()}}norm();await heal();try{await fixVideoCovers()}catch(e){}CB=await DB.get('kv','cloudBase')||null;
 try{await keepScores(await scoresNearby());await save()}catch(e){}
-try{if(CL.on()&&CL.signedIn()&&CB&&!nDiff(dif(SNAP(),CB)))await cloudPull(true)}catch(e){}draw()})();
+try{if(CL.on()&&CL.signedIn()&&CB&&!nDiff(dif(SNAP(),CB)))await cloudPull(true);if(CB){const r=await syncColours(true);if(r.got)draw()}}catch(e){}draw()})();
 </script></body></html>
