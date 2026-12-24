@@ -528,7 +528,10 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
         # v1.9.241: every shared link previews icons/og-card.png (see page()); no per-wallpaper card is made
         share = None
         desc = w['page'].get('desc') or desc
-        head = w['page'].get('title') or '%s | والپیپر %s | %s' % (seo_title, cat_name or 'موبایل', SITE_NAME)
+        head = w['page'].get('title')
+        if head and SITE_NAME not in head and len(head) + len(SITE_NAME) + 3 <= 60:
+            head = '%s | %s' % (head, SITE_NAME)
+        head = head or '%s | والپیپر %s | %s' % (seo_title, cat_name or 'موبایل', SITE_NAME)
         emit('/w/%s/' % w['id'], head, desc, body,
              crumbs, day(w['added']), image=share, ld=ld,
              images=[{'loc': w['main'], 'title': title}], opt=dict(w['page'], keywords=w['tags']))

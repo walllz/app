@@ -1,5 +1,10 @@
 # Changelog
 
+## Admin 2.88.0
+
+- Each wallpaper’s web page tags, title, description and meta tags are filled automatically (editor, Publish, Save to folder); edited fields are kept.
+- Fixed: the exported content and folder-written pages now carry the web page settings.
+
 ## Admin 2.87.0
 
 - Fixed: the panel stayed empty while the database was slow or unreachable.
