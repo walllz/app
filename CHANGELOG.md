@@ -1,5 +1,9 @@
 # Changelog
 
+## Admin 2.87.0
+
+- Fixed: the panel stayed empty while the database was slow or unreachable.
+
 ## Admin 2.86.0
 
 - Fixed: measured wallpaper colours often never reached the database. They are now synced both ways on open, Publish and Measure; video colours fall back to the cover.
