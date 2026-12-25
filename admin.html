@@ -160,7 +160,7 @@ const DEF=()=>({categories:[['nature','طبیعت'],['girls','دخترانه'],[
  ads:{vw:'',md:'',scripts:[],feed:{},items:[]},appUrl:'',colour:{on:true},notif:{on:true},notifications:[]});
 const TYPES={img:'Image',video:'Video','24h':'24-hour',dual:'Dual (lock + home)',battery:'Battery'};
 const ROLES={img:[['cover','Wallpaper image','image']],video:[['video','Video (mp4/webm)','video'],['cover','Poster image','image']],'24h':[['day','Day image','image'],['night','Night image','image']],dual:[['lock','Lock screen','image'],['home','Home screen','image']],battery:[['cover','Wallpaper image','image']]};
-const ADMIN_VER='2.96.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
+const ADMIN_VER='2.97.0';let LOST=new Set(),C,V='overview',Q={q:'',cat:'',type:''},ED=null,PE=null;const URLS={};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=async()=>{await keepScores();try{await colKeep(await DB.get('kv','content'),C)}catch(e){}return DB.set('kv','content',C)},uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){const t=$('#toast');t.textContent=typeof TR==='function'?TR(m):m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)}
@@ -1771,18 +1771,34 @@ RULES.push([/^Fixed size: (\d+×\d+)\. Set your ad network position \(for exampl
 /* ---------- bulk select, unassigned, reorder, bulk upload ---------- */
 const U_=w=>!w.cat||!w.author,mfiles=w=>ROLES[w.type].filter(r=>!(w.files||{})[r[0]]||LOST.has(w.id+'/'+r[0]));
 let SELM=false;const SEL=new Set();Q.seg='a';
-const wList=()=>C.walls.filter(w=>(Q.seg==='u'?U_(w):Q.seg==='m'?mfiles(w).length>0:true)&&(!Q.cat||(Q.cat==='__u'?!wCats(w).length:inCat(w,Q.cat)))&&(!Q.type||w.type===Q.type)&&(!Q.score||scoreBand(wScore(w))===Q.score)&&(!Q.q||((w.title||'')+' '+w.id).toLowerCase().includes(Q.q.toLowerCase()))&&xMatch(w,Q));
+/* Wallpaper filters: one registry drives the list, the selects and the counts. A new filter is one line here. */
+const WFIL=[
+ {k:'cat',all:'All categories',main:1,o:()=>[...C.categories.map(c=>[c.slug,c.name]),['__u','Unassigned']],m:(w,v)=>v==='__u'?!wCats(w).length:inCat(w,v)},
+ {k:'type',all:'All types',main:1,o:()=>Object.entries(TYPES),m:(w,v)=>w.type===v},
+ {k:'score',all:'All scores',main:1,o:()=>SCORE_BANDS,m:(w,v)=>scoreBand(wScore(w))===v},
+ {k:'col',all:'All collections',o:x=>x.cols.map(c=>[c.k,c.n]),m:(w,v,x)=>{const s=x.sets.get(v);return !s||s.has(w.id)}},
+ {k:'au',all:'All authors',o:()=>[...C.authors.map(a=>[a.id,a.name]),['__u','Unassigned']],m:(w,v)=>xMatch(w,{au:v})},
+ {k:'res',all:'All resolutions',o:()=>XRES,m:(w,v)=>xMatch(w,{res:v})},
+ {k:'size',all:'All file sizes',o:()=>XSZ,m:(w,v)=>xMatch(w,{size:v})},
+ {k:'ori',all:'All shapes',o:()=>XORI,m:(w,v)=>xMatch(w,{ori:v})},
+ {k:'issue',all:'All conditions',o:()=>XISS,m:(w,v,x)=>{const r=XISS.find(i=>i[0]===v);return !r||r[2](w,x.inCol)}}];
+function wfCtx(){const cols=xCols();return{cols,sets:new Map(cols.map(c=>[c.k,new Set(c.ids)])),inCol:new Set(cols.flatMap(c=>c.ids))}}
+function wfPass(w,x,skip){if(Q.seg==='u'&&!U_(w))return false;if(Q.seg==='m'&&!mfiles(w).length)return false;if(Q.q&&!((w.title||'')+' '+w.id).toLowerCase().includes(Q.q.toLowerCase()))return false;if(Q.incol&&!x.inCol.has(w.id))return false;if(Q.note&&!xMatch(w,{note:Q.note}))return false;return WFIL.every(f=>f===skip||!Q[f.k]||f.m(w,Q[f.k],x))}
+const wList=()=>{const x=wfCtx();return C.walls.filter(w=>wfPass(w,x))};
+let WFMORE=false;
+function wfBar(){const x=wfCtx(),tr=t=>typeof TR==='function'?TR(t):t,
+ sel=f=>{const base=C.walls.filter(w=>wfPass(w,x,f)),v=Q[f.k]||'';return '<select data-wf="'+f.k+'" class="'+(v?'on':'')+'" aria-label="'+f.all+'"><option value="">'+esc(tr(f.all))+'</option>'+f.o(x).map(([k,l])=>{const n=base.filter(w=>f.m(w,k,x)).length;return '<option value="'+esc(k)+'"'+(v===k?' selected':n?'':' disabled')+'>'+esc(tr(l))+' ('+n+')</option>'}).join('')+'</select>'},
+ more=WFIL.filter(f=>!f.main),on=more.filter(f=>Q[f.k]).length,dirty=Q.q||Q.incol||Q.note||WFIL.some(f=>Q[f.k]);
+ return '<div class="bar wfbar"><input id="fq" placeholder="Search title" value="'+esc(Q.q)+'">'+WFIL.filter(f=>f.main).map(sel).join('')+'<button class="btn" data-wfmore aria-expanded="'+WFMORE+'">'+vtr('More filters','فیلترهای بیشتر')+(on?' · '+on:'')+'</button>'+(dirty?'<button class="btn" data-wxclear>Clear filters</button>':'')+'</div>'+(WFMORE||on?'<div class="bar wfbar">'+more.map(sel).join('')+'</div>':'')}
 VIEW.walls=async function(){const L=wList(),th=await Promise.all(L.map(w=>url(w.id+'/'+PRIM[w.type]))),nu=C.walls.filter(U_).length,nm=C.walls.filter(w=>mfiles(w).length).length,
  co=C.categories.map(c=>`<option value="${c.slug}">${esc(c.name)}</option>`).join(''),ao=C.authors.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
  const bar=SELM?`<div class="card selbar"><b id="selc">${SEL.size}</b><span>selected</span><button class="btn" data-act="selall">Select all (${L.length})</button><button class="btn" data-act="selnone">Clear</button><button class="btn" data-act="bcats">Categories…</button><select data-ba><option value="">Set author…</option>${ao}</select>${Q.seg==='m'?'<button class="btn d" data-act="droplostsel">Remove lost files of selected</button>':''}<button class="btn d" data-act="bdel">🗑 Delete selected</button></div>`:'';
  return `<h2>Wallpapers</h2><p class="sub">Add images here; each wallpaper shows in the app with its own files. Drag a card onto another card (left or right half) to change the order. Drag a rectangle over empty space, or use Select, to select several with the mouse. Drop image files here to add them.</p>
  ${Q.seg==='m'?`<div class="bar"><span class="sub" style="margin:0">Wallpapers whose files are missing or were not found. Nothing is deleted automatically: find the files in a folder, open a wallpaper to upload again, or use Select to remove the lost files (or the wallpapers) of several at once.</span><button class="btn p" data-act="findlost">Find in a folder…</button><button class="btn" data-act="rescan">Check again</button></div>`:''}
  ${Q.seg==='u'?`<div class="bar"><span class="sub" style="margin:0">Wallpapers without a category or author. They still show in the app (under “Other” / “Wallzz”) until you fill them in.</span><button class="btn" data-act="autocat">Auto-detect categories</button></div>`:''}
- <div class="bars"><div class="card fl"><div class="pvl">Filters</div><div class="seg" style="margin-bottom:8px"><button class="${Q.seg!=='u'?'on':''}" data-seg="a">All <small>${C.walls.length}</small></button><button class="${Q.seg==='u'?'on':''}" data-seg="u">Unassigned <small>${nu}</small></button>${nm||Q.seg==='m'?`<button class="${Q.seg==='m'?'on':''}" data-seg="m">Missing files <small>${nm}</small></button>`:''}</div><div class="bar">
- <input id="fq" placeholder="Search title" value="${esc(Q.q)}"><select id="fc"><option value="">All categories</option><option value="__u" ${Q.cat==='__u'?'selected':''}>Unassigned</option>${C.categories.map(c=>`<option value="${c.slug}" ${Q.cat===c.slug?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
- <select id="ft"><option value="">All types</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${Q.type===k?'selected':''}>${v}</option>`).join('')}</select><select id="fs"><option value="">${qt('All scores')}</option>${SCORE_BANDS.map(([k,v])=>`<option value="${k}" ${Q.score===k?'selected':''}>${qt(v)}</option>`).join('')}</select>${xSelects(Q,'wx')}<button class="btn" data-wxclear>Clear filters</button></div></div><div class="card"><div class="pvl">Add</div><div class="bar"><button class="btn p" data-act="new">+ New wallpaper</button><button class="btn" data-act="bulk">Bulk upload images…</button><button class="btn" data-act="folder">Add a folder…</button><button class="btn" data-act="dups">Find duplicates…</button><button class="btn ${SELM?'p':''}" data-act="selm">${SELM?'✓ Selecting':'☑ Select'}</button></div></div></div>${bar}
+ <div class="bars"><div class="card fl"><div class="pvl">Filters</div><div class="seg" style="margin-bottom:8px"><button class="${Q.seg!=='u'?'on':''}" data-seg="a">All <small>${C.walls.length}</small></button><button class="${Q.seg==='u'?'on':''}" data-seg="u">Unassigned <small>${nu}</small></button>${nm||Q.seg==='m'?`<button class="${Q.seg==='m'?'on':''}" data-seg="m">Missing files <small>${nm}</small></button>`:''}</div>${wfBar()}</div><div class="card"><div class="pvl">Add</div><div class="bar"><button class="btn p" data-act="new">+ New wallpaper</button><button class="btn" data-act="bulk">Bulk upload images…</button><button class="btn" data-act="folder">Add a folder…</button><button class="btn" data-act="dups">Find duplicates…</button><button class="btn ${SELM?'p':''}" data-act="selm">${SELM?'✓ Selecting':'☑ Select'}</button></div></div></div>${bar}
  <div class="grid">${L.map((w,i)=>`<div class="w ${SEL.has(w.id)?'sel':''}" data-wid="${w.id}" ${SELM?`data-sel="${w.id}"`:`data-edit="${w.id}" draggable="true"`}><div class="im" style="${th[i]?`background-image:url(${th[i]})`:''}">${th[i]?'':'no image'}</div><span class="tag">${TYPES[w.type].split(' ')[0]}</span>${!SELM&&C.categories.some(c=>c.cover===w.id)?'<span class="cvs" title="Category cover">★</span>':''}${U_(w)?`<span class="un">${!w.cat?'No category':'No author'}</span>`:''}${SELM?`<span class="ck ${SEL.has(w.id)?'on':''}"></span>`:`${mfiles(w).length?'<span class="warn" title="Missing files">!</span>':''}<div class="acts"><button class="ab" data-edit="${w.id}">✎ Edit</button><button class="ab d" data-delw="${w.id}">🗑 Delete</button></div>`}<div class="t"><div class="tr">${scoreBadge(w)}<b>${esc(w.title||w.id)}</b></div><span>${esc(catsLabel(w))}</span></div></div>`).join('')||'<p class="sub">No wallpapers match these filters. Clear them or press Add.</p>'}</div>`};
-after.walls=function(){$('#fq').oninput=e=>{Q.q=e.target.value;clearTimeout(after.t);after.t=setTimeout(draw,200)};$('#fc').onchange=e=>{Q.cat=e.target.value;draw()};$('#ft').onchange=e=>{Q.type=e.target.value;draw()};$('#fs').onchange=e=>{Q.score=e.target.value;draw()}};
+after.walls=function(){$('#fq').oninput=e=>{Q.q=e.target.value;clearTimeout(after.t);after.t=setTimeout(draw,200)}};
 /* guess title + category from a file name */
 function guess(name){const raw=String(name||'').replace(/[-_.]+/g,' ').trim(),junk=!raw||/^(img|dsc|image|photo|screenshot|wp|wallpaper|pxl|vid|video)?[\s-]*\d[\d\s]*$/i.test(raw),low=raw.toLowerCase();let cat='';
  for(const c of C.categories){const s=c.slug.toLowerCase(),n=(c.name||'').toLowerCase();if((s.length>2&&low.includes(s))||(n.length>1&&low.includes(n))){cat=c.slug;break}}return{title:junk?'':raw,cat}}
@@ -2441,4 +2457,79 @@ try{await keepScores(await scoresNearby());await save()}catch(e){}
 /* v2.87.0: the dashboard is drawn from this browser's data first; the online copy is read afterwards, so a slow or unreachable database cannot leave the panel empty */
 try{await draw()}catch(e){console.error(e)}
 try{if(CL.on()&&CL.signedIn()&&CB&&!nDiff(dif(SNAP(),CB))){const changed=await cloudPull(true),r=await syncColours(true);if((changed!==false||r.got)&&!PUBBUSY&&!document.querySelector('.ov'))await draw()}}catch(e){console.error(e)}})();
-</script></body></html>
+</script><style>
+.grid{gap:14px 12px}
+.grid .w{container-type:inline-size;background:transparent;border:0;border-radius:14px;overflow:visible}
+.grid .w:hover{box-shadow:none;transform:none}
+.grid .w .im{border-radius:14px;overflow:hidden;background-color:var(--sf);box-shadow:inset 0 0 0 1px var(--ln)}
+.grid .w .im video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.grid .w .t{padding:6px 2px 0}
+.grid .w .t b{font-weight:600}
+.grid .w .t>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.grid .w .qbg{position:absolute;bottom:auto;top:calc(100cqw*16/9 - 27px);font-size:11px;padding:0 7px}
+.grid .w .acts{bottom:auto;top:calc(100cqw*16/9 - 64px);transition:opacity .12s}
+@media(hover:hover){.grid .w:not(:hover):not(:focus-within) .acts{opacity:0}}
+.grid .w .tag{font-size:10px;background:rgba(0,0,0,.5);backdrop-filter:blur(6px)}
+.wm{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:10px;color:var(--mu);direction:ltr;justify-content:flex-end}
+[dir=rtl] .wm{justify-content:flex-start}
+.wm svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wm.db svg{color:#16a36a}
+.pick [data-th]{position:relative}.pick [data-th]>.wm{position:absolute;bottom:3px;left:3px;margin:0;padding:0 5px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff}
+.wfbar select.on{border-color:var(--ac);font-weight:600}.wfbar+.wfbar{margin-top:8px}
+</style>
+<script>
+(()=>{
+const ICO={db:'<ellipse cx="8" cy="3.5" rx="5" ry="2"/><path d="M3 3.5v9c0 1.1 2.2 2 5 2s5-.9 5-2v-9M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>',
+ local:'<rect x="2" y="3" width="12" height="8" rx="1.5"/><path d="M6 14h4M8 11v3"/>',
+ web:'<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12"/>',
+ none:'<circle cx="8" cy="8" r="6"/><path d="M4 12l8-8"/>'};
+const NAME={db:['Read from the database','از دیتابیس خوانده می‌شود'],local:['Read from this computer','از همین دستگاه خوانده می‌شود'],web:['Read from an online link','از لینک اینترنتی خوانده می‌شود'],none:['No file found','فایلی پیدا نشد']};
+const cache=new Map(),fmt=b=>!b?'—':b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
+const byId=id=>C.walls.find(w=>w.id===id);
+async function fileInfo(w,k){const f=(w.files||{})[k],b=await DB.get('blobs',w.id+'/'+k);
+ if(b)return{src:'local',bytes:b.size};
+ if(!f||!f.url||LOST.has(w.id+'/'+k))return{src:'none',bytes:0};
+ const u=f.url,remote=/^https?:/i.test(u),db=remote&&(/supabase|\/storage\/v1\//i.test(u)||!!(CL.pathOf&&CL.pathOf('wallpapers',u)));
+ let bytes=((w.qo||{})[k]||{}).bytes||0;
+ if(!bytes){if(!cache.has(u))cache.set(u,fetch(u,{method:'HEAD'}).then(r=>r.ok?+r.headers.get('content-length')||0:0).catch(()=>0));bytes=await cache.get(u)}
+ return{src:db?'db':remote?'web':'local',bytes}}
+async function meta(el,w,short){const keys=ROLES[w.type].map(r=>r[0]).filter(k=>(w.files||{})[k]),L=await Promise.all(keys.map(k=>fileInfo(w,k)));
+ if(!el.isConnected)return;
+ const main=L[0]||{src:'none'},total=L.reduce((a,i)=>a+i.bytes,0),partial=L.some(i=>!i.bytes),d=document.createElement('div');
+ d.className='wm '+main.src;d.title=vtr(...NAME[main.src])+' · '+keys.map((k,i)=>k+' '+fmt(L[i].bytes)).join(' · ');d.setAttribute('aria-label',d.title);
+ d.innerHTML='<svg viewBox="0 0 16 16">'+ICO[main.src]+'</svg>'+(short?'':'<span>'+fmt(total)+(partial&&total?'+':'')+'</span>');
+ el.append(d)}
+
+/* light video playback: only cards on screen, a few at a time, unloaded when they leave */
+const KEY='wzAdmPlay',MAX=(navigator.deviceMemory||8)<=4||innerWidth<700?3:6;
+let on=!matchMedia('(prefers-reduced-motion: reduce)').matches;try{const v=localStorage.getItem(KEY);if(v!==null)on=v==='1'}catch(e){}
+const seen=new Set();
+const stop=c=>{const v=c.querySelector('.im video');if(v){v.pause();v.removeAttribute('src');v.load();v.remove()}};
+async function start(c){const w=byId(c.dataset.wid);if(!w||c.querySelector('.im video'))return;
+ const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.preload='none';c.querySelector('.im').append(v);
+ const u=(await url(w.id+'/preview').catch(()=>null))||(await url(w.id+'/video').catch(()=>null));
+ if(!u||!v.isConnected)return v.remove();v.src=u;v.play().catch(()=>v.remove())}
+function sync(){for(const c of seen)if(!c.isConnected){io.unobserve(c);seen.delete(c)}
+ const idle=!on||document.hidden||!!document.querySelector('.ov');let n=0;
+ for(const c of document.querySelectorAll('#main .grid .w[data-wid]')){if(!seen.has(c))continue;
+  if(!idle&&c._vis&&n<MAX){n++;start(c)}else stop(c)}}
+let t;const later=()=>{clearTimeout(t);t=setTimeout(sync,120)};
+const io=new IntersectionObserver(es=>{for(const e of es)e.target._vis=e.intersectionRatio>=.5;later()},{threshold:[0,.5]});
+function scan(){
+ for(const c of document.querySelectorAll('.grid .w[data-wid]:not([data-m])')){c.dataset.m='1';const w=byId(c.dataset.wid);if(!w)continue;
+  if(w.type==='img')c.querySelector('.tag')?.remove();
+  meta(c.querySelector('.t'),w).catch(()=>{});if(w.type==='video'){seen.add(c);io.observe(c)}}
+ for(const e of document.querySelectorAll('.pick [data-th]:not([data-m])')){e.dataset.m='1';const w=byId(e.dataset.th);if(w)meta(e,w).catch(()=>{})}
+ const h=document.querySelector('#main>h2');
+ if(V==='walls'&&h&&!document.getElementById('wzplay')&&C.walls.some(w=>w.type==='video')){const b=document.createElement('button');b.id='wzplay';b.className='btn';b.style.cssText='float:inline-end;font-size:12px';label(b);h.before(b)}
+ later()}
+const label=b=>{b.textContent=on?vtr('❚❚ Stop videos','❚❚ توقف ویدیوها'):vtr('▶ Play videos','▶ پخش ویدیوها');b.setAttribute('aria-pressed',on)};
+let q=0;new MutationObserver(ms=>{if(ms.every(m=>[...m.addedNodes,...m.removedNodes].every(n=>n.nodeName==='VIDEO'))||q)return;q=requestAnimationFrame(()=>{q=0;scan()})}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('visibilitychange',sync);
+document.addEventListener('click',e=>{const b=e.target.closest('#wzplay');if(b){on=!on;try{localStorage.setItem(KEY,on?'1':'0')}catch(er){}label(b);sync()}
+ if(e.target.closest('[data-wfmore]')){WFMORE=!WFMORE;draw()}});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-wf]');if(s){Q[s.dataset.wf]=s.value;draw()}});
+scan();
+})();
+</script>
+</body></html>

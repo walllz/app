@@ -1,5 +1,21 @@
 # Changelog
 
+## Admin 2.97.0
+
+- Video cards play on screen only (max 3–6 at once, preview file first); Stop/Play button, remembered.
+- Cards show total file size and where the main file is read from (database / this computer / online link).
+- Wallpaper filters rebuilt on one registry with live counts; less used ones under More filters.
+- Cleaner card layout.
+
+## App 1.9.282
+
+- Video download saves the video file itself.
+- Snackbar buttons: "باز کردن" opens the system share sheet with the file; "مشاهده" closes the viewer first.
+
+## App 1.9.281
+
+- Background suggestion sheet: "پس‌زمینه" wording, type filter (only types with content), next background opens real full screen.
+
 ## Admin 2.96.0 / App 1.9.280
 
 - Smart background suggestion: connection status merged into the Wi-Fi only row.

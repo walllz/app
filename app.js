@@ -112,8 +112,10 @@ const fullUrl=w=>w.full||art(w);
 /* v1.9.164: downloading and "set wallpaper" use the ORIGINAL file the admin uploaded: full resolution, original format, byte for byte.
    It is never the AVIF/WebP thumbnail and is no longer re-drawn onto a 1080x1920 canvas (that cropped nothing but resampled everything and re-encoded to PNG). */
 const IMG_EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'};
+const VID_EXT={'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'};
+const vidExt=(b,u)=>VID_EXT[String(b.type||'').toLowerCase()]||(((String(u).split('?')[0].match(/\.(mp4|webm|mov)$/i)||[])[1]||'').toLowerCase())||(/^data:video\/webm/.test(u)?'webm':'mp4');
 const origExt=(b,u)=>IMG_EXT[String(b.type||'').toLowerCase()]||(((String(u).split('?')[0].match(/\.(jpe?g|png|webp|avif)$/i)||[])[1]||'').toLowerCase().replace('jpeg','jpg'));
-async function origFile(w){const u=fullUrl(w),r=await fetch(u,{mode:'cors',credentials:'omit'});if(!r.ok)throw new Error('http '+r.status);const b=await r.blob(),x=origExt(b,u);if(!x)throw new Error('type');return{blob:b,ext:x,url:u}}
+async function origFile(w){const vid=w.type==='video'&&(MEDIA[w.id]||{}).video,u=vid||fullUrl(w),r=await fetch(u,{mode:'cors',credentials:'omit'});if(!r.ok)throw new Error('http '+r.status);const b=await r.blob(),x=vid?vidExt(b,u):origExt(b,u);if(!x)throw new Error('type');return{blob:b,ext:x,url:u}}
 /* iOS Photos is only sure to take JPEG and PNG from the share sheet: a WebP/AVIF original is converted to PNG at its own size (scaled down only above 16 MP, the iOS canvas limit) */
 async function pngOf(b){const im=new Image(),u=URL.createObjectURL(b);try{im.src=u;await im.decode();let k=Math.min(1,Math.sqrt(16e6/((im.naturalWidth||1)*(im.naturalHeight||1))));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/png'))}finally{URL.revokeObjectURL(u)}}
 
@@ -817,10 +819,11 @@ pc.push(t);render();pcFocus()}
 function step(d){if(ui.d==null||ui.fs)return;ui.d=(ui.d+d+cur.length)%cur.length;ui.pv='';detail()}
 async function dl(w,msg){wzEv('download');const B=$('.dlb');if(!navigator.onLine){toast('دانلود انجام نشد؛ اینترنت وصل نیست','تلاش دوباره','retrydl',1);return}
 if(B){if(B.classList.contains('busy'))return;B.classList.add('busy')}
-try{const o=await origFile(w),a=document.createElement('a');a.href=URL.createObjectURL(o.blob);a.download='wallzz-'+w.id+'.'+o.ext;S.dlz[w.id]=o.blob.size;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
-trackW(w,'download');if(!S.dl.includes(w.id))S.dl.unshift(w.id);save();toast(msg||'دانلود شروع شد');if(B){B.classList.add('done');B.innerHTML=ic('check');setTimeout(()=>{B.classList.remove('done');B.innerHTML=ic('download')},1400)}}
+if(w.type==='video')toast('در حال دانلود ویدیو…');
+let ok=false;try{const o=await origFile(w),a=document.createElement('a');a.href=URL.createObjectURL(o.blob);a.download='wallzz-'+w.id+'.'+o.ext;S.dlz[w.id]=o.blob.size;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
+trackW(w,'download');if(!S.dl.includes(w.id))S.dl.unshift(w.id);save();ok=true;setWall.f=typeof File==='function'?new File([o.blob],a.download,{type:o.blob.type}):null;toast(msg||'دانلود شروع شد');if(B){B.classList.add('done');B.innerHTML=ic('check');setTimeout(()=>{B.classList.remove('done');B.innerHTML=ic('download')},1400)}}
 catch(e){toast('دانلود انجام نشد','تلاش دوباره','retrydl',1)}
-if(B)B.classList.remove('busy')}
+if(B)B.classList.remove('busy');return ok}
 /* v1.9.114: share links use the static address structure (/w/<id>/, /collection/<slug>/) instead of hash routes. Hash links stay valid in the app but crawlers and link previews cannot read them. */
 function siteRoot(){try{return new URL('./',baseUrl()).href.split('#')[0].split('?')[0]}catch(e){return 'https://wallzz.ir/'}}
 function wallLink(id){return siteRoot()+'w/'+encodeURIComponent(String(id))+'/'}
@@ -856,7 +859,7 @@ if(a==='legal'){e.preventDefault();const d=D.d==='privacy'?'privacy':'terms';if(
 if(a==='legalang'){if(ui.sh&&ui.sh.type==='legal'){ui.sh.l=D.l==='en'?'en':'fa';sheet()}return}
 if(a==='close'){if(ui.fs){fsGo(0);return}ui.d=null;ui.sh=null;ui.pv='';detail();render();if(ui.ab){ui.ab=0;ui.sh={type:'auto'};sheet()}else setTimeout(maybeIb,600)}
 else if(a==='back'){ui.sub=ui.hist.pop()||null;render(1);scrollTo(0,0)}
-else if(a==='nreadall')NT.readAll();else if(a==='nsys')NT.toggleSys();else if(a==='newws'){$('#toast').classList.remove('on');NW.open()}else if(a==='nwtog')NW.tog('nw');else if(a==='nset'){if(NCFG.on){ui.sh={type:'nset'};sheet()}}else if(a==='admin'){S.adm=true;save();location.href='admin.html'}else if(a==='notifs'){go('notifs');render(1);scrollTo(0,0)}
+else if(a==='nreadall')NT.readAll();else if(a==='nsys')NT.toggleSys();else if(a==='newws'){$('#toast').classList.remove('on');NW.open()}else if(a==='nwtog')NW.tog('nw');else if(a==='nset'){if(NCFG.on){ui.sh={type:'nset'};sheet()}}else if(a==='admin'){S.adm=true;save();location.href='admin.html'}else if(a==='notifs'){$('#toast').classList.remove('on');if(ui.d!=null||ui.sh){ui.ab=0;ui.d=null;ui.pv='';ui.sh=null;sheet();detail()}go('notifs');render(1);scrollTo(0,0)}
 else if(a==='next')slide(1);else if(a==='prev')slide(-1);
 else if(a==='unpv'){ui.pv='';detail()}
 else if(a==='like'){if(isFav(w)){S.favs=S.favs.filter(x=>x!==w.id);S.cols.forEach(c=>c.ids=c.ids.filter(x=>x!==w.id));toast('از علاقه‌مندی‌ها حذف شد')}else{S.favs=[...S.favs,w.id]}save();detail();if(isFav(w)){const x=$('#dt [data-act=like] .i');x&&x.classList.add('pop');likeFx();heart()}/* v1.9.20: the page behind the viewer is not rebuilt on like (its list stays stable while the viewer is open); it refreshes when the viewer closes */return}
@@ -865,7 +868,7 @@ else if(a==='more'){ui.sh={type:'more',wid:w.id};sheet()}
 else if(a==='setwp'){ui.sh={type:'setwp',wid:w.id};sheet()}
 else if(a==='pvsel'){ui.sh={type:'pvsel',wid:w.id};sheet()}
 else if(/^setwp[123]$/.test(a)){ui.sh=null;sheet();setWall(w,['روی صفحه‌ی اصلی','روی صفحه‌ی قفل','روی هر دو صفحه'][a[5]-1])}
-else if(a==='openwp'){location.href='intent:#Intent;action=android.intent.action.SET_WALLPAPER;end'}
+else if(a==='openwp'){$('#toast').classList.remove('on');setWall.f&&navigator.share({files:[setWall.f]}).catch(e=>{if(!e||e.name!=='AbortError')toast('باز نشد؛ فایل را از گالری باز کنید',null,null,1)})}
 else if(a==='pvhome'||a==='pvlock'){ui.pv=a==='pvhome'?'home':'lock';ui.sh=null;sheet();detail()}
 else if(a==='author'){if(!w)return;const k=AU.indexOf(w.author);ui.ab=0;ui.d=null;ui.pv='';ui.sh=null;sheet();detail();push();ui.sub='author:'+k;render(1);scrollTo(0,0);return}
 else if(a==='cauthor'){push();ui.sub='author:'+D.k;render(1);scrollTo(0,0);return}
@@ -919,14 +922,14 @@ else if(a==='prefno'){ui.pd=null;ui.pc=null;goBack();return}
 else if(a==='clrask'){ui.sh={type:'clr',what:D.w};sheet();return}
 else if(a==='clrok'){clr(D.w);ui.sh=null;sheet();render();toast({seen:'تصاویر ذخیره‌شده و سابقه‌ی بازدیدها پاک شد',dl:'فهرست دانلودها پاک شد',all:'تصاویر ذخیره‌شده، سابقه‌ی بازدیدها و فهرست دانلودها پاک شد'}[D.w]||'پاک شد');return} else if(a==='rstask'){ui.sh={type:'rst'};sheet();return} else if(a==='rstok'){appCacheReset();return}
 else if(a==='liveset'){S.live=S.live===false;save();document.body.classList.toggle('nolive',S.live===false);render();document.querySelectorAll('video[data-lv]').forEach(v=>{vio.unobserve(v);vio.observe(v)})}
-else if(a==='autoset'){const A=ui.ad;if(!A)return;if(D.v==='t')A[D.k]=!A[D.k];else if(D.k==='cols')A.cols=!D.v?[]:A.cols.includes(D.v)?A.cols.filter(x=>x!==D.v):[...A.cols,D.v];else A[D.k]=D.v;if(ui.sh&&ui.sh.type==='auto')sheet()}
-else if(a==='autosave'){const N=ui.ad;if(!N)return;const O=S.auto,onCh=!!N.on!==!!O.on,evCh=N.every!==O.every;if(N.src!==O.src||String(N.cols)!==String(O.cols))O.nid=null;['on','every','src','wifi','lock'].forEach(k=>O[k]=N[k]);O.cols=N.cols.slice();O.wv=1;O.lv=1;save();if(O.on&&(onCh||evCh))AUTON.arm();else AUTON.toSW();ui.ad=null;ui.sh=null;sheet();if(ui.d==null)render();toast(onCh?(O.on?'تغییر خودکار والپیپر فعال شد':'تغییر خودکار والپیپر خاموش شد'):'تنظیمات تغییر خودکار ذخیره شد');if(onCh&&O.on)AUTON.ask();return}
+else if(a==='autoset'){const A=ui.ad;if(!A)return;if(D.v==='t')A[D.k]=!A[D.k];else if(D.k==='cols'||D.k==='types'){const L=A[D.k]||[];A[D.k]=!D.v?[]:L.includes(D.v)?L.filter(x=>x!==D.v):[...L,D.v]}else A[D.k]=D.v;if(ui.sh&&ui.sh.type==='auto')sheet()}
+else if(a==='autosave'){const N=ui.ad;if(!N)return;const O=S.auto,onCh=!!N.on!==!!O.on,evCh=N.every!==O.every;if(N.src!==O.src||String(N.cols)!==String(O.cols)||String(N.types||'')!==String(O.types||''))O.nid=null;['on','every','src','wifi','lock'].forEach(k=>O[k]=N[k]);O.cols=N.cols.slice();O.types=(N.types||[]).slice();O.wv=1;O.lv=1;save();if(O.on&&(onCh||evCh))AUTON.arm();else AUTON.toSW();ui.ad=null;ui.sh=null;sheet();if(ui.d==null)render();toast(onCh?(O.on?'تغییر خودکار پس‌زمینه فعال شد':'تغییر خودکار پس‌زمینه خاموش شد'):'تنظیمات تغییر خودکار ذخیره شد');if(onCh&&O.on)AUTON.ask();return}
 else if(a==='autonext'){$('#toast').classList.remove('on');nextWall();return}
 else if(a==='naskno'){ui.sh=null;sheet()}
 else if(a==='naskok'){ui.sh=null;sheet();AUTON.ask()}
 else if(a==='naskon'){ui.sh=null;sheet();NT.toggleSys()}
 else if(a==='autosheet'){ui.ad=null;ui.sh={type:'auto'};sheet();return}
-else if(a==='autoprev'){ui.ab=!!(ui.sh&&ui.sh.type==='auto');ui.sh=null;sheet();nextWall('home');return}
+else if(a==='autoprev'){ui.ab=!!(ui.sh&&ui.sh.type==='auto');ui.sh=null;sheet();const w=pickWall();if(w){S.auto.last=w.id;ui.pv='';ui.fs=1;openWall([w],0,'پس‌زمینه‌ی بعدی');requestAnimationFrame(showFab)}return}
 else if(a==='pfnews'){ui.pf.news=!ui.pf.news;render()}
 else if(a==='avrm'){if(ui.pf){ui.pf.av='';render()}}
 else if(a==='pfno'){ui.pf=null;goBack();return}
@@ -1173,8 +1176,8 @@ visit(){const s=this.s(),now=Date.now(),d=now-(s.last||now);this.away=s.init&&d>
 leave(){const s=this.s();s.last=Date.now();this.put();this.toSW()},
 clear(){try{navigator.serviceWorker.ready.then(r=>['walls-back','walls-new'].forEach(g=>r.getNotifications({tag:g}).then(l=>l.forEach(n=>n.close())).catch(()=>{}))).catch(()=>{})}catch(e){}}};
 document.addEventListener('visibilitychange',()=>{document.hidden?NW.leave():NW.visit()});addEventListener('pagehide',()=>NW.leave());NW.visit();setInterval(()=>{if(!document.hidden){NW.s().last=Date.now();NW.put()}},3e5);
-function pickWall(skip){const A=S.auto,B=(ui.ab&&ui.ad)||A;let p=[];if(B.src==='favs'){const sel=S.cols.filter(c=>(B.cols||[]).includes(c.id));p=[...new Set(sel.flatMap(colIds))].map(byId).filter(Boolean);if(!p.length)p=S.favs.map(byId).filter(Boolean)}if(!p.length){const pp=walls.filter(w=>prefScore(w)>0);p=pp.length&&Math.random()<.8?pp:walls}if(p.length>1)p=p.filter(w=>w.id!==A.last&&w.id!==skip);return p[Math.floor(Math.random()*p.length)]}
-function nextWall(pv,wid){const A=S.auto;let w=wid&&byId(wid)||(!pv&&A.cur&&byId(A.cur))||pickWall();if(!pv&&A.cur){A.cur=null}A.last=w.id;ui.pv=pv||'';openWall([w],0,'والپیپر بعدی');if(!pv)requestAnimationFrame(showFab)}
+function pickWall(skip){const A=S.auto,B=(ui.ab&&ui.ad)||A;let p=[];if(B.src==='favs'){const sel=S.cols.filter(c=>(B.cols||[]).includes(c.id));p=[...new Set(sel.flatMap(colIds))].map(byId).filter(Boolean);if(!p.length)p=S.favs.map(byId).filter(Boolean)}if(!p.length){const T=B.src!=='favs'&&B.types||[],tp=walls.filter(w=>T.includes(w.type)),base=tp.length?tp:walls,pp=base.filter(w=>prefScore(w)>0);p=pp.length&&Math.random()<.8?pp:base}if(p.length>1)p=p.filter(w=>w.id!==A.last&&w.id!==skip);return p[Math.floor(Math.random()*p.length)]}
+function nextWall(pv,wid){const A=S.auto;let w=wid&&byId(wid)||(!pv&&A.cur&&byId(A.cur))||pickWall();if(!pv&&A.cur){A.cur=null}A.last=w.id;ui.pv=pv||'';openWall([w],0,'پس‌زمینه‌ی بعدی');if(!pv)requestAnimationFrame(showFab)}
 /* v1.9.53: the next auto wallpaper is chosen ahead of time, so the notification can name/show it and offer a Download button */
 function autoOpen(kind,wid){S.tourSeen=true;nextWall('',wid);if(kind==='dl')setTimeout(()=>{const w=cur&&cur[ui.d];w&&dl(w,'والپیپر دانلود شد؛ حالا تنظیمش کنید')},500)}
 /* v1.9.42: app-icon shortcut (#today) = wallpaper of the day (same for everyone, changes at local midnight) + one random pick from the user's content preferences. #next stays for the auto-change notification. */
@@ -1577,11 +1580,11 @@ const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach
 if(io){let tm;const scan=()=>document.querySelectorAll('.card:not([data-o]),.wide:not([data-o]),.tall:not([data-o])').forEach(el=>{el.dataset.o=1;io.observe(el)});
 new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,80)}).observe(document.getElementById('view'),{childList:true,subtree:true});scan()}})();
 /* ---- set wallpaper: best the web allows ---- */
-async function wallFile(w){const o=await origFile(w);let b=o.blob,x=o.ext;if(x!=='jpg'&&x!=='png'){b=await pngOf(b);x='png'}else if(!/^image\//.test(b.type))b=new Blob([b],{type:x==='png'?'image/png':'image/jpeg'});return b&&new File([b],'wallzz-'+w.id+'.'+x,{type:b.type})}
+async function wallFile(w){const o=await origFile(w);let b=o.blob,x=o.ext;if(w.type==='video')return new File([b],'wallzz-'+w.id+'.'+x,{type:b.type||'video/mp4'});if(x!=='jpg'&&x!=='png'){b=await pngOf(b);x='png'}else if(!/^image\//.test(b.type))b=new Blob([b],{type:x==='png'?'image/png':'image/jpeg'});return b&&new File([b],'wallzz-'+w.id+'.'+x,{type:b.type})}
 async function setWall(w,where){wzEv('set_wall');
-if(PLAT.ios&&navigator.share){try{const f=await wallFile(w);if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});toast('«Save Image» را بزنید؛ بعد در Photos ← اشتراک ← Use as Wallpaper '+where);return}}catch(e){if(e&&e.name==='AbortError')return}}
-await dl(w,'تصویر ذخیره شد');
-if(PLAT.android&&!PLAT.ff)toast('حالا تنظیم والپیپر را باز کنید و همین تصویر را انتخاب کنید','باز کردن','openwp');
+if(PLAT.ios&&navigator.share){try{const f=await wallFile(w);if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});if(w.type==='video'){toast('«Save Video» را بزنید تا ویدیو ذخیره شود');return}toast('«Save Image» را بزنید؛ بعد در Photos ← اشتراک ← Use as Wallpaper '+where);return}}catch(e){if(e&&e.name==='AbortError')return}}
+const vid=w.type==='video';if(!await dl(w,vid?'ویدیو ذخیره شد':'تصویر ذخیره شد'))return;
+if(PLAT.android&&!PLAT.ff&&setWall.f&&navigator.canShare&&navigator.canShare({files:[setWall.f]}))toast(vid?'ویدیو ذخیره شد؛ برای تنظیم بازش کنید':'تصویر ذخیره شد؛ برای تنظیم بازش کنید','باز کردن','openwp');
 else toast('از گالری آن را '+where+' تنظیم کنید')}
 
 /* no right-click menu and no text selection, except inside text fields */
