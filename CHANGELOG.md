@@ -1,5 +1,11 @@
 # Changelog
 
+## Admin 2.96.0 / App 1.9.280
+
+- Smart background suggestion: connection status merged into the Wi-Fi only row.
+- Collections hold still wallpapers only; no collection row on video/24h/dual/battery tabs.
+- Video category cards: same badge on every card; video cover selectable in admin > Categories.
+
 ## Admin 2.95.0 / App 1.9.279
 
 - Fixed: database updates (PATCH) were sent without a JSON Content-Type and rejected, so web page settings and colours were not saved.

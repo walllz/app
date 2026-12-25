@@ -31,7 +31,7 @@ const d=new Date(due),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).
 const when=diff===0?(en?'today':'امروز'):diff===1?(en?'tomorrow':'فردا'):d.toLocaleDateString(en?'en-GB':'fa-IR',{weekday:'long',day:'numeric',month:'long'});
 const min=Math.ceil((due-now)/6e4),parts=[[Math.floor(min/1440),'day','روز'],[Math.floor(min%1440/60),'hour','ساعت'],[min%60,'minute','دقیقه']].filter(x=>x[0]).slice(0,2).map(x=>en?x[0]+' '+x[1]+(x[0]>1?'s':''):x[0]+' '+x[2]);
 return pfa(head+when+(en?' at ':' ساعت ')+p(d.getHours())+':'+p(d.getMinutes())+(en?' (in '+parts.join(' and ')+')':' ('+parts.join(' و ')+' دیگر)'))}
-function netTxt(){const en=window.LANG==='en',k=netKind();return k==='wifi'?(en?'Connected now: Wi-Fi':'اتصال فعلی: وای‌فای'):k==='other'?(en?'Not on Wi-Fi now; waits until you are':'الان به وای‌فای وصل نیستید؛ تا وصل شدن صبر می‌کند'):(en?'This device or browser does not report the connection type':'این دستگاه یا مرورگر نوع اتصال را اعلام نمی‌کند')}
+function netTxt(){const en=window.LANG==='en',k=netKind();return k==='wifi'?(en?'on Wi-Fi now':'الان وای‌فای'):k==='other'?(en?'waiting for Wi-Fi':'منتظر وای‌فای'):(en?'connection type unknown':'نوع اتصال نامشخص')}
 function autoLive(){const n=document.getElementById('anx'),w=document.getElementById('anet');if(n)n.textContent=nextTxt();if(w)w.textContent=netTxt()}
 setInterval(autoLive,15000);
 function autoForm(){const A=adState(),dirty=['on','every','src','cols','wifi','lock'].some(k=>String(A[k])!==String(S.auto[k])),seg=(o,k)=>`<div class="seg w">${Object.entries(o).map(([v,l])=>`<button class="${A[k]===v?'on':''}" data-act="autoset" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`,chip=(v,l,on)=>`<button class="chip ${on?'on':''}" aria-pressed="${on}" data-act="autoset" data-k="cols" data-v="${v}">${l}</button>`;
@@ -39,7 +39,7 @@ return `<div class="af"><p class="sub">بازه و منبع والپیپر بع�
 +(A.on?`<div class="sh"><h3>هر چند وقت</h3></div>${seg(EV,'every')}<p class="sub" id="anx" style="margin-top:4px">${nextTxt()}</p><div class="sh"><h3>از کدام والپیپرها</h3></div>${seg(SRC,'src')}`
 +(A.src==='favs'&&S.cols.length?`<div class="chips" style="flex-wrap:wrap">${chip('','همه',!A.cols.length)}${S.cols.map(c=>chip(c.id,esc(c.name),A.cols.includes(c.id))).join('')}</div>`:'')
 +(A.src==='favs'&&!S.favs.length&&!A.cols.length?`<div class="mini">${ic('favorites')}<span>هنوز علاقه‌مندی‌ای ندارید؛ از «همه‌ی والپیپرها» استفاده می‌شود.</span></div>`:'')
-+row('autoset','data-k="wifi" data-v="t"'+(netKind()?'':' disabled aria-disabled="true" style="opacity:.5"'),'فقط با وای‌فای','برای صرفه‌جویی در اینترنت همراه',netKind()?A.wifi:false)+`<p class="sub" id="anet">${netTxt()}</p>`+row('autoset','data-k="lock" data-v="t"','صفحه‌ی قفل هم عوض شود','',A.lock)
++row('autoset','data-k="wifi" data-v="t"'+(netKind()?'':' disabled aria-disabled="true" style="opacity:.5"'),'فقط با وای‌فای',`<span>صرفه‌جویی در اینترنت همراه</span> · <span id="anet">${netTxt()}</span>`,netKind()?A.wifi:false)+row('autoset','data-k="lock" data-v="t"','صفحه‌ی قفل هم عوض شود','',A.lock)
 +`<button class="btn o" data-act="autoprev" style="width:100%;margin-top:12px">${ic('eye')}پیش‌نمایش والپیپر بعدی</button>`:'')+`<div style="display:flex;gap:8px;margin-top:18px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="autosave" style="flex:1"${dirty?'':' disabled'}>ذخیره</button></div>`+'</div>'
 }
 export { FQ, settingsBody, autoTog, autoForm, autoLive, devName };
