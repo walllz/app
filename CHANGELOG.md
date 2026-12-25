@@ -1,5 +1,57 @@
 # Changelog
 
+## Admin 2.95.0 / App 1.9.279
+
+- Fixed: database updates (PATCH) were sent without a JSON Content-Type and rejected, so web page settings and colours were not saved.
+
+## Admin 2.94.0
+
+- Wallpaper Details: add or remove the wallpaper from curated and colour collections.
+
+## App 1.9.278
+
+- Me: Downloads above Saved storage; preference count includes custom items; extra space removed on Preferred content.
+- For you: shuffled instead of ranked by popularity.
+
+## App 1.9.277
+
+- Home mini header shows only the type tabs that have wallpapers.
+
+## App 1.9.276
+
+- Splash: app name above the progress bar, logo centred.
+- Home type tabs: categories and collections show only that type, inside too.
+
+## Admin 2.93.0
+
+- Errors moved into Speed & errors, and Where people leave into Visitors, as tabs.
+
+## Admin 2.92.0
+
+- Overview numbers, table cells, quality notes and checklist lines open the matching list; the wallpapers page shows the active filters.
+
+## Admin 2.91.0
+
+- Bulk add: a chosen type (image, video, dual, 24-hour, battery) applies to the whole group, in the Bulk window and the drop window.
+
+## App 1.9.275
+
+- Fixed: start could stay on grey placeholders. A slow start no longer deletes the cached app; retry message at 8 s, one automatic retry at 25 s; analytics and RUM load after app.js.
+
+## App 1.9.274 · Admin 2.90.0
+
+- Replacing a published picture keeps its file address (cloud and folder), its title and its web page texts.
+- App: cached pictures are re-checked, so a replaced one shows up.
+
+## Admin 2.89.0
+
+- Save to folder: media/ is matched to the panel (folders of removed wallpapers and empty folders are deleted after confirmation; counts are reported).
+- Image addresses are kept: existing thumbnail names are reused, and old online thumbnails of an unchanged picture are no longer deleted.
+
+## Admin 2.88.1
+
+- Web page settings error: shows the real cause and technical detail; `035_wallpaper_page.sql` now reloads the API schema.
+
 ## Admin 2.88.0
 
 - Each wallpaper’s web page tags, title, description and meta tags are filled automatically (editor, Publish, Save to folder); edited fields are kept.

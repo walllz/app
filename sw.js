@@ -14,7 +14,7 @@ try{const c=self.WALLS_CLOUD;if(c&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\
                everything else on this origin = stale-while-revalidate (the refresh is kept alive with waitUntil)
                Supabase images = cache first, fetched with CORS (opaque entries cost ~7 MB of quota each)
    Release: change VER here AND window.APP_VER + the app.js?v= tag in index.html (see README). */
-const VER='1.9.273',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
+const VER='1.9.279',V='walls-'+VER,PAGES='walls-pages',DATA='walls-data',IMG='walls-img',KEEP=[V,PAGES,DATA,IMG,'walls-known'];
 const PAGES_MAX=60,IMG_MAX=400,IMG_BYTES=4e6,SHELL_MS=2500,DATA_MS=3500;
 const SCOPE=self.registration.scope,U=p=>new URL(p,SCOPE).href;
 /* CORE must all be there or the install fails (the old version keeps running); MORE is best effort */
@@ -80,8 +80,12 @@ async function imgEvict(c){const I=await imgIdx(),bud=await imgBudget();let tot=
 async function imgPut(c,url,res){const k=imgClass(url);let b=+(res.headers.get('content-length')||0);if(!b)b=(await res.clone().blob()).size;
   if(k<0&&b>=IMG_BYTES)return;const cls=k<0?1:k;await c.put(url,res);const I=await imgIdx();I[url]={b:b,c:cls,t:Date.now()};await imgEvict(c);await imgIdxSave()}
 function imgTouch(e,url){const I=IMGB.idx;if(!I||!I[url])return;I[url].t=Date.now();if(!IDXQ.on){IDXQ.on=1;e.waitUntil(new Promise(r=>setTimeout(r,2000)).then(()=>{IDXQ.on=0;return imgIdxSave()}))}}
+/* v1.9.279: a picture can be replaced under the same address. Once per worker run a cached one is checked again. */
+const IMGSEEN=new Set();
+function imgFresh(e,c,url,old){if(IMGSEEN.has(url))return;IMGSEEN.add(url);const h=(x,k)=>x.headers.get(k);
+  e.waitUntil(fetch(new Request(url,{mode:'cors',credentials:'omit',cache:'no-cache'})).then(x=>{if(x&&x.ok&&(h(x,'last-modified')!==h(old,'last-modified')||h(x,'content-length')!==h(old,'content-length')))return imgPut(c,url,x)}).catch(()=>{}))}
 async function imgRoute(e,r){
-  const c=await caches.open(IMG),hit=await c.match(r.url);if(hit){await imgIdx();imgTouch(e,r.url);return hit}
+  const c=await caches.open(IMG),hit=await c.match(r.url);if(hit){await imgIdx();imgTouch(e,r.url);imgFresh(e,c,r.url,hit.clone());return hit}
   try{const x=await fetch(new Request(r.url,{mode:'cors',credentials:'omit'}));
     if(x&&x.ok)e.waitUntil(imgPut(c,r.url,x.clone()).catch(()=>{}));
     return x}catch(err){return fetch(r)}}

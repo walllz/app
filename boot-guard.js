@@ -44,7 +44,44 @@
       addEventListener('load', function () { setTimeout(ask, 1500); });
     }
   } catch (e) {}
-  /* 2. splash watchdog */
-  setTimeout(function () { if (document.getElementById('splash') && !heal('splash 7s')) closeSplash(); }, 7000);
-  setTimeout(closeSplash, 10000);
+  /* 2. splash: never hide the app behind it. v1.9.275: a slow start no longer deletes the cached app (that made a slow network much slower). */
+  setTimeout(closeSplash, 7000);
+  /* 3. v1.9.275: app.js sets window.APP_UP once the first screen is drawn. Until then only the grey placeholders show, so say what is
+     happening and offer a retry; a file that failed to load says so at once; after 25 s try once more by itself. */
+  var box = null, RK = 'walls:retry', broke = false;
+  function en() { try { return window.LANG === 'en' || document.documentElement.lang === 'en'; } catch (e) { return false; } }
+  /* the cached app is thrown away only when the network has just answered, so there is something to replace it with */
+  function recover(why) {
+    var done = false, go = function (ok) { if (done || window.APP_UP) return; done = true; if (!ok || !heal(why)) location.reload(); };
+    try { fetch('index.html?probe=' + Date.now(), { cache: 'no-store' }).then(function (r) { go(r.ok); }, function () { go(false); }); } catch (e) { go(false); }
+    setTimeout(function () { go(false); }, 4000);
+  }
+  function show(failed) {
+    if (window.APP_UP || !document.body) return;
+    failed = broke = broke || failed;
+    closeSplash();
+    if (!box) {
+      box = document.createElement('div'); box.id = 'bootmsg'; box.setAttribute('role', 'alert');
+      box.style.cssText = 'position:fixed;left:16px;right:16px;bottom:96px;z-index:2147483646;background:#26262e;color:#fff;border-radius:16px;padding:16px;text-align:center;font:600 15px/1.7 Vazirmatn,Tahoma,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)';
+      var p = document.createElement('p'), b = document.createElement('button'); p.style.margin = '0 0 12px';
+      b.style.cssText = 'border:0;border-radius:12px;background:#2ecc71;color:#06210f;font:inherit;padding:10px 28px';
+      b.addEventListener('click', function () { b.disabled = true; recover('retry'); });
+      box.appendChild(p); box.appendChild(b); document.body.appendChild(box);
+    }
+    box.firstChild.textContent = navigator.onLine === false ? (en() ? 'No internet connection' : 'اتصال اینترنت برقرار نیست')
+      : failed ? (en() ? 'Part of the app did not load' : 'بخشی از برنامه بارگذاری نشد')
+      : (en() ? 'The connection is slow. Still loading…' : 'اتصال کند است؛ هنوز در حال بارگذاری…');
+    box.lastChild.textContent = en() ? 'Try again' : 'تلاش دوباره';
+    if (window.APP_UP) hide();
+  }
+  function hide() { if (box && box.parentNode) box.parentNode.removeChild(box); box = null; }
+  addEventListener('walls:up', hide);
+  addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT' && /app\.js|supabase-lite|cloud-config|services\//.test(t.src || '')) setTimeout(function () { show(true); }, 0); }, true);
+  addEventListener('online', function () { if (!window.APP_UP) recover('back online'); });
+  setTimeout(function () { show(false); }, 8000);
+  setTimeout(function () {
+    if (window.APP_UP || navigator.onLine === false) return;
+    var tried = '1'; try { tried = sessionStorage.getItem(RK); sessionStorage.setItem(RK, '1'); } catch (e) {}
+    if (!tried) recover('not started after 25s');
+  }, 25000);
 })();

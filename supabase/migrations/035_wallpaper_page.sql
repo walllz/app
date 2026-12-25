@@ -10,3 +10,6 @@ language sql stable security definer set search_path = public, pg_temp as $$
 $$;
 revoke execute on function wallpaper_page_settings() from public;
 grant execute on function wallpaper_page_settings() to anon, authenticated;
+
+-- Make the API see the new column and function at once (without this PostgREST can keep its old column list: error PGRST204).
+notify pgrst, 'reload schema';

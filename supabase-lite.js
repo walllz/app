@@ -40,7 +40,7 @@ var rest={
   post:function(t,rows,o){o=o||{};return json('/rest/v1/'+t+(o.qs?'?'+o.qs:''),{method:'POST',headers:mix(JH,{Prefer:o.prefer||'return=minimal'}),body:JSON.stringify(rows)})},
   upsert:function(t,rows,conflict,ret){return rest.post(t,rows,{qs:'on_conflict='+conflict,prefer:'resolution=merge-duplicates,'+(ret?'return=representation':'return=minimal')})},
   del:function(t,qs){return json('/rest/v1/'+t+'?'+qs,{method:'DELETE',headers:{Prefer:'return=minimal'}})},
-  patch:function(t,qs,body){return json('/rest/v1/'+t+'?'+qs,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)})},
+  patch:function(t,qs,body){return json('/rest/v1/'+t+'?'+qs,{method:'PATCH',headers:mix(JH,{Prefer:'return=minimal'}),body:JSON.stringify(body)})},
   rpc:function(fn,args){return json('/rest/v1/rpc/'+fn,{method:'POST',headers:JH,body:JSON.stringify(args||{})})}
 };
 /* ----- auth ----- */
@@ -80,8 +80,8 @@ function signOut(){
 function enc(p){return p.split('/').map(encodeURIComponent).join('/')}
 function pub(bucket,path){return base+'/storage/v1/object/public/'+bucket+'/'+enc(path)}
 function pathOf(bucket,url){var p=base+'/storage/v1/object/public/'+bucket+'/';return url&&url.indexOf(p)===0?decodeURIComponent(url.slice(p.length).split('?')[0]):null}
-function upload(bucket,path,blob){
-  return api('/storage/v1/object/'+bucket+'/'+enc(path),{method:'POST',headers:{'Content-Type':blob.type||'application/octet-stream','x-upsert':'true','cache-control':'max-age=31536000'},body:blob})
+function upload(bucket,path,blob,age){
+  return api('/storage/v1/object/'+bucket+'/'+enc(path),{method:'POST',headers:{'Content-Type':blob.type||'application/octet-stream','x-upsert':'true','cache-control':'max-age='+(age||31536000)},body:blob})
    .then(function(r){return r.text().then(function(t){if(!r.ok)throw fail(r,t);return pub(bucket,path)})})}
 function list(bucket,prefix){return json('/storage/v1/object/list/'+bucket,{method:'POST',headers:JH,body:JSON.stringify({prefix:prefix,limit:1000,offset:0})})}
 function remove(bucket,paths){if(!paths.length)return Promise.resolve();return json('/storage/v1/object/'+bucket,{method:'DELETE',headers:JH,body:JSON.stringify({prefixes:paths})})}

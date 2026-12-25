@@ -81,7 +81,7 @@ const l7=Math.floor(r()*r()*700),l30=l7+Math.floor(r()*1800);
 walls.push({id:'w'+(++n),cat:slug,type:TY[i],author:AU[sd%6],ver:sd%2===0,title:name+' '+fa(i+1),tags:[name],seed:sd,h:[h1+r()*30,h2+r()*30],likes:{week:l7,month:l30,all:l30+Math.floor(r()*6000)}})}});
 const TY2=['video','24h','dual','battery','video','dual','24h','battery'];
 CATS.forEach(([slug,name,h1,h2],ci)=>{for(let i=9;i<9+TY2.length;i++){const sd=ci*100+i+7,r=rng(sd),l7=Math.floor(r()*r()*700),l30=l7+Math.floor(r()*1800);walls.push({id:'w'+(++n),cat:slug,type:TY2[i-9],author:AU[sd%6],ver:sd%2===0,title:name+' '+fa(i+1),tags:[name],seed:sd,h:[h1+r()*30,h2+r()*30],likes:{week:l7,month:l30,all:l30+Math.floor(r()*6000)}})}});
-const byId=id=>walls.find(w=>w.id===id),cname=s=>{const c=CATS.find(c=>c[0]===s);return c?c[1]:''},colWalls=i=>COL[i][3]?COL[i][3].map(byId).filter(Boolean):walls.filter(w=>COL[i][1].some(s=>inCat(w,s))),wcats=w=>w.cats&&w.cats.length?w.cats:[w.cat],inCat=(w,s)=>wcats(w).includes(s),CCOV={},catCover=s=>(CCOV[s]&&walls.find(w=>w.id===CCOV[s]&&inCat(w,s)))||walls.find(w=>inCat(w,s));
+const byId=id=>walls.find(w=>w.id===id),cname=s=>{const c=CATS.find(c=>c[0]===s);return c?c[1]:''},colWalls=i=>(COL[i][3]?COL[i][3].map(byId).filter(Boolean):walls.filter(w=>COL[i][1].some(s=>inCat(w,s)))).filter(typeIn),wcats=w=>w.cats&&w.cats.length?w.cats:[w.cat],inCat=(w,s)=>wcats(w).includes(s),CCOV={},catCover=s=>(CCOV[s]&&walls.find(w=>w.id===CCOV[s]&&inCat(w,s)))||walls.find(w=>inCat(w,s));
 const AUV=[],verK=k=>AUV[k]!=null?AUV[k]:k%2===0;
 const U=u=>u.replace(/\(/g,'%28').replace(/\)/g,'%29').replace(/'/g,'%27');
 const cache={};
@@ -165,8 +165,11 @@ const colIds=c=>c.colour?(colourOn()?walls.filter(w=>inKey(w,c.colour)).map(w=>w
 const colourCounts=list=>{const cnt={};list.forEach(w=>{const k=colourOf(w);if(k)cnt[k]=(cnt[k]||0)+1});return cnt};
 /* v1.9.175: smart colour groups, built from each wallpaper's dominant colour (services/color.js smartGroups).
    Biggest group first; groups with the most of the user's favourites come before the others. */
+/* v1.9.276: on a type tab of Home (video, 24h, dual, battery) collections and what they hold are limited to that type */
+function tabType(){try{return ui.tab==='home'&&ui.htab&&ui.htab!=='all'?ui.htab:''}catch(e){return ''}}
+function typeIn(w){const t=tabType();return !t||w.type===t}
 function smartGroupsNow(){const c=CLR();if(!c||!colourOn())return [];const fav=new Set(S.favs);
- const L=c.smartGroups(walls.map(w=>({id:w.id,dom:w.dom})),c.SMART_MIN).filter(g=>COLOV.off.indexOf(g.key)<0).map(g=>{const ids=new Set(g.ids.filter(id=>(COLOV.rm[g.key]||[]).indexOf(id)<0));(COLOV.add[g.key]||[]).forEach(id=>ids.add(id));g=Object.assign({},g,{ids:[...ids]});let cov=null,fv=0;
+ const L=c.smartGroups(walls.map(w=>({id:w.id,dom:w.dom})),c.SMART_MIN).filter(g=>COLOV.off.indexOf(g.key)<0).map(g=>{const ids=new Set(g.ids.filter(id=>(COLOV.rm[g.key]||[]).indexOf(id)<0));(COLOV.add[g.key]||[]).forEach(id=>ids.add(id));if(tabType())walls.forEach(w=>{if(!typeIn(w))ids.delete(w.id)});g=Object.assign({},g,{ids:[...ids].filter(id=>!tabType()||walls.some(w=>w.id===id))});let cov=null,fv=0;
   walls.forEach(w=>{if(!ids.has(w.id))return;if(fav.has(w.id))fv++;if(!cov||((w.likes&&w.likes.all)||0)>((cov.likes&&cov.likes.all)||0))cov=w});
   const cvId=(COLOV.covers||{})[g.key],cvW=cvId&&ids.has(cvId)?walls.find(w=>w.id===cvId):null;/* v1.9.193: the cover chosen in the admin */
   return {key:g.key,kind:g.kind,n:g.ids.length,fav:fv,cover:cvW||cov}
@@ -178,7 +181,7 @@ const colKeyOf=sl=>{sl=String(sl||'');if(sl.indexOf('colour-')!==0)return '';con
 const colKey=i=>{const x=COLX[i]||[],ck=colKeyOf(x[3]);if(ck)return ck;const id=x[3]||x[4];return id?'c:'+id:'c:#'+i};/* v1.9.237: an online colour row keeps the colour key, so the cover / outline colour / order set in the admin for that colour apply to it */
 const colCoverBy=(key,l)=>{const id=(COLOV.covers||{})[key];return (id&&l.find(w=>w.id===id))||l[0]};
 const colCover=(i,l)=>colCoverBy(colKey(i),l);
-function colItems(){const c=CLR(),it=colOrder().map(i=>({k:'c',i:i,key:colKey(i)})).concat(smartGroupsNow().map(g=>({k:'s',g:g,key:g.key})));const a=c&&c.arrange?c.arrange(it,COLOV.order,x=>x.key):it,p=x=>x.k==='c'&&colScore(x.i)>0;/* v1.9.268: collections holding a chosen category stay ahead of the admin order */return[...a.filter(p),...a.filter(x=>!p(x))]}
+function colItems(){const c=CLR(),it=colOrder().map(i=>({k:'c',i:i,key:colKey(i)})).concat(smartGroupsNow().map(g=>({k:'s',g:g,key:g.key})));const a=c&&c.arrange?c.arrange(it,COLOV.order,x=>x.key):it,p=x=>x.k==='c'&&colScore(x.i)>0;/* v1.9.268: collections holding a chosen category stay ahead of the admin order */return[...a.filter(p),...a.filter(x=>!p(x))].filter(x=>x.k!=='c'||!tabType()||colWalls(x.i).length)}
 function colSorted(key,l){const so=(COLOV.sort||{})[key];if(!so||!so.length)return l;const p=new Map(so.map((id,n)=>[id,n]));return l.filter(w=>p.has(w.id)).sort((x,y)=>p.get(x.id)-p.get(y.id)).concat(l.filter(w=>!p.has(w.id)))}
 function colourSection(bare){const c=CLR();if(!c||!colourOn())return '';const gs=smartGroupsNow();if(!gs.length)return '';
  return (bare?`<div class="cats" style="margin-top:14px">`:`<div class="sh"><h3>${tl('مجموعه‌های هوشمند رنگ')}</h3></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 8px">`)+gs.map(g=>{const l=c.names(g.key,(COLOV.names||{})[g.key])||{fa:g.key,en:g.key,emoji:''},nm=(l.emoji?l.emoji+' ':'')+(window.LANG==='en'?l.en:l.fa),cv=g.cover?art(g.cover):'';
@@ -335,9 +338,9 @@ const li=(i,l,g,s)=>`<button class="li" data-go="${g}">${ic(i)}<span><b>${l}</b>
 const EMT={video:'هنوز والپیپر ویدیویی اضافه نشده','24h':'هنوز والپیپر ۲۴ ساعته اضافه نشده',dual:'هنوز والپیپر دوتایی اضافه نشده',battery:'هنوز والپیپر باتری اضافه نشده'};
 function homeBody(){const q=ui.q.trim(),ty=ui.htab,T=w=>(ty==='all'||w.type===ty)&&(!ui.color||!colourOn()||colourOf(w)===ui.color);let h='';
 if(q){ui.pl=null;cur=walls.filter(w=>T(w)&&(w.title.includes(q)||w.tags[0].includes(q)||w.author.includes(q)||tl(w.title).toLowerCase().includes(q.toLowerCase())||tl(w.tags[0]).toLowerCase().includes(q.toLowerCase())||tl(w.author).toLowerCase().includes(q.toLowerCase())));cur=byPref(cur);return cur.length?grid(cur):emp('search','نتیجه‌ای برای «'+esc(q)+'» پیدا نشد','چیز دیگری جستجو کنید یا نوع والپیپر را عوض کنید.',['پاک کردن جستجو','clearq'])}
-if(ty==='all')h+=bdBan()+`<div class="hrow zr">${catsOrdered().map(wide).join('')}</div>`+homeColRow()+AD(1)+`<div class="sh"><h3>${hasPrefs()?'برای شما':'محبوب'}</h3></div>`;
+if(ty==='all')h+=bdBan()+`<div class="hrow zr">${catsOrdered().map(wide).join('')}</div>`+homeColRow()+AD(1)+`<div class="sh"><h3>برای شما</h3></div>`;
 else h+=typeHead(ty);
-cur=byPref(byPop(walls.filter(w=>T(w)&&(ty==='all'||!ui.cat||inCat(w,ui.cat))),'week','feed|'+ty+'|'+(ui.cat||'')+'|'+(ui.color||'')));const k=ty+'|'+(ui.cat||'')+'|'+(ui.color||'');if(ui.pk!==k){ui.pk=k;ui.n=18}ui.pl=cur;cur=cur.slice(0,ui.n);
+const fl=walls.filter(w=>T(w)&&(ty==='all'||!ui.cat||inCat(w,ui.cat)));cur=byPref(ty==='all'?byRandom(fl):byPop(fl,'week','feed|'+ty+'|'+(ui.cat||'')+'|'+(ui.color||'')));const k=ty+'|'+(ui.cat||'')+'|'+(ui.color||'');if(ui.pk!==k){ui.pk=k;ui.n=18}ui.pl=cur;cur=cur.slice(0,ui.n);
 return h+(cur.length?grid(cur)+(ui.pl.length>cur.length?'<div id="more" class="mr"></div>':''):ty!=='all'&&!walls.some(w=>w.type===ty)?emp(TIC[ty]||'image',EMT[ty],'وقتی والپیپر تازه‌ای اضافه شود، اینجا نمایش داده می‌شود.'):emp('image','هنوز والپیپری در این دسته نیست','همه‌ی والپیپرها را ببینید یا بعداً دوباره سر بزنید.',['نمایش همه','clearcat']))}
 function themeBlock(){const dk=matchMedia('(prefers-color-scheme: dark)').matches,on=S.theme==='system'?(dk?'dark':'light'):S.theme;const O=[['light','روشن','sun'],['dark','تیره','moon']];
 return `<b>پوسته‌ی برنامه</b><div class="seg" style="display:flex;margin:8px 0">${O.map(o=>`<button style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px" class="${on===o[0]?'on':''}" data-theme-set="${o[0]}">${ic(o[2])}${o[1]}</button>`).join('')}</div>${S.theme==='system'?'<p class="sub" style="margin-bottom:18px">تا وقتی انتخاب نکنید، پوسته مطابق تنظیمات دستگاه شماست.</p>':''}`}
@@ -376,6 +379,8 @@ const norm=t=>String(t).replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').toLowerCase(
 const hasPrefs=()=>!!((S.prefs&&S.prefs.length)||(S.pcustom&&S.pcustom.length));
 const prefScore=w=>{if(!w)return 0;if(S.prefs&&wcats(w).some(s=>S.prefs.includes(s)))return 2;const k=S.pcustom||[];if(k.length&&k.some(x=>wMatch(w,x)))return 1;return 0};
 /* stable: preferred first (keeps the incoming order inside each group) */
+/* v1.9.278: the "for you" feed is shuffled, not ranked by popularity; the order stays the same until the app is opened again */
+const FSEED=String(Math.random()),fHash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return(h^h>>>13)>>>0},byRandom=l=>l.map(w=>[w,fHash(FSEED+w.id)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
 const byPref=l=>hasPrefs()?l.map((w,i)=>[w,i,prefScore(w)]).sort((a,b)=>b[2]-a[2]||a[1]-b[1]).map(x=>x[0]):l;
 const colScore=i=>{const c=COL[i];return c[1].reduce((t,x)=>t+((S.prefs||[]).includes(x)?1:0),0)};
 /* v1.9.272: a collection published without an English name is named after its (or its wallpapers') main categories, so English never shows Persian */
@@ -508,7 +513,7 @@ function navPill(na){const N=document.getElementById('nav');if(!N||!N.querySelec
 function miniHdr(){let M=document.getElementById('mh');if(!M){M=document.createElement('div');M.id='mh';M.setAttribute('role','toolbar');document.body.appendChild(M);addEventListener('scroll',miniPos,{passive:true});addEventListener('resize',miniPos)}
  if(!($('.tabs')&&$('#hb'))){M._h='';M.innerHTML='';M.classList.remove('on','nomts');return}
  const NOMTS=!walls.some(w=>w.type==='video'||w.type==='battery'||w.type==='dual'||w.type==='24h');M.classList.toggle('nomts',NOMTS);
- const h=`<div class="mhi"><button class="mb" data-act="opensearch" aria-label="${tl('جستجو در والز')}">${ic('search')}</button><div class="mts">${NOMTS?'<span class="mwm">Wallzz</span>':HT.map(t=>`<button class="mt ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" aria-label="${t[1]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span></button>`).join('')}</div>${prem()?NT.bell():`<button class="mb vp" data-go="premium" aria-label="${tl('والز+')}">${ic('crown')}</button>`}</div>`;
+ const h=`<div class="mhi"><button class="mb" data-act="opensearch" aria-label="${tl('جستجو در والز')}">${ic('search')}</button><div class="mts">${NOMTS?'<span class="mwm">Wallzz</span>':HT.filter(t=>t[0]==='all'||walls.some(w=>w.type===t[0])).map(t=>`<button class="mt ${ui.htab===t[0]?'on':''}" data-htab="${t[0]}" aria-label="${t[1]}" style="--gl:${t[3]}"><span class="ti">${ILL[t[0]]}</span></button>`).join('')}</div>${prem()?NT.bell():`<button class="mb vp" data-go="premium" aria-label="${tl('والز+')}">${ic('crown')}</button>`}</div>`;
  if(M._h!==h){M._h=h;M.innerHTML=h}miniPos()}
 function miniPos(){if(miniPos.r)return;miniPos.r=requestAnimationFrame(()=>{miniPos.r=0;const M=document.getElementById('mh'),T=$('.tabs');if(!M)return;if(!T||!M.firstChild){M.classList.remove('on');return}M.classList.toggle('on',T.getBoundingClientRect().bottom<M.offsetHeight*.6)})}
 /* v1.9.166: tells analytics.js which screen is showing, so an 'exit' is counted where the visit ended (no ids are sent) */
@@ -703,6 +708,12 @@ const WHATS={
   '1.9.244':["ایموجی متن اشتراک‌گذاری اول جمله آمد.","بنر زیر تصویر در نمایش‌گر دیگر هر چند دقیقه عوض نمی‌شود و ثابت می‌ماند تا تبلیغ‌کننده آن را تغییر دهد؛ اگر بنر پیش‌فرض بار نشد، دوباره تلاش می‌شود.","صفحه‌ی ورود: جمله‌ی علاقه‌مندی‌ها حذف شد و متن پایین به پذیرش شرایط استفاده تغییر کرد.","پس‌زمینه‌ی اسپلش دوباره مشکی ساده شد."],
   '1.9.251':["صفحهٔ ورود: جملهٔ «با ورود، شرایط استفاده را می‌پذیرید» یک سایز کوچک‌تر شد."],
   '1.9.273':["لینک اشتراک مجموعه‌های رنگی صفحه‌ی مستقل خودش را دارد."],
+  '1.9.279':["بهبودهای داخلی و رفع اشکال."],
+  '1.9.278':["«برای شما» حالا محتوای متنوع و تصادفی نشان می‌دهد و چند ایراد صفحه‌ی «من» برطرف شد."],
+  '1.9.277':["هدر کوچک خانه فقط تب‌هایی را نشان می‌دهد که والپیپر دارند."],
+  '1.9.276':["در تب‌های خانه، دسته‌ها و مجموعه‌ها فقط همان نوع والپیپر را نشان می‌دهند. ظاهر صفحه‌ی آغازین هم به‌روز شد."],
+  '1.9.275':["اگر برنامه دیر باز شود، پیام و دکمه‌ی «تلاش دوباره» نشان داده می‌شود."],
+  '1.9.274':["عکس‌های جایگزین‌شده حالا تازه می‌شوند."],
   '1.9.272':["نام مجموعه‌ها در زبان انگلیسی، انگلیسی نشان داده می‌شود."],
   '1.9.271':["«محبوب‌ترین‌ها» ۳۰ والپیپر دارد و در همه‌ی دستگاه‌ها یک ترتیب نشان می‌دهد. خاموش‌کردن پیش‌نمایش زنده فقط تصویرهای کوچک را ثابت می‌کند."],
   '1.9.270':["در پیشنهاد تغییر پس‌زمینه زمان پیشنهاد بعدی نشان داده می‌شود و مجموعه‌ها داخل «علاقه‌مندی‌ها» انتخاب می‌شوند."],
@@ -1197,7 +1208,7 @@ function waitWall(id){let n=0;const stop=()=>{clearInterval(t);removeEventListen
 function route(){const h=location.hash.slice(1);
 /* v1.9.245: a link is never opened twice in a row: if the viewer already shows that wallpaper, or the same link was handled a moment ago, only the address is cleaned. */
 if(h&&((/^w-/.test(h)&&ui.d!=null&&cur&&cur[ui.d]&&cur[ui.d].id===h.slice(2))||(DL.recent&&DL.recent.h==='#'+h&&Date.now()-DL.recent.t<4000))){try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){}return}
-if(/^(next|dl)(-.+)?$/.test(h)){const m=h.match(/^(next|dl)(?:-(.+))?$/);autoOpen(m[1],m[2])}else if(h==='new'||h==='back'){S.tourSeen=true;NW.go(h)}else if(h==='today'){S.tourSeen=true;todayWall()}else if(/^w-/.test(h)&&byId(h.slice(2))){S.tourSeen=true;openWall([byId(h.slice(2))],0)}else if(/^w-/.test(h)){S.tourSeen=true;waitWall(h.slice(2))}else if(/^col-\d+/.test(h)){const m=h.match(/^col-(\d+)(?:-(.*))?$/);let t='';try{t=decodeURIComponent(m[2]||'')}catch(e){}let i=t?COL.findIndex(c=>c[0]===t):-1;if(i<0)i=+m[1];if(COL[i]){S.tourSeen=true;ui.d=null;ui.sh=null;ui.tab='home';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^c-./.test(h)){const s=DL.dec(h.slice(2));if(CATS.some(c=>c[0]===s)){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.sub='cat:'+s;render(1);scrollTo(0,0)}}else if(/^a-./.test(h)){const s=DL.dec(h.slice(2));let k=AUS.indexOf(s);if(k<0)k=AU.indexOf(s);if(k>=0){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.ab=0;ui.sub='author:'+k;render(1);scrollTo(0,0)}}else if(/^cc-./.test(h)){const k=DL.dec(h.slice(3));S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.sub='color:'+k;render(1);scrollTo(0,0)}else if(/^cs-./.test(h)){const s=DL.dec(h.slice(3)),i=COLX.findIndex(x=>x[3]===s);if(i>=0){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^(popular|categories|favs|me)$/.test(h)){ui.tab=h;render(1)}else if(h==='notifs'){ui.d=null;go('notifs');render(1)}else if(/^n-/.test(h)){NT.open(h.slice(2))}else if(h==='admin'){S.adm=true;save();location.href='admin.html';return}if(h){DL.recent={h:'#'+h,t:Date.now()};try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){}}}
+if(/^(next|dl)(-.+)?$/.test(h)){const m=h.match(/^(next|dl)(?:-(.+))?$/);autoOpen(m[1],m[2])}else if(h==='new'||h==='back'){S.tourSeen=true;NW.go(h)}else if(h==='today'){S.tourSeen=true;todayWall()}else if(/^w-/.test(h)&&byId(h.slice(2))){S.tourSeen=true;openWall([byId(h.slice(2))],0)}else if(/^w-/.test(h)){S.tourSeen=true;waitWall(h.slice(2))}else if(/^col-\d+/.test(h)){const m=h.match(/^col-(\d+)(?:-(.*))?$/);let t='';try{t=decodeURIComponent(m[2]||'')}catch(e){}let i=t?COL.findIndex(c=>c[0]===t):-1;if(i<0)i=+m[1];if(COL[i]){S.tourSeen=true;ui.d=null;ui.sh=null;ui.tab='home';ui.htab='all';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^c-./.test(h)){const s=DL.dec(h.slice(2));if(CATS.some(c=>c[0]===s)){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.htab='all';ui.hist=[];ui.sub='cat:'+s;render(1);scrollTo(0,0)}}else if(/^a-./.test(h)){const s=DL.dec(h.slice(2));let k=AUS.indexOf(s);if(k<0)k=AU.indexOf(s);if(k>=0){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.htab='all';ui.hist=[];ui.ab=0;ui.sub='author:'+k;render(1);scrollTo(0,0)}}else if(/^cc-./.test(h)){const k=DL.dec(h.slice(3));S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.htab='all';ui.hist=[];ui.sub='color:'+k;render(1);scrollTo(0,0)}else if(/^cs-./.test(h)){const s=DL.dec(h.slice(3)),i=COLX.findIndex(x=>x[3]===s);if(i>=0){S.tourSeen=true;ui.d=null;ui.sh=null;ui.pv='';ui.tab='home';ui.htab='all';ui.hist=[];ui.sub='col:'+i;render(1);scrollTo(0,0)}}else if(/^(popular|categories|favs|me)$/.test(h)){ui.tab=h;render(1)}else if(h==='notifs'){ui.d=null;go('notifs');render(1)}else if(/^n-/.test(h)){NT.open(h.slice(2))}else if(h==='admin'){S.adm=true;save();location.href='admin.html';return}if(h){DL.recent={h:'#'+h,t:Date.now()};try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){}}}
 addEventListener('hashchange',route);
 /* v1.4.7: update + notification check during the splash.
    If a newer version exists it is downloaded and activated while the splash is shown, then the page reloads once (no "update" toast).
@@ -1242,7 +1253,7 @@ const BK={armed:0,t:0,
   if(ui.tab==='categories'&&ui.cat){ui.cat=null;render();return true}
   if(ui.tab==='popular'&&ui.pcat){ui.pcat=null;render();return true}
   if(ui.tab==='favs'&&ui.fcol){ui.fcol=null;render();return true}
-  if(ui.tab!=='home'){ui.tab='home';ui.hist=[];render(1);scrollTo(0,0);return true}
+  if(ui.tab!=='home'){ui.tab='home';ui.htab='all';ui.hist=[];render(1);scrollTo(0,0);return true}
   return false},
  pop(e){const s=e.state;if(!s||s.w!==0)return;
   this.g=0;if(this.step()){this.guard();return}
@@ -1368,10 +1379,9 @@ const TCFG={video:{cats:['live','nature','car','neon','space','game','abstract']
 const tw=(ty,sl,i)=>{const w=walls.find(x=>inCat(x,sl)&&x.type===ty)||walls.find(x=>inCat(x,sl)),M=MEDIA[w.id]||{},A=esc(art(w));
 const im=ty==='dual'?`<span class="sp2"><img alt="" loading="lazy" src="${M.lock||A}"><img alt="" loading="lazy" src="${M.home||A}" style="filter:hue-rotate(70deg)"></span>`:`<img alt="" loading="lazy" src="${M.day||A}">`;
 return `<button class="wide" style="--k:${i}" data-tpick="${ty}:${sl}">${im}<div><b>${cname(sl)}</b></div><span class="bd">${ic(ty==='video'&&i===0?'check':BD[ty])}</span></button>`};
-function typeHead(ty){if(!walls.some(w=>w.type===ty))return '';const C=TCFG[ty]||{cats:[]};let h='';const own=new Set(walls.filter(w=>w.type===ty).flatMap(wcats)),cs=C.cats.filter(s=>own.has(s)).sort((a,b)=>S.prefs.includes(b)-S.prefs.includes(a));
+function typeHead(ty){if(!walls.some(w=>w.type===ty))return '';const C=TCFG[ty]||{cats:[]},order=[...new Set([...C.cats,...CATS.map(c=>c[0])])];let h='';const own=new Set(walls.filter(w=>w.type===ty).flatMap(wcats)),cs=order.filter(s=>own.has(s)&&CATS.some(c=>c[0]===s)).sort((a,b)=>S.prefs.includes(b)-S.prefs.includes(a));
 if(cs.length)h+=`<div class="hrow zr">${cs.map((s,i)=>tw(ty,s,i)).join('')}</div>`;
-if(C.col){const L=COL.map((c,i)=>i).filter(i=>colWalls(i).some(w=>w.type==='video'));if(L.length)h+=sh('مجموعه‌های محبوب','cpop')+`<div class="hrow">${L.map(i=>tall(i)).join('')}</div>`+AD(1)}
-return h+'<div class="sh"><h3>'+(TL[ty]||'محبوب')+'</h3></div>'}
+h+=homeColRow();if(h)h+=AD(1); return h+'<div class="sh"><h3>'+(TL[ty]||'محبوب')+'</h3></div>'}
 /* v1.9.12: tapping the active tab again goes back to that tab's main page */
 function tabIsRoot(t){return t==='home'?(ui.htab==='all'&&!ui.cat&&!ui.q):t==='popular'?(!ui.pcat&&ui.range==='month'):t==='categories'?!ui.cat:t==='favs'?!ui.fcol:true}
 /* same behaviour for every tab: tap = back to the tab's main page; tap again on the main page = smooth scroll to top */
@@ -1393,7 +1403,7 @@ return 'hsl('+Math.round(h)+','+Math.round(Math.min(85,Math.max(55,(M?df/M:0)*10
 function tint(){document.querySelectorAll('.tall:not([data-t]),.cli:not([data-t]),.cov:not([data-t])').forEach(e=>{e.dataset.t=1;const im=e.querySelector('img');if(!im)return;const go=()=>{const c=domCol(im);if(c)e.style.setProperty('--c',c)};im.complete&&im.naturalWidth?go():im.addEventListener('load',go,{once:true})})}
 new MutationObserver(tint).observe(document.body,{childList:true,subtree:true});
 try{history.scrollRestoration='manual'}catch(e){}
-net();render(1);DL.boot();route();save();tint();if(!location.hash)scrollTo(0,0);addEventListener('pageshow',e=>{if(!location.hash&&!ui.d&&!ui.sub&&scrollY>0)scrollTo(0,0)});
+net();render(1);window.APP_UP=1;dispatchEvent(new Event('walls:up'));DL.boot();route();save();tint();if(!location.hash)scrollTo(0,0);addEventListener('pageshow',e=>{if(!location.hash&&!ui.d&&!ui.sub&&scrollY>0)scrollTo(0,0)});
 setTimeout(()=>{if(!S.tourSeen&&!T&&ui.tab==='home'&&!ui.sub&&ui.d==null)startTour(0);else maybeIb()},1500);
 
 /* ===== v5 runtime ===== */
