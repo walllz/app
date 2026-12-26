@@ -52,7 +52,7 @@
       '<input id="edblog-'+k+'" type="'+type+'" dir="auto" style="width:100%" value="'+h(v)+'" '+(k==='slug'&&p.published_at?'readonly':'')+'>')+'</div>';
     return '<div class="card"><h3>'+(p.isNew?'مقاله جدید':'ویرایش مقاله')+'</h3>'+
       f('title','عنوان',p.title)+f('slug','شناسه لاتین، اختیاری برای مقاله جدید',p.slug)+
-      f('body','متن مقاله، تیتر فرعی با ##',p.body,true)+
+      f('body','متن مقاله',p.body,true)+
       f('seo_title','عنوان سئو',p.seo_title)+f('seo_description','توضیح سئو',p.seo_description,true)+
       f('related','شناسه والپیپرهای مرتبط، جداشده با ویرگول (حداکثر ۱۲)',(p.related_wall_ids||[]).join(', '))+
       '<div id="edblog-links"></div><div id="edblog-options"></div>'+
@@ -98,6 +98,13 @@
       });
     }
     feedback();linkSuggestions();
+    window.WZEditor?.mount(field('body'),{toast:m=>(window.toast||alert)(m),upload:async file=>{
+      if(!CL.on()||!CL.session())throw Error('اول وارد Supabase شوید.');
+      if(file.size>30e6)throw Error('حجم فایل بیش از ۳۰ مگابایت است.');
+      const blob=file.type.startsWith('image/')&&typeof fit==='function'?await fit(file):file;
+      const ext=({'image/webp':'webp','image/jpeg':'jpg','image/png':'png','image/gif':'gif','video/mp4':'mp4','video/webm':'webm'})[blob.type];
+      if(!ext)throw Error('فرمت فایل پشتیبانی نمی‌شود.');
+      return CL.upload('wallpapers','blog/'+editing.id+'/'+Date.now().toString(36)+'.'+ext,blob)}});
   }
   function dashboard(){
     const published=posts.filter(p=>p.status==='published');

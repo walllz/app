@@ -272,10 +272,8 @@ function bad(m){const i=$('#cn');i.classList.remove('shk');void i.offsetWidth;i.
 var CEL=null;
 function celEnd(q){const e=CEL;if(!e)return;CEL=null;cancelAnimationFrame(e.raf);removeEventListener('resize',e.rs);e.el.classList.add('out');const gone=()=>{e.el.remove()};q?gone():setTimeout(gone,260);hap('soft')}
 function celebrate(p,ch){return lzCel().then(m=>m.celebrate(p,ch),()=>{})} /* body moved to chunks/celebrate.js */
-function buy(b){/* Real payment is not connected yet. Never unlock premium from a client-side tap. */
-wzEv('plan_tap');
-if(b){b.classList.remove('ld');b.disabled=false}
-toast('خرید آنلاین والز+ هنوز فعال نشده است')}
+function buy(b){/* never unlock premium from a client-side tap: see bazaar-pay.js */
+wzEv('plan_tap'); if(window.WZBazaar)return WZBazaar.buy(b);if(b){b.classList.remove('ld');b.disabled=false}toast('خرید آنلاین والز+ هنوز فعال نشده است')}
 
 
 
@@ -848,7 +846,7 @@ function lzCel(){if(WZCM)return Promise.resolve(WZCM);return WZCP||(WZCP=import(
 function withShare(fn){if(WZSHM)return fn(WZSHM);return lzShare().then(fn,()=>toast('بارگذاری نشد؛ دوباره تلاش کنید',null,null,1))}
 const push=()=>ui.hist.push(ui.sub);
 /* v1.9.20: the Wallzz+ button label is shared by the page template and the in-place plan switch */
-function planCta(){return active()&&S.sub&&ui.plan===S.sub.plan?'عضو والز+ هستید':'خرید هنوز فعال نیست'}
+function planCta(){return active()&&S.sub&&ui.plan===S.sub.plan?'عضو والز+ هستید':window.WZBazaar&&WZBazaar.inApp()?'خرید از بازار':'خرید فقط در برنامه‌ی اندروید'}
 function go(g){if(g==='notifs')ui.ntab='all';if(g==='premium'){ui.mos=null;ui.plan=2}if(g==='prefs'){ui.pd=[...S.prefs];ui.pc=[...(S.pcustom||[])]}if(g==='profile'&&S.user)ui.pf={name:S.user.name,birth:S.user.birth||'',news:S.user.news!==false,email:S.user.email||'',phone:S.user.phone||'',av:S.user.avatar||''};if(['home','popular','categories','favs','me'].includes(g)){ui.tab=g;ui.sub=null;ui.hist=[];if(g==='popular')setRange('month')}else{push();ui.sub=g}}
 
 const SEL='[data-tab],[data-cat],[data-pcat],[data-range],[data-open],[data-act],[data-plan],[data-plansel],[data-pick],[data-theme-set],[data-lang-set],[data-fcol],[data-ntab],[data-fc],[data-go],[data-col],[data-ccol],[data-htab],[data-pref],[data-tpick],[data-sq],[data-sfill],[data-rt],[data-nopen],[data-ndel]';

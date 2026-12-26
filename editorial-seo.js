@@ -7,7 +7,7 @@
   function clip(s,n){s=String(s||'').replace(/\s+/g,' ').trim();if(s.length<=n)return s;const x=s.slice(0,n-1),i=x.lastIndexOf(' ');return (i>n*.6?x.slice(0,i):x)+'…'}
   function suggested(p){
     const title=String(p.title||'').trim();
-    const lines=String(p.body||'').split('\n').map(x=>x.trim()).filter(x=>x&&!x.startsWith('##')&&!/^(توضیح دهید|بررسی کنید|نمونه‌های مناسب را)/.test(x));
+    const lines=String(p.body||'').split('\n').map(x=>x.trim()).map(x=>/^(@|!\[|\||---)/.test(x)?'':x.replace(/\[([^\]]*)\]\([^)]*\)(\{ad\})?/g,'$1').replace(/\*|^(> |\^\^ |- |\d+\. )/g,'')).filter(x=>x&&!x.startsWith('##')&&!/^(توضیح دهید|بررسی کنید|نمونه‌های مناسب را)/.test(x));
     const sentences=lines.join(' ').split(/(?<=[.!؟?])\s+/).filter(Boolean);
     const tt=tokens(title);
     const ranked=sentences.map((text,i)=>({text,i,score:[...tokens(text)].filter(t=>tt.has(t)).length*3+(i===0?2:0)}))

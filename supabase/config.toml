@@ -21,3 +21,7 @@ verify_jwt = false
 [functions.editorial-worker]
 enabled = true
 verify_jwt = false
+
+[functions.bazaar-verify]
+enabled = true
+verify_jwt = false

@@ -162,21 +162,142 @@ def load_blog(url, headers):
         offset += len(rows)
 
 
-def blog_body(text):
-    """Render plain text safely. Lines starting with ## become section headings."""
-    blocks = []
-    for line in str(text or '').splitlines():
+def blog_url(u):
+    u = str(u or '').strip()
+    return u if re.fullmatch(r'(https?://|/(?!/))[^\s<>"]+', u) else ''
+
+
+def blog_inline(text):
+    keep = []
+
+    def hold(h):
+        keep.append(h)
+        return '\x01%d\x01' % (len(keep) - 1)
+
+    def link(m):
+        url = blog_url(m[2].replace('&amp;', '&'))
+        if not url:
+            return m[0]
+        ext = '' if url[0] == '/' else ' target="_blank" rel="%s"' % ('sponsored nofollow noopener' if m[3] else 'noopener')
+        return hold('<a href="%s"%s>' % (esc(url), ext)) + m[1] + hold('</a>')
+
+    t = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)(\{ad\})?', link, esc(str(text).replace('\x01', '')))
+    t = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', t)
+    t = re.sub(r'\*(.+?)\*', r'<em>\1</em>', t)
+    return re.sub('\x01(\\d+)\x01', lambda m: keep[int(m[1])], t)
+
+
+def blog_video(u):
+    u = blog_url(u)
+    if not u:
+        return ''
+    y = re.search(r'(?:youtube\.com/(?:watch\?v=|shorts/|embed/)|youtu\.be/)([\w-]{11})', u)
+    a = re.search(r'aparat\.com/v/([\w-]+)', u)
+    if not (y or a):
+        return '<video class="bm" controls preload="metadata" playsinline src="%s"></video>' % esc(u)
+    src = 'https://www.youtube-nocookie.com/embed/' + y[1] if y else 'https://www.aparat.com/video/video/embed/videohash/%s/vt/frame' % a[1]
+    return '<iframe class="bm bframe" loading="lazy" allowfullscreen src="%s"></iframe>' % esc(src)
+
+
+def blog_img(u, alt='', size=''):
+    if not blog_url(u):
+        return ''
+    cap = '<figcaption>%s</figcaption>' % esc(alt) if alt else ''
+    return '<figure class="bfig %s"><img loading="lazy" src="%s" alt="%s">%s</figure>' % (size, esc(u), esc(alt), cap)
+
+
+def blog_directive(name, arg, wall):
+    a = [x.strip() for x in arg.split('|')]
+    if name == 'video':
+        return blog_video(arg)
+    if name == 'button':
+        url = a[1] if len(a) > 1 else ''
+        return '<p class="bc"><a class="bbtn" href="%s">%s</a></p>' % (esc(url), esc(a[0])) if blog_url(url) else ''
+    if name == 'box':
+        return '<div class="bbox %s">%s</div>' % (a[0] if a[0] in ('tip', 'warn') else 'info', blog_inline('|'.join(a[1:])))
+    if name == 'gallery':
+        return '<div class="bgal">%s</div>' % ''.join(blog_img(u.strip()) for u in arg.split(','))
+    if name == 'wall':
+        w = wall(a[0]) if wall and re.fullmatch(r'[\w-]+', a[0]) else None
+        if not w:
+            return ''
+        pic = '<img loading="lazy" src="%s" alt="">' % esc(w['thumb']) if w.get('thumb') else ''
+        return '<a class="bwall" href="/w/%s/">%s<b>%s</b><span>دیدن و دانلود</span></a>' % (a[0], pic, esc(w.get('title') or a[0]))
+    t, d, b, url, pic = (a + [''] * 5)[:5]
+    if not blog_url(url):
+        return ''
+    pic = '<img loading="lazy" src="%s" alt="">' % esc(pic) if blog_url(pic) else ''
+    return ('<a class="bpromo" rel="sponsored nofollow noopener" target="_blank" href="%s"><small>تبلیغ</small>%s<b>%s</b><span>%s</span><i>%s</i></a>'
+            % (esc(url), pic, esc(t), esc(d), esc(b or 'مشاهده')))
+
+
+def blog_body(text, wall=None, ad=''):
+    """Render the editor's plain-text markup safely (same rules as editorial-editor.js)."""
+    out, rows, tag, ads = [], [], [''], 0
+
+    def close():
+        if tag[0]:
+            out.append('</%s>' % tag[0])
+            tag[0] = ''
+        if rows:
+            out.append('<div class="btw"><table>%s</table></div>' % ''.join(
+                '<tr>%s</tr>' % ''.join('<%s>%s</%s>' % ('td' if i else 'th', blog_inline(c), 'td' if i else 'th') for c in r)
+                for i, r in enumerate(rows)))
+            del rows[:]
+
+    for line in str(text or '').split('\n'):
         line = line.strip()
-        if not line:
+        table = re.fullmatch(r'\|(.+)\|', line)
+        item = re.match(r'(- |\d+\. )(.+)', line)
+        if table:
+            if tag[0]:
+                close()
+            if not re.fullmatch(r'[\s|:-]+', table[1]):
+                rows.append([c.strip() for c in table[1].split('|')])
             continue
+        if item:
+            want = 'ul' if item[1] == '- ' else 'ol'
+            if tag[0] != want:
+                close()
+                out.append('<%s>' % want)
+                tag[0] = want
+            out.append('<li>%s</li>' % blog_inline(item[2]))
+            continue
+        if not line:
+            if rows:
+                close()
+            continue
+        close()
         head = re.match(r'(#{2,3}) (.+)', line)
+        pic = re.fullmatch(r'!\[([^\]|]*)(?:\|(small|wide))?\]\(([^)\s]+)\)', line)
+        cmd = re.fullmatch(r'@(video|button|box|wall|gallery|promo)\((.*)\)', line)
         if head:
-            blocks.append('<h%d>%s</h%d>' % (len(head[1]), esc(head[2]), len(head[1])))
-        elif line.startswith('- '):
-            blocks.append('<ul><li>%s</li></ul>' % esc(line[2:]))
+            out.append('<h%d>%s</h%d>' % (len(head[1]), blog_inline(head[2]), len(head[1])))
+        elif line == '---':
+            out.append('<hr>')
+        elif line.startswith('> '):
+            out.append('<blockquote>%s</blockquote>' % blog_inline(line[2:]))
+        elif line.startswith('^^ '):
+            out.append('<p class="bc">%s</p>' % blog_inline(line[3:]))
+        elif pic:
+            out.append(blog_img(pic[3], pic[1], pic[2] or ''))
+        elif line == '@ad':
+            if not ads:
+                out.append(ad)
+            ads += 1
+        elif cmd:
+            out.append(blog_directive(cmd[1], cmd[2], wall))
         else:
-            blocks.append('<p>%s</p>' % esc(line))
-    return ''.join(blocks).replace('</ul><ul>', '')
+            out.append('<p>%s</p>' % blog_inline(line))
+    close()
+    return ''.join(out)
+
+
+def blog_plain(text):
+    lines = [x.strip() for x in str(text or '').split('\n')]
+    t = ' '.join(x for x in lines if x and not re.match(r'@|!\[|\||---|#', x))
+    t = re.sub(r'\[([^\]]*)\]\([^)]*\)(\{ad\})?', r'\1', t)
+    return ' '.join(re.sub(r'\*|(^| )(> |\^\^ )', r'\1', t).split())
 
 
 BLOG_STOP = set('برای روی در از به با و یا یک این آن که را تا است والپیپر والپیپرهای موبایل گوشی راهنمای انتخاب نکات معرفی پیشنهادها متن دسته wallzz the and for with'.split())
@@ -226,7 +347,7 @@ def build_blog(posts, base, emit, home, walls, cats):
     for p in valid:
         path = '/blog/%s/' % p['slug']
         title = p['title']
-        desc = p.get('seo_description') or ' '.join(str(p.get('body') or '').split())[:155]
+        desc = p.get('seo_description') or blog_plain(p.get('body'))[:155]
         head = p.get('seo_title') or title
         ld = {'@context':'https://schema.org', '@type':'BlogPosting', 'headline':title,
               'description':desc, 'mainEntityOfPage':base + path, 'inLanguage':'fa',
@@ -264,7 +385,7 @@ def build_blog(posts, base, emit, home, walls, cats):
                 '<li><a href="/blog/%s/">%s</a></li>' % (esc(q['slug']), esc(q['title'])) for q in articles) + '</ul>'
         if topic_of.get(p['slug']):
             related += '<p>موضوع: <a href="/blog/topic/%s/">%s</a></p>' % (esc(topic_of[p['slug']]), esc(cats[topic_of[p['slug']]]['name']))
-        body = '<article><h1>%s</h1>%s</article>%s<p><a href="/blog/">همه نوشته‌ها</a></p>' % (esc(title), blog_body(p.get('body')), related)
+        body = '<article><h1>%s</h1>%s</article>%s<p><a href="/blog/">همه نوشته‌ها</a></p>' % (esc(title), blog_body(p.get('body'), by_id.get, ad_host('blog')), related)
         emit(path, head, desc, body, [home, ('وبلاگ','/blog/'), (title,path)],
              day(p.get('updated_at') or p.get('published_at')), ld=ld, opt={'article':True})
         links.append('<li><a href="%s">%s</a></li>' % (esc(path),esc(title)))
@@ -506,8 +627,8 @@ def item_list_ld(url, name, walls, base):
 # /w/<id>/ and /collection/<slug>/ are the pages a shared link opens. They get the banners the admin made for the places
 # "Shared wallpaper page" (sw) and "Shared collection page" (sc). The banners go to share-ads.json; share-ads.js (one small
 # script, no dependencies) picks one for the visitor's device and shows it.
-AD_PLACE = {'w': 'sw', 'collection': 'sc'}      # page folder -> place id in the admin
-AD_FALLBACK = {'sw': 'viewer', 'sc': 'col'}     # no banner for the new place: the banners of the matching app screen are used
+AD_PLACE = {'w': 'sw', 'collection': 'sc', 'blog': 'blog'}      # page folder -> place id in the admin
+AD_FALLBACK = {'sw': 'viewer', 'sc': 'col', 'blog': 'col'}     # no banner for the new place: the banners of the matching app screen are used
 AD_ON = {}                                      # place id -> True when this build has a banner for it (set by build())
 SHARE_ADS_JS = os.path.join(ROOT, 'share-ads.js')
 
@@ -574,7 +695,7 @@ def ad_host(place):
 
 
 def ad_script(path):
-    mh = re.match(r'^/(w|collection)/[^/]+/', path)
+    mh = re.match(r'^/(w|collection|blog)/[^/]+/', path)
     if not (mh and AD_ON.get(AD_PLACE[mh.group(1)])):
         return ''
     try:

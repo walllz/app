@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.285 - 2026-12-26
+
+- Cafe Bazaar purchases (TWA): bazaar-pay.js, bazaar-verify function, migration 038.
+
+## Admin 3.4.0 - 2026-12-26
+
+- Article editor: toolbar, templates, links, images, gallery, video, button, wallpaper card, ads, live preview, full screen.
+- Blog pages render the same blocks; new banner place "Blog article".
+
 ## Admin 3.3.0
 
 - Delete, remove, reset and replace confirmations use an in-page dialog with a named action button.

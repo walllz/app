@@ -24,7 +24,7 @@ test('admin page calls the functions and is registered', () => {
 });
 
 test('buy tap is reported before anything else happens', () => {
-  assert.match(app, /function buy\(b\)\{\/\* Real payment is not connected yet[^\n]*\nwzEv\('plan_tap'\);/);
+  assert.match(app, /function buy\(b\)\{\/\* never unlock premium[^\n]*\nwzEv\('plan_tap'\);/);
 });
 
 function harness(key = 'anon') {
