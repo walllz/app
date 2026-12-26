@@ -1,5 +1,46 @@
 # Changelog
 
+## Admin 3.3.0
+
+- Delete, remove, reset and replace confirmations use an in-page dialog with a named action button.
+
+## Admin 3.2.0
+
+- HAPIX Design System OS / UX Writing OS pass: three-layer tokens, AA contrast, announced and longer-lived messages, primary action in the page header, text label beside the media source icon, one term for article, clearer buttons and empty states.
+
+## Admin 3.1.0
+
+- Cleaner, minimal admin interface; blog page split into tabs; help text collapsed to one line.
+
+## Admin 3.0.0
+
+- Outbox: saves, publishing and social shares wait for the connection and are sent automatically.
+- Autopilot (on by default, configurable): weekly drafts, SEO completion, publishing calendar; auto-scheduling is off until enabled.
+
+## Admin 2.99.1
+
+- Fixed: the admin panel did not start (editorial script tags had been inserted inside a JavaScript string).
+- Automatic Latin slug, one-press completion, search preview, topic clusters, extra writing tips, draft autopilot (never publishes).
+- Site build: topic hub pages, h3 and lists, publisher/image in article data.
+
+## 1.9.284 - 2026-12-26
+
+- Update the app shell version for editorial workflow and generated blog links.
+
+## Admin 2.99.0
+
+- Recover local drafts and detect concurrent edits.
+- Add SEO scoring, related links, approved scheduling and social action details.
+
+## 1.9.283 - 2026-12-26
+
+- Link the Wallzz blog from the account screen and cache blog pages separately from the app shell.
+
+## Admin 2.98.0
+
+- Add editorial drafts, SEO checks, category-based topic suggestions and approved Mastodon actions.
+- Generate published blog pages and include them in the sitemap.
+
 ## Admin 2.97.0
 
 - Video cards play on screen only (max 3–6 at once, preview file first); Stop/Play button, remembered.

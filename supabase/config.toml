@@ -13,3 +13,11 @@ verify_jwt = false
 [functions.send-push]
 enabled = true
 verify_jwt = false
+
+[functions.social-publish]
+enabled = true
+verify_jwt = false
+
+[functions.editorial-worker]
+enabled = true
+verify_jwt = false

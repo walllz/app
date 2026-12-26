@@ -27,7 +27,7 @@ if (legacyCount > 0) {
     if (!byVersion.has(key)) errors.push(`missing legacy migration ${key}`);
   }
   for (const version of byVersion.keys()) {
-    if (/^\d{3}$/.test(version) && (Number(version) < 2 || Number(version) > 27)) errors.push(`unexpected legacy migration version ${version}`);
+    if (/^\d{3}$/.test(version) && (Number(version) < 2 || Number(version) > 37)) errors.push(`unexpected legacy migration version ${version}`);
   }
 }
 if (files.length === 0) errors.push('no migration SQL files found');
@@ -37,7 +37,7 @@ const configPath = join(root, 'supabase', 'config.toml');
 if (!existsSync(configPath)) errors.push('supabase/config.toml is missing');
 else {
   const config = readFileSync(configPath, 'utf8');
-  for (const fn of ['api', 'send-push']) {
+  for (const fn of ['api', 'send-push', 'social-publish', 'editorial-worker']) {
     const block = config.split(`[functions.${fn}]`)[1]?.split(/\n\[/, 1)[0] || '';
     if (!block) errors.push(`supabase/config.toml has no [functions.${fn}] section`);
     else if (!/^\s*verify_jwt\s*=\s*false\s*$/m.test(block)) errors.push(`${fn}: verify_jwt must be explicitly false (handler performs authorization)`);
@@ -51,7 +51,7 @@ else {
   if (!source.includes('../../../api/edge/index.ts')) errors.push('api function wrapper does not import the canonical implementation');
   if (!existsSync(implementation)) errors.push('api/edge/index.ts implementation is missing');
 }
-for (const fn of ['api', 'send-push']) if (!existsSync(join(root, 'supabase', 'functions', fn, 'index.ts'))) errors.push(`function entry file is missing: ${fn}`);
+for (const fn of ['api', 'send-push', 'social-publish', 'editorial-worker']) if (!existsSync(join(root, 'supabase', 'functions', fn, 'index.ts'))) errors.push(`function entry file is missing: ${fn}`);
 if (errors.length) {
   console.error(`migration/config check failed (${errors.length}):\n- ${errors.join('\n- ')}`);
   process.exit(1);

@@ -69,3 +69,8 @@ Before enabling automated migration deploy on an existing database:
 
 - `030_phone_login.sql` — phone number on new profiles, `login_events` sign-in log.
 - `035_wallpaper_page.sql` — per-wallpaper web page settings (`wallpapers.page`, `wallpaper_page_settings()`).
+
+| 034 | `034_video_preview.sql` | Video preview settings. |
+| 035 | `035_wallpaper_page.sql` | Per-wallpaper page settings. |
+| 036 | `036_editorial_social.sql` | Blog posts with RLS and admin-visible social action history. Run after 035. |
+| 037 | `037_editorial_workflow.sql` | Editorial scheduling, related wallpapers and social action details. Run after 036. |

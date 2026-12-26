@@ -430,7 +430,7 @@ me:()=>{const u=S.user;cur=S.recent.map(byId).filter(Boolean);
 return (u?'':`<div class="ph phm"><h1>من</h1>${NT.meBell()}</div>`)+(u?`<div class="prof"><div class="av ${prem()?'vip':''}">${avInner(u.avatar)}</div><div class="pi"><h1>${esc(u.name)}</h1><button class="btn o sm" data-go="profile">ویرایش مشخصات</button></div><span class="mebell">${NT.meBell()}</span></div>`:`<div class="plan"><div><b>وارد شوید تا از همه‌ی امکانات استفاده کنید</b><small>علاقه‌مندی‌ها و دانلودهایتان یک‌جا می‌ماند.</small></div><button class="btn" data-go="login">ورود</button></div>`)
 +(S.user?(S.sub?subCard():promoBan()):'')
 +(cur.length?`<div class="sh"><h3>فعالیت اخیر</h3></div><div class="hrow">${cur.map((w,i)=>`<button class="rc${w.type==='video'?' imok':''}" data-open="${i}" aria-label="${esc(w.title)}">${w.type==='video'?`<div class="fc t-video" data-wid="${w.id}">${face(w)}</div>`:`<img alt=""${IMGP.flat()} src="${esc(art(w))}">`}${w.type!=='img'?`<span class="vb">${ic('play')}</span>`:''}</button>`).join('')}</div>`:`<div class="sh"><h3>فعالیت اخیر</h3></div><div class="mini">${ic('image')}<span>هنوز والپیپری ندیده‌اید</span></div>`)
-+ADP('me')+WZME.settingsBody()},
++ADP('me')+`<div class="sh"><a class="btn o" href="/blog/">${LANG==='en'?'Wallzz blog':'وبلاگ والز'}</a></div>`+WZME.settingsBody()},
 notifs:()=>NT.page(),
 cat:a=>{cur=walls.filter(w=>inCat(w,a));return hdr(cname(a))+grid(cur)},
 /* v1.9.190: the colour collection page has the same layout as a normal collection page (header with save heart and menu, cover, title, counts, card grid); the "make a collection from this colour" button is gone */

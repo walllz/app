@@ -28,6 +28,7 @@ import json
 import os
 import re
 import shutil
+import unicodedata
 import urllib.request
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
@@ -39,7 +40,7 @@ OFFLINE_MAX_WALLPAPERS = 60  # cap the first-install offline catalog for small d
 OFFLINE_MAX_BYTES = 512 * 1024  # do not let the Service Worker precache a large metadata payload
 SITEMAP_MAX_URLS = 50000  # protocol limit per sitemap file
 SITEMAP_CHUNK = 45000     # where a sitemap is split: leaves room under the protocol limit (50,000 URLs, 50 MB)
-GENERATED_DIRS = ('c', 'w', 'a', 'collection', 'color', 'search', 'static', '24h', 'live', 'duo', 'categories')  # only these are wiped and regenerated
+GENERATED_DIRS = ('blog', 'c', 'w', 'a', 'collection', 'color', 'search', 'static', '24h', 'live', 'duo', 'categories')  # only these are wiped and regenerated
 SITE_NAME = 'Wallzz'
 # v1.9.84: a page opened over plain http goes to https (never on localhost / .local), same line as in index.html
 HTTPS_JS = ("(function(l){if(l.protocol==='http:'&&!/^(localhost|127(\\.\\d+){3}|\\[::1\\]|[^.]+\\.local)$/.test(l.hostname))"
@@ -135,9 +136,157 @@ def load_catalog(from_supabase, from_content=None):
         except Exception as exc:
             raise SystemExit('ERROR: could not read public Supabase catalog_json(): %s' % exc)
         add_page_settings(cat, url, headers)
+        cat['_blog'] = load_blog(url, headers)
         return cat
     with open(os.path.join(ROOT, 'data', 'catalog.json'), encoding='utf-8') as f:
         return json.load(f)
+
+
+def load_blog(url, headers):
+    """Fetch only published articles, in stable pages. Fail before removing generated output."""
+    posts = []
+    offset = 0
+    while True:
+        path = '/rest/v1/blog_posts?select=slug,title,body,seo_title,seo_description,status,published_at,updated_at,related_wall_ids&status=eq.published&order=slug.asc&limit=500&offset=%d' % offset
+        req = urllib.request.Request(url.rstrip('/') + path, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                rows = json.load(r)
+        except Exception as exc:
+            raise SystemExit('ERROR: could not read published blog posts (apply migrations 036 and 037): %s' % exc)
+        if not isinstance(rows, list):
+            raise SystemExit('ERROR: unexpected blog response')
+        if not rows:
+            return posts
+        posts.extend(rows)
+        offset += len(rows)
+
+
+def blog_body(text):
+    """Render plain text safely. Lines starting with ## become section headings."""
+    blocks = []
+    for line in str(text or '').splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        head = re.match(r'(#{2,3}) (.+)', line)
+        if head:
+            blocks.append('<h%d>%s</h%d>' % (len(head[1]), esc(head[2]), len(head[1])))
+        elif line.startswith('- '):
+            blocks.append('<ul><li>%s</li></ul>' % esc(line[2:]))
+        else:
+            blocks.append('<p>%s</p>' % esc(line))
+    return ''.join(blocks).replace('</ul><ul>', '')
+
+
+BLOG_STOP = set('برای روی در از به با و یا یک این آن که را تا است والپیپر والپیپرهای موبایل گوشی راهنمای انتخاب نکات معرفی پیشنهادها متن دسته wallzz the and for with'.split())
+
+
+def editorial_tokens(text):
+    text = unicodedata.normalize('NFKC', str(text or '')).lower().translate(str.maketrans({'ي':'ی','ى':'ی','ك':'ک','\u200c':' ','\u200d':' '}))
+    text = re.sub(r'[\u064b-\u065f\u0670]', '', text)
+    return {t for t in re.findall(r'[^\W_]+', text, re.UNICODE) if len(t) >= 3 and t not in BLOG_STOP}
+
+
+def build_blog(posts, base, emit, home, walls, cats):
+    # Only published posts and real catalog IDs may become public links.
+    valid = [p for p in posts if isinstance(p, dict) and p.get('status') == 'published'
+             and re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', str(p.get('slug') or ''))
+             and len(p['slug']) <= 100 and str(p.get('title') or '').strip()]
+    valid.sort(key=lambda p: str(p.get('published_at') or ''), reverse=True)
+    by_id, word_index = {}, {}
+    for w in walls:
+        if not re.fullmatch(r'[A-Za-z0-9_-]+', str(w['id'])):
+            continue
+        by_id[w['id']] = w
+        words = editorial_tokens(' '.join([w['title']] + list(w['tags']) +
+                                [cats[c]['name'] for c in w['cats'] if c in cats]))
+        for word in words:
+            word_index.setdefault(word, set()).add(w['id'])
+    reciprocal = {}
+    post_words = {p['slug']: editorial_tokens(p['title']) for p in valid}
+    post_index, post_by_slug = {}, {p['slug']:p for p in valid}
+    for slug, words in post_words.items():
+        for word in words:
+            post_index.setdefault(word, set()).add(slug)
+    links = []
+    topics, topic_of = {}, {}
+    for p in valid:  # same rule as topic() in editorial-seo.js
+        t = post_words[p['slug']]
+        b = editorial_tokens(str(p.get('body') or '')[:600])
+        best, top = None, 2
+        for key, c in cats.items():
+            score = sum(5 if w in t else 1 if w in b else 0 for w in editorial_tokens(c['name']))
+            score += 2 * sum(1 for i in (p.get('related_wall_ids') or []) if i in by_id and key in by_id[i]['cats'])
+            if score > top and re.fullmatch(r'[a-z0-9-]+', str(key)):
+                best, top = key, score
+        if best:
+            topic_of[p['slug']] = best
+            topics.setdefault(best, []).append(p)
+    for p in valid:
+        path = '/blog/%s/' % p['slug']
+        title = p['title']
+        desc = p.get('seo_description') or ' '.join(str(p.get('body') or '').split())[:155]
+        head = p.get('seo_title') or title
+        ld = {'@context':'https://schema.org', '@type':'BlogPosting', 'headline':title,
+              'description':desc, 'mainEntityOfPage':base + path, 'inLanguage':'fa',
+              'datePublished':p.get('published_at'), 'dateModified':p.get('updated_at'),
+              'author':{'@type':'Organization','name':SITE_NAME,'url':base + '/'},
+              'publisher':{'@type':'Organization','name':SITE_NAME,'url':base + '/'},
+              'image':base + '/icons/og-card.png'}
+        chosen = list(dict.fromkeys(i for i in (p.get('related_wall_ids') or []) if i in by_id))[:12]
+        if not p.get('related_wall_ids'):
+            title_words = post_words[p['slug']]
+            body_words = editorial_tokens(str(p.get('body') or '')[:600]) - title_words
+            scores = {}
+            for word in title_words | body_words:
+                for wid in word_index.get(word, ()):
+                    scores[wid] = scores.get(wid, 0) + (3 if word in title_words else 1)
+            chosen = [wid for wid, score in sorted(scores.items(), key=lambda x: (-x[1], x[0])) if score >= 3][:6]
+        related = ''
+        if chosen:
+            related = '<h2>والپیپرهای مرتبط</h2><ul>' + ''.join(
+                '<li><a href="/w/%s/">%s</a></li>' % (esc(i), esc(by_id[i]['title'] or i)) for i in chosen) + '</ul>'
+            for i in chosen:
+                reciprocal.setdefault(i, []).append((title, path))
+        similarities = {}
+        for word in post_words[p['slug']]:
+            for slug in post_index.get(word, ()):
+                if slug != p['slug']:
+                    similarities[slug] = similarities.get(slug, 0) + 1
+        topic = topic_of.get(p['slug'])
+        for q in topics.get(topic, []):
+            if q['slug'] != p['slug']:
+                similarities[q['slug']] = similarities.get(q['slug'], 0) + 2
+        articles = [post_by_slug[slug] for slug in sorted(similarities, key=lambda x: (-similarities[x], x))[:3]]
+        if articles:
+            related += '<h2>نوشته‌های مرتبط</h2><ul>' + ''.join(
+                '<li><a href="/blog/%s/">%s</a></li>' % (esc(q['slug']), esc(q['title'])) for q in articles) + '</ul>'
+        if topic_of.get(p['slug']):
+            related += '<p>موضوع: <a href="/blog/topic/%s/">%s</a></p>' % (esc(topic_of[p['slug']]), esc(cats[topic_of[p['slug']]]['name']))
+        body = '<article><h1>%s</h1>%s</article>%s<p><a href="/blog/">همه نوشته‌ها</a></p>' % (esc(title), blog_body(p.get('body')), related)
+        emit(path, head, desc, body, [home, ('وبلاگ','/blog/'), (title,path)],
+             day(p.get('updated_at') or p.get('published_at')), ld=ld, opt={'article':True})
+        links.append('<li><a href="%s">%s</a></li>' % (esc(path),esc(title)))
+    hubs = ''
+    for key, items in sorted(topics.items()):
+        path, name = '/blog/topic/%s/' % key, cats[key]['name']
+        hubs += '<li><a href="%s">%s</a></li>' % (path, esc(name))
+        body = '<h1>نوشته‌های %s</h1><ul>%s</ul><p><a href="/c/%s/">والپیپرهای %s</a></p>' % (esc(name), ''.join(
+            '<li><a href="/blog/%s/">%s</a></li>' % (esc(q['slug']), esc(q['title'])) for q in items), esc(key), esc(name))
+        emit(path, 'نوشته‌های %s' % name, 'راهنماها و مقاله‌های Wallzz درباره والپیپر %s.' % name, body,
+             [home, ('وبلاگ', '/blog/'), (name, path)], day(max(str(q.get('updated_at') or '') for q in items)),
+             opt={'noindex': len(items) < 2})  # a hub with one article is thin
+    total = max(1, (len(links) + PAGE_SIZE - 1) // PAGE_SIZE)
+    for n in range(1, total + 1):
+        path = '/blog/' if n == 1 else '/blog/page/%d/' % n
+        chunk = links[(n-1)*PAGE_SIZE:n*PAGE_SIZE]
+        body = '<h1>وبلاگ Wallzz</h1>%s<ul>%s</ul>%s' % ('<nav aria-label="موضوع‌ها"><ul>%s</ul></nav>' % hubs if hubs else '', ''.join(chunk), pager('/blog/', n, total))
+        emit(path, 'وبلاگ Wallzz' + (' - صفحه %d' % n if n > 1 else ''),
+             'راهنماها و نوشته‌های Wallzz درباره والپیپر و شخصی‌سازی موبایل.',
+             body, [home, ('وبلاگ',path)], day(max((str(p.get('updated_at') or '') for p in valid), default='')),
+             opt={'noindex':not bool(valid)})
+    return reciprocal
 
 
 def add_page_settings(cat, url, headers):
@@ -285,7 +434,7 @@ def page(base, path, title, desc, body, crumbs, image=None, ld=None, opt=None):
         '<link rel="canonical" href="%(url)s">\n'
         '<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">\n'
         '<meta name="theme-color" content="#101014">\n'
-        '<meta property="og:type" content="website">\n'
+        '<meta property="og:type" content="%(ogtype)s">\n'
         '<meta property="og:site_name" content="%(site)s">\n'
         '<meta property="og:locale" content="fa_IR">\n'
         '<meta property="og:title" content="%(title)s">\n'
@@ -308,9 +457,10 @@ def page(base, path, title, desc, body, crumbs, image=None, ld=None, opt=None):
         '</head>\n<body>\n'
         '<header><a class="brand" href="/">%(site)s</a><a class="cta alt" href="/">برنامه</a>%(types)s</header>\n'
         '<main>\n<nav aria-label="مسیر"><ol>%(trail)s</ol></nav>\n%(body)s\n</main>\n'
-        '<footer><a href="/terms.html">قوانین</a> · <a href="/privacy.html">حریم خصوصی</a> · <a href="/">%(site)s</a></footer>\n'
+        '<footer><a href="/blog/">وبلاگ</a> · <a href="/terms.html">قوانین</a> · <a href="/privacy.html">حریم خصوصی</a> · <a href="/">%(site)s</a></footer>\n'
         '%(adjs)s</body>\n</html>\n'
     ) % {'adjs': '' if opt.get('ad') in ('off', 'custom') else ad_script(path),
+         'ogtype': 'article' if opt.get('article') else 'website',
          'robots': 'noindex,follow' if opt.get('noindex') else 'index,follow,max-image-preview:large', 'extra': meta_tags(opt), 'title': esc(title), 'desc': esc(desc), 'url': esc(url), 'img': esc(img), 'site': SITE_NAME,
          'css': CSS.replace('url(/', 'url(%s/' % PREFIX),
          'types': '<nav class="chips" aria-label="انواع والپیپر">%s</nav>' % ''.join(
@@ -487,6 +637,8 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
             return
         entries.append({'loc': path, 'lastmod': lastmod, 'images': images or []})
 
+    blog_links = build_blog(cat.get('_blog') or [], base, emit, home, walls, cats)
+
     TYPE_NAV[:] = [(n, '/%s/' % d) for t, d, n in TYPE_PAGES if any(w['type'] == t for w in walls)]
 
     # 1) one page per wallpaper (detail, internal links, JSON-LD ImageObject)
@@ -516,6 +668,10 @@ def build(cat, out, base, sitemap_max=SITEMAP_CHUNK):
             '<a class="cta alt" href="%(main)s" download>دانلود تصویر</a></p>%(tags)s</div></section>%(ad)s%(related)s'
         ) % {'main': esc(w['main']), 'alt': esc(title + ((' - والپیپر ' + cat_name) if cat_name else '')),
              'title': esc(title), 'meta': meta_line, 'id': esc(w['id']), 'tags': tags_html, 'related': related_html, 'ad': banner(w['page']) if w['page'].get('ad') in ('off', 'custom') else ad_host('sw')}
+        if w['id'] in blog_links:
+            blog_html = '<h2>نوشته‌های مرتبط</h2><ul>' + ''.join(
+                '<li><a href="%s">%s</a></li>' % (esc(path), esc(name)) for name, path in blog_links[w['id']][:6]) + '</ul>'
+            body += blog_html
         desc = '%s؛ دانلود رایگان والپیپر موبایل با کیفیت بالا%s در Wallzz.' % (
             seo_title, (' در دسته ' + cat_name) if cat_name else '')
         ld = {'@context': 'https://schema.org', '@type': 'ImageObject', 'name': title, 'contentUrl': w['main'],

@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 import { sanCat, buildCatalogModel, pruneState } from '../src/features/catalog/model.js';
@@ -45,7 +45,8 @@ function runOrig(catalog, S) {
   const g = {
     MEDIA: { stale: 1 }, cache: { stale: [1] }, walls: [{ id: 'stale' }],
     CATS: [['old']], AU: ['old'], AUS: ['old'], AUV: [true], COL: [['old']], COLX: [['old']],
-    S, fa,
+    S, fa, COLOV: { off: [] }, colourOn: () => true, smartGroupsNow: () => [],
+    colKeyOf: sl => String(sl || '').startsWith('colour-') ? String(sl).slice(7) : '', 
     save: () => { rec.saves++; },
     window: { __own: isOwn, catNameEn: (a, b) => rec.nameEn.push([a, b]) },
   };
@@ -85,7 +86,8 @@ const rich = {
   ],
 };
 const sample = JSON.parse(readFileSync(join(root, 'quality/tests/fixtures/catalog-sample.json'), 'utf8'));
-const real = JSON.parse(readFileSync(join(root, 'data/catalog.json'), 'utf8'));
+const catalogPath = join(root, 'data/catalog.json');
+const real = existsSync(catalogPath) ? JSON.parse(readFileSync(catalogPath, 'utf8')) : null;
 const noAuthors = { categories: [{ slug: 'n', name: 'N' }], wallpapers: [{ id: 'x', category: 'n' }, { id: 'y', category: 'q' }] };
 
 test('sanCat matches app.js on a messy catalog', () => {
@@ -131,7 +133,7 @@ test('rich catalog: spot checks on what the rules produce', () => {
 });
 
 test('invalid catalogs: both return false / null the same way', () => {
-  const bad = [null, undefined, {}, { wallpapers: [], categories: [{ slug: 'a' }] }, { wallpapers: [{ id: 1 }], categories: [] }, { wallpapers: 'x', categories: [] }, real.wallpapers.length ? null : real];
+  const bad = [null, undefined, {}, { wallpapers: [], categories: [{ slug: 'a' }] }, { wallpapers: [{ id: 1 }], categories: [] }, { wallpapers: 'x', categories: [] }, real && !real.wallpapers.length ? real : null];
   for (const c of bad) {
     const { ok } = runOrig(c, baseState());
     assert.equal(ok, false, JSON.stringify(c));
@@ -139,7 +141,7 @@ test('invalid catalogs: both return false / null the same way', () => {
   }
 });
 
-test('shipped data/catalog.json: same result as applyCatalog (empty today, so both reject)', () => {
+test('shipped data/catalog.json: same result as applyCatalog', { skip: !real && 'offline seed is generated at build time' }, () => {
   const { ok } = runOrig(real, baseState());
   assert.equal(buildCatalogModel(real, { fa, isOwn }) !== null, ok);
 });

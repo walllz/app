@@ -27,16 +27,16 @@ export function sanCat(c) {
       return y;
     });
   o.categories = cp(c.categories, ['name', 'nameEn']);
-  o.authors = cp(c.authors, ['name']);
+  o.authors = cp(c.authors, ['name', 'nameEn']);
   o.wallpapers = cp(c.wallpapers, ['title']);
-  o.collections = cp(c.collections, ['title', 'emoji']);
+  o.collections = cp(c.collections, ['title', 'titleEn', 'emoji']);
   return o;
 }
 
 const wcats = (w) => (w.cats && w.cats.length ? w.cats : [w.cat]);
 const inCat = (w, s) => wcats(w).includes(s);
 
-export function buildCatalogModel(input, { fa, isOwn } = {}) {
+export function buildCatalogModel(input, { fa, isOwn, colourOn = true, colourOff = [], smartGroupKeys = [] } = {}) {
   if (
     !input ||
     !Array.isArray(input.wallpapers) ||
@@ -69,6 +69,7 @@ export function buildCatalogModel(input, { fa, isOwn } = {}) {
     const L = x.likes || {};
     media[id] = {
       video: m.video || undefined,
+      preview: m.preview || undefined,
       day: m.day || m.main,
       night: m.night || undefined,
       lock: m.lock || m.main,
@@ -87,6 +88,7 @@ export function buildCatalogModel(input, { fa, isOwn } = {}) {
       seed: i + 1,
       h: [ct.h1 == null ? 200 : ct.h1, ct.h2 == null ? 260 : ct.h2],
       likes: { week: +L.week || 0, month: +L.month || 0, all: +L.all || 0 },
+      pop: x.pop ? { week: +x.pop.week || 0, month: +x.pop.month || 0, all: +x.pop.all || 0, dl: +x.pop.dl || 0 } : null,
     };
     const s = m.thumb || m.main || m.day || m.lock || m.poster || '';
     const f = m.main || m.day || m.lock || m.thumb || '';
@@ -105,9 +107,11 @@ export function buildCatalogModel(input, { fa, isOwn } = {}) {
   });
   const used = new Set(W.flatMap((w) => w.cats));
   const cats = [...c.categories, ...(cm[OTH] ? [cm[OTH]] : [])]
-    .filter((x) => used.has(x.slug))
+    .filter((x) => used.has(x.slug) && !(x.slug === OTH || /^(سایر|other|others)$/i.test(String(x.name || '').trim()) || /^(other|others)$/i.test(String(x.nameEn || '').trim())))
     .map((x) => [x.slug, x.name, x.h1 == null ? 200 : x.h1, x.h2 == null ? 260 : x.h2]);
-  const nameEn = c.categories.filter((x) => x.nameEn).map((x) => [x.name, x.nameEn]);
+  const nameEn = [...c.categories.filter((x) => x.nameEn).map((x) => [x.name, x.nameEn]),
+    ...c.authors.filter((x) => x.nameEn).map((x) => [x.name, x.nameEn]),
+    ...c.collections.filter((x) => x.title && x.titleEn).map((x) => [x.title, x.titleEn])];
 
   const auUsed = (au.some((a) => a.name === UA.name) ? au : [...au, UA]).filter((a) => W.some((w) => w.author === a.name));
   const authors = auUsed.map((a) => a.name);
@@ -115,7 +119,13 @@ export function buildCatalogModel(input, { fa, isOwn } = {}) {
   const authorVerified = auUsed.map((a) => !!a.verified);
 
   const cols = (c.collections || [])
-    .map((x) => {
+    .filter(x => {
+      const slug = String(x.slug || '');
+      if (!slug.startsWith('colour-')) return true;
+      const raw = slug.slice(7), key = raw.startsWith('mood-') ? 'mood:' + raw.slice(5) : raw;
+      return colourOn && !colourOff.includes(key) && !smartGroupKeys.includes(key);
+    })
+    .map((x, xi) => {
       const cs = (x.categories || []).filter((s) => used.has(s));
       const ws = x.wallIds
         ? x.wallIds.map((id) => W.find((w) => w.id === id)).filter(Boolean)
@@ -125,7 +135,7 @@ export function buildCatalogModel(input, { fa, isOwn } = {}) {
       const nm = a && W.some((w) => w.author === a.name) ? a.name : ws[0].author;
       return {
         c: [x.title, cs, x.color || '#4f7cff', x.wallIds ? ws.map((w) => w.id) : null],
-        x: [x.emoji || '', nm, x.uid || '', x.slug || ''],
+        x: [x.emoji || '', nm, x.uid || '', x.slug || ('col-' + (xi + 1)), x.cid || ''],
       };
     })
     .filter(Boolean);

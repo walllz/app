@@ -30,7 +30,7 @@ test('visitor tables are invisible to the API and the admin functions are admin 
 });
 
 test('the admin page reads the two functions and is registered', () => {
-  assert.match(admin, /CL\.rest\.rpc\('visit_summary',\{p_days:days\}\)/);
+  assert.match(admin, /CL\.rest\.rpc\('visit_summary',\{p_days:35\}\)/);
   assert.match(admin, /CL\.rest\.rpc\('visit_month_to_date',\{\}\)/);
   assert.match(admin, /\['visitors','Visitors'\]/);
 });
