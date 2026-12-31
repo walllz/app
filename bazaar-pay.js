@@ -12,7 +12,7 @@ try{if(inApp)sessionStorage.setItem(KEY,'1');else inApp=sessionStorage.getItem(K
 async function call(fn,body,auth){
   const h={'Content-Type':'application/json',apikey:self.WALLS_CLOUD.anonKey};
   if(auth){const t=await CL.token();if(!t)throw Object.assign(Error('login'),{status:401});h.Authorization='Bearer '+t}
-  const r=await fetch(self.WALLS_CLOUD.url+'/functions/v1/'+fn,body?{method:'POST',body:JSON.stringify(body),headers:h}:{headers:h});
+  const r=await fetch(self.WALLS_CLOUD.url+'/functions/v1/'+fn,body?{method:'POST',body:JSON.stringify(body),headers:h,signal:AbortSignal.timeout(25e3)}:{headers:h,signal:AbortSignal.timeout(25e3)});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||r.status),{status:r.status});return j}
 
 /* ----- sign-in ----- */
