@@ -16,12 +16,17 @@ async function call(fn,body,auth){
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||r.status),{status:r.status});return j}
 
 /* ----- sign-in ----- */
-/* the public client id comes from the server, so the button shows up only when sign-in is really set up */
+/* the only sign-in. The public client id comes from the server; it is asked for early, and again on tap if that failed */
 let cid=ls.get(KEY+':cid')||'';
-if(CL.on()&&!CL.signedIn())call('bazaar-login').then(j=>{const v=j.client_id||'';if(v===cid)return;cid=v;ls.set(KEY+':cid',v||null);if(ui.sub==='login')render()}).catch(e=>{if(e.status===404){cid='';ls.set(KEY+':cid',null)}});
-const loginHtml=()=>cid?'<button class="lb w" data-act="bzlogin">ورود با بازار</button>':'';
-function login(){
-  if(!cid)return;
+const askCid=()=>call('bazaar-login').then(j=>{cid=j.client_id||'';ls.set(KEY+':cid',cid||null)});
+if(CL.on()&&!CL.signedIn())askCid().catch(()=>{});
+const loginHtml=()=>'<button class="lb w" data-act="bzlogin">ورود با بازار</button>';
+let going=0;
+async function login(){
+  if(going)return;going=1;
+  try{if(!cid)await askCid();if(!cid)throw Error('client id')}
+  catch(e){return toast(navigator.onLine?'ورود با بازار انجام نشد؛ دوباره تلاش کنید':'ورود انجام نشد؛ اینترنت را چک کنید',null,null,1)}
+  finally{going=0}
   const s='bz'+[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
   ls.set(KEY+':state',s+'|'+Date.now());
   location.href='https://cafebazaar.ir/user/oauth?redirect_url='+encodeURIComponent(home())+'&client_id='+encodeURIComponent(cid)+'&state='+s;

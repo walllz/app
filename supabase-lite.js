@@ -68,8 +68,6 @@ function consume(){
   store(s);return s}
 function user(){return json('/auth/v1/user').then(function(u){if(ses){ses.user=u;store(ses)}return u})}
 function post(path,body){return fetch(base+path,{method:'POST',headers:hdr(null,JH),body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){if(!r.ok)throw fail(r,t);return t?JSON.parse(t):{}})})}
-function sendCode(phone){return post('/auth/v1/otp',{phone:phone,create_user:true})}
-function verifyCode(phone,code){return post('/auth/v1/verify',{type:'sms',phone:phone,token:code}).then(function(j){store(pack(j,null));return ses})}
 function passwordLogin(email,pw){
   return fetch(base+'/auth/v1/token?grant_type=password',{method:'POST',headers:hdr(null,JH),body:JSON.stringify({email:email,password:pw})})
    .then(function(r){return r.text().then(function(t){if(!r.ok)throw fail(r,t);var j=JSON.parse(t);store(pack(j,null));return ses})})}
@@ -86,6 +84,6 @@ function upload(bucket,path,blob,age){
    .then(function(r){return r.text().then(function(t){if(!r.ok)throw fail(r,t);return pub(bucket,path)})})}
 function list(bucket,prefix){return json('/storage/v1/object/list/'+bucket,{method:'POST',headers:JH,body:JSON.stringify({prefix:prefix,limit:1000,offset:0})})}
 function remove(bucket,paths){if(!paths.length)return Promise.resolve();return json('/storage/v1/object/'+bucket,{method:'DELETE',headers:JH,body:JSON.stringify({prefixes:paths})})}
-window.SB={on:on,session:function(){return ses},signedIn:function(){return !!ses},googleLogin:googleLogin,sendCode:sendCode,verifyCode:verifyCode,consume:consume,adopt:function(j){store(pack(j,null));return ses},user:user,
+window.SB={on:on,session:function(){return ses},signedIn:function(){return !!ses},googleLogin:googleLogin,consume:consume,adopt:function(j){store(pack(j,null));return ses},user:user,
   passwordLogin:passwordLogin,signOut:signOut,rest:rest,api:api,json:json,token:token,upload:upload,pub:pub,pathOf:pathOf,list:list,remove:remove,url:function(){return base}};
 })();

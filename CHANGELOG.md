@@ -1,9 +1,14 @@
 # Changelog
 
+## 1.9.287 - 2026-12-31
+
+- Sign-in: only Sign in with Bazaar. The phone number and SMS code form is removed from the app.
+
 ## 1.9.286 - 2026-12-31
 
 - Me: the blog link is removed (the blog itself stays on the site).
 - Sign in with Bazaar: bazaar-login function, migration 039. It replaces the phone form as soon as the function has its keys.
+- Privacy Policy and Terms: sign-in is described as Sign in with Bazaar, with what is stored.
 - Wallzz+ page: the buy button says "ادامه" (Continue).
 - Wallzz+ status comes only from a purchase confirmed by the server; the old demo switch on the Me banner is removed.
 - Auto-renewal state is read from Bazaar; restore purchase works.
