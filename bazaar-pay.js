@@ -13,16 +13,14 @@ async function call(fn,body,auth){
   const h={'Content-Type':'application/json',apikey:self.WALLS_CLOUD.anonKey};
   if(auth){const t=await CL.token();if(!t)throw Object.assign(Error('login'),{status:401});h.Authorization='Bearer '+t}
   const r=await fetch(self.WALLS_CLOUD.url+'/functions/v1/'+fn,body?{method:'POST',body:JSON.stringify(body),headers:h,signal:AbortSignal.timeout(25e3)}:{headers:h,signal:AbortSignal.timeout(25e3)});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||r.status),{status:r.status});return j}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||r.status),{status:r.status,reason:String(j.reason||j.error||r.status).slice(0,40)});return j}
 
 /* ----- sign-in ----- */
 /* the only sign-in. The public client id comes from the server; it is asked for early, and again on tap if that failed */
 let cid=ls.get(KEY+':cid')||'';
 const askCid=()=>call('bazaar-login').then(j=>{cid=j.client_id||'';ls.set(KEY+':cid',cid||null)});
 if(CL.on()&&!CL.signedIn())askCid().catch(()=>{});
-/* Bazaar's bag, drawn as a line icon like the app's own icons */
-const BZI='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 9.2C5 8 8.3 7.5 12 7.5s7 .5 9.4 1.7c-.5 4-1 6.600-2.100 8.700-1.400 2.700-4.100 4.300-7.300 4.300s-5.900-1.600-7.300-4.300C3.600 15.800 3.100 13.200 2.600 9.200Z"/><path d="M7.600 7.700C8.600 5.300 9.300 2 12 2s3.400 3.300 4.400 5.700"/></svg>';
-const loginHtml=()=>'<button class="lb bz" data-act="bzlogin">'+BZI+'<span>ورود با بازار</span></button>';
+const loginHtml=()=>'<button class="lb bz" data-act="bzlogin">'+ic('bazaar')+'<span>ورود با بازار</span></button>';
 let going=0;
 async function login(){
   if(going)return;going=1;
@@ -39,7 +37,7 @@ async function finishLogin(code){
     if(!j.access_token)throw Error('session');
     await BOOT.np.catch(()=>{}); /* the catalog must be there before the account is synced */
     SB.adopt(j);AUTHR={access_token:j.access_token};await SYNC.start();
-  }catch(e){console.warn('bazaar sign-in',e);toast('ورود با بازار انجام نشد؛ دوباره تلاش کنید','ورود','golog',1)}
+  }catch(e){console.warn('bazaar sign-in',e);toast('ورود با بازار انجام نشد (کد: '+(e.reason||e.name||'app')+')','ورود','golog',1)}
 }
 
 /* ----- purchases ----- */

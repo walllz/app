@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.298 - 2026-12-31
+
+- The default account name ("کاربر والز") is shown as "Wallzz user" in English, also in the edit form and the birthday banner. Bazaar sends only an account id: no name, photo or email.
+- Edit profile: "optional" has no parentheses.
+
+## 1.9.297 - 2026-12-31
+
+- Bazaar sign-in: the server says why it failed (`reason`), the app shows it as a code, and `GET ?check=1` tests the setup. Needs a new deploy of `bazaar-login`.
+- Edit profile: Persian birth date lists (Solar Hijri), the date across from its label, "(optional)" across from Email, icons beside the account values.
+- "اولویت دلخواه" is now "دسته‌های انتخابی" (Selected categories); its page has one title with the note right under it.
+- Selected categories: the "Add" button is off until the text box is tapped.
+
 ## 1.9.296 - 2026-12-31
 
 - Me page: the signed-out button says "ورود به حساب".

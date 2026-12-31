@@ -106,8 +106,17 @@ test('login: the same Bazaar account always gets the same user; the code is unes
 });
 test('login: a code Bazaar refuses creates nobody', { skip }, async () => {
   const db = fakeDb({ bazaar_accounts: [] });
-  assert.equal((await login({ db, bazaar: bz() })('POST', { code: 'bad' })).status, 400);
+  const r = await login({ db, bazaar: bz() })('POST', { code: 'bad' });
+  assert.equal(r.status, 400); assert.deepEqual(r.body, { error: 'code', reason: 'invalid_grant' });
   assert.equal(Object.keys(db.users).length, 0);
+});
+test('login: a wrong Secret and a missing grant are named', { skip }, async () => {
+  let r = await login({ db: fakeDb({ bazaar_accounts: [] }), bazaar: async () => json(401, { error: 'invalid_client' }) })('POST', { code: 'x' });
+  assert.equal(r.body.reason, 'invalid_client');
+  const db = fakeDb({ bazaar_accounts: [] });
+  db.from = () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: { code: '42501' } }) }) }) });
+  r = await login({ db, bazaar: bz() })('POST', { code: 'good/1' });
+  assert.equal(r.status, 502); assert.equal(r.body.reason, 'db-42501');
 });
 
 test('app: Wallzz+ is never changed by a tap', () => {
