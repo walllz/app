@@ -13,7 +13,7 @@ const cors = {
 const reply = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
-type Row = { token: string; user_id: string; sku: string; started_at: string; expires_at: string | null; valid: boolean; checked_at: string };
+type Row = { token: string; user_id: string; sku: string; started_at: string; expires_at: string | null; valid: boolean; auto_renew: boolean; checked_at: string };
 
 // Asks Bazaar about one purchase. null = Bazaar does not know it. Throws when Bazaar cannot answer.
 async function ask(sku: string, token: string) {
@@ -23,16 +23,17 @@ async function ask(sku: string, token: string) {
     headers: { "CAFEBAZAAR-PISHKHAN-API-SECRET": Deno.env.get("BAZAAR_API_SECRET") ?? "" },
     signal: AbortSignal.timeout(8000),
   });
-  if (r.status === 404) return null;
+  // only "not_found" means there is no such purchase; "invalid_value" is a wrong package name or SKU on our side
+  if (r.status === 404 && (await r.json().catch(() => ({}))).error === "not_found") return null;
   if (!r.ok) throw new Error("bazaar " + r.status);
   const j = await r.json();
   if (sku === "3") {
     if (j.purchaseState === undefined) return null;
-    return { start: Number(j.purchaseTime) || Date.now(), end: null, valid: j.purchaseState === 0 };
+    return { start: Number(j.purchaseTime) || Date.now(), end: null, valid: j.purchaseState === 0, auto: false };
   }
   const end = Number(j.validUntilTimestampMsec);
   if (!end) return null;
-  return { start: Number(j.initiationTimestampMsec) || Date.now(), end, valid: true };
+  return { start: Number(j.initiationTimestampMsec) || Date.now(), end, valid: true, auto: j.autoRenewing === true };
 }
 
 Deno.serve(async (req) => {
@@ -56,30 +57,36 @@ Deno.serve(async (req) => {
       if (old && old.user_id !== user.id) return reply(409, { error: "used" }); // one receipt, one account
       const p = await ask(sku, token);
       if (!p || !p.valid) return reply(400, { error: "invalid" });
-      const row = { token, user_id: user.id, sku, started_at: new Date(p.start).toISOString(), expires_at: p.end ? new Date(p.end).toISOString() : null, valid: true };
+      const row = { token, user_id: user.id, sku, started_at: new Date(p.start).toISOString(), expires_at: p.end ? new Date(p.end).toISOString() : null, valid: true, auto_renew: p.auto };
       // insert (not upsert) so two accounts cannot claim the same receipt at the same moment
       if (!old) {
         const ins = await db.from("bazaar_purchases").insert(row);
-        if (ins.error) return reply(409, { error: "used" });
+        if (ins.error?.code === "23505") return reply(409, { error: "used" });
+        if (ins.error) throw ins.error; // a database problem must not cost the buyer the receipt
       } else await save(row);
     }
     const { data: rows, error } = await db.from("bazaar_purchases").select("*").eq("user_id", user.id);
     if (error) throw error;
-    let best: { plan: number; start: number; end: number | null } | null = null;
+    type Ent = { plan: number; start: number; end: number | null; auto: boolean; active: boolean };
+    let best: Ent | null = null, ended: Ent | null = null; // ended = the latest subscription that ran out
     for (const row of (rows ?? []) as Row[]) {
-      let end = row.expires_at ? Date.parse(row.expires_at) : null, valid = row.valid;
+      let end = row.expires_at ? Date.parse(row.expires_at) : null, valid = row.valid, auto = row.auto_renew;
       const stale = Date.now() - Date.parse(row.checked_at) > 86400000;
       if (stale || (end !== null && end <= Date.now() && Date.now() - Date.parse(row.checked_at) > 600000)) {
         try { // renewals and refunds
           const p = await ask(row.sku, row.token);
-          valid = !!p?.valid; end = p ? p.end : end;
-          await save({ ...row, valid, expires_at: end ? new Date(end).toISOString() : null });
+          valid = !!p?.valid; end = p ? p.end : end; auto = !!p?.auto;
+          await save({ ...row, valid, auto_renew: auto, expires_at: end ? new Date(end).toISOString() : null });
         } catch (e) { console.error("recheck", (e as Error).message); }
       }
-      if (!valid || (end !== null && end <= Date.now())) continue;
-      if (!best || end === null || (best.end !== null && end > best.end)) best = { plan: PLAN[row.sku], start: Date.parse(row.started_at), end };
+      if (!valid) continue; // refunded or unknown
+      if (end !== null && end <= Date.now()) {
+        if (!ended || end > ended.end!) ended = { plan: PLAN[row.sku], start: Date.parse(row.started_at), end, auto: false, active: false };
+        continue;
+      }
+      if (!best || end === null || (best.end !== null && end > best.end)) best = { plan: PLAN[row.sku], start: Date.parse(row.started_at), end, auto, active: true };
     }
-    return reply(200, { entitlement: best });
+    return reply(200, { entitlement: best ?? ended });
   } catch (e) {
     console.error("bazaar-verify", (e as Error).message);
     return reply(502, { error: "unavailable" });

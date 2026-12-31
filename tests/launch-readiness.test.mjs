@@ -9,7 +9,9 @@ const read = (file) => readFileSync(join(root, file), 'utf8');
 
 test('TWA assetlinks has the configured package ID and a syntactically valid SHA-256 fingerprint', () => {
   const links = JSON.parse(read('.well-known/assetlinks.json'));
-  assert.equal(links.length, 1);
+  assert.equal(links.length, 2);
+  assert.deepEqual(links[1].relation, ['check_validation']); // Cafe Bazaar checks TWA apps with this entry
+  assert.equal(links[1].target.namespace, 'cafebazaar_twa');
   const target = links[0].target;
   assert.equal(target.namespace, 'android_app');
   assert.equal(target.package_name, 'ir.wallzz.twa');

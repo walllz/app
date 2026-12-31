@@ -74,3 +74,5 @@ Before enabling automated migration deploy on an existing database:
 | 035 | `035_wallpaper_page.sql` | Per-wallpaper page settings. |
 | 036 | `036_editorial_social.sql` | Blog posts with RLS and admin-visible social action history. Run after 035. |
 | 037 | `037_editorial_workflow.sql` | Editorial scheduling, related wallpapers and social action details. Run after 036. |
+| 038 | `038_bazaar_purchases.sql` | Cafe Bazaar receipts. Run after 037. |
+| 039 | `039_bazaar_login.sql` | Sign in with Bazaar (`bazaar_accounts`), renewal state of a subscription. Run after 038. |

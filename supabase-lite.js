@@ -55,6 +55,7 @@ function consume(){
   var h=location.hash||'',q=location.search||'',ER=/(^|[#?&])error(_description|_code)?=/;
   if(!/access_token=/.test(h)&&!ER.test(h)&&!ER.test(q))return null;
   var p=new URLSearchParams(h.replace(/^#\/?/,'')),qp=new URLSearchParams(q);
+  if(/^bz/.test(qp.get('state')||''))return null; /* the answer of Bazaar sign-in: bazaar-pay.js reads it */
   /* clean the address: drop the hash and only the error parameters (keep ?preview=1, ?diag=1 ...) */
   try{['error','error_code','error_description'].forEach(function(k){qp.delete(k)});
     var qs=qp.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:''))}catch(e){}
@@ -85,6 +86,6 @@ function upload(bucket,path,blob,age){
    .then(function(r){return r.text().then(function(t){if(!r.ok)throw fail(r,t);return pub(bucket,path)})})}
 function list(bucket,prefix){return json('/storage/v1/object/list/'+bucket,{method:'POST',headers:JH,body:JSON.stringify({prefix:prefix,limit:1000,offset:0})})}
 function remove(bucket,paths){if(!paths.length)return Promise.resolve();return json('/storage/v1/object/'+bucket,{method:'DELETE',headers:JH,body:JSON.stringify({prefixes:paths})})}
-window.SB={on:on,session:function(){return ses},signedIn:function(){return !!ses},googleLogin:googleLogin,sendCode:sendCode,verifyCode:verifyCode,consume:consume,user:user,
+window.SB={on:on,session:function(){return ses},signedIn:function(){return !!ses},googleLogin:googleLogin,sendCode:sendCode,verifyCode:verifyCode,consume:consume,adopt:function(j){store(pack(j,null));return ses},user:user,
   passwordLogin:passwordLogin,signOut:signOut,rest:rest,api:api,json:json,token:token,upload:upload,pub:pub,pathOf:pathOf,list:list,remove:remove,url:function(){return base}};
 })();

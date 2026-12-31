@@ -21,8 +21,8 @@ export const isPremium = (S, now) => {
 /** Whole days left, never negative. */
 export const daysLeft = (u, now) => Math.max(0, Math.ceil((u.end - now) / DAY));
 
-/** Premium and not in the last 7 days of a timed plan. */
-export const isActive = (S, now) => isPremium(S, now) && !(S.sub && S.sub.end && daysLeft(S.sub, now) <= 7);
+/** Premium and not in the last 7 days of a timed plan that will not renew. */
+export const isActive = (S, now) => isPremium(S, now) && !(S.sub && S.sub.end && !S.sub.auto && daysLeft(S.sub, now) <= 7);
 
 /** The 24 h birthday gift is running. */
 export const hasGift = (S, now) => !!(S.gift && S.gift.until > now);
@@ -56,12 +56,12 @@ export function subCardHtml(S, { now, ic, fa, dstr }) {
   const u = S.sub;
   if (!u) return '';
   if (u.end && u.end <= now)
-    return `<div class="subc ex" data-act="simcycle"><div class="sh1">${ic('crown')}<b>اشتراک والز+ منقضی شد</b></div><p>اشتراک ${PLAN_NAMES[u.plan]}‌تان در ${dstr(u.end)} تمام شد. تمدید کنید تا دوباره بدون تبلیغ باشید و با کیفیت اصلی دانلود کنید.</p><button class="btn big" data-go="premium">تمدید اشتراک</button></div>`;
+    return `<div class="subc ex"><div class="sh1">${ic('crown')}<b>اشتراک والز+ منقضی شد</b></div><p>اشتراک ${PLAN_NAMES[u.plan]}‌تان در ${dstr(u.end)} تمام شد. تمدید کنید تا دوباره بدون تبلیغ باشید و با کیفیت اصلی دانلود کنید.</p><button class="btn big" data-go="premium">تمدید اشتراک</button></div>`;
   const L = u.end ? daysLeft(u, now) : 0;
-  const soon = u.end && L <= 7;
+  const soon = u.end && L <= 7 && !u.auto;
   const tot = u.plan === 0 ? 30 : 365;
   const p = u.end ? Math.min(100, Math.max(4, (L / tot) * 100)) : 100;
-  return `<div class="subc ${soon ? 'soon' : ''}" data-act="simcycle"><div class="sh1">${ic('crown')}<b>والز+</b><span class="stt"><i></i>${soon ? 'رو به پایان' : 'فعال'}</span><span class="sc2"><button class="ib2 sub-plan-btn" data-act="subm" aria-label="مدیریت اشتراک؛ طرح ${PLAN_NAMES[u.plan]}">${ic('settings')}</button></span></div>${u.end ? `<div class="pbar"><i style="--p:${p}%"></i></div><small>${soon ? 'فقط ' + fa(L) + ' روز تا پایان اشتراک مانده است' : fa(L) + ' روز از اشتراکتان مانده است'}</small>${soon ? '<button class="btn big" data-go="premium">تمدید اشتراک</button>' : ''}` : '<small>بدون محدودیت زمانی؛ نیازی به تمدید نیست</small>'}</div>`;
+  return `<div class="subc ${soon ? 'soon' : ''}"><div class="sh1">${ic('crown')}<b>والز+</b><span class="stt"><i></i>${soon ? 'رو به پایان' : 'فعال'}</span><span class="sc2"><button class="ib2 sub-plan-btn" data-act="subm" aria-label="مدیریت اشتراک؛ طرح ${PLAN_NAMES[u.plan]}">${ic('settings')}</button></span></div>${u.end ? `<div class="pbar"><i style="--p:${p}%"></i></div><small>${soon ? 'فقط ' + fa(L) + ' روز تا پایان اشتراک مانده است' : fa(L) + ' روز از اشتراکتان مانده است'}</small>${soon ? '<button class="btn big" data-go="premium">تمدید اشتراک</button>' : ''}` : '<small>بدون محدودیت زمانی؛ نیازی به تمدید نیست</small>'}</div>`;
 }
 
 /** The birthday-gift info card. `birth` empty = ask for the date. Mirrors giftCard. */

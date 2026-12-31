@@ -1,8 +1,17 @@
-# راه‌اندازی خرید بازار
+# راه‌اندازی ورود و خرید بازار (نسخه 1.9.286)
 
-۱. Supabase ← SQL Editor: محتوای `supabase/migrations/038_bazaar_purchases.sql` را Paste و Run کنید.
-۲. Supabase ← Edge Functions ← Deploy a new function: نام `bazaar-verify`، محتوای `supabase/functions/bazaar-verify/index.ts`.
-   در تنظیمات همان تابع، «Verify JWT» را خاموش کنید (تابع خودش کاربر را بررسی می‌کند).
-۳. بازار ← API پیشخان: کلید را بگیرید. Supabase ← Edge Functions ← Secrets: نام `BAZAAR_API_SECRET`.
-۴. فایل‌های سایت را منتشر کنید (نسخه 1.9.285). APK جدید لازم نیست.
-۵. تست روی گوشی: اپ نصب‌شده از بازار ← ورود به حساب ← والز+ ← طرح ماهانه.
+کارها را به همین ترتیب انجام دهید؛ فایل‌های سایت آخر از همه منتشر می‌شوند.
+
+۱. Supabase ← SQL Editor: محتوای `supabase/migrations/039_bazaar_login.sql` را Paste و Run کنید (اگر 038 هنوز اجرا نشده، اول 038).
+۲. پیشخان بازار ← برنامه‌ی والز ← «ورود با بازار»: آدرس بازگشت را دقیقاً `https://wallzz.ir/` ثبت کنید و Client ID و Secret را بگیرید.
+۳. Supabase ← Edge Functions ← Secrets: `BAZAAR_CLIENT_ID` و `BAZAAR_CLIENT_SECRET`.
+   (`BAZAAR_API_SECRET` برای خرید، از «API پیشخان بازار».)
+۴. Supabase ← Edge Functions، هر دو با «Verify JWT» خاموش:
+   - تابع جدید `bazaar-login` با محتوای `supabase/functions/bazaar-login/index.ts`
+   - به‌روزرسانی `bazaar-verify` با محتوای `supabase/functions/bazaar-verify/index.ts`
+۵. فایل‌های سایت را منتشر کنید. APK جدید لازم نیست.
+۶. محصولات پیشخان باید این شناسه‌ها را داشته باشند: `1` اشتراک ماهانه، `2` اشتراک سالانه، `3` خرید یک‌باره‌ی همیشگی.
+۷. تست روی گوشی: اپ نصب‌شده از بازار ← ورود با بازار ← والز+ ← طرح ماهانه.
+
+دکمه‌ی «ورود با بازار» تا وقتی مرحله‌های ۳ و ۴ انجام نشده‌اند نمایش داده نمی‌شود.
+وضعیت والز+ فقط از پاسخ `bazaar-verify` می‌آید. بنر صفحه‌ی «من»: بدون خرید = پیشنهاد خرید؛ خرید فعال = کارت وضعیت؛ ۷ روز آخرِ اشتراکی که تمدید خودکار ندارد = «رو به پایان»؛ تمام‌شده = «تمدید اشتراک».

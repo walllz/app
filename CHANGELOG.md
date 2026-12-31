@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.286 - 2026-12-31
+
+- Me: the blog link is removed (the blog itself stays on the site).
+- Sign in with Bazaar: bazaar-login function, migration 039. The button appears by itself once the function has its keys.
+- Wallzz+ status comes only from a purchase confirmed by the server; the old demo switch on the Me banner is removed.
+- Auto-renewal state is read from Bazaar; restore purchase works.
+- Fixed: a Bazaar settings or database error no longer discards a valid receipt.
+- assetlinks.json is the same file that is live on wallzz.ir (signing fingerprint and Bazaar check_validation).
+
 ## 1.9.285 - 2026-12-26
 
 - Cafe Bazaar purchases (TWA): bazaar-pay.js, bazaar-verify function, migration 038.

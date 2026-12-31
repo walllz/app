@@ -1,51 +1,97 @@
-/* Cafe Bazaar purchases for the TWA. The app only opens Bazaar and hands the purchase token to the server:
-   Wallzz+ is turned on only by the bazaar-verify function's answer. */
+/* Cafe Bazaar for Wallzz: sign-in and purchases. The app only opens Bazaar and hands the answer to the server:
+   - sign-in: the bazaar-login function swaps Bazaar's one-time code for a Supabase session;
+   - Wallzz+: turned on only by the bazaar-verify function's answer. */
 (function(){'use strict';
 const PKG='ir.wallzz.twa', SKU=['1','2','3'] /* same order as PLANS: monthly, yearly, lifetime */, KEY='wz:bz';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const home=()=>location.origin+'/';
 /* only inside the Android app */
 let inApp=/[?&]store=bazaar/.test(location.search)||document.referrer.startsWith('android-app://'+PKG);
 try{if(inApp)sessionStorage.setItem(KEY,'1');else inApp=sessionStorage.getItem(KEY)==='1'}catch(e){}
 
+async function call(fn,body,auth){
+  const h={'Content-Type':'application/json',apikey:self.WALLS_CLOUD.anonKey};
+  if(auth){const t=await CL.token();if(!t)throw Object.assign(Error('login'),{status:401});h.Authorization='Bearer '+t}
+  const r=await fetch(self.WALLS_CLOUD.url+'/functions/v1/'+fn,body?{method:'POST',body:JSON.stringify(body),headers:h}:{headers:h});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||r.status),{status:r.status});return j}
+
+/* ----- sign-in ----- */
+/* the public client id comes from the server, so the button shows up only when sign-in is really set up */
+let cid=ls.get(KEY+':cid')||'';
+if(CL.on()&&!CL.signedIn())call('bazaar-login').then(j=>{const v=j.client_id||'';if(v===cid)return;cid=v;ls.set(KEY+':cid',v||null);if(ui.sub==='login')render()}).catch(e=>{if(e.status===404){cid='';ls.set(KEY+':cid',null)}});
+const loginHtml=()=>cid?'<button class="lb w" data-act="bzlogin">ورود با بازار</button>':'';
+function login(){
+  if(!cid)return;
+  const s='bz'+[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  ls.set(KEY+':state',s+'|'+Date.now());
+  location.href='https://cafebazaar.ir/user/oauth?redirect_url='+encodeURIComponent(home())+'&client_id='+encodeURIComponent(cid)+'&state='+s;
+}
+async function finishLogin(code){
+  try{
+    const j=await call('bazaar-login',{code});
+    if(!j.access_token)throw Error('session');
+    await BOOT.np.catch(()=>{}); /* the catalog must be there before the account is synced */
+    SB.adopt(j);AUTHR={access_token:j.access_token};await SYNC.start();
+  }catch(e){console.warn('bazaar sign-in',e);toast('ورود با بازار انجام نشد؛ دوباره تلاش کنید','ورود','golog',1)}
+}
+
+/* ----- purchases ----- */
 function buy(b){
   if(b){b.classList.remove('ld');b.disabled=false}
   if(!inApp&&!ls.get(KEY+':app'))return toast('خرید فعلاً فقط در برنامه‌ی اندروید والز انجام می‌شود');
-  if(!CL.signedIn())return toast('برای خرید، اول وارد حساب خود شوید','ورود','golog');
+  if(!CL.signedIn()){try{sessionStorage.setItem('walls:buy',String(Date.now()))}catch(e){} /* afterLogin() comes back to the plans */
+    return toast('برای خرید، اول وارد حساب خود شوید','ورود','golog')}
   const sku=SKU[ui.plan];if(!sku)return;
   ls.set(KEY+':sku',sku);
-  location.href='bazaar://in_app?redirectUrl='+encodeURIComponent(location.origin+'/')+'&sku='+sku+'&dealerPackageName='+PKG;
+  location.href='bazaar://in_app?redirectUrl='+encodeURIComponent(home())+'&sku='+sku+'&dealerPackageName='+PKG;
 }
-async function call(body){
-  await CL.user().catch(()=>{}); /* refreshes an old session */
-  const r=await fetch(self.WALLS_CLOUD.url+'/functions/v1/bazaar-verify',{method:'POST',body:JSON.stringify(body),
-    headers:{'Content-Type':'application/json',apikey:self.WALLS_CLOUD.anonKey,Authorization:'Bearer '+CL.session().access_token}});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||r.status),{status:r.status});return j}
 function apply(e,fresh){
-  if(e){const changed=!prem()||!S.sub||S.sub.plan!==e.plan;
-    S.premium=true;S.sub={plan:e.plan,start:e.start,end:e.end,auto:e.plan<2,src:'bz'};save();render();
+  const uid=CL.session()&&CL.session().user&&CL.session().user.id||S.user&&S.user.sbid||'';
+  if(e&&e.active!==false){const changed=!prem()||!S.sub||S.sub.plan!==e.plan;
+    S.premium=true;S.sub={plan:e.plan,start:e.start,end:e.end,auto:!!e.auto,src:'bz',uid};save();if(ui.d==null)render();
     if(fresh&&changed)celebrate(e.plan)}
-  else if(S.sub&&S.sub.src==='bz'&&S.premium){S.premium=false;save();render()}
+  else if(e){S.premium=false;S.sub={plan:e.plan,start:e.start,end:e.end,auto:false,src:'bz',uid};save();if(ui.d==null)render()} /* ended: the card offers renewal */
+  else clear()
 }
-let busy=false;
-async function sync(){
-  if(busy||!CL.on()||!CL.signedIn())return;busy=true;
+function clear(){if(!S.sub&&!S.premium)return;S.premium=false;S.sub=null;save();if(ui.d==null)render()}
+let busy=null,last=0;
+function sync(){return busy||(busy=run().finally(()=>{busy=null}))}
+/* resolves to the entitlement, or undefined when the server could not be asked */
+async function run(){
+  if(!CL.on()||!CL.signedIn())return;
   const token=ls.get(KEY+':token'),sku=ls.get(KEY+':sku');
   try{
-    if(token&&sku){const j=await call({sku,token});ls.set(KEY+':token',null);ls.set(KEY+':sku',null);apply(j.entitlement,true)}
-    else apply((await call({})).entitlement)
+    const j=await call('bazaar-verify',token&&sku?{sku,token}:{},1);last=Date.now();
+    if(token&&sku){ls.set(KEY+':token',null);ls.set(KEY+':sku',null)}
+    apply(j.entitlement,!!token);return j.entitlement||null;
   }catch(err){
     if(token){if(err.status===400||err.status===409){ls.set(KEY+':token',null);toast('این خرید تأیید نشد. با پشتیبانی تماس بگیرید.')}
       else toast('خرید شما ثبت شده و به‌زودی فعال می‌شود')}
-  }finally{busy=false}
+  }
 }
-/* coming back from Bazaar */
+async function restore(){
+  if(!CL.signedIn())return toast('برای خرید، اول وارد حساب خود شوید','ورود','golog');
+  const e=await sync();
+  toast(e===undefined?'بررسی خرید انجام نشد؛ کمی بعد دوباره تلاش کنید':e&&e.active!==false?'خرید شما بازیابی شد':'خرید فعالی برای این حساب پیدا نشد');
+}
+
+/* ----- coming back from Bazaar ----- */
 const q=new URLSearchParams(location.search);
+const strip=(...k)=>{k.forEach(x=>q.delete(x));history.replaceState(history.state,'',location.pathname+(String(q)?'?'+q:'')+location.hash)};
 if(inApp)ls.set(KEY+':app','1');
-if(q.get('purchaseToken')){ls.set(KEY+':token',q.get('purchaseToken'));
-  q.delete('purchaseToken');q.delete('response');history.replaceState(history.state,'',location.pathname+(String(q)?'?'+q:'')+location.hash);
-  if(!CL.signedIn())setTimeout(()=>toast('برای فعال شدن خرید وارد حساب خود شوید','ورود','golog'),800)}
-window.WZBazaar={buy,sync,inApp:()=>inApp};
-let was=false;const tick=()=>{const now=CL.signedIn();if(now&&!was)sync();was=now};
+if(/^bz/.test(q.get('state')||'')){
+  const [s,t]=(ls.get(KEY+':state')||'').split('|'),code=q.get('code'),mine=s===q.get('state')&&Date.now()-t<9e5;
+  ls.set(KEY+':state',null);strip('state','code','error','error_description');
+  /* an answer this device did not ask for is ignored */
+  if(mine&&code)finishLogin(code);else if(mine)setTimeout(()=>toast('ورود با بازار لغو شد'),800);
+}else if(q.get('purchaseToken')){ls.set(KEY+':token',q.get('purchaseToken'));strip('purchaseToken','response');
+  if(!CL.signedIn())setTimeout(()=>toast('برای فعال شدن خرید وارد حساب خود شوید','ورود','golog'),800);
+}else if(q.has('response')&&ls.get(KEY+':sku')){strip('response');ls.set(KEY+':sku',null);setTimeout(()=>toast('خرید انجام نشد'),800)}
+
+window.WZBazaar={buy,sync,restore,login,loginHtml,inApp:()=>inApp};
+/* ask the server after every sign-in; nobody signed in = no Wallzz+ on this device */
+let was='';const tick=()=>{const now=CL.signedIn()&&S.user&&S.user.sbid||'';if(now&&now!==was)sync();else if(!CL.signedIn())clear();was=now};
 setTimeout(tick,1200);setInterval(tick,4000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ls.get(KEY+':token'))sync()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!CL.signedIn())return;
+  if(ls.get(KEY+':token')||Date.now()-last>216e5||(S.sub&&S.sub.end&&S.sub.end<=Date.now()&&Date.now()-last>6e5))sync()});
 })();
