@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.9.296 - 2026-12-31
+
+- Me page: the signed-out button says "ورود به حساب".
+
+## 1.9.295 - 2026-12-31
+
+- Data saver: off shows only what it does; on shows the current connection and whether suggestions come.
+
+## 1.9.294 - 2026-12-31
+
+- Background change suggestion: the default interval is every 6 hours. People who have it on keep their own choice.
+
+## 1.9.293 - 2026-12-31
+
+- Background change suggestion: "Wi-Fi only" is now "Data saver" with a short note and the current connection; the next-suggestion line has the same size as that note; the lock screen option (it had no effect) is removed.
+
 ## 1.9.292 - 2026-12-31
 
 - Login page: more space between the heading and the Bazaar button; the Bazaar symbol is a line icon like the app's own. Preferred content: clearer note.

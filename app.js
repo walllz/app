@@ -122,7 +122,7 @@ async function pngOf(b){const im=new Image(),u=URL.createObjectURL(b);try{im.src
 const PREVIEW=/[?&]preview=1(&|$)/.test(location.search);
 let S={favs:[],cols:[],dl:[],recent:[],prefs:[],user:null,premium:false,theme:'system',seen:{},dlz:{},live:true};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('walls:v1')||'{}'))}catch(e){}
-S.nr=Object.assign({init:false,known:[],read:[],del:[],sys:true},S.nr);S.adm=!!S.adm;S.auto=Object.assign({on:false,every:'day',src:'favs',col:'',wifi:false,lock:false},S.auto);/* v1.9.270: "one collection" is now a filter inside favourites */if(!Array.isArray(S.auto.cols))S.auto.cols=S.auto.src==='col'&&S.auto.col?[S.auto.col]:[];if(S.auto.src==='col')S.auto.src='favs';S.auto.col='';if(!S.auto.wv){S.auto.wifi=false;S.auto.wv=1}if(!S.auto.lv){S.auto.lock=false;S.auto.lv=1}S.seen=S.seen||{};S.dlz=S.dlz||{};S.cfav=S.cfav||[];S.cfavc=S.cfavc||[];S.inst=Object.assign({n:0,snooze:0,never:false},S.inst);S.visits=(S.visits||0)+1;
+S.nr=Object.assign({init:false,known:[],read:[],del:[],sys:true},S.nr);S.adm=!!S.adm;S.auto=Object.assign({on:false,every:'h6',src:'favs',col:'',wifi:false,lock:false},S.auto);/* v1.9.270: "one collection" is now a filter inside favourites */if(!Array.isArray(S.auto.cols))S.auto.cols=S.auto.src==='col'&&S.auto.col?[S.auto.col]:[];if(S.auto.src==='col')S.auto.src='favs';S.auto.col='';/* v1.9.294: the default is every 6 hours; whoever has the feature on keeps their own choice */if(!S.auto.ev){if(!S.auto.on&&S.auto.every==='day')S.auto.every='h6';S.auto.ev=1}if(!S.auto.wv){S.auto.wifi=false;S.auto.wv=1}if(!S.auto.lv){S.auto.lock=false;S.auto.lv=1}S.seen=S.seen||{};S.dlz=S.dlz||{};S.cfav=S.cfav||[];S.cfavc=S.cfavc||[];S.inst=Object.assign({n:0,snooze:0,never:false},S.inst);S.visits=(S.visits||0)+1;
 const save=()=>{if(PREVIEW)return;try{localStorage.setItem('walls:v1',JSON.stringify(S))}catch(e){}window.__sync&&window.__sync()};
 /* v1.7.0: back from Google sign-in -> Supabase puts the tokens in the URL hash; take them out before the router runs */
 try{if(window.SB&&SB.on())SB.json('/auth/v1/settings').then(s=>{window.__gok=!(s&&s.external&&s.external.google===false)}).catch(()=>{})}catch(e){}
@@ -437,7 +437,7 @@ return `<div class="ph pr"><h1>محبوب‌ترین‌ها</h1><div class="seg"
 categories:()=>`<div class="ph"><h1>دسته‌بندی‌ها</h1></div><div class="cats">${catsOrdered().map(wide).join('')}</div>${ADP('cats')}`,
 me:()=>{const u=S.user;cur=S.recent.map(byId).filter(Boolean);
 /* signed out looks the same as signed in: Wallzz logo, «مهمان» and the sign-in button */
-return `<div class="prof"><div class="av ${u&&prem()?'vip':''}">${avInner(u&&u.avatar)}</div><div class="pi"><h1>${u?esc(u.name):'مهمان'}</h1>${u?'<button class="btn o sm" data-go="profile">ویرایش مشخصات</button>':'<button class="btn o sm" data-go="login">ورود</button>'}</div><span class="mebell">${NT.meBell()}</span></div>`
+return `<div class="prof"><div class="av ${u&&prem()?'vip':''}">${avInner(u&&u.avatar)}</div><div class="pi"><h1>${u?esc(u.name):'مهمان'}</h1>${u?'<button class="btn o sm" data-go="profile">ویرایش مشخصات</button>':'<button class="btn o sm" data-go="login">ورود به حساب</button>'}</div><span class="mebell">${NT.meBell()}</span></div>`
 +(S.user?(subOk()?subCard():promoBan()):'')
 +(cur.length?`<div class="sh"><h3>فعالیت اخیر</h3></div><div class="hrow">${cur.map((w,i)=>`<button class="rc${w.type==='video'?' imok':''}" data-open="${i}" aria-label="${esc(w.title)}">${w.type==='video'?`<div class="fc t-video" data-wid="${w.id}">${face(w)}</div>`:`<img alt=""${IMGP.flat()} src="${esc(art(w))}">`}${w.type!=='img'?`<span class="vb">${ic('play')}</span>`:''}</button>`).join('')}</div>`:`<div class="sh"><h3>فعالیت اخیر</h3></div><div class="mini">${ic('image')}<span>هنوز والپیپری ندیده‌اید</span></div>`)
 +ADP('me')+WZME.settingsBody()},
@@ -759,7 +759,11 @@ const WHATS={
   '1.9.289':["ویرایش مشخصات: روش ورود و نوع حساب نمایش داده می‌شود و ایمیل هم روی حسابتان ذخیره می‌ماند.","«والپیپر روز» شد «پیشنهاد روز» و میان‌برهای آیکن در حالت انگلیسی، انگلیسی شدند."],
   '1.9.290':["ویرایش مشخصات ساده‌تر شد؛ خبرنامه را هر وقت بخواهید از پیوند داخل خود ایمیل متوقف می‌کنید.","صفحه‌ی ورود: دکمه‌ی بازار به رنگ و نشان بازار درآمد و عکس‌های پشت بیشتر دیده می‌شوند."],
   '1.9.291':["صفحه‌ی «اولویت دلخواه» عنوان و توضیح کوتاه‌تری دارد."],
-  '1.9.292':["صفحه‌ی ورود: فاصله‌ی متن و دکمه بیشتر شد و نشان بازار شبیه آیکن‌های برنامه شد."]
+  '1.9.292':["صفحه‌ی ورود: فاصله‌ی متن و دکمه بیشتر شد و نشان بازار شبیه آیکن‌های برنامه شد."],
+  '1.9.293':["پیشنهاد تغییر پس‌زمینه: «صرفه‌جویی در اینترنت» توضیح روشن‌تری دارد و گزینه‌ی صفحه‌ی قفل برداشته شد."],
+  '1.9.294':["پیشنهاد تغییر پس‌زمینه: پیش‌فرض «هر چند وقت» حالا هر ۶ ساعت است."],
+  '1.9.295':["صرفه‌جویی در اینترنت: وقتی روشن است، می‌گوید الان به چه وصل است و پیشنهاد می‌دهد یا نه."],
+  '1.9.296':["صفحه‌ی من: دکمه‌ی مهمان حالا «ورود به حساب» است."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -1751,7 +1755,7 @@ const m3=(b,l,r)=>{const B=new Set(b||[]),L=new Set(l||[]),R=new Set(r||[]),o=[]
 /* v1.9.87: values that go into a PostgREST filter must be UUIDs - anything else is dropped, so a tampered value cannot add filters */
 const UU=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,uq=s=>UU.test(String(s))?String(s):'00000000-0000-0000-0000-000000000000',inl=a=>'in.('+a.filter(x=>UU.test(String(x))).join(',')+')';
 /* settings that follow the account (NOT synced: subscription/premium state, 'auto change on' switch, per-device notification bookkeeping) */
-const pick=d=>{d=d||{};const a=d.auto||{};return {prefs:d.prefs||[],pcustom:d.pcustom||[],auto:{every:a.every||'day',src:a.src||'favs',wifi:!!a.wifi,lock:!!a.lock},theme:d.theme||'system',lang:d.lang||'',sh:(d.sh||[]).slice(0,12),recent:(d.recent||[]).slice(0,10),nrRead:(d.nrRead||[]).slice(-200),nrDel:(d.nrDel||[]).slice(-200)}};
+const pick=d=>{d=d||{};const a=d.auto||{};return {prefs:d.prefs||[],pcustom:d.pcustom||[],auto:{every:a.every||'h6',src:a.src||'favs',wifi:!!a.wifi,lock:!!a.lock},theme:d.theme||'system',lang:d.lang||'',sh:(d.sh||[]).slice(0,12),recent:(d.recent||[]).slice(0,10),nrRead:(d.nrRead||[]).slice(-200),nrDel:(d.nrDel||[]).slice(-200)}};
 const mine=()=>({prefs:S.prefs,pcustom:S.pcustom,auto:S.auto,theme:S.theme,lang:S.lang,sh:S.sh,recent:S.recent,nrRead:S.nr.read,nrDel:S.nr.del});
 const cur=()=>JSON.stringify(pick(mine()));
 const un=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
