@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.9.300 - 2026-12-31
+- The profile no longer gets lost. It was skipped without a word when only the temporary wallpaper list was there, a failed first read let a later save be overwritten, and signing out dropped what was not sent yet. Edited fields are now kept until the server has them; reads are repeated.
+- Signing out first sends unsaved changes and asks when that fails. A save the account did not take is shown with its code.
+- The sign-in guard has its own flag (`BOOT.login`); in 1.9.299 it shared `BOOT.hold` with the catalog.
+- New migration 042 (rights for a user's own tables, safe to re-run).
+
+## 1.9.299 - 2026-12-31
+
+- Bazaar sign-in worked only on the second try right after an update: the page reloaded for the new version while the one-time code was being used. Nothing reloads the page now until sign-in has ended, and "Signing in…" is shown.
+- Buying Wallzz+ goes through BazaarPay, Bazaar's payment service for TWA apps. The old `bazaar://in_app` link does not work in a TWA. The server opens the checkout, checks and commits the payment. Needs migration 041, a new deploy of `bazaar-verify` and the secret `BAZAARPAY_DESTINATION`. No automatic renewal; renewing early adds the days.
+- Bazaar name and photo are used when Bazaar sends them (new deploy of `bazaar-login`; its log lists the field names).
+- Edit profile: "optional" beside Email only while it is empty; nothing beside the birth date label.
+
 ## 1.9.298 - 2026-12-31
 
 - The default account name ("کاربر والز") is shown as "Wallzz user" in English, also in the edit form and the birthday banner. Bazaar sends only an account id: no name, photo or email.

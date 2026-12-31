@@ -1,4 +1,4 @@
-/* Cafe Bazaar for Wallzz: sign-in and purchases. The app only opens Bazaar and hands the answer to the server:
+/* Cafe Bazaar for Wallzz: sign-in and purchases (BazaarPay). The app only opens Bazaar and hands the answer to the server:
    - sign-in: the bazaar-login function swaps Bazaar's one-time code for a Supabase session;
    - Wallzz+: turned on only by the bazaar-verify function's answer. */
 (function(){'use strict';
@@ -32,35 +32,47 @@ async function login(){
   location.href='https://cafebazaar.ir/user/oauth?redirect_url='+encodeURIComponent(home())+'&client_id='+encodeURIComponent(cid)+'&state='+s;
 }
 async function finishLogin(code){
+  toast('در حال ورود…');
   try{
     const j=await call('bazaar-login',{code});
     if(!j.access_token)throw Error('session');
     await BOOT.np.catch(()=>{}); /* the catalog must be there before the account is synced */
     SB.adopt(j);AUTHR={access_token:j.access_token};await SYNC.start();
   }catch(e){console.warn('bazaar sign-in',e);toast('ورود با بازار انجام نشد (کد: '+(e.reason||e.name||'app')+')','ورود','golog',1)}
+  finally{BOOT.held&&BOOT.held()}
 }
 
 /* ----- purchases ----- */
-function buy(b){
-  if(b){b.classList.remove('ld');b.disabled=false}
-  if(!inApp&&!ls.get(KEY+':app'))return toast('خرید فعلاً فقط در برنامه‌ی اندروید والز انجام می‌شود');
-  if(!CL.signedIn()){try{sessionStorage.setItem('walls:buy',String(Date.now()))}catch(e){} /* afterLogin() comes back to the plans */
+/* BazaarPay is Bazaar's payment service for web apps (TWA): the server opens a checkout, the person pays on Bazaar's page and
+   comes back to /?bp=1; the server then asks BazaarPay whether it was paid. Nothing that is in the address is trusted */
+let buying=0;
+async function buy(b){
+  const off=()=>{if(b){b.classList.remove('ld');b.disabled=false}};
+  if(buying)return;
+  if(!inApp&&!ls.get(KEY+':app')){off();return toast('خرید فعلاً فقط در برنامه‌ی اندروید والز انجام می‌شود')}
+  if(!CL.signedIn()){off();try{sessionStorage.setItem('walls:buy',String(Date.now()))}catch(e){} /* afterLogin() comes back to the plans */
     return toast('برای خرید، اول وارد حساب خود شوید','ورود','golog')}
-  const sku=SKU[ui.plan];if(!sku)return;
-  ls.set(KEY+':sku',sku);
-  /* bazaar://in_app?..., written as an Android intent: it goes straight to the Bazaar app, and Chrome opens the fallback
-     address when Bazaar is missing or does not take the link (a plain bazaar:// link fails silently) */
-  const at=Date.now();let left=0;const gone=()=>{left=1};
-  addEventListener('blur',gone,{once:true});addEventListener('pagehide',gone,{once:true});
-  location.href='intent://in_app?redirectUrl='+encodeURIComponent(home())+'&sku='+sku+'&dealerPackageName='+PKG+'#Intent;scheme=bazaar;package=com.farsitel.bazaar;S.browser_fallback_url='+encodeURIComponent(home()+'?bzpay=none')+';end';
-  setTimeout(()=>{removeEventListener('blur',gone);removeEventListener('pagehide',gone);if(!left&&!document.hidden&&Date.now()-at<8e3)noShop()},3500);
+  const sku=SKU[ui.plan];if(!sku)return off();
+  buying=1;
+  try{const j=await call('bazaar-verify',{buy:sku},1),u=new URL(j.url);
+    u.searchParams.set('redirect_url',home()+'?bp=1');location.href=u.href;
+  }catch(e){console.warn('buy',e);
+    toast(!navigator.onLine?'اینترنت را چک کنید و دوباره تلاش کنید':e.status===503?'خرید والز+ هنوز فعال نشده است؛ به‌زودی فعال می‌شود':'صفحه‌ی پرداخت باز نشد؛ کمی بعد دوباره تلاش کنید',null,null,1)}
+  finally{buying=0;off()}
 }
-const noShop=()=>{ls.set(KEY+':sku',null);toast('صفحه‌ی پرداخت بازار باز نشد؛ برنامه‌ی بازار را به‌روز کنید و دوباره تلاش کنید',null,null,1)};
+/* back from the payment page */
+async function paid(){
+  toast('در حال بررسی پرداخت…');
+  try{let e=await sync();
+    if(!got.paid&&(got.open||e===undefined)){await new Promise(r=>setTimeout(r,3000));e=await sync()}
+    if(!got.paid&&!(e&&e.active!==false))toast(e===undefined?'بررسی پرداخت انجام نشد؛ کمی بعد برنامه را دوباره باز کنید':'پرداخت انجام نشد',null,null,1);
+  }finally{BOOT.held&&BOOT.held()}
+}
 function apply(e,fresh){
   const uid=CL.session()&&CL.session().user&&CL.session().user.id||S.user&&S.user.sbid||'';
   if(e&&e.active!==false){const changed=!prem()||!S.sub||S.sub.plan!==e.plan;
     S.premium=true;S.sub={plan:e.plan,start:e.start,end:e.end,auto:!!e.auto,src:'bz',uid};save();if(ui.d==null)render();
-    if(fresh&&changed)celebrate(e.plan)}
+    if(fresh){if(changed)celebrate(e.plan);else toast('اشتراک شما تمدید شد')}}
   else if(e){S.premium=false;S.sub={plan:e.plan,start:e.start,end:e.end,auto:false,src:'bz',uid};save();if(ui.d==null)render()} /* ended: the card offers renewal */
   else clear()
 }
@@ -68,17 +80,12 @@ function clear(){if(!S.sub&&!S.premium)return;S.premium=false;S.sub=null;save();
 let busy=null,last=0;
 function sync(){return busy||(busy=run().finally(()=>{busy=null}))}
 /* resolves to the entitlement, or undefined when the server could not be asked */
+let got={};
 async function run(){
+  got={};
   if(!CL.on()||!CL.signedIn())return;
-  const token=ls.get(KEY+':token'),sku=ls.get(KEY+':sku');
-  try{
-    const j=await call('bazaar-verify',token&&sku?{sku,token}:{},1);last=Date.now();
-    if(token&&sku){ls.set(KEY+':token',null);ls.set(KEY+':sku',null)}
-    apply(j.entitlement,!!token);return j.entitlement||null;
-  }catch(err){
-    if(token){if(err.status===400||err.status===409){ls.set(KEY+':token',null);toast('این خرید تأیید نشد. با پشتیبانی تماس بگیرید.')}
-      else toast('خرید شما ثبت شده و به‌زودی فعال می‌شود')}
-  }
+  try{const j=await call('bazaar-verify',{},1);last=Date.now();got=j;apply(j.entitlement,!!j.paid);return j.entitlement||null}
+  catch(e){console.warn('entitlement',e)}
 }
 async function restore(){
   if(!CL.signedIn())return toast('برای خرید، اول وارد حساب خود شوید','ورود','golog');
@@ -94,16 +101,13 @@ if(/^bz/.test(q.get('state')||'')){
   const [s,t]=(ls.get(KEY+':state')||'').split('|'),code=q.get('code'),mine=s===q.get('state')&&Date.now()-t<9e5;
   ls.set(KEY+':state',null);strip('state','code','error','error_description');
   /* an answer this device did not ask for is ignored */
-  if(mine&&code)finishLogin(code);else if(mine)setTimeout(()=>toast('ورود با بازار لغو شد'),800);
-}else if(q.get('purchaseToken')){ls.set(KEY+':token',q.get('purchaseToken'));strip('purchaseToken','response');
-  if(!CL.signedIn())setTimeout(()=>toast('برای فعال شدن خرید وارد حساب خود شوید','ورود','golog'),800);
-}else if(q.get('bzpay')==='none'){strip('bzpay');setTimeout(noShop,1200);
-}else if(q.has('response')&&ls.get(KEY+':sku')){strip('response');ls.set(KEY+':sku',null);setTimeout(()=>toast('خرید انجام نشد'),800)}
+  if(mine&&code)finishLogin(code);else{BOOT.held&&BOOT.held();if(mine)setTimeout(()=>toast('ورود با بازار لغو شد'),800)}
+}else if(q.get('bp')){strip('bp');BOOT.np.catch(()=>{}).then(paid)}
 
 window.WZBazaar={buy,sync,restore,login,loginHtml,inApp:()=>inApp};
 /* ask the server after every sign-in; nobody signed in = no Wallzz+ on this device */
 let was='';const tick=()=>{const now=CL.signedIn()&&S.user&&S.user.sbid||'';if(now&&now!==was)sync();else if(!CL.signedIn())clear();was=now};
 setTimeout(tick,1200);setInterval(tick,4000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!CL.signedIn())return;
-  if(ls.get(KEY+':token')||Date.now()-last>216e5||(S.sub&&S.sub.end&&S.sub.end<=Date.now()&&Date.now()-last>6e5))sync()});
+  if(got.open||Date.now()-last>216e5||(S.sub&&S.sub.end&&S.sub.end<=Date.now()&&Date.now()-last>6e5))sync()});
 })();

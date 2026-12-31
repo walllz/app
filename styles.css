@@ -1265,7 +1265,7 @@ html:not(.is-phone) .pvw img,html:not(.is-phone) .pvw .fake{position:absolute;in
 /* v1.9.297: edit profile. A quiet note across from the label; small thin icons beside the account values; Persian birth date lists */
 .fl>.flh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .flh i{font-style:normal;font-size:12px;opacity:.6}
-.flh i.on{font-size:13px;opacity:1}
+.flh i[hidden]{display:none}
 .acv{display:flex;align-items:center;gap:6px;margin-inline-start:auto;color:var(--mu)}
 .acv .i{width:16px;height:16px;stroke-width:1.6}
 .jd{display:grid;grid-template-columns:1fr 1.35fr 1.1fr;gap:8px}

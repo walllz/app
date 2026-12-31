@@ -7,6 +7,13 @@
 (function () {
   'use strict';
   var KEY = 'walls:heal', T0 = Date.now();
+  /* v1.9.299: back from Bazaar with a one-time sign-in code. A reload now (new version found) would lose the code and the person had to sign in twice,
+     so nothing may reload the page while BOOT.login is 1. BOOT.held() ends that: the update then waits until the app is in the background or opened again. */
+  if (window.BOOT) {
+    BOOT.login = /[?&](state=bz|bp=1)/.test(location.search) ? 1 : 0;
+    BOOT.held = function () { if (BOOT.login) BOOT.login = 2; };
+    if (BOOT.login) setTimeout(BOOT.held, 35000);
+  }
   function ss(v) { try { if (v === undefined) return sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, v); } catch (e) { return '1'; } }
   function closeSplash() {
     var s = document.getElementById('splash');
@@ -38,7 +45,7 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('message', function (e) {
         var d = e.data;
-        if (d && d.t === 'ver' && window.APP_VER && d.v && d.v !== window.APP_VER) heal('worker ' + d.v + ' page ' + window.APP_VER);
+        if (d && d.t === 'ver' && !(window.BOOT && BOOT.login) && window.APP_VER && d.v && d.v !== window.APP_VER) heal('worker ' + d.v + ' page ' + window.APP_VER);
       });
       var ask = function () { var c = navigator.serviceWorker.controller; if (c) c.postMessage({ t: 'version' }); };
       addEventListener('load', function () { setTimeout(ask, 1500); });

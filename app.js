@@ -278,7 +278,8 @@ var CEL=null;
 function celEnd(q){const e=CEL;if(!e)return;CEL=null;cancelAnimationFrame(e.raf);removeEventListener('resize',e.rs);e.el.classList.add('out');const gone=()=>{e.el.remove()};q?gone():setTimeout(gone,260);hap('soft')}
 function celebrate(p,ch){return lzCel().then(m=>m.celebrate(p,ch),()=>{})} /* body moved to chunks/celebrate.js */
 function buy(b){/* never unlock premium from a client-side tap: see bazaar-pay.js */
-wzEv('plan_tap'); if(window.WZBazaar)return WZBazaar.buy(b);if(b){b.classList.remove('ld');b.disabled=false}toast('خرید آنلاین والز+ هنوز فعال نشده است')}
+wzEv('plan_tap'); if(window.WZBazaar)return WZBazaar.buy(b);if(b){b.classList.remove('ld');b.disabled=false}toast('خرید آنلاین والز+ هنوز فعال نشده است')
+}
 
 
 
@@ -405,6 +406,7 @@ const CNT=(n)=>n>=1000?fa(+(n/1000).toFixed(1))+' هزار':fa(n);
 
 const goBack=()=>{ui.sub=ui.hist.pop()||null;render(1);scrollTo(0,0)};
 /* v1.9.9: after login -> first time only (and only if no preferences are saved yet) open Content preferences before Home; otherwise land on Me as before */
+function signOutNow(){if(S.user&&S.user.sbid)SYNC.logout();S.user=null;S.premium=false;S.sub=null;save();ui.sh=null;sheet();render();toast('از حساب خارج شدید')}
 function afterLogin(msg){let bp=false;try{const t=+sessionStorage.getItem('walls:buy')||0;sessionStorage.removeItem('walls:buy');bp=!!t&&Date.now()-t<6e5}catch(e){}ui.sub=null;ui.hist=[];ui.tab='me';if(bp){ui.mos=null;ui.plan=2;ui.sub='premium'}else if(!S.pAsked&&!hasPrefs()){S.pAsked=true;save();ui.tab='home';ui.pd=[...S.prefs];ui.pc=[...(S.pcustom||[])];ui.sub='prefs'}render(1);scrollTo(0,0);toast(msg)}
 /* TODO(backend): add/remove the account email in the newsletter list, e.g. POST /api/newsletter {email, subscribed} */
 function newsSync(email,on){if(S.user){S.user.newsAt=Date.now();save()}}
@@ -419,12 +421,10 @@ const g2j=t=>{const o={};JF.formatToParts(t).forEach(p=>o[p.type]=parseInt(p.val
 const jNew=y=>{for(let d=19;d<23;d++){const t=Date.UTC(y+621,2,d),j=g2j(t);if(j.m===1&&j.d===1)return t}return Date.UTC(y+621,2,21)}; /* 1 Farvardin */
 const jDays=(y,m)=>m<7?31:m<12?30:y&&jNew(y+1)-jNew(y)>365*864e5?30:29;
 const j2g=(y,m,d)=>new Date(jNew(y)+((m<8?(m-1)*31:186+(m-7)*30)+d-1)*864e5).toISOString().slice(0,10);
-const bstr=b=>new Date(b).toLocaleDateString(LANG==='en'?'en-US':'fa-IR',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
 const bdSel=f=>{if(!ui.bd||ui.bd.f!==f)ui.bd=Object.assign({f},f.birth?g2j(Date.parse(f.birth)):{y:0,m:0,d:0});return ui.bd};
 const bdOpt=(n,v,h,t)=>`<option value="">${h}</option>`+n.map(x=>`<option value="${x}"${x===v?' selected':''}>${t(x)}</option>`).join(''),seq=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i),pd=n=>pfa(String(n));
 const bdHtml=f=>{if(LANG==='en')return `<input id="pb" class="inp" type="date" aria-label="تاریخ تولد" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}" value="${esc(f.birth)}">`;
 const b=bdSel(f);return `<div class="jd"><select id="jd" class="inp" aria-label="روز تولد">${bdOpt(seq(1,jDays(b.y,b.m||1)),b.d,'روز',pd)}</select><select id="jm" class="inp" aria-label="ماه تولد">${bdOpt(seq(1,12),b.m,'ماه',m=>JMN[m-1])}</select><select id="jy" class="inp" aria-label="سال تولد">${bdOpt(seq(1279,g2j(Date.now()).y).reverse(),b.y,'سال',pd)}</select></div>`};
-const bdHint=f=>f.birth?bstr(f.birth):'اختیاری';
 /* one of the three lists changed */
 function bdPick(){const f=ui.pf,b=bdSel(f),v=i=>+$('#'+i).value||0;b.y=v('jy');b.m=v('jm');b.d=v('jd');
 const n=jDays(b.y,b.m||1),D=$('#jd');if(b.d>n)b.d=n;if(D.options.length!==n+1)D.innerHTML=bdOpt(seq(1,n),b.d,'روز',pd);
@@ -433,7 +433,7 @@ const bdPart=()=>{const b=ui.bd;return !!b&&b.f===ui.pf&&!!(b.y||b.m||b.d)&&!(b.
 /* «ذخیره» is active only when something differs from the saved profile */
 /* Bazaar gives no name, only an id, so a new account starts with a default name. It is stored in Persian and shown in the app's language */
 const NM0='کاربر والز',NM1='Wallzz user',nmShow=n=>n===NM0||n===NM1?(LANG==='en'?NM1:NM0):n||'',nmSave=n=>n===NM1?NM0:n;
-const pfOf=u=>({name:nmShow(u.name),birth:u.birth||'',news:u.news!==false,email:u.email||'',phone:u.phone||'',av:u.avatar||''});
+const pfOf=u=>({name:nmShow(u.name),birth:u.birth||'',news:u.news!==false,email:u.email||'',phone:u.phone||'',av:u.avatar||'',o:{name:nmShow(u.name),birth:u.birth||'',email:u.email||'',av:u.avatar||''}});
 const pfDirty=()=>!!(ui.pf&&S.user)&&JSON.stringify(ui.pf)!==JSON.stringify(pfOf(S.user));
 const pfLive=()=>{if(!ui.pf)return;const b=$('[data-act="pfok"]');if(b)b.disabled=!pfDirty()};
 const avInner=s=>s?`<img class="avi" alt="" src="${esc(s)}">`:AVLOGO;
@@ -505,8 +505,8 @@ const f=ui.pf||(ui.pf=pfOf(u));
 return hdr('ویرایش مشخصات')+`<div class="prof avp"><div class="avw"><div class="av ${prem()?'vip':''}">${avInner(f.av)}</div><input id="pav" class="vh" type="file" accept="image/*"></div><div class="avb"><label class="btn o sm" for="pav">${ic('image')}${f.av?'تغییر عکس':'انتخاب عکس از گالری'}</label>${f.av?`<button class="btn o sm dg" data-act="avrm">${ic('trash')}حذف عکس</button>`:''}</div></div>
 ${acctRow(u)}
 <label class="fl"><span>نام</span><input id="pn" class="inp" maxlength="24" value="${esc(f.name)}" placeholder="نام شما"></label>
-${u.method==='phone'?`<label class="fl"><span>شماره‌ی همراه</span><input id="pt" class="inp" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="done" dir="ltr" value="${esc(f.phone)}" placeholder="09123456789" style="text-align:start" ${u.sbid?'readonly':''}><small>${u.sbid?'با این شماره وارد شده‌اید':'شماره‌ی تازه را با ۰۹ شروع کنید'}</small></label>`:(u.method==='google'?`<label class="fl"><span>ایمیل</span><input id="pe" class="inp" type="email" dir="ltr" value="${esc(u.email||'')}" readonly aria-readonly="true" tabindex="-1" style="text-align:start"><small>ایمیل از حساب گوگل شما گرفته شده و قابل ویرایش نیست</small></label>`:`<label class="fl"><span class="flh">ایمیل<i>اختیاری</i></span><input id="pe" class="inp" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" dir="ltr" maxlength="254" value="${esc(f.email)}" placeholder="you@example.com" style="text-align:start"></label>`)}
-<div class="fl"><span class="flh">تاریخ تولد<i id="pbh" class="${f.birth?'on':''}">${bdHint(f)}</i></span>${bdHtml(f)}</div><div id="gc">${giftCard(f.birth)}</div>
+${u.method==='phone'?`<label class="fl"><span>شماره‌ی همراه</span><input id="pt" class="inp" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="done" dir="ltr" value="${esc(f.phone)}" placeholder="09123456789" style="text-align:start" ${u.sbid?'readonly':''}><small>${u.sbid?'با این شماره وارد شده‌اید':'شماره‌ی تازه را با ۰۹ شروع کنید'}</small></label>`:(u.method==='google'?`<label class="fl"><span>ایمیل</span><input id="pe" class="inp" type="email" dir="ltr" value="${esc(u.email||'')}" readonly aria-readonly="true" tabindex="-1" style="text-align:start"><small>ایمیل از حساب گوگل شما گرفته شده و قابل ویرایش نیست</small></label>`:`<label class="fl"><span class="flh">ایمیل<i id="peo"${f.email?' hidden':''}>اختیاری</i></span><input id="pe" class="inp" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" dir="ltr" maxlength="254" value="${esc(f.email)}" placeholder="you@example.com" style="text-align:start"></label>`)}
+<div class="fl"><span>تاریخ تولد</span>${bdHtml(f)}</div><div id="gc">${giftCard(f.birth)}</div>
 <div class="acts"><button class="btn o" data-act="pfno">انصراف</button><button class="btn" data-act="pfok"${pfDirty()?'':' disabled'}>ذخیره</button></div>`},
 premium:()=>{const F=[['wpg','بدون تبلیغات'],['#ff4fa3','مجموعه‌های نامحدود'],['#2ecc71','دانلود با کیفیت اصلی'],['#8b7bff','علاقه‌مندی‌هایتان روی همه‌ی دستگاه‌ها'],['#fff','مرور سریع‌تر']];
 return `<div class="pm"><div class="mos">${(()=>{const M=mosRows();return M.rows.map((l,r)=>{const im=l.map(w=>`<img alt="" loading="eager" decoding="async" src="${esc(art(w))}">`).join(''),sp=r===1?27.5:33,du=Math.round(M.cnt*M.stride/sp);return `<div class="mrow ${r===1?'':'r'}"><div class="trk" style="animation-duration:${du}s">${im+im}</div></div>`}).join('')})()}</div><button class="ib2 x" data-act="back" aria-label="بستن">${ic('x')}</button><div class="pb"><div class="pa"><div class="logo">والز<span>+</span></div><h2>والز پلاس؛ حتی بهتر!</h2><ul>${F.map(f=>`<li><i ${f[0]==='wpg'?'class="wg"':`style="color:${f[0]}"`}>+</i>${f[1]}</li>`).join('')}</ul></div><div class="pc"><p class="sub c">یک طرح انتخاب کنید</p>${PLORD.map(i=>{const p=PLANS[i];return `<button class="pl ${ui.plan===i?'on':''}" data-plansel="${i}"><span class="rd"></span><span style="flex:1"><b>${p[0]}</b><small>${p[2]}</small></span>${prem()&&S.sub&&S.sub.plan===i?'<em style="background:var(--ac);color:var(--on)">طرح فعلی</em>':p[1]?`<em>${p[1]}</em>`:''}</button>`}).join('')}<button class="btn big" data-plan="1">${planCta()}</button><div class="ft"><a href="terms.html" data-act="legal" data-d="terms" data-terms="1">شرایط استفاده</a>|<a href="privacy.html" data-act="legal" data-d="privacy" data-privacy="1">حریم خصوصی</a>${hasPurchase()?'|<button data-act="restore">بازیابی خرید</button>':''}</div></div></div></div>`},
@@ -628,6 +628,7 @@ function tTone(m,er,n){if(er)return 'er';if(/خاموش شد/.test(m))return 'mu
 function toast(m,a,k,er){const t=$('#toast');if(toast.abort)toast.abort();const ni=tIcon(m,er,k);t.dataset.tone=tTone(m,er,ni);hapToast(t.dataset.tone,m);t.innerHTML=ic(ni).replace('class="i ',/اضافه شد/.test(m)&&/علاقه/.test(m)?'class="i fillh ':'class="i ')+`<span style="flex:1">${esc(m)}</span>`+(a?`<button class="tact" data-act="${k||'addcol'}">${a}</button>`:'');t.classList.toggle('er',!!er);t.classList.add('on');t.classList.toggle('act',!!a);clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),a?5000:2600)}
 /* v1.9.108: "what's new". Each release lists what the user will notice. After an update, the first start of the new version shows the list once. */
 const WHATS={
+ '1.9.300':["ورود با بازار با یک بار زدن کامل می‌شود.","مشخصات حساب مطمئن‌تر ذخیره می‌شود و بعد از ورود دوباره برمی‌گردد.","خرید والز+ حالا در صفحه‌ی پرداخت بازارپی انجام می‌شود."],
  '1.9.105':["بهبود نمایش کارت‌ها و نام دسته‌ها در حالت انگلیسی."],
  '1.9.106':["ساده‌تر شدن بخش «من» و پیش‌نمایش زنده."],
  '1.9.108':["نمایش تغییرات هر نسخه‌ی جدید بعد از به‌روزرسانی."],
@@ -786,7 +787,8 @@ const WHATS={
   '1.9.295':["صرفه‌جویی در اینترنت: وقتی روشن است، می‌گوید الان به چه وصل است و پیشنهاد می‌دهد یا نه."],
   '1.9.296':["صفحه‌ی من: دکمه‌ی مهمان حالا «ورود به حساب» است."],
   '1.9.297':["ویرایش مشخصات: تاریخ تولد را حالا با تقویم شمسی انتخاب می‌کنید.","«اولویت دلخواه» حالا «دسته‌های انتخابی» نام دارد."],
-  '1.9.298':["نام پیش‌فرض حساب در زبان انگلیسی هم انگلیسی نشان داده می‌شود."]
+  '1.9.298':["نام پیش‌فرض حساب در زبان انگلیسی هم انگلیسی نشان داده می‌شود."],
+  '1.9.299':["ورود با بازار حالا با یک بار زدن کامل می‌شود.","خرید والز+ حالا در صفحه‌ی پرداخت بازارپی انجام می‌شود."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -821,7 +823,7 @@ if(!sheet.skip&&!o.hidden&&o.firstElementChild&&!matchMedia('(prefers-reduced-mo
 sheet.skip=0;clearTimeout(sheet.t);o.classList.remove('out');o.hidden=true;o.innerHTML='';return}
 clearTimeout(sheet.t);document.body.classList.toggle('shopen',!!s);const was=!o.hidden&&!o.classList.contains('out');o.classList.remove('out');o.hidden=false;o.classList.toggle('in',!was);let b='';
 if(s.type==='new'||s.type==='name'){const nm=s.type==='name';b=`<b>${nm?'ویرایش نام':'مجموعه‌ی جدید'}</b><div style="padding:4px 16px 12px"><input id="cn" class="inp" maxlength="24" value="${nm&&S.user?esc(nmShow(S.user.name)):''}" placeholder="${nm?'نام شما':'نام مجموعه، مثلاً «شاهکارها»'}"></div><div style="display:flex;gap:8px;padding:0 16px"><button class="btn o" data-act="shx2" style="flex:1">انصراف</button><button class="btn" data-act="${nm?'setname':'mkcol'}" style="flex:1">${nm?'ذخیره':'ساخت'}</button></div>`}
-else if(s.type==='sub'){const u=S.sub,ex=!!(u&&u.end&&u.end<=Date.now()),SL=t=>`<b style="font-size:12px;color:var(--mu);padding-top:14px">${t}</b>`;b=`<b>مدیریت حساب</b>`+(u?`<p class="sub" style="padding:0 16px">اشتراک والز+</p><div class="rows" style="padding:0 16px;margin:2px 0 6px"><div>${ic('layers')}<span>طرح اشتراک</span><b>${PN[u.plan]}</b></div><div>${ic('calendar')}<span>شروع اشتراک</span><b>${dstr(u.start)}</b></div><div>${ic('clock')}<span>${u.end?(!ex&&u.auto?'تمدید بعدی':'پایان اشتراک'):'مدت'}</span><b>${u.end?dstr(u.end):'همیشگی'}</b></div></div>`:`<p class="sub" style="padding:0 16px">اشتراک فعالی ندارید.</p>`)+(u&&u.end&&!ex?`<div class="subsep"></div><div class="rows" style="padding:0 16px"><div>${ic('refresh')}<span>تمدید خودکار</span><b>${u.auto?'روشن':'خاموش'}</b></div></div><p class="sub" style="padding:6px 16px 0">تمدید خودکار را در برنامه‌ی بازار، بخش اشتراک‌ها تغییر دهید.</p>`:'')+(u&&u.end?`<button data-act="subplan">${ic('layers')}تغییر یا تمدید طرح</button>`:`<button data-act="subplan">${ic('crown')}${u?'والز+':'دیدن پیشنهاد والز+'}</button>`)}
+else if(s.type==='sub'){const u=S.sub,ex=!!(u&&u.end&&u.end<=Date.now()),SL=t=>`<b style="font-size:12px;color:var(--mu);padding-top:14px">${t}</b>`;b=`<b>مدیریت حساب</b>`+(u?`<p class="sub" style="padding:0 16px">اشتراک والز+</p><div class="rows" style="padding:0 16px;margin:2px 0 6px"><div>${ic('layers')}<span>طرح اشتراک</span><b>${PN[u.plan]}</b></div><div>${ic('calendar')}<span>شروع اشتراک</span><b>${dstr(u.start)}</b></div><div>${ic('clock')}<span>${u.end?(!ex&&u.auto?'تمدید بعدی':'پایان اشتراک'):'مدت'}</span><b>${u.end?dstr(u.end):'همیشگی'}</b></div></div>`:`<p class="sub" style="padding:0 16px">اشتراک فعالی ندارید.</p>`)+(u&&u.end&&!ex&&u.auto?`<div class="subsep"></div><div class="rows" style="padding:0 16px"><div>${ic('refresh')}<span>تمدید خودکار</span><b>${u.auto?'روشن':'خاموش'}</b></div></div><p class="sub" style="padding:6px 16px 0">تمدید خودکار را در برنامه‌ی بازار، بخش اشتراک‌ها تغییر دهید.</p>`:'')+(u&&u.end?`<button data-act="subplan">${ic('layers')}تغییر یا تمدید طرح</button>`:`<button data-act="subplan">${ic('crown')}${u?'والز+':'دیدن پیشنهاد والز+'}</button>`)}
 
 else if(s.type==='inst')b=`<b>نصب والز روی دستگاه</b><p class="sub" style="padding:0 16px 8px">${instHelp()}</p><div id="idg" style="padding:4px 0 12px"></div><div style="padding:0 16px"><button class="btn" data-act="shx2" style="width:100%">متوجه شدم</button></div>`;
 else if(s.type==='setwp')b=`<b>تنظیم والپیپر</b><button data-act="setwp1">${ic('phone')}صفحه‌ی اصلی</button><button data-act="setwp2">${ic('lock')}صفحه‌ی قفل</button><button data-act="setwp3">${ic('layers')}هر دو صفحه</button>${ADP('setwp')}`;
@@ -940,7 +942,10 @@ else if(a==='restok'){ui.sh=null;sheet();window.WZBazaar&&WZBazaar.restore()}
 else if(a==='bzlogin')WZBazaar.login();
  else if(a==='demologin'){afterLogin('بدون حساب ادامه دادید')}
 else if(a==='chkupd'){if(ui.upd!=='checking')chkUpd()}else if(a==='reload'){location.reload()}else if(a==='logout'){ui.sh={type:'logout'};sheet()}
-else if(a==='logoutok'){if(S.user&&S.user.sbid)SYNC.logout();S.user=null;S.premium=false;S.sub=null;save();ui.sh=null;sheet();render();toast('از حساب خارج شدید')}
+else if(a==='logoutok'||a==='logoutf'){
+/* v1.9.300: signing out first sends what is not on the account yet; if that fails, the person decides */
+if(a==='logoutok'&&S.user&&S.user.sbid&&SYNC.dirty()){ui.sh=null;sheet();toast('در حال ذخیره…');Promise.race([SYNC.flush(),new Promise(r=>setTimeout(r,8e3))]).catch(()=>0).then(ok=>{if(ok)signOutNow();else toast('مشخصات تازه هنوز روی حساب ذخیره نشده','خروج','logoutf',1)});return}
+signOutNow()}
 else if(a==='retry'){if(!navigator.onLine)toast('هنوز به اینترنت وصل نیستید',null,null,1);else{ui.sk=1;render()}}
 else if(a==='opensearch'){push();ui.sv='';ui.sub='search';render(1);scrollTo(0,0);setTimeout(()=>{const i=$('#sq');i&&i.focus()},60);return}
 else if(a==='sback'){ui.sub=ui.hist.pop()||null;render(1);scrollTo(0,0);return}
@@ -978,7 +983,7 @@ else if(a==='avrm'){if(ui.pf){ui.pf.av='';render()}}
 else if(a==='pfno'){ui.pf=null;goBack();return}
 else if(a==='pfok'){const f=ui.pf,nm=(f.name||'').trim();if(!nm){toast('نام نمی‌تواند خالی باشد',null,null,1);return}if(bdPart()){toast('روز، ماه و سال تولد را کامل انتخاب کنید',null,null,1);return}if(f.birth&&(!(new Date(f.birth)<=new Date())||f.birth<'1900-01-01')){toast('تاریخ تولد معتبر نیست',null,null,1);return}
 let em=S.user.email,ph=S.user.phone;if(S.user.method==='phone'){const d=String(f.phone||'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[\s-]/g,'');if(!/^09\d{9}$/.test(d)){toast('شماره‌ی همراه معتبر نیست؛ مثل ۰۹۱۲۳۴۵۶۷۸۹',null,null,1);return}ph=d}else if(S.user.method==='google'){em=S.user.email}else{const e2=String(f.email||'').trim();if(e2&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e2)){toast('ایمیل معتبر نیست؛ مثل name@example.com',null,null,1);return}em=e2}
-const was=S.user.news!==false&&!!S.user.email;/* v1.9.290: no switch any more. Adding an address turns the newsletter on, removing it turns it off; an unsubscribe made from an e-mail stays */if(S.user.method!=='phone')f.news=em?(S.user.email?S.user.news!==false:true):false;const emCh=S.user.method!=='phone'&&em!==S.user.email;S.user.name=nmSave(nm);S.user.birth=f.birth||'';if(f.av)S.user.avatar=f.av;else delete S.user.avatar;S.user.news=f.news;if(S.user.method==='phone')S.user.phone=ph;else S.user.email=em;save();ui.pf=null;/* pull first: it brings an unsubscribe made from an e-mail, so this save cannot undo it */(S.user.sbid?SYNC.pull().catch(()=>SYNC.run()):Promise.resolve()).then(()=>DEVP.save()).catch(()=>{});if((was!==f.news||emCh)&&S.user.email)newsSync(S.user.email,f.news);goBack();toast(!navigator.onLine&&S.user.sbid?'روی این دستگاه ذخیره شد؛ با وصل شدن اینترنت همگام می‌شود':was===f.news?'مشخصات ذخیره شد':f.news?'مشخصات ذخیره شد و به خبرنامه اضافه شدید':'مشخصات ذخیره شد و از خبرنامه خارج شدید');return}
+const was=S.user.news!==false&&!!S.user.email;/* v1.9.290: no switch any more. Adding an address turns the newsletter on, removing it turns it off; an unsubscribe made from an e-mail stays */if(S.user.method!=='phone')f.news=em?(S.user.email?S.user.news!==false:true):false;const emCh=S.user.method!=='phone'&&em!==S.user.email;{const o=f.o||{},ch={};if(nm!==o.name)ch.name=1;if((f.birth||'')!==o.birth)ch.birth=1;if((f.av||'')!==o.av)ch.avatar=1;if(emCh)ch.email=1;if(f.news!==was)ch.news=1;SYNC.touch(ch)}S.user.name=nmSave(nm);S.user.birth=f.birth||'';if(f.av)S.user.avatar=f.av;else delete S.user.avatar;S.user.news=f.news;if(S.user.method==='phone')S.user.phone=ph;else S.user.email=em;save();ui.pf=null;/* pull first: it brings an unsubscribe made from an e-mail, so this save cannot undo it */(S.user.sbid?SYNC.pull().catch(async e=>{SYNC.retry();await SYNC.run();throw e}):Promise.resolve()).catch(e=>{if(navigator.onLine&&SYNC.dirty())toast('هنوز روی حساب ذخیره نشده؛ دوباره تلاش می‌کنیم (کد: '+(e&&e.status||'net')+')',null,null,1)}).then(()=>DEVP.save()).catch(()=>{});if((was!==f.news||emCh)&&S.user.email)newsSync(S.user.email,f.news);goBack();toast(!navigator.onLine&&S.user.sbid?'روی این دستگاه ذخیره شد؛ با وصل شدن اینترنت همگام می‌شود':was===f.news?'مشخصات ذخیره شد':f.news?'مشخصات ذخیره شد و به خبرنامه اضافه شدید':'مشخصات ذخیره شد و از خبرنامه خارج شدید');return}
 else if(a==='golog'){push();ui.sub='login';render(1);scrollTo(0,0);return}
 else if(a==='subm'){ui.sh={type:'sub'};sheet()}
 else if(a==='tour')startTour(1);else if(a==='tnext')tourNext();else if(a==='tskip')tourEnd(1);
@@ -1010,7 +1015,7 @@ else if('langSet'in D){if(D.langSet!==LANG){S.lang=D.langSet;save();location.rel
 else if('themeSet'in D){const f=()=>{S.theme=D.themeSet;save();applyTheme();render()};document.startViewTransition?document.startViewTransition(f):f();return}
 else if('plan'in D){if(active()&&S.sub&&ui.plan===S.sub.plan)toast('شما همین حالا عضو والز+ هستید');else{buy(t);return}}
 render(sc);if(sc)scrollTo(0,0)});
-document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;e.target.closest('.sr').classList.toggle('has',!!ui.q);$('#hb').innerHTML=homeBody();keepScroll($('#hb'));watchMore()}if(e.target.id==='pn'&&ui.pf)ui.pf.name=e.target.value;if(e.target.id==='pe'&&ui.pf)ui.pf.email=e.target.value;if(e.target.id==='pt'&&ui.pf)ui.pf.phone=e.target.value;if(ui.pf&&['pb','jd','jm','jy'].includes(e.target.id)){if(e.target.id==='pb')ui.pf.birth=e.target.value;else bdPick();const g=$('#gc');if(g)g.innerHTML=giftCard(ui.pf.birth);const h=$('#pbh');if(h){h.textContent=bdHint(ui.pf);h.className=ui.pf.birth?'on':''}}if(ui.pf&&['pn','pe','pt','pb','jd','jm','jy'].includes(e.target.id))pfLive();if(e.target.id==='cn'){e.target.classList.remove('bad');const x=$('#ce');x&&x.remove()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;e.target.closest('.sr').classList.toggle('has',!!ui.q);$('#hb').innerHTML=homeBody();keepScroll($('#hb'));watchMore()}if(e.target.id==='pn'&&ui.pf)ui.pf.name=e.target.value;if(e.target.id==='pe'&&ui.pf){ui.pf.email=e.target.value;const o=$('#peo');if(o)o.hidden=!!e.target.value}if(e.target.id==='pt'&&ui.pf)ui.pf.phone=e.target.value;if(ui.pf&&['pb','jd','jm','jy'].includes(e.target.id)){if(e.target.id==='pb')ui.pf.birth=e.target.value;else bdPick();const g=$('#gc');if(g)g.innerHTML=giftCard(ui.pf.birth);}if(ui.pf&&['pn','pe','pt','pb','jd','jm','jy'].includes(e.target.id))pfLive();if(e.target.id==='cn'){e.target.classList.remove('bad');const x=$('#ce');x&&x.remove()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='pcin'&&e.key==='Enter'){e.preventDefault();pcAdd();return}if(e.target.id==='cn'&&e.key==='Enter'){ui.sh.type==='name'?setName():ui.sh.type==='rncol'?rnCol():mk();return}if(ui.d==null||ui.sh)return;if(e.key===(RTL?'ArrowLeft':'ArrowRight'))slide(1);else if(e.key===(RTL?'ArrowRight':'ArrowLeft'))slide(-1);else if(e.key==='Escape'){ui.d=null;ui.pv='';detail();render();if(ui.ab){ui.ab=0;ui.sh={type:'auto'};sheet()}}});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(ui.tab==='me'&&!ui.sub)render()})}catch(e){}
 /* v1.9.72: page pinch-zoom is allowed (accessibility); it stays blocked only while the wallpaper viewer or a sheet is open (the v1.9.37 behaviour) */
@@ -1259,7 +1264,7 @@ addEventListener('hashchange',route);
    A guard stops reload loops (only one automatic reload per 30 s). After the splash is gone updates fall back to the normal toast. */
 /* v1.5.11: a new version is applied by itself (no toast / button). The page reloads as soon as nothing is being typed, viewed or edited. */
 function autoApply(){ui.upd='new';try{render()}catch(e){}clearInterval(autoApply.t);
- const safe=()=>document.hidden||(ui.d==null&&!ui.sh&&!/^(profile|login|premium|prefs)$/.test(ui.sub||'')&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''));
+ const safe=()=>BOOT.login!==1&&(document.hidden||!BOOT.login&&ui.d==null&&!ui.sh&&!/^(profile|login|premium|prefs)$/.test(ui.sub||'')&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''));
  autoApply.t=setInterval(()=>{if(!safe())return;clearInterval(autoApply.t);let last=0;try{last=+sessionStorage.getItem('walls:ur')||0}catch(e){}if(Date.now()-last<30000)return;try{sessionStorage.setItem('walls:ur',String(Date.now()))}catch(e){}location.reload()},1500)}
 BOOT.upd=async function(){
  if(PREVIEW||!('serviceWorker'in navigator)||!window.REGP)return;
@@ -1272,7 +1277,7 @@ BOOT.upd=async function(){
  await new Promise(res=>{if(nw.state==='activated')return res();nw.addEventListener('statechange',()=>{if(nw.state==='activated'||nw.state==='redundant')res()});setTimeout(res,3500)});
  if(BOOT.done||nw.state!=='activated'){BOOT.upd1=0;return}
  let last=0;try{last=+sessionStorage.getItem('walls:ur')||0}catch(e){}
- if(Date.now()-last<30000){BOOT.upd1=0;autoApply();return}
+ if(BOOT.login||Date.now()-last<30000){BOOT.upd1=0;autoApply();return}
  /* v1.9.245: a launch from a shared link (#w-.. etc., or one opened in the last minute) is never reloaded for an update: the reload dropped the link and the app came up on the home page. The update is applied by autoApply() once the viewer is closed. */
  if(/^#(w|c|a|cs|cc|col|n)-/.test(location.hash)||(DL.recent&&Date.now()-DL.recent.t<6e4)){BOOT.upd1=0;autoApply();return}
  try{sessionStorage.setItem('walls:ur',String(Date.now()))}catch(e){}
@@ -1683,7 +1688,7 @@ const ok=id=>W.some(w=>w.id===id);
 S.favs=S.favs.filter(ok);S.cols.forEach(x=>x.ids=x.ids.filter(ok));S.dl=S.dl.filter(ok);S.recent=S.recent.filter(ok);S.cfav=S.cfav.filter(i=>COL[i]);S.prefs=S.prefs.filter(s=>used.has(s));if(S.auto.last&&!ok(S.auto.last))S.auto.last='';
 save();return true}
 /* v1.9.183: every catalog that was applied is handed to NW (new-wallpaper detection); wrapped here so applyCatalog itself stays as it was */
-{const ac0=applyCatalog;applyCatalog=function(c){const ok=ac0(c);if(ok)NW.soon(c);return ok}}
+{const ac0=applyCatalog;applyCatalog=function(c){const ok=ac0(c);if(ok){NW.soon(c);try{SYNC.list()}catch(e){}}return ok}}
 const DIAG={src:'',err:[]};
 /* v1.9.154 speed: the catalog never blocks the first paint for longer than needed.
    - a saved copy (walls:cat) is shown at once on normal starts, and the cloud is refreshed in the background (BOOT.bg);
@@ -1769,7 +1774,12 @@ const sv=()=>{try{localStorage.setItem(K,JSON.stringify(base))}catch(e){}};
 const me=()=>S.user&&S.user.sbid||'';
 const uidOf=id=>{const w=walls.find(x=>x.id===id);return w&&w.uid},idOf=u=>{const w=walls.find(x=>x.uid===u);return w&&w.id},known=id=>!!uidOf(id);
 const colU=i=>COLX[i]&&COLX[i][2]||'',colI=u=>COLX.findIndex(x=>x[2]===u);
-const live=()=>CL.on()&&CL.signedIn()&&!!me()&&walls.some(w=>w.uid);
+/* v1.9.300: the profile does not need the wallpapers; favorites, collections and downloads do (their ids come with the online list) */
+const here=()=>CL.on()&&CL.signedIn()&&!!me(),live=()=>here()&&walls.some(w=>w.uid);
+/* S.user.dt = the fields edited here that the server does not have yet. They are kept in the app until the server has taken them. */
+const PF=['name','birth','news','avatar','email'],touch=o=>{if(S.user&&S.user.sbid)S.user.dt=Object.assign(S.user.dt||{},o)};
+const dirty=()=>{if(!S.user||!S.user.sbid)return false;const pr=prof(),b=base&&base.u===me()&&base.prof;return PF.some(k=>S.user.dt&&S.user.dt[k]||b&&pr[k]!==b[k])};
+let again=0,tries=0;const retry=()=>{clearTimeout(again);if(!here())return;again=setTimeout(()=>{if(!here())return;pull().catch(e=>{console.warn('sync pull',e);retry()})},[3e3,1e4,3e4][tries++]||6e4)};
 const prof=()=>({name:S.user.name||'',birth:S.user.birth||'',news:S.user.news!==false,avatar:/^data:/.test(S.user.avatar||'')?S.user.avatar:'',email:S.user.email||''});
 /* v1.9.289: the email is part of the synced profile; a snapshot saved by an older version has none */
 if(base&&base.prof&&base.prof.email===undefined)base.prof.email=S.user&&S.user.email||'';
@@ -1786,17 +1796,26 @@ function applySet(r){const d=pick(r);S.prefs=d.prefs;S.pcustom=d.pcustom;S.auto.
  if(d.theme!==S.theme){S.theme=d.theme;try{applyTheme()}catch(e){}}if(d.lang)S.lang=d.lang}
 async function who(){let u=CL.session().user;if(!u||!u.id){try{u=await CL.user()}catch(e){return false}}if(!u||!u.id)return false;const m=u.user_metadata||{};
  if(S.user&&S.user.sbid&&S.user.sbid!==u.id){S.favs=[];S.cols=[];S.cfav=[];S.cfavc=[];S.dl=[];base=null}
- if(!S.user||S.user.sbid!==u.id)S.user=u.app_metadata&&u.app_metadata.bazaar?{name:'کاربر والز',email:'',method:'bazaar',news:false,sbid:u.id}:u.phone?{name:'کاربر والز',email:'',phone:ir09(u.phone)||u.phone,method:'phone',news:true,sbid:u.id}:{name:m.full_name||m.name||'کاربر والز',email:u.email||'',method:'google',news:true,sbid:u.id};
+ if(!S.user||S.user.sbid!==u.id)S.user=u.app_metadata&&u.app_metadata.bazaar?{name:m.full_name||NM0,email:'',method:'bazaar',news:false,sbid:u.id}:u.phone?{name:'کاربر والز',email:'',phone:ir09(u.phone)||u.phone,method:'phone',news:true,sbid:u.id}:{name:m.full_name||m.name||'کاربر والز',email:u.email||'',method:'google',news:true,sbid:u.id};
  if(!/^data:/.test(S.user.avatar||'')){const a=m.avatar_url||m.picture;if(a)S.user.avatar=a}
  save();return true}
-async function pull(){if(!live())return;last=Date.now();
- const r=await CL.rest.rpc('my_sync'),u=me(),b=base&&base.u===u?base:{u,favs:[],cols:{},colIds:{},saved:[],dl:[],prof:null},p=r.profile||{};
+async function pull(){if(!here())return;last=Date.now();const u0=me();
+ const r=await CL.rest.rpc('my_sync'),u=me();if(!here()||u!==u0)return;const b=base&&base.u===u?base:{u,favs:[],cols:{},colIds:{},saved:[],dl:[],prof:null},p=r.profile||{};
  const rf=(r.favorites||[]).map(idOf).filter(Boolean),rd=(r.downloads||[]).map(idOf).filter(Boolean),rs=(r.saved||[]).filter(x=>colI(x)>=0),rc={},ids={};
  (r.collections||[]).forEach(c=>{rc[c.name]=(c.items||[]).map(idOf).filter(Boolean);ids[c.name]=c.id});
- if(p.name&&(!b.prof||JSON.stringify(prof())===JSON.stringify(b.prof))){S.user.name=p.name;S.user.birth=p.birth||'';S.user.news=p.news!==false;if(p.avatar)S.user.avatar=p.avatar;else if(/^data:/.test(S.user.avatar||''))delete S.user.avatar;
+ clearTimeout(again);
+ /* field by field: what was edited here and not sent yet stays, everything else comes from the account */
+ if(p.name){const dt=S.user.dt||{},pr=prof(),mine1=k=>dt[k]||b.prof&&pr[k]!==b.prof[k],bz=S.user.method==='bazaar',same=pr.email===(p.email||'');
+  if(!mine1('name'))S.user.name=p.name;if(!mine1('birth'))S.user.birth=p.birth||'';
+  if(!mine1('avatar')){if(p.avatar)S.user.avatar=p.avatar;else if(/^data:/.test(S.user.avatar||''))delete S.user.avatar}
   /* a Bazaar account has no address of its own: it is the one typed in the profile, and without it there is no newsletter */
-  if(S.user.method==='bazaar'){S.user.email=p.email||'';if(!p.email)S.user.news=false}}
- else if(p.name&&b.prof&&b.prof.news&&p.news===false&&(S.user.email||'')===(p.email||''))S.user.news=false; /* unsubscribed from an e-mail while something else was edited here */
+  if(bz&&!mine1('email'))S.user.email=p.email||'';
+  if(!mine1('news')||b.prof&&b.prof.news&&p.news===false&&same)S.user.news=p.news!==false; /* the second part: unsubscribed from an e-mail while something else was edited here */
+  if(bz&&!S.user.email)S.user.news=false;
+  /* the edit page is open: show what arrived in the fields the person has not changed */
+  if(ui.pf&&ui.pf.o){const n=pfOf(S.user);['name','birth','email','av'].forEach(k=>{if(ui.pf[k]===ui.pf.o[k])ui.pf[k]=n[k]});ui.pf.o=n.o}}
+ const pf1=p.name?{name:p.name,birth:p.birth||'',news:p.news!==false,avatar:p.avatar||'',email:p.email||''}:null;
+ if(!live()){base=Object.assign(b,{prof:pf1,part:1});sv();save();if(ui.d==null)render();await push();tries=0;return}
  S.favs=m3(b.favs,S.favs,rf);
  const dynC=S.cols.filter(c=>c.colour);S.cols=m3(Object.keys(b.cols),S.cols.filter(c=>!c.colour).map(c=>c.name),Object.keys(rc)).map((n,i)=>{const c=S.cols.find(x=>!x.colour&&x.name===n)||{id:'c'+Date.now()+i,name:n,ids:[]};c.ids=m3(b.cols[n],c.ids,rc[n]);return c});
  S.favs=[...new Set([...S.favs,...S.cols.flatMap(c=>c.ids)])];
@@ -1804,16 +1823,18 @@ async function pull(){if(!live())return;last=Date.now();
  S.dl=m3(b.dl,S.dl,rd);
  const rem=r.settings;if(rem&&(b.setj==null||cur()===b.setj))applySet(rem);
  if(rem){S.nr.read=un(S.nr.read,rem.nrRead);S.nr.del=un(S.nr.del,rem.nrDel)}
- base={u,favs:rf,cols:rc,colIds:ids,saved:rs,dl:rd,prof:p.name?{name:p.name,birth:p.birth||'',news:p.news!==false,avatar:p.avatar||'',email:p.email||''}:null,setj:rem?JSON.stringify(pick(rem)):null,psent:b.psent||[]};sv();
+ base={u,favs:rf,cols:rc,colIds:ids,saved:rs,dl:rd,prof:pf1,setj:rem?JSON.stringify(pick(rem)):null,psent:b.psent||[]};sv();
  walls.forEach(w=>{w.own=rf.includes(w.id)?1:0});
- save();if(ui.d==null)render();await push()}
-async function push(){if(!live()||!base||base.u!==me())return;const u=me(),R=CL.rest,b=base;
+ save();if(ui.d==null)render();await push();tries=0}
+async function push(){if(!here()||!base||base.u!==me())return;const u=me(),R=CL.rest,b=base;
  let bad=null;
   /* each part is sent on its own: one failing table must not stop the others; the first error is re-thrown for the retry */
   const step=async fn=>{try{await fn()}catch(e){bad=bad||e;console.warn('sync part',e)}};
   await step(async()=>{
-  const pr=prof();if(JSON.stringify(pr)!==JSON.stringify(b.prof)){await R.upsert('profiles',[{id:u,name:pr.name||'کاربر والز',email:S.user.email||null,birth:pr.birth||null,news:pr.news,avatar_url:pr.avatar||null}],'id');b.prof=pr;sv()}
+  const pr=prof(),D=JSON.stringify(S.user.dt||{});if(JSON.stringify(pr)!==JSON.stringify(b.prof)){await R.upsert('profiles',[{id:u,name:pr.name||'کاربر والز',email:S.user.email||null,birth:pr.birth||null,news:pr.news,avatar_url:pr.avatar||null}],'id');b.prof=pr;sv()}
+  if(S.user&&S.user.sbid===u&&S.user.dt&&JSON.stringify(S.user.dt)===D&&JSON.stringify(prof())===JSON.stringify(pr)){delete S.user.dt;save()}
   });
+  if(!live()){if(bad)throw bad;return}
   await step(async()=>{
   if(cur()!==b.setj&&!force&&Date.now()-lastSet<=45e3)arm(46e3-(Date.now()-lastSet));
  const sc=cur();if(sc!==b.setj&&(force||Date.now()-lastSet>45e3)){lastSet=Date.now();await R.upsert('user_settings',[{user_id:u,data:pick(mine()),updated_at:new Date().toISOString()}],'user_id');b.setj=sc;sv()}
@@ -1847,8 +1868,8 @@ async function push(){if(!live()||!base||base.u!==me())return;const u=me(),R=CL.
   });
   if(bad)throw bad}
 function arm(ms){clearTimeout(tm);tm=setTimeout(run,ms)}
-async function run(){if(busy){more=1;return}if(!live()||!base||base.u!==me())return;busy=1;try{await push()}catch(e){console.warn('sync',e);arm(6e4);try{BGS.reg('walls-user')}catch(x){}}finally{busy=0;if(more){more=0;arm(1500)}}}
-window.__sync=()=>{if(live()&&base)arm(1500)};
+async function run(){if(busy){more=1;return}if(!here()||!base||base.u!==me())return;busy=1;try{await push()}catch(e){console.warn('sync',e);arm(6e4);try{BGS.reg('walls-user')}catch(x){}}finally{busy=0;if(more){more=0;arm(1500)}}}
+window.__sync=()=>{if(here()&&base)arm(1500)};
 window.__own=id=>!!(base&&base.favs&&base.favs.includes(id));
 async function start(){if(!CL.on()||PREVIEW)return;const ar=AUTHR;AUTHR=null;
  if(ar&&ar.error){DIAG.auth=ar.error;console.warn('google sign-in:',ar.error,ar.code||'');toast(authMsg(ar.error),'تلاش دوباره','retrylog',1)}
@@ -1856,10 +1877,14 @@ async function start(){if(!CL.on()||PREVIEW)return;const ar=AUTHR;AUTHR=null;
  if(!(await who()))return;
  const fresh=!!(ar&&ar.access_token);
  try{await (fresh?Promise.race([pull(),new Promise(r=>setTimeout(r,2500))]):pull())}catch(e){console.warn('sync pull',e)}
- if(fresh)afterLogin('وارد شدید');arm(3e3)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(live()&&base){force=1;run().finally(()=>{force=0})}}else if(live()&&Date.now()-last>3e5)pull().catch(()=>{})});
-addEventListener('online',()=>{if(live())pull().catch(()=>run())});
-return {start,pull,run,logout(){clearTimeout(tm);S.favs=[];S.cols=[];S.cfav=[];S.cfavc=[];S.dl=[];S.prefs=[];S.pcustom=[];S.sh=[];base=null;try{localStorage.removeItem(K)}catch(e){}CL.signOut()}}})();
+ /* the name from Bazaar replaces only the default one, never a name the person wrote */
+ const bn=((CL.session()||{}).user||{}).user_metadata;if(fresh&&bn&&bn.full_name&&S.user.method==='bazaar'&&S.user.name===NM0){S.user.name=bn.full_name;save()}
+ if(fresh)afterLogin('وارد شدید');if(base)arm(3e3);else retry()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(here()&&base){force=1;run().finally(()=>{force=0})}}else if(here()&&Date.now()-last>3e5)pull().catch(()=>{})});
+addEventListener('online',()=>{if(here())pull().catch(()=>run())});
+/* send what is not on the server yet, now; true = the profile is safe */
+async function flush(){clearTimeout(tm);for(let i=0;busy&&i<40;i++)await new Promise(r=>setTimeout(r,100));force=1;try{if(!base||base.u!==me())await pull();else await push()}finally{force=0}return !dirty()}
+return {start,pull,run,flush,list(){if(base&&base.part&&live()){delete base.part;pull().catch(retry)}},dirty,touch,retry,logout(){clearTimeout(tm);clearTimeout(again);tries=0;S.favs=[];S.cols=[];S.cfav=[];S.cfavc=[];S.dl=[];S.prefs=[];S.pcustom=[];S.sh=[];base=null;try{localStorage.removeItem(K)}catch(e){}CL.signOut()}}})();
 BOOT.np.then(()=>SYNC.start()).catch(()=>{});
 BOOT.np.then(()=>{if(BOOT.done)setTimeout(whatsNew,800);else addEventListener('walls:splashgone',()=>setTimeout(whatsNew,800),{once:true})}).catch(()=>{});
 /* v1.4.8: pull down to refresh - only the current page refreshes (data re-fetched, view re-rendered in place; tab / sub-page stay). Native browser pull-to-refresh is switched off in CSS. */
