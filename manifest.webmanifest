@@ -78,8 +78,8 @@
   ],
   "shortcuts": [
     {
-      "name": "والپیپر روز",
-      "short_name": "والپیپر روز",
+      "name": "پیشنهاد روز",
+      "short_name": "پیشنهاد روز",
       "url": "./index.html#today",
       "icons": [
         {

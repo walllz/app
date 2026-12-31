@@ -1252,3 +1252,11 @@ html:not(.is-phone) .pvw img,html:not(.is-phone) .pvw .fake{position:absolute;in
 
 /* v1.9.278: main already leaves room for the pinned buttons */
 .cp.cpf{padding-bottom:0}
+/* v1.9.290: login page. Sign in with Bazaar in Bazaar's green; "continue without account" in white; the dark shade at the bottom only as tall as the text and buttons need */
+.lb.bz{background:#05a55d;color:#fff;font-weight:700}
+.lg .lb.bz{height:48px}
+.lb.bz:active{background:#04894d}
+.lg .lgskip{color:#fff}
+.pm.lg::after{background:linear-gradient(to top,#0b0b0f 0,rgba(11,11,15,.94) 110px,rgba(11,11,15,.72) 200px,rgba(11,11,15,.25) 290px,rgba(11,11,15,.06) 380px)}
+/* v1.9.292: room between the login heading and the button */
+.lg .lgc h2+.lb{margin-top:22px}

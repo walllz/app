@@ -201,6 +201,8 @@ const SK=()=>`<div class="sk" style="height:48px;border-radius:10px;margin:10px 
 const DAY=864e5,PN=['ماهانه','سالانه','همیشگی'];
 /* v1.9.286: Wallzz+ exists only after a purchase confirmed by the server (src 'bz', bazaar-pay.js). Anything else on the device (left over from the old demo switch) is dropped. */
 if(S.sub?S.sub.src!=='bz':S.premium){S.premium=false;S.sub=null}
+/* v1.9.288: "continue without an account" is the signed-out state; the local guest profile of older versions is dropped */
+if(S.user&&S.user.method==='guest')S.user=null;
 /* the status card: this account's own confirmed purchase, running or ended. Everybody else sees the offer. */
 const subOk=()=>{const u=S.sub;return !!(u&&u.src==='bz'&&S.user&&S.user.sbid&&(!u.uid||u.uid===S.user.sbid)&&(prem()||(u.end&&u.end<=Date.now())))};
 const prem=()=>{const u=S.sub;return !!S.premium&&(!u||!u.end||u.end>Date.now())};
@@ -406,6 +408,13 @@ function afterLogin(msg){let bp=false;try{const t=+sessionStorage.getItem('walls
 /* TODO(backend): add/remove the account email in the newsletter list, e.g. POST /api/newsletter {email, subscribed} */
 function newsSync(email,on){if(S.user){S.user.newsAt=Date.now();save()}}
 const row=(act,at,t,sub,on)=>`<button class="li" data-act="${act}" ${at}><span style="flex:1"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span><span class="sw ${on?'on':''}"><i></i></span></button>`;
+/* edit profile: how the person is signed in and the state of Wallzz+ (read-only) */
+const acctRow=u=>{const e=S.sub&&S.sub.end,p=!subOk()?'رایگان':!prem()?'والز+ تمام شده':e?'والز+ تا '+dstr(e):'والز+ همیشگی',w={bazaar:'حساب بازار',google:'حساب گوگل',phone:'شماره‌ی همراه'}[u.method]||'';
+return `<div class="li lm">${ic('user')}<b>روش ورود</b><span class="vs" style="margin-inline-start:auto;color:var(--mu)">${w}</span></div><div class="li lm">${ic('crown')}<b>نوع حساب</b><span class="vs" style="margin-inline-start:auto;color:var(--mu)">${p}</span></div>`};
+/* «ذخیره» is active only when something differs from the saved profile */
+const pfOf=u=>({name:u.name||'',birth:u.birth||'',news:u.news!==false,email:u.email||'',phone:u.phone||'',av:u.avatar||''});
+const pfDirty=()=>!!(ui.pf&&S.user)&&JSON.stringify(ui.pf)!==JSON.stringify(pfOf(S.user));
+const pfLive=()=>{if(!ui.pf)return;const b=$('[data-act="pfok"]');if(b)b.disabled=!pfDirty()};
 const avInner=s=>s?`<img class="avi" alt="" src="${esc(s)}">`:AVLOGO;
 let AVN='';const navMe=()=>{const b=document.querySelector('#nav [data-tab="me"]');if(!b)return;b.classList.toggle('vip',!!prem());const u=S.user,k=u?(u.avatar?'c'+u.avatar.length+u.avatar.slice(-20):'d'):'o';if(b.dataset.av===k)return;b.dataset.av=k;const f=b.firstElementChild;if(!f)return;if(!AVN)AVN=AVLOGO.split('avg').join('avn');f.outerHTML=u?`<span class="nav-av">${u.avatar?`<img alt="" src="${esc(u.avatar)}">`:AVN}</span>`:ic('user')};
 const avProc=file=>new Promise((res,rej)=>{if(!file||(!/^image\//.test(file.type)&&!/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name||'')))return rej('type');if(file.size>25*1048576)return rej('big');
@@ -427,7 +436,8 @@ popular:()=>{cur=byPop(walls,ui.range,'pop|'+ui.range).slice(0,30);
 return `<div class="ph pr"><h1>محبوب‌ترین‌ها</h1><div class="seg">${RANGES.map(r=>`<button class="${ui.range===r[0]?'on':''}" data-range="${r[0]}">${r[1]}</button>`).join('')}</div></div><p class="sub">${SUB[ui.range]}</p>${cur.length?grid(cur,1):emp('popular','هنوز والپیپر محبوبی نیست','وقتی کاربران والپیپرها را بپسندند، اینجا نمایش داده می‌شوند.')}`},
 categories:()=>`<div class="ph"><h1>دسته‌بندی‌ها</h1></div><div class="cats">${catsOrdered().map(wide).join('')}</div>${ADP('cats')}`,
 me:()=>{const u=S.user;cur=S.recent.map(byId).filter(Boolean);
-return (u?'':`<div class="ph phm"><h1>من</h1>${NT.meBell()}</div>`)+(u?`<div class="prof"><div class="av ${prem()?'vip':''}">${avInner(u.avatar)}</div><div class="pi"><h1>${esc(u.name)}</h1><button class="btn o sm" data-go="profile">ویرایش مشخصات</button></div><span class="mebell">${NT.meBell()}</span></div>`:`<div class="plan"><div><b>وارد شوید تا از همه‌ی امکانات استفاده کنید</b><small>علاقه‌مندی‌ها و دانلودهایتان یک‌جا می‌ماند.</small></div><button class="btn" data-go="login">ورود</button></div>`)
+/* signed out looks the same as signed in: Wallzz logo, «مهمان» and the sign-in button */
+return `<div class="prof"><div class="av ${u&&prem()?'vip':''}">${avInner(u&&u.avatar)}</div><div class="pi"><h1>${u?esc(u.name):'مهمان'}</h1>${u?'<button class="btn o sm" data-go="profile">ویرایش مشخصات</button>':'<button class="btn o sm" data-go="login">ورود</button>'}</div><span class="mebell">${NT.meBell()}</span></div>`
 +(S.user?(subOk()?subCard():promoBan()):'')
 +(cur.length?`<div class="sh"><h3>فعالیت اخیر</h3></div><div class="hrow">${cur.map((w,i)=>`<button class="rc${w.type==='video'?' imok':''}" data-open="${i}" aria-label="${esc(w.title)}">${w.type==='video'?`<div class="fc t-video" data-wid="${w.id}">${face(w)}</div>`:`<img alt=""${IMGP.flat()} src="${esc(art(w))}">`}${w.type!=='img'?`<span class="vb">${ic('play')}</span>`:''}</button>`).join('')}</div>`:`<div class="sh"><h3>فعالیت اخیر</h3></div><div class="mini">${ic('image')}<span>هنوز والپیپری ندیده‌اید</span></div>`)
 +ADP('me')+WZME.settingsBody()},
@@ -453,7 +463,7 @@ return (ui.sub==='favs'?hdr('علاقه‌مندی‌ها',EB):`<div class="ph">
 cols:()=>hdrC('مجموعه‌ها',`<button class="ib2" data-act="newcol" aria-label="مجموعه‌ی جدید">${ic('plus')}</button>`)+`<div class="cats"><button class="wide" data-fc=""><div style="background:var(--ph);color:var(--tx);justify-content:center;align-items:center;flex-direction:column;gap:6px">${ic('favorites')}<b>همه‌ی علاقه‌مندی‌ها</b><small>${fa(S.favs.length)} مورد</small></div></button>${S.cols.map(c=>{const f=byId(colIds(c)[0]);return `<button class="wide" data-fc="${c.id}">${f?`<img alt=""${IMGP.flat()} src="${esc(art(f))}">`:''}<div style="${f?'':'background:var(--ph);color:var(--tx)'};flex-direction:column;justify-content:flex-end;align-items:flex-start"><b>${esc(c.name)}</b><small>${fa(colIds(c).length)} مورد</small></div></button>`}).join('')}</div>${colourSection()}${S.cols.length?'':emp('layers','هنوز مجموعه‌ای نساخته‌اید','والپیپرهای موردعلاقه‌تان را در مجموعه‌های دلخواه دسته‌بندی کنید.',['ساخت مجموعه','newcol'])}`,
 dl:()=>{cur=S.dl.map(byId).filter(Boolean);return hdr('دانلودها',cur.length?`<button class="ib2" style="margin-inline-start:auto" data-act="clrask" data-w="dl" aria-label="پاک‌کردن دانلودها">${ic('trash')}</button>`:'')+(cur.length?grid(cur,0,0,'dl'):emp('download','هنوز چیزی دانلود نکرده‌اید','والپیپرهایی که دانلود کنید اینجا می‌مانند.',['مرور والپیپرها','gohome']))},
 prefs:()=>{const d=ui.pd||(ui.pd=[...S.prefs]),pc=ui.pc||(ui.pc=[...(S.pcustom||[])]),n=d.length+pc.length;
-return hdr('اولویت دلخواه')+`<div class="cp cpf"><div class="ct"><h2>دسته‌های موردعلاقه‌تان را انتخاب کنید</h2><p class="cpn">دسته‌های انتخابی اول نشان داده می‌شوند؛ اگر چیزی انتخاب نکنید، همه‌ی دسته‌ها نمایش داده می‌شوند.</p><div class="pw">${CATS.map(c=>{const w=catCover(c[0]),on=d.includes(c[0]);return `<button class="pp ${w?'pi ':''}${on?'on':''}" aria-pressed="${on}" data-pref="${c[0]}">${w?`<img alt=""${IMGP.flat()} src="${esc(art(w))}">`:''}<span>${c[1]}</span>${w?`<i class="ck">${ic('check')}</i>`:''}</button>`}).join('')+pc.map((t,i)=>`<button class="pp on cu" aria-label="${esc(t)}" data-act="pcdel" data-k="${i}"><span>${esc(t)}</span><i>${ic('x')}</i></button>`).join('')}</div><div class="pa2"><input id="pcin" class="inp" maxlength="24" autocomplete="off" placeholder="دسته‌ی دلخواه را بنویسید"><button class="btn" data-act="pcadd">افزودن</button></div></div></div><div class="acts"><button class="btn o" data-act="prefno">انصراف</button><button class="btn" data-act="prefok">ذخیره</button></div>`},
+return hdr('اولویت دلخواه')+`<div class="cp cpf"><div class="ct"><h2>دسته‌های انتخابی</h2><p class="cpn">به شما بیشتر نشان داده می‌شوند.</p><div class="pw">${CATS.map(c=>{const w=catCover(c[0]),on=d.includes(c[0]);return `<button class="pp ${w?'pi ':''}${on?'on':''}" aria-pressed="${on}" data-pref="${c[0]}">${w?`<img alt=""${IMGP.flat()} src="${esc(art(w))}">`:''}<span>${c[1]}</span>${w?`<i class="ck">${ic('check')}</i>`:''}</button>`}).join('')+pc.map((t,i)=>`<button class="pp on cu" aria-label="${esc(t)}" data-act="pcdel" data-k="${i}"><span>${esc(t)}</span><i>${ic('x')}</i></button>`).join('')}</div><div class="pa2"><input id="pcin" class="inp" maxlength="24" autocomplete="off" placeholder="دسته‌ی دلخواه را بنویسید"><button class="btn" data-act="pcadd">افزودن</button></div></div></div><div class="acts"><button class="btn o" data-act="prefno">انصراف</button><button class="btn" data-act="prefok">ذخیره</button></div>`},
 
 search:()=>`<div class="pgw" style="padding-top:0">${srchBar(ui.sv||'')}<div id="sl">${histList(ui.sv||'')}</div></div>`,
 sres:()=>{const q=ui.rq||'',m=walls.filter(w=>wMatch(w,q)),ty=ui.rt||'all',L=byPop(m.filter(w=>ty==='all'||w.type===ty),'week','search|'+q+'|'+ty);cur=L;
@@ -470,13 +480,13 @@ return hdr('فضای ذخیره‌شده')+`<p class="sub">حجم تصاویری
 auto:()=>hdr('پیشنهاد تغییر پس‌زمینه',WZME.autoTog())+WZME.autoForm(),
 faq:()=>hdr('سوالات متداول')+WZME.FQ.map(([h,it])=>`<div class="sh" style="margin-top:18px"><h3>${h}</h3></div>`+it.map(q=>`<details class="acc"><summary>${q[0]}</summary><div>${q[1]}</div></details>`).join('')).join(''),
 profile:()=>{const u=S.user;if(!u)return hdr('ویرایش مشخصات')+emp('user','وارد نشده‌اید','برای ویرایش مشخصات ابتدا وارد شوید.',['ورود','golog']);
-const f=ui.pf||(ui.pf={name:u.name,birth:u.birth||'',news:u.news!==false,email:u.email||'',phone:u.phone||'',av:u.avatar||''}),today=new Date().toISOString().slice(0,10);
+const f=ui.pf||(ui.pf=pfOf(u)),today=new Date().toISOString().slice(0,10);
 return hdr('ویرایش مشخصات')+`<div class="prof avp"><div class="avw"><div class="av ${prem()?'vip':''}">${avInner(f.av)}</div><input id="pav" class="vh" type="file" accept="image/*"></div><div class="avb"><label class="btn o sm" for="pav">${ic('image')}${f.av?'تغییر عکس':'انتخاب عکس از گالری'}</label>${f.av?`<button class="btn o sm dg" data-act="avrm">${ic('trash')}حذف عکس</button>`:''}</div></div>
+${acctRow(u)}
 <label class="fl"><span>نام</span><input id="pn" class="inp" maxlength="24" value="${esc(f.name)}" placeholder="نام شما"></label>
-${u.method==='phone'?`<label class="fl"><span>شماره‌ی همراه</span><input id="pt" class="inp" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="done" dir="ltr" value="${esc(f.phone)}" placeholder="09123456789" style="text-align:start" ${u.sbid?'readonly':''}><small>${u.sbid?'با این شماره وارد شده‌اید':'شماره‌ی تازه را با ۰۹ شروع کنید'}</small></label>`:(u.method==='google'?`<label class="fl"><span>ایمیل</span><input id="pe" class="inp" type="email" dir="ltr" value="${esc(u.email||'')}" readonly aria-readonly="true" tabindex="-1" style="text-align:start"><small>ایمیل از حساب گوگل شما گرفته شده و قابل ویرایش نیست</small></label>`:`<label class="fl"><span>ایمیل</span><input id="pe" class="inp" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" dir="ltr" value="${esc(f.email)}" placeholder="you@example.com" style="text-align:start"><small>اختیاری</small></label>`)}
-<label class="fl"><span>تاریخ تولد</span><input id="pb" class="inp" type="date" max="${today}" value="${esc(f.birth)}"><small id="pbh">${f.birth?dstr(f.birth):'اختیاری'}</small></label><div id="gc">${giftCard(f.birth)}</div>
-${u.method==='phone'?'':`<button class="li" data-act="pfnews"><span class="ck ${f.news?'on':''}">${f.news?ic('check'):''}</span><span style="flex:1"><b>اخبار والز را به ایمیلم بفرستید</b></span></button>`}
-<div class="acts"><button class="btn o" data-act="pfno">انصراف</button><button class="btn" data-act="pfok">ذخیره</button></div>`},
+${u.method==='phone'?`<label class="fl"><span>شماره‌ی همراه</span><input id="pt" class="inp" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="done" dir="ltr" value="${esc(f.phone)}" placeholder="09123456789" style="text-align:start" ${u.sbid?'readonly':''}><small>${u.sbid?'با این شماره وارد شده‌اید':'شماره‌ی تازه را با ۰۹ شروع کنید'}</small></label>`:(u.method==='google'?`<label class="fl"><span>ایمیل</span><input id="pe" class="inp" type="email" dir="ltr" value="${esc(u.email||'')}" readonly aria-readonly="true" tabindex="-1" style="text-align:start"><small>ایمیل از حساب گوگل شما گرفته شده و قابل ویرایش نیست</small></label>`:`<label class="fl"><span>ایمیل</span><input id="pe" class="inp" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" dir="ltr" maxlength="254" value="${esc(f.email)}" placeholder="you@example.com" style="text-align:start"><small>اختیاری؛ خبرهای والز به این ایمیل می‌آید و هر وقت بخواهید از داخل خود ایمیل متوقفش می‌کنید</small></label>`)}
+<label class="fl"><span>تاریخ تولد</span><input id="pb" class="inp" type="date" min="1900-01-01" max="${today}" value="${esc(f.birth)}"><small id="pbh">${f.birth?dstr(f.birth):'اختیاری'}</small></label><div id="gc">${giftCard(f.birth)}</div>
+<div class="acts"><button class="btn o" data-act="pfno">انصراف</button><button class="btn" data-act="pfok"${pfDirty()?'':' disabled'}>ذخیره</button></div>`},
 premium:()=>{const F=[['wpg','بدون تبلیغات'],['#ff4fa3','مجموعه‌های نامحدود'],['#2ecc71','دانلود با کیفیت اصلی'],['#8b7bff','علاقه‌مندی‌هایتان روی همه‌ی دستگاه‌ها'],['#fff','مرور سریع‌تر']];
 return `<div class="pm"><div class="mos">${(()=>{const M=mosRows();return M.rows.map((l,r)=>{const im=l.map(w=>`<img alt="" loading="eager" decoding="async" src="${esc(art(w))}">`).join(''),sp=r===1?27.5:33,du=Math.round(M.cnt*M.stride/sp);return `<div class="mrow ${r===1?'':'r'}"><div class="trk" style="animation-duration:${du}s">${im+im}</div></div>`}).join('')})()}</div><button class="ib2 x" data-act="back" aria-label="بستن">${ic('x')}</button><div class="pb"><div class="pa"><div class="logo">والز<span>+</span></div><h2>والز پلاس؛ حتی بهتر!</h2><ul>${F.map(f=>`<li><i ${f[0]==='wpg'?'class="wg"':`style="color:${f[0]}"`}>+</i>${f[1]}</li>`).join('')}</ul></div><div class="pc"><p class="sub c">یک طرح انتخاب کنید</p>${PLORD.map(i=>{const p=PLANS[i];return `<button class="pl ${ui.plan===i?'on':''}" data-plansel="${i}"><span class="rd"></span><span style="flex:1"><b>${p[0]}</b><small>${p[2]}</small></span>${prem()&&S.sub&&S.sub.plan===i?'<em style="background:var(--ac);color:var(--on)">طرح فعلی</em>':p[1]?`<em>${p[1]}</em>`:''}</button>`}).join('')}<button class="btn big" data-plan="1">${planCta()}</button><div class="ft"><a href="terms.html" data-act="legal" data-d="terms" data-terms="1">شرایط استفاده</a>|<a href="privacy.html" data-act="legal" data-d="privacy" data-privacy="1">حریم خصوصی</a>${hasPurchase()?'|<button data-act="restore">بازیابی خرید</button>':''}</div></div></div></div>`},
 login:()=>`<div class="pm lg">${lgBg()}<button class="ib2 x" data-act="back" aria-label="بازگشت">${ic('back')}</button><div class="pb"><div class="lgl">${LGLOGO}<b class="lgw">Wallzz</b></div><div class="lgc"><h2>وارد شوید تا از همه‌ی امکانات استفاده کنید</h2>${window.WZBazaar?WZBazaar.loginHtml():''}<button class="tbtn lgskip" data-act="demologin">ادامه بدون حساب</button><p class="sub c" style="font-size:11px;margin:12px 0 0">${LANG==='en'?`By logging in, you accept the <a href="terms.html" data-act="legal" data-d="terms" data-terms="1" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Terms of Use</a>.`:`با ورود، <a href="terms.html" data-act="legal" data-d="terms" data-terms="1" style="color:inherit;text-decoration:underline;text-underline-offset:3px">شرایط استفاده</a> را می‌پذیرید.`}</p></div></div></div>`};
@@ -551,7 +561,7 @@ function advTick(){if(ui.d==null){advW=null;return}const w=cur&&cur[ui.d];if(!w)
 function detail(){if(ui.d!=null&&cur[ui.d])trackW(cur[ui.d],'view');wzScreen();if(ui.d!=null)lzShare().catch(()=>{});advTick();document.body.classList.toggle('dtopen',ui.d!=null);document.body.classList.toggle('nolive',S.live===false&&ui.d==null);detail0();{const o=$('#dt');if(ui.d==null){if(fx)fxAbort();ui.fs=0;ui.fh=0;if(o)o.classList.remove('fdrag','fsx-in','fsx-out')}if(o){o.classList.toggle('fs',!!ui.fs);o.classList.toggle('fh',!!ui.fh)}}if(ui.d!=null&&cur.length>1)PF.offsets().forEach(k=>{const x=cur[(ui.d+k+cur.length)%cur.length];if(x)warm(x,k)});const c=$('#dt .car');if(c){c.classList.add('ntr');lay(0);/* v1.4.1: a recycled neighbour fades in at the edge instead of popping */const rc=[...c.querySelectorAll('[data-rc]')];rc.forEach(p=>{p.style.opacity=0;delete p.dataset.rc});requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.remove('ntr');if(rc.length)lay(0)}))}}
 function srcLbl(){
  const catL=n=>LANG==='en'?n+' category':'دسته‌بندی '+n;/* v1.9.232: "دسته‌بندی انتزاعی", "مجموعه‌ی رنگ قرمز" instead of "دسته‌بندی‌ها · انتزاعی", "رنگ · قرمز" */
- if(ui.src==='@today'){const v=cur&&cur[ui.d];return v&&v.id===TODAY_ID?'والپیپر روز':'برای شما'}
+ if(ui.src==='@today'){const v=cur&&cur[ui.d];return v&&v.id===TODAY_ID?'پیشنهاد روز':'برای شما'}
  if(ui.src)return ui.src;
  const sb=ui.sub||'',i=sb.indexOf(':'),k=i<0?sb:sb.slice(0,i),v=i<0?'':sb.slice(i+1);
  try{
@@ -744,7 +754,12 @@ const WHATS={
   '1.9.246':["صفحهٔ والز پلاس: پس‌زمینهٔ دکمهٔ بستن (ضربدر) برداشته شد.","لوگو و جملهٔ «حتی بهتر» کمی بالاتر آمد.","علامت + ویژگی‌ها کمی بزرگ‌تر و ضخیم‌تر شد و فاصله‌اش با متن کمتر شد."],
   '1.9.245':["باز کردن لینک اشتراک‌گذاری: دیگر به‌خاطر به‌روزرسانی هنگام اسپلش صفحه دوباره لود نمی‌شود و به‌جای صفحه‌ی اصلی، همان تصویر باز می‌ماند.","یک لینک یا یک تصویر دوبار پشت‌سرهم باز نمی‌شود."],
   '1.9.286':["ورود حالا با حساب بازار انجام می‌شود.","وضعیت والز+ فقط بعد از خرید تأییدشده نمایش داده می‌شود.","بازیابی خرید فعال شد."],
-  '1.9.287':["ورود فقط با حساب بازار انجام می‌شود."]
+  '1.9.287':["ورود فقط با حساب بازار انجام می‌شود."],
+  '1.9.288':["«ادامه بدون حساب» دیگر شما را به‌عنوان کاربر واردشده نشان نمی‌دهد.","صفحه‌ی من: کاربری که وارد نشده با نام مهمان و دکمه‌ی ورود دیده می‌شود."],
+  '1.9.289':["ویرایش مشخصات: روش ورود و نوع حساب نمایش داده می‌شود و ایمیل هم روی حسابتان ذخیره می‌ماند.","«والپیپر روز» شد «پیشنهاد روز» و میان‌برهای آیکن در حالت انگلیسی، انگلیسی شدند."],
+  '1.9.290':["ویرایش مشخصات ساده‌تر شد؛ خبرنامه را هر وقت بخواهید از پیوند داخل خود ایمیل متوقف می‌کنید.","صفحه‌ی ورود: دکمه‌ی بازار به رنگ و نشان بازار درآمد و عکس‌های پشت بیشتر دیده می‌شوند."],
+  '1.9.291':["صفحه‌ی «اولویت دلخواه» عنوان و توضیح کوتاه‌تری دارد."],
+  '1.9.292':["صفحه‌ی ورود: فاصله‌ی متن و دکمه بیشتر شد و نشان بازار شبیه آیکن‌های برنامه شد."]
 };
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 /* every release note after `from` up to `to`, newest first (v1.9.141); notes are short and general - the exact details live in CHANGELOG.md (a user who skipped releases sees all of them) */
@@ -851,7 +866,7 @@ function withShare(fn){if(WZSHM)return fn(WZSHM);return lzShare().then(fn,()=>to
 const push=()=>ui.hist.push(ui.sub);
 /* v1.9.20: the Wallzz+ button label is shared by the page template and the in-place plan switch */
 function planCta(){return active()&&S.sub&&ui.plan===S.sub.plan?'عضو والز+ هستید':window.WZBazaar&&WZBazaar.inApp()?'ادامه':'خرید فقط در برنامه‌ی اندروید'}
-function go(g){if(g==='notifs')ui.ntab='all';if(g==='premium'){ui.mos=null;ui.plan=2}if(g==='prefs'){ui.pd=[...S.prefs];ui.pc=[...(S.pcustom||[])]}if(g==='profile'&&S.user)ui.pf={name:S.user.name,birth:S.user.birth||'',news:S.user.news!==false,email:S.user.email||'',phone:S.user.phone||'',av:S.user.avatar||''};if(['home','popular','categories','favs','me'].includes(g)){ui.tab=g;ui.sub=null;ui.hist=[];if(g==='popular')setRange('month')}else{push();ui.sub=g}}
+function go(g){if(g==='notifs')ui.ntab='all';if(g==='premium'){ui.mos=null;ui.plan=2}if(g==='prefs'){ui.pd=[...S.prefs];ui.pc=[...(S.pcustom||[])]}if(g==='profile'&&S.user)ui.pf=pfOf(S.user);if(['home','popular','categories','favs','me'].includes(g)){ui.tab=g;ui.sub=null;ui.hist=[];if(g==='popular')setRange('month')}else{push();ui.sub=g}}
 
 const SEL='[data-tab],[data-cat],[data-pcat],[data-range],[data-open],[data-act],[data-plan],[data-plansel],[data-pick],[data-theme-set],[data-lang-set],[data-fcol],[data-ntab],[data-fc],[data-go],[data-col],[data-ccol],[data-htab],[data-pref],[data-tpick],[data-sq],[data-sfill],[data-rt],[data-nopen],[data-ndel]';
 document.addEventListener('click',e=>{const t=e.target.closest(SEL);if(!t)return;const D=t.dataset,w=cur[ui.d],a=D.act;let sc=0;
@@ -896,7 +911,7 @@ else if(a==='delcolok'){const dc=S.cols.find(c=>c.id===ui.fcol),rf=!!ui.delfav;u
 else if(a==='restore'){ui.sh={type:'restore'};sheet()}
 else if(a==='restok'){ui.sh=null;sheet();window.WZBazaar&&WZBazaar.restore()}
 else if(a==='bzlogin')WZBazaar.login();
- else if(a==='demologin'){if(!S.user){S.user={name:tl('کاربر والز'),email:'',method:'guest',news:true}}save();afterLogin('بدون حساب ادامه دادید')}
+ else if(a==='demologin'){afterLogin('بدون حساب ادامه دادید')}
 else if(a==='chkupd'){if(ui.upd!=='checking')chkUpd()}else if(a==='reload'){location.reload()}else if(a==='logout'){ui.sh={type:'logout'};sheet()}
 else if(a==='logoutok'){if(S.user&&S.user.sbid)SYNC.logout();S.user=null;S.premium=false;S.sub=null;save();ui.sh=null;sheet();render();toast('از حساب خارج شدید')}
 else if(a==='retry'){if(!navigator.onLine)toast('هنوز به اینترنت وصل نیستید',null,null,1);else{ui.sk=1;render()}}
@@ -932,12 +947,11 @@ else if(a==='naskok'){ui.sh=null;sheet();AUTON.ask()}
 else if(a==='naskon'){ui.sh=null;sheet();NT.toggleSys()}
 else if(a==='autosheet'){ui.ad=null;ui.sh={type:'auto'};sheet();return}
 else if(a==='autoprev'){ui.ab=!!(ui.sh&&ui.sh.type==='auto');ui.sh=null;sheet();const w=pickWall();if(w){S.auto.last=w.id;ui.pv='';ui.fs=1;openWall([w],0,'پس‌زمینه‌ی بعدی');requestAnimationFrame(showFab)}return}
-else if(a==='pfnews'){ui.pf.news=!ui.pf.news;render()}
 else if(a==='avrm'){if(ui.pf){ui.pf.av='';render()}}
 else if(a==='pfno'){ui.pf=null;goBack();return}
-else if(a==='pfok'){const f=ui.pf,nm=(f.name||'').trim();if(!nm){toast('نام نمی‌تواند خالی باشد',null,null,1);return}if(f.birth&&new Date(f.birth)>new Date()){toast('تاریخ تولد معتبر نیست',null,null,1);return}
+else if(a==='pfok'){const f=ui.pf,nm=(f.name||'').trim();if(!nm){toast('نام نمی‌تواند خالی باشد',null,null,1);return}if(f.birth&&(!(new Date(f.birth)<=new Date())||f.birth<'1900-01-01')){toast('تاریخ تولد معتبر نیست',null,null,1);return}
 let em=S.user.email,ph=S.user.phone;if(S.user.method==='phone'){const d=String(f.phone||'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[\s-]/g,'');if(!/^09\d{9}$/.test(d)){toast('شماره‌ی همراه معتبر نیست؛ مثل ۰۹۱۲۳۴۵۶۷۸۹',null,null,1);return}ph=d}else if(S.user.method==='google'){em=S.user.email}else{const e2=String(f.email||'').trim();if(e2&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e2)){toast('ایمیل معتبر نیست؛ مثل name@example.com',null,null,1);return}em=e2}
-const was=S.user.news!==false;const emCh=S.user.method!=='phone'&&em!==S.user.email;S.user.name=nm;S.user.birth=f.birth||'';if(f.av)S.user.avatar=f.av;else delete S.user.avatar;S.user.news=f.news;if(S.user.method==='phone')S.user.phone=ph;else S.user.email=em;save();ui.pf=null;try{DEVP.save()}catch(e){}if((was!==f.news||emCh)&&S.user.email)newsSync(S.user.email,f.news);goBack();toast(was===f.news?'مشخصات ذخیره شد':f.news?'مشخصات ذخیره شد و به خبرنامه اضافه شدید':'مشخصات ذخیره شد و از خبرنامه خارج شدید');return}
+const was=S.user.news!==false&&!!S.user.email;/* v1.9.290: no switch any more. Adding an address turns the newsletter on, removing it turns it off; an unsubscribe made from an e-mail stays */if(S.user.method!=='phone')f.news=em?(S.user.email?S.user.news!==false:true):false;const emCh=S.user.method!=='phone'&&em!==S.user.email;S.user.name=nm;S.user.birth=f.birth||'';if(f.av)S.user.avatar=f.av;else delete S.user.avatar;S.user.news=f.news;if(S.user.method==='phone')S.user.phone=ph;else S.user.email=em;save();ui.pf=null;/* pull first: it brings an unsubscribe made from an e-mail, so this save cannot undo it */(S.user.sbid?SYNC.pull().catch(()=>SYNC.run()):Promise.resolve()).then(()=>DEVP.save()).catch(()=>{});if((was!==f.news||emCh)&&S.user.email)newsSync(S.user.email,f.news);goBack();toast(!navigator.onLine&&S.user.sbid?'روی این دستگاه ذخیره شد؛ با وصل شدن اینترنت همگام می‌شود':was===f.news?'مشخصات ذخیره شد':f.news?'مشخصات ذخیره شد و به خبرنامه اضافه شدید':'مشخصات ذخیره شد و از خبرنامه خارج شدید');return}
 else if(a==='golog'){push();ui.sub='login';render(1);scrollTo(0,0);return}
 else if(a==='subm'){ui.sh={type:'sub'};sheet()}
 else if(a==='tour')startTour(1);else if(a==='tnext')tourNext();else if(a==='tskip')tourEnd(1);
@@ -969,7 +983,7 @@ else if('langSet'in D){if(D.langSet!==LANG){S.lang=D.langSet;save();location.rel
 else if('themeSet'in D){const f=()=>{S.theme=D.themeSet;save();applyTheme();render()};document.startViewTransition?document.startViewTransition(f):f();return}
 else if('plan'in D){if(active()&&S.sub&&ui.plan===S.sub.plan)toast('شما همین حالا عضو والز+ هستید');else{buy(t);return}}
 render(sc);if(sc)scrollTo(0,0)});
-document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;e.target.closest('.sr').classList.toggle('has',!!ui.q);$('#hb').innerHTML=homeBody();keepScroll($('#hb'));watchMore()}if(e.target.id==='pn'&&ui.pf)ui.pf.name=e.target.value;if(e.target.id==='pe'&&ui.pf)ui.pf.email=e.target.value;if(e.target.id==='pt'&&ui.pf)ui.pf.phone=e.target.value;if(e.target.id==='pb'&&ui.pf){ui.pf.birth=e.target.value;const g=$('#gc');if(g)g.innerHTML=giftCard(ui.pf.birth);const h=$('#pbh');if(h)h.textContent=ui.pf.birth?dstr(ui.pf.birth):'اختیاری'}if(e.target.id==='cn'){e.target.classList.remove('bad');const x=$('#ce');x&&x.remove()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;e.target.closest('.sr').classList.toggle('has',!!ui.q);$('#hb').innerHTML=homeBody();keepScroll($('#hb'));watchMore()}if(e.target.id==='pn'&&ui.pf)ui.pf.name=e.target.value;if(e.target.id==='pe'&&ui.pf)ui.pf.email=e.target.value;if(e.target.id==='pt'&&ui.pf)ui.pf.phone=e.target.value;if(e.target.id==='pb'&&ui.pf){ui.pf.birth=e.target.value;const g=$('#gc');if(g)g.innerHTML=giftCard(ui.pf.birth);const h=$('#pbh');if(h)h.textContent=ui.pf.birth?dstr(ui.pf.birth):'اختیاری'}if(ui.pf&&['pn','pe','pt','pb'].includes(e.target.id))pfLive();if(e.target.id==='cn'){e.target.classList.remove('bad');const x=$('#ce');x&&x.remove()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='pcin'&&e.key==='Enter'){e.preventDefault();pcAdd();return}if(e.target.id==='cn'&&e.key==='Enter'){ui.sh.type==='name'?setName():ui.sh.type==='rncol'?rnCol():mk();return}if(ui.d==null||ui.sh)return;if(e.key===(RTL?'ArrowLeft':'ArrowRight'))slide(1);else if(e.key===(RTL?'ArrowRight':'ArrowLeft'))slide(-1);else if(e.key==='Escape'){ui.d=null;ui.pv='';detail();render();if(ui.ab){ui.ab=0;ui.sh={type:'auto'};sheet()}}});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(ui.tab==='me'&&!ui.sub)render()})}catch(e){}
 /* v1.9.72: page pinch-zoom is allowed (accessibility); it stays blocked only while the wallpaper viewer or a sheet is open (the v1.9.37 behaviour) */
@@ -1327,7 +1341,7 @@ if(!(REG.installing||REG.waiting)&&ui.upd!=='new'&&navigator.onLine!==false){let
 const nwk=REG.installing||REG.waiting;if(nwk&&nwk.state!=='activated'&&ui.upd!=='new'){await new Promise(r=>{const tm=setTimeout(r,8000);nwk.addEventListener('statechange',()=>{if(nwk.state==='activated'||nwk.state==='redundant'){clearTimeout(tm);r()}})})}
 if(ui.upd!=='new'){ui.upd='latest';render();toast('نسخه‌ی شما به‌روز است')}}
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!HAD){HAD=true;return}if(!BOOT.done&&BOOT.upd1)return;autoApply()});
-function ib(on){const e=$('#ib');if(!on){e.classList.remove('on');return}e.innerHTML=`<img alt="" src="${ICO}"><span><b>${isDesk()?'والز را به‌عنوان برنامه نصب کنید':'والز را نصب کنید'}</b>${isDesk()?'در پنجره‌ی جداگانه و بدون نوار مرورگر باز می‌شود، آیکون روی دسکتاپ و نوار وظیفه دارد و میان‌بر «والپیپر روز» هم دارد':'سریع‌تر باز می‌شود و میان‌بر «والپیپر روز» هم دارد'}</span><button class="btn o" data-act="ibno">الان نه</button><button class="btn" data-act="ibgo">نصب</button>`;e.classList.add('on')}
+function ib(on){const e=$('#ib');if(!on){e.classList.remove('on');return}e.innerHTML=`<img alt="" src="${ICO}"><span><b>${isDesk()?'والز را به‌عنوان برنامه نصب کنید':'والز را نصب کنید'}</b>${isDesk()?'در پنجره‌ی جداگانه و بدون نوار مرورگر باز می‌شود، آیکون روی دسکتاپ و نوار وظیفه دارد و میان‌بر «پیشنهاد روز» هم دارد':'سریع‌تر باز می‌شود و میان‌بر «پیشنهاد روز» هم دارد'}</span><button class="btn o" data-act="ibno">الان نه</button><button class="btn" data-act="ibgo">نصب</button>`;e.classList.add('on')}
 function ibSnooze(){S.inst.n++;S.inst.snooze=Date.now()+7*DAY;if(S.inst.n>=2)S.inst.never=true;save();ib(0)}
 function maybeIb(){if(T||ui.d!=null||ui.sh||/^(premium|login)$/.test(ui.sub||'')||!canInstall()||S.inst.never||S.inst.snooze>Date.now()||!(isDesk()||S.visits>=2||S.recent.length>=3))return;ib(1)}
 /* first-run tour: shown once, skippable, replayable from settings */
@@ -1719,7 +1733,7 @@ const DEVP=(()=>{const K='walls:devid',P='walls:devp';let busy=0;
  async function send(){if(busy||!CL.on()||!S.user)return;let want='';try{want=localStorage.getItem(P)||''}catch(e){}if(!want)return;if(!navigator.onLine)return;busy=1;
   try{const u=S.user;await CL.rest.rpc('save_device_profile',{p_device:id(),p_data:{method:u.method||'guest',name:u.name||'',birth:u.birth||'',email:u.email||'',phone:u.phone||'',news:u.news!==false,appVer:String(window.APP_VER||''),device:await info()}});try{localStorage.removeItem(P)}catch(e){}}
   catch(e){console.warn('device profile',e)}finally{busy=0}}
- addEventListener('online',()=>{send()});
+ addEventListener('online',()=>{setTimeout(send,5000)}); /* after the account sync */
  return {id,save(){try{localStorage.setItem(P,'1')}catch(e){}send()},retry(){send()}}})();
 BOOT.np.then(()=>setTimeout(()=>DEVP.retry(),4000)).catch(()=>{});
 const SYNC=(()=>{const K='walls:sync';let base=null,tm=0,busy=0,more=0,last=0,lastSet=0,force=0;
@@ -1729,7 +1743,9 @@ const me=()=>S.user&&S.user.sbid||'';
 const uidOf=id=>{const w=walls.find(x=>x.id===id);return w&&w.uid},idOf=u=>{const w=walls.find(x=>x.uid===u);return w&&w.id},known=id=>!!uidOf(id);
 const colU=i=>COLX[i]&&COLX[i][2]||'',colI=u=>COLX.findIndex(x=>x[2]===u);
 const live=()=>CL.on()&&CL.signedIn()&&!!me()&&walls.some(w=>w.uid);
-const prof=()=>({name:S.user.name||'',birth:S.user.birth||'',news:S.user.news!==false,avatar:/^data:/.test(S.user.avatar||'')?S.user.avatar:''});
+const prof=()=>({name:S.user.name||'',birth:S.user.birth||'',news:S.user.news!==false,avatar:/^data:/.test(S.user.avatar||'')?S.user.avatar:'',email:S.user.email||''});
+/* v1.9.289: the email is part of the synced profile; a snapshot saved by an older version has none */
+if(base&&base.prof&&base.prof.email===undefined)base.prof.email=S.user&&S.user.email||'';
 /* 3-way merge of two lists against their common base: an item survives unless one side deleted it */
 const m3=(b,l,r)=>{const B=new Set(b||[]),L=new Set(l||[]),R=new Set(r||[]),o=[];[...(l||[]),...(r||[])].forEach(x=>{if(o.includes(x))return;if(!B.has(x)||(L.has(x)&&R.has(x)))o.push(x)});return o};
 /* v1.9.87: values that go into a PostgREST filter must be UUIDs - anything else is dropped, so a tampered value cannot add filters */
@@ -1750,7 +1766,10 @@ async function pull(){if(!live())return;last=Date.now();
  const r=await CL.rest.rpc('my_sync'),u=me(),b=base&&base.u===u?base:{u,favs:[],cols:{},colIds:{},saved:[],dl:[],prof:null},p=r.profile||{};
  const rf=(r.favorites||[]).map(idOf).filter(Boolean),rd=(r.downloads||[]).map(idOf).filter(Boolean),rs=(r.saved||[]).filter(x=>colI(x)>=0),rc={},ids={};
  (r.collections||[]).forEach(c=>{rc[c.name]=(c.items||[]).map(idOf).filter(Boolean);ids[c.name]=c.id});
- if(p.name&&(!b.prof||JSON.stringify(prof())===JSON.stringify(b.prof))){S.user.name=p.name;S.user.birth=p.birth||'';S.user.news=p.news!==false;if(p.avatar)S.user.avatar=p.avatar}
+ if(p.name&&(!b.prof||JSON.stringify(prof())===JSON.stringify(b.prof))){S.user.name=p.name;S.user.birth=p.birth||'';S.user.news=p.news!==false;if(p.avatar)S.user.avatar=p.avatar;else if(/^data:/.test(S.user.avatar||''))delete S.user.avatar;
+  /* a Bazaar account has no address of its own: it is the one typed in the profile, and without it there is no newsletter */
+  if(S.user.method==='bazaar'){S.user.email=p.email||'';if(!p.email)S.user.news=false}}
+ else if(p.name&&b.prof&&b.prof.news&&p.news===false&&(S.user.email||'')===(p.email||''))S.user.news=false; /* unsubscribed from an e-mail while something else was edited here */
  S.favs=m3(b.favs,S.favs,rf);
  const dynC=S.cols.filter(c=>c.colour);S.cols=m3(Object.keys(b.cols),S.cols.filter(c=>!c.colour).map(c=>c.name),Object.keys(rc)).map((n,i)=>{const c=S.cols.find(x=>!x.colour&&x.name===n)||{id:'c'+Date.now()+i,name:n,ids:[]};c.ids=m3(b.cols[n],c.ids,rc[n]);return c});
  S.favs=[...new Set([...S.favs,...S.cols.flatMap(c=>c.ids)])];
@@ -1758,7 +1777,7 @@ async function pull(){if(!live())return;last=Date.now();
  S.dl=m3(b.dl,S.dl,rd);
  const rem=r.settings;if(rem&&(b.setj==null||cur()===b.setj))applySet(rem);
  if(rem){S.nr.read=un(S.nr.read,rem.nrRead);S.nr.del=un(S.nr.del,rem.nrDel)}
- base={u,favs:rf,cols:rc,colIds:ids,saved:rs,dl:rd,prof:p.name?{name:p.name,birth:p.birth||'',news:p.news!==false,avatar:p.avatar||''}:null,setj:rem?JSON.stringify(pick(rem)):null,psent:b.psent||[]};sv();
+ base={u,favs:rf,cols:rc,colIds:ids,saved:rs,dl:rd,prof:p.name?{name:p.name,birth:p.birth||'',news:p.news!==false,avatar:p.avatar||'',email:p.email||''}:null,setj:rem?JSON.stringify(pick(rem)):null,psent:b.psent||[]};sv();
  walls.forEach(w=>{w.own=rf.includes(w.id)?1:0});
  save();if(ui.d==null)render();await push()}
 async function push(){if(!live()||!base||base.u!==me())return;const u=me(),R=CL.rest,b=base;
@@ -1812,7 +1831,7 @@ async function start(){if(!CL.on()||PREVIEW)return;const ar=AUTHR;AUTHR=null;
  try{await (fresh?Promise.race([pull(),new Promise(r=>setTimeout(r,2500))]):pull())}catch(e){console.warn('sync pull',e)}
  if(fresh)afterLogin('وارد شدید');arm(3e3)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(live()&&base){force=1;run().finally(()=>{force=0})}}else if(live()&&Date.now()-last>3e5)pull().catch(()=>{})});
-addEventListener('online',()=>{if(live())run()});
+addEventListener('online',()=>{if(live())pull().catch(()=>run())});
 return {start,pull,run,logout(){clearTimeout(tm);S.favs=[];S.cols=[];S.cfav=[];S.cfavc=[];S.dl=[];S.prefs=[];S.pcustom=[];S.sh=[];base=null;try{localStorage.removeItem(K)}catch(e){}CL.signOut()}}})();
 BOOT.np.then(()=>SYNC.start()).catch(()=>{});
 BOOT.np.then(()=>{if(BOOT.done)setTimeout(whatsNew,800);else addEventListener('walls:splashgone',()=>setTimeout(whatsNew,800),{once:true})}).catch(()=>{});

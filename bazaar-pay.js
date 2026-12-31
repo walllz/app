@@ -20,7 +20,9 @@ async function call(fn,body,auth){
 let cid=ls.get(KEY+':cid')||'';
 const askCid=()=>call('bazaar-login').then(j=>{cid=j.client_id||'';ls.set(KEY+':cid',cid||null)});
 if(CL.on()&&!CL.signedIn())askCid().catch(()=>{});
-const loginHtml=()=>'<button class="lb w" data-act="bzlogin">ورود با بازار</button>';
+/* Bazaar's bag, drawn as a line icon like the app's own icons */
+const BZI='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 9.2C5 8 8.3 7.5 12 7.5s7 .5 9.4 1.7c-.5 4-1 6.600-2.100 8.700-1.400 2.700-4.100 4.300-7.300 4.300s-5.900-1.600-7.300-4.300C3.600 15.800 3.100 13.200 2.600 9.200Z"/><path d="M7.600 7.700C8.600 5.300 9.300 2 12 2s3.400 3.300 4.400 5.700"/></svg>';
+const loginHtml=()=>'<button class="lb bz" data-act="bzlogin">'+BZI+'<span>ورود با بازار</span></button>';
 let going=0;
 async function login(){
   if(going)return;going=1;
@@ -48,8 +50,14 @@ function buy(b){
     return toast('برای خرید، اول وارد حساب خود شوید','ورود','golog')}
   const sku=SKU[ui.plan];if(!sku)return;
   ls.set(KEY+':sku',sku);
-  location.href='bazaar://in_app?redirectUrl='+encodeURIComponent(home())+'&sku='+sku+'&dealerPackageName='+PKG;
+  /* bazaar://in_app?..., written as an Android intent: it goes straight to the Bazaar app, and Chrome opens the fallback
+     address when Bazaar is missing or does not take the link (a plain bazaar:// link fails silently) */
+  const at=Date.now();let left=0;const gone=()=>{left=1};
+  addEventListener('blur',gone,{once:true});addEventListener('pagehide',gone,{once:true});
+  location.href='intent://in_app?redirectUrl='+encodeURIComponent(home())+'&sku='+sku+'&dealerPackageName='+PKG+'#Intent;scheme=bazaar;package=com.farsitel.bazaar;S.browser_fallback_url='+encodeURIComponent(home()+'?bzpay=none')+';end';
+  setTimeout(()=>{removeEventListener('blur',gone);removeEventListener('pagehide',gone);if(!left&&!document.hidden&&Date.now()-at<8e3)noShop()},3500);
 }
+const noShop=()=>{ls.set(KEY+':sku',null);toast('صفحه‌ی پرداخت بازار باز نشد؛ برنامه‌ی بازار را به‌روز کنید و دوباره تلاش کنید',null,null,1)};
 function apply(e,fresh){
   const uid=CL.session()&&CL.session().user&&CL.session().user.id||S.user&&S.user.sbid||'';
   if(e&&e.active!==false){const changed=!prem()||!S.sub||S.sub.plan!==e.plan;
@@ -91,6 +99,7 @@ if(/^bz/.test(q.get('state')||'')){
   if(mine&&code)finishLogin(code);else if(mine)setTimeout(()=>toast('ورود با بازار لغو شد'),800);
 }else if(q.get('purchaseToken')){ls.set(KEY+':token',q.get('purchaseToken'));strip('purchaseToken','response');
   if(!CL.signedIn())setTimeout(()=>toast('برای فعال شدن خرید وارد حساب خود شوید','ورود','golog'),800);
+}else if(q.get('bzpay')==='none'){strip('bzpay');setTimeout(noShop,1200);
 }else if(q.has('response')&&ls.get(KEY+':sku')){strip('response');ls.set(KEY+':sku',null);setTimeout(()=>toast('خرید انجام نشد'),800)}
 
 window.WZBazaar={buy,sync,restore,login,loginHtml,inApp:()=>inApp};

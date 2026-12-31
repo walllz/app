@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.9.292 - 2026-12-31
+
+- Login page: more space between the heading and the Bazaar button; the Bazaar symbol is a line icon like the app's own. Preferred content: clearer note.
+
+## 1.9.291 - 2026-12-31
+
+- Preferred content: shorter title and note.
+
+## 1.9.290 - 2026-12-31
+
+- Edit profile: the newsletter switch is gone. Adding an email starts the newsletter, removing it stops it; the unsubscribe link inside each email stops it any time. Terms, privacy, help and the unsubscribe page say so.
+- Login page: the Bazaar button uses Bazaar's green and symbol, "continue without account" is white, and the dark shade at the bottom is shorter.
+- Fixed: saving the profile after unsubscribing from an email could subscribe the address again.
+
+## 1.9.289 - 2026-12-31
+
+- Edit profile: shows the sign-in method and the Wallzz+ state; Save is active only after a change; the newsletter choice needs an email.
+- "والپیپر روز" is now "پیشنهاد روز" (English: "Pick of the day").
+- Icon shortcuts are English when the app language is English (manifest-en.webmanifest, same app id).
+- Purchase: the Bazaar link is sent as an Android intent to the Bazaar app; a clear message appears when it does not open.
+- Fixed: the email typed in the profile is synced with the account. Before, it was lost after signing in again and could be erased on the server.
+- Fixed: a photo removed on one device is removed on the others; a birth date before 1900 is refused (the server rejects it).
+
+## 1.9.288 - 2026-12-31
+
+- Continue without an account: the app stays signed out (no local guest profile); old guest profiles are dropped.
+- Me: the signed-out header looks like the signed-in one (Wallzz logo, "Guest", sign-in button).
+- Migration 040: explicit service_role access to the Bazaar tables, needed by bazaar-login and bazaar-verify.
+
 ## 1.9.287 - 2026-12-31
 
 - Sign-in: only Sign in with Bazaar. The phone number and SMS code form is removed from the app.

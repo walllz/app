@@ -1,8 +1,8 @@
-# راه‌اندازی ورود و خرید بازار (نسخه 1.9.287)
+# راه‌اندازی ورود و خرید بازار (نسخه 1.9.292)
 
 کارها را به همین ترتیب انجام دهید؛ فایل‌های سایت آخر از همه منتشر می‌شوند.
 
-۱. Supabase ← SQL Editor: محتوای `supabase/migrations/039_bazaar_login.sql` را Paste و Run کنید (اگر 038 هنوز اجرا نشده، اول 038).
+۱. Supabase ← SQL Editor: محتوای `supabase/migrations/039_bazaar_login.sql` را Paste و Run کنید (اگر 038 هنوز اجرا نشده، اول 038). بعد `040_bazaar_grants.sql` را هم همین‌طور اجرا کنید.
 ۲. پیشخان بازار ← برنامه‌ی والز ← «ورود با بازار»: آدرس بازگشت را دقیقاً `https://wallzz.ir/` ثبت کنید و Client ID و Secret را بگیرید.
 ۳. Supabase ← Edge Functions ← Secrets: `BAZAAR_CLIENT_ID` و `BAZAAR_CLIENT_SECRET`.
    (`BAZAAR_API_SECRET` برای خرید، از «API پیشخان بازار».)

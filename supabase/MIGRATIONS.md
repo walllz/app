@@ -76,3 +76,4 @@ Before enabling automated migration deploy on an existing database:
 | 037 | `037_editorial_workflow.sql` | Editorial scheduling, related wallpapers and social action details. Run after 036. |
 | 038 | `038_bazaar_purchases.sql` | Cafe Bazaar receipts. Run after 037. |
 | 039 | `039_bazaar_login.sql` | Sign in with Bazaar (`bazaar_accounts`), renewal state of a subscription. Run after 038. |
+| 040 | `040_bazaar_grants.sql` | Access of the Bazaar functions (service_role) to their tables. Run after 039. |

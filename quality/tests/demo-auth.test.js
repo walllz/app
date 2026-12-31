@@ -8,8 +8,8 @@ const root = path.join(__dirname, '..', '..');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 assert(!app.includes("email:m==='google'?'you@example.com'"), 'fake Google identity must not be generated');
 assert(!app.includes("وارد شدید (نسخه‌ی نمایشی)"), 'demo sign-in success text must not ship');
-assert(/if\(!DB\.cloudOn\(\)\)\{toast\('ورود آنلاین/.test(app), 'online login must not fake a successful account when cloud is disabled');
-assert(/method:'guest',news:false/.test(app), 'continue-without-account must use an explicit local guest profile');
+assert(app.includes("WZBazaar.loginHtml()"), 'the sign-in page must offer Bazaar');
+assert(!/S\.user=\{[^}]*method:'guest'/.test(app), 'continue-without-account must stay signed out');
 assert(app.includes('ادامه بدون حساب'), 'guest path must be clear in the UI');
 
 const validator = path.join(root, 'tools', 'check-vapid-public-key.mjs');
